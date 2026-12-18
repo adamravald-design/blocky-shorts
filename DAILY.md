@@ -1,0 +1,73 @@
+# Daily short: runbook
+
+One finished short per day for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`), live at **17:00 Europe/Helsinki**.
+Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, 9:16 (720×960), **45–60 s**.
+
+Run the steps in order. Keep the user (the channel owner) posted in one short line per step.
+**Never publish without the owner's explicit OK on the draft** (step 9).
+
+## 0. Setup (fresh container)
+`scripts/bootstrap.sh` (npm, Python venv, ffmpeg, installs the skill). The `blocky-3d-story-video` skill and its
+`references/` describe the engine in depth; this file overrides its workflow where they differ (no stage-by-stage approvals,
+no character sheets, the repo itself is the studio).
+
+## 1. Pick today's topic
+- Read `topics.md`: take the first unchecked **Backlog** item unless the latest **Results** suggest a better one.
+- Mondays only: refresh results with vidIQ `vidiq_user_videos` (5 credits) for the channel, append a dated line per
+  new video to **Results** (views, likes), and re-rank the backlog toward what got the most views. Keep vidIQ spend ≤ 10 credits/day.
+- Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.sh <ep>`.
+
+## 2. Script (`projects/<ep>/script.txt`, 185–205 words)
+- Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
+- Then "To make it, you need exactly N things." → a relatable home example → thing 1/2/3 with a visual each →
+  the payoff number → "But here's the weird part." → a takeaway the viewer can try → callback ending to the home example.
+- Short sentences, one idea each, numbers written as digits. Verify every fact (web search); no "core of the sun"-type errors.
+- `.venv/bin/python scripts/script_check.py projects/<ep>/script.txt` (structure CHECKs about story format can be ignored).
+
+## 3. Voice (ElevenLabs connector)
+- `creative_generate_speech` with voice_id `TX3LPaxmHKxFdv7VOQHJ` (Liam), model `eleven_v4`, 2 takes, the script as prompt
+  (one sentence per line; `[excited]` before the single "Zap!"-type word only). Poll `creative_get_flow_run_status`.
+- `scripts/voice.sh <ep> <urlA> <urlB>`; pick the take with lower noise / no problems (`PICK=B` to switch).
+  Target after processing: 52–58 s, ~200 wpm, voice_check all ok. Note the printed `index:word@sec` list.
+
+## 4. Storyboard code (`projects/<ep>/_shots.py`)
+Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `projects/glass/make_story.py`.
+- ~35–40 shots, mean 1.3–1.6 s. Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
+  2nd argument** so `lf(word)` inside the shot is local. One clear visual per sentence; numbers get a prop (thermometer, posts…).
+- Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
+  `pop` (frame), `anim {f0,f1,from,to,ease}` (pos is an offset), `show [f0,f1]`, `flicker`, `spin`, `anchor:"bottom"`.
+- `KIT(...)` is the narrator (talk on by default). Use `talk=None` when facing away / background.
+- `scripts/make_story.sh <ep>` (writes story/final/storyboard json).
+
+## 5. Review & fix (do at least 2 passes)
+`scripts/board.sh <ep>` then **look at both halves**. Fix before moving on — today's recurring problems:
+- narrator blocking the hero prop / bolt → move the actor or drop them from that shot;
+- white/pale props on a pale sky → darker backdrop or night scene; glow so strong it whites out the frame → glow ≤ 1.6, step camera back;
+- props floating (check base y), effect `show` windows that end before the storyboard frame, camera cropping the narrator at the edge;
+- several round props merging (spacing ≥ 2.2× radius).
+Re-render only the frames you fixed: `npx remotion still src/index.ts Final out/x.jpeg --props=projects/<ep>/storyboard.json --frame=<shot-1> --gl=swangle`.
+
+## 6. Mix
+`scripts/mix.sh <ep>` → `public/audio/<ep>.wav`.
+
+## 7. Commit and render on GitHub (~10 min)
+`git add -A && git commit -m "Episode: <ep>" && git push origin main` (needs `public/audio/<ep>.wav` and `projects/<ep>/final.json` — both tracked).
+Then `scripts/cloud_render.sh <ep>` → downloads `out/<ep>.mp4`. The run summary also has the public release URL:
+`https://github.com/adamravald-design/blocky-shorts/releases/download/<ep>-<run_id>/<ep>.mp4`.
+
+## 8. Check the MP4
+ffprobe: 720×960, audio present, frame count = sum of shot frames. Pull 6 frames across it and look at them.
+If broken: fix, re-render. Never upload a broken video.
+
+## 9. Upload (vidIQ connector) — needs the owner's OK
+1. `vidiq_video_upload` with `url` = the release URL → `uploadId`.
+2. `vidiq_social_post_draft_create`: destination YOUTUBE, platformAccountId `UCg96_yp-0gSZ6wPL_urRg_w`,
+   `privacyStatus: "public"` (the owner chose public daily posting), `publishAt` today 17:00 Europe/Helsinki (ISO with offset),
+   categoryId 27 (Education), title ≤ 60 chars with 1–2 emoji (hook phrasing, e.g. "Lightning Is Hotter Than The Sun⚡"),
+   description: one curiosity line + 3–5 hashtags incl. #shorts #science, tags 8–12.
+3. Send the owner a push notification: title, the release URL to preview, and "reply **post** to schedule it for 17:00".
+   **Stop and wait.** Call `vidiq_social_post_publish` only after the owner replies approving this draft.
+   If 17:00 has passed when they approve, move publishAt to the next free slot (now + 10 min) and say so.
+
+## 10. Log
+Tick the topic in `topics.md`, add the video title + date under **Published**, commit and push.

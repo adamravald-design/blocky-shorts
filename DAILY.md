@@ -1,7 +1,7 @@
 # Daily short: runbook
 
 One finished short per day for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`), live at **17:00 Europe/Helsinki**.
-Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, 9:16 (720×960), **45–60 s**.
+Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, 9:16 (720×960), **~30 s (27–33 s)**.
 
 Run the steps in order. Keep the user (the channel owner) posted in one short line per step.
 **Never publish without the owner's explicit OK on the draft** (step 9).
@@ -15,10 +15,10 @@ no character sheets, the repo itself is the studio).
 Follow **RESEARCH.md** (daily part every day, plus the Monday part on Mondays) and obey the rules in **learnings.md**.
 Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.sh <ep>`.
 
-## 2. Script (`projects/<ep>/script.txt`, 185–205 words)
+## 2. Script (`projects/<ep>/script.txt`, **95–110 words → ~30 s** after processing)
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
-- Then "To make it, you need exactly N things." → a relatable home example → thing 1/2/3 with a visual each →
-  the payoff number → "But here's the weird part." → a takeaway the viewer can try → callback ending to the home example.
+- Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
+  one-line twist or callback ending. Cut the long home example; at most one quick relatable line.
 - Short sentences, one idea each, numbers written as digits. Verify every fact (web search); no "core of the sun"-type errors.
 - `.venv/bin/python scripts/script_check.py projects/<ep>/script.txt` (structure CHECKs about story format can be ignored).
 
@@ -26,11 +26,11 @@ Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.
 - `creative_generate_speech` with voice_id `TX3LPaxmHKxFdv7VOQHJ` (Liam), model `eleven_v4`, 2 takes, the script as prompt
   (one sentence per line; `[excited]` before the single "Zap!"-type word only). Poll `creative_get_flow_run_status`.
 - `scripts/voice.sh <ep> <urlA> <urlB>`; pick the take with lower noise / no problems (`PICK=B` to switch).
-  Target after processing: 52–58 s, ~200 wpm, voice_check all ok. Note the printed `index:word@sec` list.
+  Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
 Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `projects/glass/make_story.py`.
-- ~35–40 shots, mean 1.3–1.6 s. Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
+- ~20–24 shots, mean 1.2–1.5 s (a new visual at least every 1.5 s). Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
   2nd argument** so `lf(word)` inside the shot is local. One clear visual per sentence; numbers get a prop (thermometer, posts…).
 - Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
   `pop` (frame), `anim {f0,f1,from,to,ease}` (pos is an offset), `show [f0,f1]`, `flicker`, `spin`, `anchor:"bottom"`.

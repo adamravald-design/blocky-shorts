@@ -11,11 +11,9 @@ Run the steps in order. Keep the user (the channel owner) posted in one short li
 `references/` describe the engine in depth; this file overrides its workflow where they differ (no stage-by-stage approvals,
 no character sheets, the repo itself is the studio).
 
-## 1. Pick today's topic
-- Read `topics.md`: take the first unchecked **Backlog** item unless the latest **Results** suggest a better one.
-- Mondays only: refresh results with vidIQ `vidiq_user_videos` (5 credits) for the channel, append a dated line per
-  new video to **Results** (views, likes), and re-rank the backlog toward what got the most views. Keep vidIQ spend ≤ 10 credits/day.
-- Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.sh <ep>`.
+## 1. Research and pick today's topic
+Follow **RESEARCH.md** (daily part every day, plus the Monday part on Mondays) and obey the rules in **learnings.md**.
+Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.sh <ep>`.
 
 ## 2. Script (`projects/<ep>/script.txt`, 185–205 words)
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
@@ -70,4 +68,6 @@ If broken: fix, re-render. Never upload a broken video.
    If 17:00 has passed when they approve, move publishAt to the next free slot (now + 10 min) and say so.
 
 ## 10. Log
-Tick the topic in `topics.md`, add the video title + date under **Published**, commit and push.
+Tick the topic in `topics.md`, add the video title + date under **Published**, and append a row to `videos.csv`
+(date, video_id once known — find it the next day with the Monday refresh if needed —, episode, title, topic_category,
+hook_style, title_style, length_s, post_time_local 17:00, experiment). Commit and push.

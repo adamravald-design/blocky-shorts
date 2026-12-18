@@ -1,0 +1,8 @@
+node_modules/
+out/
+.venv/
+projects/*/audio/
+projects/*/sheet.json
+projects/*/storyboard.json
+lab/target/target_sheet.jpg
+*.bak

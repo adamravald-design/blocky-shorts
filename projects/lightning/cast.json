@@ -1,0 +1,6 @@
+{
+  "kit": { "skin": "#c98e68", "hair": { "style": "curly", "color": "#2a1c16" },
+           "outfit": { "torso": { "kind": "coat", "color": "#f1efe8", "trim": "#1f9e9a" },
+                       "sleeves": { "color": "#f1efe8", "cuff": "#1f9e9a" },
+                       "legs": { "color": "#2b3550", "shoes": "#f4f4f4" } } }
+}

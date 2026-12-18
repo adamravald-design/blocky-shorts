@@ -1,0 +1,392 @@
+[
+ {
+  "n": 1,
+  "id": "01_strike_open",
+  "t": 0,
+  "dur": 0.6,
+  "line": "Lightning is",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 12 %, shake"
+ },
+ {
+  "n": 2,
+  "id": "02_sun",
+  "t": 0.6,
+  "dur": 1.17,
+  "line": "hotter than the sun.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 15 %"
+ },
+ {
+  "n": 3,
+  "id": "03_ice",
+  "t": 1.77,
+  "dur": 1.4,
+  "line": "And it starts with ice.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 8 %"
+ },
+ {
+  "n": 4,
+  "id": "04_three",
+  "t": 3.17,
+  "dur": 2.2,
+  "line": "To make it, you need exactly 3 things.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 31 %"
+ },
+ {
+  "n": 5,
+  "id": "05_socks_first",
+  "t": 5.37,
+  "dur": 1.23,
+  "line": "I tried socks first.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 24 %"
+ },
+ {
+  "n": 6,
+  "id": "06_rub",
+  "t": 6.6,
+  "dur": 1.53,
+  "line": "You see, rub socks on a carpet,",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium"
+ },
+ {
+  "n": 7,
+  "id": "07_knob",
+  "t": 8.13,
+  "dur": 0.93,
+  "line": "touch a doorknob, and...",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 17 %"
+ },
+ {
+  "n": 8,
+  "id": "08_zap",
+  "t": 9.07,
+  "dur": 0.9,
+  "line": "Zap!",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, shake"
+ },
+ {
+  "n": 9,
+  "id": "09_like_lightning",
+  "t": 9.97,
+  "dur": 1.7,
+  "line": "That spark works just like lightning.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 8 %"
+ },
+ {
+  "n": 10,
+  "id": "10_small",
+  "t": 11.67,
+  "dur": 1.67,
+  "line": "Just very, very small.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 8 %"
+ },
+ {
+  "n": 11,
+  "id": "11_thing1",
+  "t": 13.33,
+  "dur": 2,
+  "line": "For the big one, you need thing number 1.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 25 %"
+ },
+ {
+  "n": 12,
+  "id": "12_everest",
+  "t": 15.33,
+  "dur": 2.23,
+  "line": "A storm cloud taller than Mount Everest.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "very wide, push-in 11 %, rising"
+ },
+ {
+  "n": 13,
+  "id": "13_thing2",
+  "t": 17.57,
+  "dur": 1.47,
+  "line": "Thing number 2. Ice.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "close-up, whip-in, push-in 37 %"
+ },
+ {
+  "n": 14,
+  "id": "14_inside",
+  "t": 19.03,
+  "dur": 2.57,
+  "line": "Millions of tiny bits, high inside the cloud.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 24 %, rising"
+ },
+ {
+  "n": 15,
+  "id": "15_thing3",
+  "t": 21.6,
+  "dur": 0.9,
+  "line": "Thing number 3.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 24 %"
+ },
+ {
+  "n": 16,
+  "id": "16_updraft",
+  "t": 22.5,
+  "dur": 1.47,
+  "line": "Wind that blows straight up.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 13 %, rising"
+ },
+ {
+  "n": 17,
+  "id": "17_throws",
+  "t": 23.97,
+  "dur": 1.2,
+  "line": "It throws the ice around.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 15 %"
+ },
+ {
+  "n": 18,
+  "id": "18_bump1",
+  "t": 25.17,
+  "dur": 0.57,
+  "line": "Bump.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 5 %, shake"
+ },
+ {
+  "n": 19,
+  "id": "19_bump2",
+  "t": 25.73,
+  "dur": 0.37,
+  "line": "Bump.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 5 %, shake"
+ },
+ {
+  "n": 20,
+  "id": "20_bump3",
+  "t": 26.1,
+  "dur": 0.63,
+  "line": "Bump.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 5 %, shake"
+ },
+ {
+  "n": 21,
+  "id": "21_charge",
+  "t": 26.73,
+  "dur": 1.7,
+  "line": "Every bump moves a little electric charge.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 7 %"
+ },
+ {
+  "n": 22,
+  "id": "22_top",
+  "t": 28.43,
+  "dur": 2.2,
+  "line": "Tiny ice crystals float to the top.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 10 %"
+ },
+ {
+  "n": 23,
+  "id": "23_bottom",
+  "t": 30.63,
+  "dur": 2.03,
+  "line": "Heavier soft hail sinks to the bottom.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 10 %"
+ },
+ {
+  "n": 24,
+  "id": "24_battery",
+  "t": 32.67,
+  "dur": 2.03,
+  "line": "Now the cloud is a giant battery.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 15 %"
+ },
+ {
+  "n": 25,
+  "id": "25_pull",
+  "t": 34.7,
+  "dur": 1.77,
+  "line": "The bottom and the ground pull at each other.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 15 %"
+ },
+ {
+  "n": 26,
+  "id": "26_harder",
+  "t": 36.47,
+  "dur": 0.3,
+  "line": "Harder.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 5 %, shake"
+ },
+ {
+  "n": 27,
+  "id": "27_and_harder",
+  "t": 36.77,
+  "dur": 1.1,
+  "line": "And harder.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 25 %, shake"
+ },
+ {
+  "n": 28,
+  "id": "28_then",
+  "t": 37.87,
+  "dur": 0.6,
+  "line": "Then...",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 29,
+  "id": "29_crack",
+  "t": 38.47,
+  "dur": 0.7,
+  "line": "Crack!",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 10 %, shake"
+ },
+ {
+  "n": 30,
+  "id": "30_30000",
+  "t": 39.17,
+  "dur": 3.27,
+  "line": "For a split second, that bolt is 30,000 degrees.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 5 %, shake"
+ },
+ {
+  "n": 31,
+  "id": "31_five_suns",
+  "t": 42.43,
+  "dur": 2.1,
+  "line": "Five times hotter than the surface of the sun.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 12 %"
+ },
+ {
+  "n": 32,
+  "id": "32_explodes",
+  "t": 44.53,
+  "dur": 2.33,
+  "line": "The air heats so fast it explodes.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 24 %, shake"
+ },
+ {
+  "n": 33,
+  "id": "33_thunder",
+  "t": 46.87,
+  "dur": 0.87,
+  "line": "That's thunder.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 8 %, shake"
+ },
+ {
+  "n": 34,
+  "id": "34_weird",
+  "t": 47.73,
+  "dur": 1.1,
+  "line": "But here's the weird part.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 35,
+  "id": "35_count",
+  "t": 48.83,
+  "dur": 2.13,
+  "line": "Count the seconds between the flash and the boom.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "very wide, push-in 10 %"
+ },
+ {
+  "n": 36,
+  "id": "36_divide",
+  "t": 50.97,
+  "dur": 2.63,
+  "line": "Divide by 3. That's how many kilometers away it is.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, pull-back x1.3, rising"
+ },
+ {
+  "n": 37,
+  "id": "37_socks_again",
+  "t": 53.6,
+  "dur": 1.63,
+  "line": "So next time your socks zap you,",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 17 %"
+ },
+ {
+  "n": 38,
+  "id": "38_dont_panic",
+  "t": 55.23,
+  "dur": 0.67,
+  "line": "don't panic.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 39,
+  "id": "39_tiny_storm",
+  "t": 55.9,
+  "dur": 2.53,
+  "line": "You just made a very tiny storm.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 13 %"
+ }
+]

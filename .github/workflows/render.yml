@@ -1,0 +1,101 @@
+name: Render short
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder under projects/ (e.g. lightning)"
+        required: true
+        default: lightning
+      chunks:
+        description: "Parallel machines (1-20)"
+        required: true
+        default: "20"
+      scale:
+        description: "Supersampling (1 = fast, 2 = sharper)"
+        required: true
+        default: "1"
+
+concurrency:
+  group: render-${{ inputs.project }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      total: ${{ steps.p.outputs.total }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          F=projects/${{ inputs.project }}/final.json
+          TOTAL=$(jq '[.shots.shots[].frames] | add' "$F")
+          N=${{ inputs.chunks }}
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(jq -cn --argjson n "$N" '[range(0;$n)]')" >> "$GITHUB_OUTPUT"
+          echo "Frames: $TOTAL, chunks: $N"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        idx: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - name: Render chunk
+        run: |
+          TOTAL=${{ needs.plan.outputs.total }}; N=${{ inputs.chunks }}; I=${{ matrix.idx }}
+          PER=$(( (TOTAL + N - 1) / N ))
+          A=$(( I * PER )); B=$(( A + PER - 1 )); [ $B -ge $TOTAL ] && B=$(( TOTAL - 1 ))
+          jq --argjson s ${{ inputs.scale }} '.scale = $s' projects/${{ inputs.project }}/final.json > props.json
+          printf -v NAME "chunk_%03d.mp4" "$I"
+          mkdir -p out
+          if [ $A -le $B ]; then
+            npx remotion render src/index.ts Final "out/$NAME" --props=props.json --frames=$A-$B \
+              --gl=swangle --muted --crf=16 --concurrency=$(nproc) --timeout=180000 --log=warn
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.idx }}
+          path: out/*.mp4
+          if-no-files-found: ignore
+          retention-days: 1
+
+  combine:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Join chunks and add the soundtrack
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          P=${{ inputs.project }}
+          AUDIO=public/$(jq -r '.audio' projects/$P/final.json)
+          ls chunks/*.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy video.mp4
+          ffmpeg -v error -i video.mp4 -i "$AUDIO" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$P.mp4"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$P.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.project }}-video
+          path: ${{ inputs.project }}.mp4
+          retention-days: 14

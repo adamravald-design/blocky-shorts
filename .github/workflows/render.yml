@@ -92,8 +92,8 @@ jobs:
           AUDIO=public/$(jq -r '.audio' projects/$P/final.json)
           ls chunks/*.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > list.txt
           ffmpeg -v error -f concat -safe 0 -i list.txt -c copy video.mp4
-          ffmpeg -v error -i video.mp4 -i "$AUDIO" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$P.mp4"
-          ffprobe -v error -show_entries format=duration -of csv=p=0 "$P.mp4"
+          ffmpeg -v error -i video.mp4 -i "$AUDIO" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k "$P.mp4"
+          ffprobe -v error -count_frames -show_entries stream=codec_type,nb_read_frames -of csv=p=0 "$P.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.project }}-video

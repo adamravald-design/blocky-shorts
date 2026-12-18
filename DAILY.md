@@ -1,6 +1,7 @@
 # Daily short: runbook
 
-One finished short per day for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`), live at **17:00 Europe/Helsinki**.
+**Two shorts per day** for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`): the **12:00** slot and the **17:00** slot, Europe/Helsinki.
+Each run makes ONE short for the slot named in its task prompt. The two runs share this repo, so always `git pull --rebase` before every push.
 Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, 9:16 (720×960), **~30 s (27–33 s)**.
 
 Run the steps in order. Keep the user (the channel owner) posted in one short line per step.
@@ -14,6 +15,8 @@ no character sheets, the repo itself is the studio).
 ## 1. Research and pick today's topic
 Follow **RESEARCH.md** (daily part every day, plus the Monday part on Mondays) and obey the rules in **learnings.md**.
 Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.sh <ep>`.
+**Claim the topic immediately** so the other slot can't pick it: mark it `- [~] <topic> (in progress <date> <slot>)` in `topics.md`,
+commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 
 ## 2. Script (`projects/<ep>/script.txt`, **95–110 words → ~30 s** after processing)
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
@@ -60,14 +63,14 @@ If broken: fix, re-render. Never upload a broken video.
 ## 9. Upload (vidIQ connector) — needs the owner's OK
 1. `vidiq_video_upload` with `url` = the release URL → `uploadId`.
 2. `vidiq_social_post_draft_create`: destination YOUTUBE, platformAccountId `UCg96_yp-0gSZ6wPL_urRg_w`,
-   `privacyStatus: "public"` (the owner chose public daily posting), `publishAt` today 17:00 Europe/Helsinki (ISO with offset),
+   `privacyStatus: "public"` (the owner chose public daily posting), `publishAt` today at this run's slot time, 12:00 or 17:00 Europe/Helsinki (ISO with offset),
    categoryId 27 (Education), title ≤ 60 chars with 1–2 emoji (hook phrasing, e.g. "Lightning Is Hotter Than The Sun⚡"),
    description: one curiosity line + 3–5 hashtags incl. #shorts #science, tags 8–12.
-3. Send the owner a push notification: title, the release URL to preview, and "reply **post** to schedule it for 17:00".
+3. Send the owner a push notification: title, the release URL to preview, and "reply **post** to schedule it for <slot time>".
    **Stop and wait.** Call `vidiq_social_post_publish` only after the owner replies approving this draft.
-   If 17:00 has passed when they approve, move publishAt to the next free slot (now + 10 min) and say so.
+   If the slot time has passed when they approve, move publishAt to the next free slot (now + 10 min) and say so.
 
 ## 10. Log
-Tick the topic in `topics.md`, add the video title + date under **Published**, and append a row to `videos.csv`
+Change the topic's `[~]` to `[x]` in `topics.md`, add the video title + date under **Published**, and append a row to `videos.csv`
 (date, video_id once known — find it the next day with the Monday refresh if needed —, episode, title, topic_category,
-hook_style, title_style, length_s, post_time_local 17:00, experiment). Commit and push.
+hook_style, title_style, length_s, post_time_local = slot time, experiment). Commit and push.

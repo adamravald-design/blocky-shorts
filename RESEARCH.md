@@ -5,10 +5,10 @@
 2. Pick the topic: first unchecked backlog item in `topics.md` that fits the rules, unless a web search shows a timely angle
    (season, news, a viral science fact this week) for another backlog item or a new one. Fact-check with web search.
 3. Apply the running experiment (e.g. today's hook style) and record it in the new `videos.csv` row (`experiment` column).
-4. Grow the backlog: add 2 new topic ideas you researched (with a draft twist-hook line each) to `topics.md`.
+4. Grow the backlog: add 2 new topic ideas per run you researched (with a draft twist-hook line each) to `topics.md`.
    Avoid repeating a topic or a hook already in `videos.csv`.
 
-## Mondays only (vidIQ, ≤ 20 credits; check `vidiq_balance` first and skip paid steps below 40 credits)
+## Mondays only, in the 12:00-slot run only (vidIQ, ≤ 20 credits; check `vidiq_balance` first and skip paid steps below 40 credits)
 1. `vidiq_user_videos` (5) for `UCg96_yp-0gSZ6wPL_urRg_w`: fill `views_d2` / `views_d7` / `views_d28` for rows whose
    age (days since `date`) matches ±1 day, else leave empty; update `likes_d7`.
 2. `vidiq_channel_analytics` (5), report `top_videos`, metrics views, engagedViews, averageViewPercentage, averageViewDuration,

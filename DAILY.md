@@ -60,10 +60,20 @@ Then `scripts/cloud_render.sh <ep>` → downloads `out/<ep>.mp4`. The run summar
 ffprobe: 720×960, audio present, frame count = sum of shot frames. Pull 6 frames across it and look at them.
 If broken: fix, re-render. Never upload a broken video.
 
-## 9. Upload (vidIQ connector) — needs the owner's OK
+## 9. Upload
+First read `automation.json`.
+
+### A) `"youtube_api_upload": true` — fully automatic (the owner pre-approved every upload)
+1. Write `projects/<ep>/youtube.json`: `{"title", "description", "tags", "categoryId": "27", "publishAt": "<today slot time, ISO with +02:00/+03:00>"}`
+   (same title/description/tag rules as below). Commit, `git pull --rebase`, push.
+2. `scripts/youtube_publish.sh <ep> <release_tag>` (tag = `<ep>-<run_id>` from step 7). It prints the Shorts link.
+   If it prints the "kept it private" warning or fails, notify the owner and stop — don't retry in a loop.
+3. Notify the owner: slot, title, YouTube link, experiment arm (+ Monday summary). No reply needed.
+
+### B) `"youtube_api_upload": false` — vidIQ with the owner's OK
 1. `vidiq_video_upload` with `url` = the release URL → `uploadId`.
 2. `vidiq_social_post_draft_create`: destination YOUTUBE, platformAccountId `UCg96_yp-0gSZ6wPL_urRg_w`,
-   `privacyStatus: "public"` (the owner chose public daily posting), `publishAt` today at this run's slot time, 12:00 or 17:00 Europe/Helsinki (ISO with offset),
+   `privacyStatus: "public"` (the owner chose public posting), `publishAt` today at this run's slot time, 12:00 or 17:00 Europe/Helsinki (ISO with offset),
    categoryId 27 (Education), title ≤ 60 chars with 1–2 emoji (hook phrasing, e.g. "Lightning Is Hotter Than The Sun⚡"),
    description: one curiosity line + 3–5 hashtags incl. #shorts #science, tags 8–12.
 3. Send the owner a push notification: title, the release URL to preview, and "reply **post** to schedule it for <slot time>".

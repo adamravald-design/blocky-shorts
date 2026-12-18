@@ -1,0 +1,45 @@
+name: Upload to YouTube
+
+# Uploads a rendered short (from its GitHub release) with projects/<project>/youtube.json as title/description/tags/schedule.
+# Safety: uploads only when automation.json has "youtube_api_upload": true (switch it on once Google has approved the
+# API audit; before that, YouTube would lock every upload to private). mode=check only verifies the credentials.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (verify credentials) or upload"
+        required: true
+        default: check
+      project:
+        description: "Project folder (for upload)"
+        required: false
+      release_tag:
+        description: "Release tag holding <project>.mp4, e.g. rainbow-1234567890 (for upload)"
+        required: false
+
+jobs:
+  youtube:
+    runs-on: ubuntu-latest
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Credentials present?
+        run: |
+          for v in YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do [ -n "${!v}" ] || { echo "::error::secret $v is missing"; exit 1; }; done
+      - name: Check credentials
+        if: inputs.mode == 'check'
+        run: python3 scripts/youtube_upload.py check
+      - name: Upload
+        id: up
+        if: inputs.mode == 'upload'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(jq -r '.youtube_api_upload' automation.json)" != "true" ]; then
+            echo "::error::automation.json youtube_api_upload is not true — auto-upload is switched off (waiting for the Google API audit)."; exit 1; fi
+          P=${{ inputs.project }}
+          gh release download "${{ inputs.release_tag }}" --repo "${{ github.repository }}" --pattern "$P.mp4"
+          python3 scripts/youtube_upload.py upload "$P.mp4" "projects/$P/youtube.json" | tee -a "$GITHUB_STEP_SUMMARY"

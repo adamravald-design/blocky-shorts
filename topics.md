@@ -4,7 +4,7 @@
 - [ ] Rainbows — "A rainbow is actually a full circle. You only see half."
 - [ ] Diamonds — "You could make a diamond from peanut butter."
 - [ ] Volcanoes / lava — "Lava is just rock that forgot to stay solid."
-- [ ] Snowflakes — "Every snowflake starts with a speck of dust."
+- [~] Snowflakes (in progress 2026-12-19 12:00) — "Every snowflake starts with a speck of dust."
 - [ ] Salt from the sea
 - [ ] Paper (wood pulp)
 - [ ] Steel / iron from rocks

@@ -13,7 +13,7 @@
 - [ ] Gold — made when stars crash into each other
 - [ ] Northern lights
 - [ ] Pearls
-- [ ] Candy canes — "A candy cane is glass. Made of sugar." (sugar heated to ~150 °C hard-crack stage cools into an amorphous sugar glass; timely for December)
+- [~] Candy canes (in progress 2026-12-19 17:00) — "A candy cane is glass. Made of sugar." (sugar heated to ~150 °C hard-crack stage cools into an amorphous sugar glass; timely for December)
 - [ ] Hail — "A hailstone rides up and down a storm cloud, adding one layer of ice every trip." (updrafts recycle it; cut one open and count the rings)
 
 ## Published

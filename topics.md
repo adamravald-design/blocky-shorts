@@ -4,7 +4,7 @@
 - [ ] Rainbows — "A rainbow is actually a full circle. You only see half."
 - [ ] Diamonds — "You could make a diamond from peanut butter."
 - [ ] Volcanoes / lava — "Lava is just rock that forgot to stay solid."
-- [~] Snowflakes (in progress 2026-12-19 12:00) — "Every snowflake starts with a speck of dust."
+- [x] Snowflakes (2026-12-19 12:00) — "Every snowflake starts with a speck of dust."
 - [ ] Salt from the sea
 - [ ] Paper (wood pulp)
 - [ ] Steel / iron from rocks
@@ -19,6 +19,7 @@
 ## Published
 - 2026-12-14 Why A Campfire Can't Make Glass (glass)
 - 2026-12-18 Lightning Is Hotter Than The Sun🔥😧 (lightning)
+- 2026-12-19 Every Snowflake Starts With Dust ❄️😧 (snowflake) — https://youtu.be/ROvS4A3dbaQ
 
 ## Results (vidIQ, lifetime views / likes)
 - 2026-12-18: Persia ice 5,094/72 (best ever) · Campfire glass 1,829/35 · Toyota 1,834/40 · Bert 1,676/34 · Lightning 925/14 (day 1)

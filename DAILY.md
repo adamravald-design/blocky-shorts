@@ -60,7 +60,7 @@ Then `scripts/cloud_render.sh <ep>` → downloads `out/<ep>.mp4`. The run summar
 ffprobe: 720×960, audio present, frame count = sum of shot frames. Pull 6 frames across it and look at them.
 If broken: fix, re-render. Never upload a broken video.
 
-## 8b. Thumbnail (free)
+## 8b. Thumbnail — PAUSED (owner, 2026-12-19: "just upload the videos for now"). Skip this step until the owner asks for thumbnails again.
 `.venv/bin/python scripts/thumbnail.py <ep> <frame> "<LINE 1>" "<LINE 2>" --top` → `out/<ep>_thumb.jpg` (1080×1920, title on a dark band, line 2 yellow).
 Pick a frame where the hero prop is mid-frame on a dark background; the lines are the title's hook. Look at it, then copy it to `projects/<ep>/thumb.jpg`.
 In 9B, add it with `vidiq_upload_image` (free) and pass its id as `thumbnailImageId` in the YouTube destination of the draft.

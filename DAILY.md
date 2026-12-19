@@ -72,7 +72,8 @@ First read `automation.json`.
 ### A) `"youtube_api_upload": true` — fully automatic (the owner pre-approved every upload)
 1. Write `projects/<ep>/youtube.json`: `{"title", "description", "tags", "categoryId": "27", "publishAt": "<today slot time, ISO with +02:00/+03:00>"}`
    (same title/description/tag rules as below). Commit, `git pull --rebase`, push.
-2. `scripts/youtube_publish.sh <ep> <release_tag>` (tag = `<ep>-<run_id>` from step 7). It prints the Shorts link.
+2. `scripts/youtube_publish.sh <ep> <release_tag>` (tag = `<ep>-<run_id>` from step 7). It prints the Shorts link and sets
+   `projects/<ep>/thumb.jpg` as the thumbnail once YouTube finishes processing (commit thumb.jpg before step 2).
    If it prints the "kept it private" warning or fails, notify the owner and stop — don't retry in a loop.
 3. Notify the owner: slot, title, YouTube link, experiment arm (+ Monday summary). No reply needed.
 

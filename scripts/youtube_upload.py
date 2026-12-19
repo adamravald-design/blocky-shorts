@@ -51,8 +51,28 @@ def upload(tok, path, meta_path):
     print(f"uploaded https://youtube.com/shorts/{vid}  privacy={st.get('privacyStatus')} publishAt={st.get('publishAt')}")
     if st.get("privacyStatus") == "private" and not m.get("publishAt"):
         print("WARNING: YouTube kept it private — the API project is probably not audited yet.")
+    thumb = os.path.join(os.path.dirname(meta_path), "thumb.jpg")
+    if os.path.exists(thumb): set_thumbnail(tok, vid, thumb)
     out = os.environ.get("GITHUB_OUTPUT")
     if out: open(out, "a").write(f"video_id={vid}\n")
+
+def set_thumbnail(tok, vid, path):
+    """Shorts thumbnails only apply after processing finishes. A refusal (channel not eligible yet) is only a warning."""
+    import time
+    for _ in range(40):
+        req = urllib.request.Request(f"https://www.googleapis.com/youtube/v3/videos?part=processingDetails&id={vid}",
+                                     headers={"Authorization": f"Bearer {tok}"})
+        with urllib.request.urlopen(req) as r: items = json.load(r).get("items", [])
+        st = items[0].get("processingDetails", {}).get("processingStatus") if items else None
+        if st in ("succeeded", "failed", "terminated"): break
+        time.sleep(15)
+    data = open(path, "rb").read()
+    req = urllib.request.Request(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", data=data, method="POST",
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg", "Content-Length": str(len(data))})
+    try:
+        with urllib.request.urlopen(req): print("thumbnail set")
+    except urllib.error.HTTPError as e:
+        print(f"WARNING: thumbnail not set ({e.code}): {e.read().decode()[:300]}")
 
 if __name__ == "__main__":
     t = token()

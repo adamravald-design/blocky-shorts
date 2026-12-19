@@ -6,3 +6,7 @@ projects/*/sheet.json
 projects/*/storyboard.json
 lab/target/target_sheet.jpg
 *.bak
+node_modules
+.venv
+__pycache__/
+*.pyc

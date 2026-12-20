@@ -5,6 +5,10 @@ description: Full production pipeline for narrated, captioned story shorts with 
 
 # Blocky 3D story video — production pipeline
 
+> **In the blocky-shorts studio (@klerkxd), every video uses the house skillset** (owner, 2026-12-20): `style/CINEMATIC_KIT.md`,
+> a new world per video, the sky-dive into that whole world (`SKYFALL(world=...)`), ≥ 2 still review passes and a 4 fps check of the MP4.
+> Follow `DAILY.md` there; the reference episode is `projects/fireworks/_shots.py`.
+
 Makes a portrait story short in a specific, measured style: rigid block characters with flat drawn faces, a textured hazy 3D town, one white word on screen at a time, a new shot on almost every sentence, and a story built on the measured shape of the user's 10 sample scripts. A code engine renders everything; you author **data files**, not code.
 
 Make **original** stories, characters and worlds in this style. Never re-create the target video's or the samples' story, characters or designs.

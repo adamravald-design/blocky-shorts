@@ -4,6 +4,12 @@
 Each run makes ONE short for the slot named in its task prompt. The two runs share this repo, so always `git pull --rebase` before every push.
 Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, 9:16 (720×960), **~30 s (27–33 s)**.
 
+**House skillset for EVERY video (owner, 2026-12-20: "from now on we make every video with this kinda skillset"):** the cinematic kit
+(`style/CINEMATIC_KIT.md`: rim-lit cinematic light, depth of field, fog, wet/reflective ground, living set dressing, the acting cast with
+synced reactions, physical interactions with Foley, slow motion, arrow/atom-style diagrams, real VFX like FIREWORK), a **new world per video**
+(step 4), the **sky-dive into that whole world** (`SKYFALL(world=...)`, step 2.5), ≥ 2 still review passes (step 5) and the 4 fps check of
+the final MP4 (step 8). Reference episode: **`projects/fireworks/_shots.py`** (Every Firework Color Is A Burning Metal, 2026-12-20).
+
 Run the steps in order. Keep the user (the channel owner) posted in one short line per step.
 **Never publish without the owner's explicit OK on the draft** (step 9).
 
@@ -38,7 +44,7 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
    **Always pass `world=` (owner, 2026-12-20: "the arena is too small, it must look like he falls into an actual world")**:
    `SKYFALL(x, z, yaw, world="japan"|"desert"|"snow"|"beach"|"city"|"farm"|"jungle", night=...)` lays a whole landscape under the dive
    (a town with streets, houses, lights at night, a river with bridges, fields, forests, mountains out to ~900 studs). Match the theme to the video's set.
-   `far=` (old) only colours the plain when no world is given. The hook shot must be ≥ 2.4 s (72 frames): it covers the first line and runs into the second; the 2nd shot starts 1–2 words into line 2. Example: projects/seasalt/_shots.py.
+   `far=` (old) only colours the plain when no world is given. The hook shot must be ≥ 2.4 s (72 frames): it covers the first line and runs into the second; the 2nd shot starts 1–2 words into line 2. Example: projects/fireworks/_shots.py (hook).
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.
@@ -60,7 +66,7 @@ The Japanese village (VILLAGE / "village" / "villageNight") is used up for now: 
 **Read `style/CINEMATIC_KIT.md` first** (the house style: reference 2 with our Roblox cast: rim-lit golden hour, wet stone, leaves and fog,
 SWING/SLICE/SPARKS interactions with micro-shakes and Foley, slow-mo close-ups, sync reactions, arrow diagrams), then `STYLE.md`.
 Use the cast in `scripts/cast.json` (kit + master, elder, smith, strong, ama) with `CHAR(...)`.
-Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `projects/glass/make_story.py`.
+Copy patterns from **`projects/fireworks/_shots.py`** (the reference episode for the house skillset: night look, cast reactions, katana cut, launch, drone shot, diagram atom, payoff crane).
 - 16–20 shots, mean ~1.6–1.9 s with the STYLE.md pacing arc (slow hook crane, fast climax, end hold). Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
   2nd argument** so `lf(word)` inside the shot is local. One clear visual per sentence; numbers get a prop (thermometer, posts…).
 - Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
@@ -88,7 +94,10 @@ Then `scripts/cloud_render.sh <ep>` → downloads `out/<ep>.mp4`. The run summar
 ## 8. Check the MP4
 ffprobe: 720×960, audio present, frame count = sum of shot frames.
 **Frame-by-frame check** (the storyboard shows only one frame per shot, so it misses most placement bugs):
-`ffmpeg -i out/<ep>.mp4 -vf "fps=2,scale=360:-1,tile=6x5" -frames:v 1 out/<ep>_grid.jpg`, then look at every tile for:
+Extract **4 fps** and look at every frame in 3 sheets (`ffmpeg -i out/<ep>.mp4 -vf "fps=4,scale=240:-1" g/%03d.jpg`, then tile 8x5 from
+001, 041, 081), the way the owner watches it. Look for everything that reads as **buggy** (owner, 2026-12-20): a face hidden behind an arm;
+a head cut by the frame; a character frozen in an end pose for > 1 s; a key prop too dark to read; > 1 s of empty sky or an unreadable dot;
+a flash or bloom that hides the effect it belongs to; a smear of motion blur on the key moment; the sky-dive ground reading as a grey square. Also:
 objects floating or sunk into the ground; a held prop that is not in the hands or is hidden behind an arm; effects not coming from their
 source (rain beside its cloud, salt hovering above a rock); props overlapping or z-fighting (flicker, black holes); people cut off at the
 frame edge; an effect you cannot see (steam lost in bloom); flat slabs standing in for real objects.

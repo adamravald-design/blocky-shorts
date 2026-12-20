@@ -1,5 +1,5 @@
 # Visual style (owner's call, 2026-12-20): look like the reference short YC7kiScw35Q
-Analysis: `style/reference_YC7kiScw35Q.md`. Demo of every tool: `projects/styletest/_shots.py`.
+Analysis: `style/reference_YC7kiScw35Q.md`. Demos: `projects/styletest/_shots.py` (camera + light), `projects/styletest2/_shots.py` (textures, clutter, close-ups, blur: copy this one).
 The tools below live in `scripts/story_head.py` (STYLE KIT), so every new episode has them.
 
 ## Detail (the biggest gap to the reference: closed 2026-12-20)
@@ -42,6 +42,8 @@ Lenses: `WIDE` 62, `NORMAL` 47, `TELE` 24 (vertical fov). Use shake (`IMPACT`, `
 3. Does the camera move in every shot, with at least 1 crane, 1 orbit and 1 telephoto reveal per video?
 4. Is there at least one scale-contrast shot (tiny vs colossal)?
 5. Is the pacing arc right (slower setup, fast climax, a hold at the end)?
+6. Do all big surfaces have a texture, and is the ground covered in clutter (no bare flat floors)?
+7. Are at least a third of the shots close (chest-up or an object) with a blurred background?
 
 ## Not possible yet in the engine
 - No music bed in the mixer yet; voice + SFX only.

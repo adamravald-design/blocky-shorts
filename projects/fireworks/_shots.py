@@ -18,7 +18,7 @@ def PELLETS(x, z, f0, rows=3, cols=6):
             for i in range(rows) for j in range(cols)]
 
 # 1 -- HOOK: Kit skydives face down through red, green and blue bursts and slams into the lantern-lit plaza (0 - 2.4 s)
-sf = SKYFALL(0, 3, 0, far="#5e6a4a")
+sf = SKYFALL(0, 3, 0, far="#5e6a4a", world="japan", night=True)
 fall = [FIREWORK([-22, 345, 26], 4, "red", n=140, speed=2.6, drag=0.1, life=30, size=0.8, light=110, flash=0.35),
         FIREWORK([24, 255, 30], 13, "green", n=140, speed=2.6, drag=0.1, life=30, size=0.8, light=110, flash=0.35),
         FIREWORK([-20, 170, 34], 22, "blue", n=140, speed=2.6, drag=0.1, life=30, size=0.8, light=110, flash=0.35),
@@ -34,18 +34,18 @@ S("red", at(8), NIGHT, [CHAR("ama", 3.6, 5.4, -12, "laugh", clips=[AT("cheerLoop
   vfx=WORLD(2) + [FIREWORK([-6, 32, -48], -3, "red", n=150, speed=1.4, size=0.5, light=180)], sfx=[snd("crackle", at=2, gain=-8)], dress=False)
 
 # 3 -- "Green is barium": green burst, the elder and the smith gasp
-S("green", at(10), NIGHT, [CHAR("elder", -1.6, 4.6, -18, "hollowShock", clips=[AT("gasp", 3)]), CHAR("smith", 1.9, 3.0, -10, "hollowShock", clips=[AT("gasp", 4)])],
+S("green", at(10), NIGHT, [CHAR("elder", -1.6, 4.6, -24, "hollowShock", clips=[AT("gasp", 3)]), CHAR("smith", 1.9, 3.0, -35, "hollowShock", clips=[AT("gasp", 4)])],
   DOF(path([((-5.5, 2.6, 13.5), (3.0, 10.0, -24)), ((-5.0, 2.7, 12.4), (3.0, 11.0, -24))], WIDE, ease="easeOutSine"), 0.006, maxblur=0.006),
   vfx=WORLD(3) + [FIREWORK([9, 34, -46], 2, "green", n=150, speed=1.4, size=0.5, light=180)], sfx=FIREWORK_SOUNDS(2, gain=-6), dress=False)
 
 # 4 -- "Blue is copper. The hardest one.": a small, weak blue burst; Kit and the strongman puzzle over it
-S("blue", at(13), NIGHT, [KIT(0, 3, 10, "neutralTalk", [(16, "worried")], [AT("thinkChin", lf(16))]), CHAR("strong", 3.0, 1.4, -14, "deadpan", clips=[AT("thinkChin", 6)])],
-  DOF(path([((3.2, 4.0, 17.0), (1.0, 6.6, 0.0)), ((2.8, 4.1, 15.6), (1.0, 6.8, 0.0))], NORMAL, ease="easeOutSine"), 0.01, maxblur=0.01),
-  vfx=WORLD(4) + [FIREWORK([-3, 30, -40], 3, "blue", n=60, speed=1.0, life=30, size=0.4, light=90)], sfx=FIREWORK_SOUNDS(3, gain=-7), dress=False)
+S("blue", at(13), NIGHT, [KIT(0, 3, 12, "neutralTalk", [(16, "worried")]), CHAR("strong", 2.6, 2.2, -12, "deadpan", [(16, "worried")])],
+  DOF(path([((1.8, 4.6, 12.5), (1.2, 5.6, 1.5)), ((1.6, 4.6, 11.4), (1.2, 5.8, 1.5))], NORMAL, ease="easeOutSine"), 0.01, maxblur=0.01),
+  vfx=WORLD(4) + [FIREWORK([-2, 20, -30], 3, "blue", n=60, speed=0.9, life=30, size=0.36, light=90)], sfx=FIREWORK_SOUNDS(3, gain=-7), dress=False)
 
 # 5 -- "First, roll tiny pellets called stars.": the smith at the workshop table, star pellets popping on row by row
 S("stars", at(19), NIGHT, [CHAR("smith", TX, TZ - 2.0, 0, "neutralTalk", clips=[AT("inspect", 0)])],
-  DOF(path([((TX + 2.0, 6.0, TZ + 6.5), (TX, 2.9, TZ)), ((TX + 1.6, 5.6, TZ + 5.6), (TX, 2.9, TZ))], NORMAL, ease="easeOutSine"), 0.014, maxblur=0.014),
+  DOF(path([((TX + 2.0, 5.6, TZ + 7.5), (TX, 3.6, TZ)), ((TX + 1.6, 5.4, TZ + 6.6), (TX, 3.6, TZ))], NORMAL, ease="easeOutSine"), 0.014, maxblur=0.014),
   vfx=WORLD(5) + [props(STALL(TX, TZ) + PELLETS(TX, TZ, lf(22))), {"type": "lamp", "pos": [TX, 6.5, TZ + 1], "color": "#ffc070", "light": 6, "reach": 12}],
   sfx=[snd("pop_soft", at=lf(22)), snd("pop_c", at=lf(22) + 6), snd("pop_soft_in", at=lf(22) + 12)], dress=False)
 
@@ -64,50 +64,72 @@ S("powders", at(25), NIGHT, [],
 SX, SY, SZ = 2.0, 3.4, 4.0
 cutf = 5
 sw = SWING(-2.4, 4.0, 90, cutf, "down", radius=3.6, width=1.1)
-S("shell", at(33), NIGHT, [KIT(-2.4, 4.0, 90, "angryFrown", clips=[AT("stance", -20)] + sw["clips"], prop="katana", talk=None)],
+S("shell", at(33), NIGHT, [KIT(-2.4, 4.0, 90, "angryFrown", clips=[AT("stance", -20)] + sw["clips"] + [AT("point", lf(37) + 2)], prop="katana", talk=None)],
   DOF(path([((0.7, 4.5, 15.6), (0.5, 3.6, 4.0)), ((0.8, 4.4, 14.4), (0.7, 3.6, 4.0))], 48, shake=sw["shake"], ease="easeOutSine"), 0.01, maxblur=0.01),
   vfx=WORLD(7) + [props([P("cyl", [SX, 0.8, SZ], [0.35, 1.6], TIMBER), P("cyl", [SX, 1.62, SZ], [0.9, 0.1], TIMBER)] + SHELL_CUTAWAY(SX, SY, SZ, cutf, 1.4)
                       + ARROW([SX - 3.6, SY + 2.4, SZ + 0.6], [SX - 0.55, SY + 0.3, SZ + 0.6], "#ffd040", f=lf(38), w=0.14, head=0.5)
-                      + ARROW([SX + 5.2, SY + 2.6, SZ + 0.6], [SX + 2.7, SY + 1.2, SZ + 0.6], "#ffd040", f=lf(41), w=0.14, head=0.5)),
+                      + ARROW([SX + 1.2, SY + 3.8, SZ + 0.6], [SX + 1.2, SY + 1.7, SZ + 0.6], "#ffd040", f=lf(41), w=0.14, head=0.5)),
               {"type": "lamp", "pos": [SX - 0.5, 6, SZ + 3.5], "color": "#ffd8a0", "light": 8, "reach": 14}] + sw["vfx"],
   sfx=sw["sfx"] + [snd("thud", at=cutf + 6, gain=-6), snd("pop_soft", at=lf(38)), snd("pop_soft_in", at=lf(41))], motionBlur=sw["blur"], dress=False)
 
-# 8 -- "Black powder blasts it up to 300 meters.": the mortar fires; the camera tilts up after the shell's spark trail
+# 8 -- "Black powder blasts it up to...": the mortar fires (lit, sharp), the camera tilts after the shell's spark trail
 MX, MZ = 3.0, 0.0
 at(43); lt = lf(45)
 RISE, TOP = 60, 46.0
 def shell_y(t):                     # same ease-out climb as the engine's launch (mouth 2.4 -> TOP over RISE frames)
     u = min(1, max(0, t / RISE)); return 2.4 + (TOP - 2.4) * (1 - (1 - u) ** 2.2)
-LAUNCH_KEYS = [{"f": 0, "pos": [MX + 5.5, 1.8, MZ + 13.0], "target": [MX, 2.6, MZ]}, {"f": lt + 2, "pos": [MX + 5.4, 1.8, MZ + 12.8], "target": [MX, 3.0, MZ], "ease": "linear"}]
-for k, t in enumerate([6, 12, 20, 30, 42, 72 - lt]):     # tilt up after the shell while craning back so the village stays under it
-    u = (t / (72 - lt)) ** 0.8
-    LAUNCH_KEYS.append({"f": lt + t, "pos": [MX + 5.4 + 2.6 * u, 1.8 + 2.7 * u, MZ + 12.8 + 21 * u], "target": [MX, max(3.0, shell_y(t) - 4), MZ - 4 * min(1, t / RISE)],
+L8 = fr(49) - fr(43)
+LAUNCH_KEYS = [{"f": 0, "pos": [MX + 5.5, 2.2, MZ + 12.0], "target": [MX, 2.4, MZ]}, {"f": lt + 4, "pos": [MX + 5.4, 2.2, MZ + 11.8], "target": [MX, 2.8, MZ], "ease": "linear"}]
+for k, t in enumerate([10, 16, 22, L8 - lt]):
+    u = (t / (L8 - lt)) ** 0.8
+    LAUNCH_KEYS.append({"f": lt + t, "pos": [MX + 5.4 + 1.6 * u, 2.2 + 1.6 * u, MZ + 11.8 + 9 * u], "target": [MX, max(3.0, shell_y(t) - 3), MZ - 4 * min(1, t / RISE)],
                         "ease": "easeInOutSine" if k == 0 else "linear"})
-S("launch", at(43), NIGHT, [CHAR("smith", MX - 2.6, MZ + 0.4, 75, "grittedAngry", clips=[AT("point", 0), AT("gasp", lt)]),
+S("launch", at(43), NIGHT, [CHAR("smith", MX - 3.8, MZ + 0.2, 75, "grittedAngry", clips=[AT("point", 0), AT("gasp", lt)]),
                              CHAR("elder", MX - 5.0, MZ - 2.4, 35, "scream", clips=[AT("headGrab", lt + 1)]), CHAR("ama", MX - 7.2, MZ - 4.2, 30, "hollowShock", clips=[AT("headGrab", lt + 2)])],
-  {"fov": WIDE, "keys": LAUNCH_KEYS,
-   "shake": HIT(lt, 0.9), "dof": {"aperture": 0.008, "maxblur": 0.008}},
+  {"fov": WIDE, "keys": LAUNCH_KEYS, "shake": HIT(lt, 0.5), "dof": {"aperture": 0.004, "maxblur": 0.004}},
   vfx=WORLD(8) + [props(MORTAR(MX, MZ) + PUFF(MX, 2.6, MZ, lt, 12, "#9a94a4", 1.4, 2.4, 4.5, 24)), SPARKS([MX, 2.5, MZ], lt, 40, 10),
-              FIREWORK([MX, TOP, MZ - 4], lt + RISE, "mix", launch=[MX, 2.4, MZ], rise=RISE)],
+              FIREWORK([MX, TOP, MZ - 4], lt + RISE, "mix", launch=[MX, 2.4, MZ], rise=RISE),
+              {"type": "lamp", "pos": [MX + 1.2, 3.6, MZ + 2.6], "color": "#ffc070", "light": 14, "reach": 10}],
   sfx=[snd("launch", at=lt, gain=-2)], dress=False)
 
-# 9 -- "Then a fuse lights the core. Boom.": the shell reaches the top and breaks over the whole village (slow motion after the boom)
-at(51); bm = lf(57)
-S("boom", at(51), NIGHT, [CHAR("master", -3.0, 6.0, 180, "hollowShock", clips=[AT("gasp", bm)]), CHAR("elder", -0.6, 7.0, 176, "hollowShock", clips=[AT("gasp", bm + 1)]),
-                           CHAR("ama", 2.0, 6.4, 184, "laugh", clips=[AT("gasp", bm)]), CHAR("strong", 4.6, 7.6, 186, "hollowShock", clips=[AT("gasp", bm + 2)]),
-                           KIT(0.9, 8.2, 178, "bigHappy", clips=[AT("gasp", bm + 1)], talk=None)],
-  DOF(path([((1.6, 2.8, 19.5), (0.0, 24.0, -30)), ((1.4, 3.0, 18.5), (0.0, 26.0, -30))], WIDE, shake=HIT(bm, 0.9), ease="easeOutSine"), 0.006, maxblur=0.006),
-  vfx=WORLD(9) + [FIREWORK([1, 46, -34], bm, "mix", n=220, speed=1.7, size=0.55, life=50, light=260, launch=[1, 12, -30], rise=bm)],
-  sfx=FIREWORK_SOUNDS(bm, gain=0), speed=[[bm + 1, 0.45]], dress=False)
+# 8b -- "...300 meters.": a drone shot high above the town: the shell climbs toward us over the lantern-lit streets
+S("rise", at(49), NIGHT, [],
+  {"fov": 52, "keys": [{"u": 0, "pos": [MX + 12, 118, MZ + 26], "target": [MX, 36, MZ - 3]}, {"u": 1, "pos": [MX + 12, 128, MZ + 28], "target": [MX, 44, MZ - 3], "ease": "linear"}]},
+  vfx=WORLD(15) + [{"type": "landscape", "centre": [0, 3], "keep": 45, "town": 260, "theme": "japan", "night": True, "seed": 3},
+                   FIREWORK([MX, 104, MZ - 5], 44, "mix", launch=[MX, 28, MZ - 3], rise=44)],
+  sfx=[snd("whoosh_air", at=0, gain=-6)], dress=False)
+
+# 9 -- "Then a fuse lights the core.": inside the shell at the top of its climb: the fuse spark runs down to the gunpowder core
+FX, FY, FZ = 0.0, 60.0, -20.0
+at(51); ign = lf(56)
+spark = lambda t: [FX, FY + 2.5 - 1.8 * min(1, max(0, (t - 4) / max(1, ign - 4))), FZ + 0.25]
+S("fuse", at(51), NIGHT, [],
+  DOF(path([((1.0, 60.7, -12.8), (0.0, 60.0, -20.0)), ((0.8, 60.6, -13.8), (0.0, 60.0, -20.0))], 40, ease="easeOutSine"), 0.01, maxblur=0.01),
+  vfx=[props(SHELL_CUTAWAY(FX, FY, FZ, -20, 1.8) + [P("cyl", [FX, FY + 2.2, FZ + 0.25], [0.09, 0.9], "#c8a070"),
+                P("ball", [FX, FY, FZ + 0.25], [0.18], "#ffe080", glow=3.5, detail=1, noShadow=True, show=[4, ign + 1],
+                  anim={"f0": 4, "f1": ign, "ease": "linear", "from": {"pos": [0, 2.5, 0]}, "to": {"pos": [0, 0.7, 0]}}),
+                P("ball", [FX, FY, FZ], [0.72], "#ffb040", glow=3.0, detail=2, noShadow=True, pop=ign)])]
+       + [SPARKS(spark(t), t, 6, 6) for t in range(6, ign, 5)]
+       + [FIREWORK([FX, FY, FZ + 0.3], ign + 2, "gold", n=50, speed=0.32, drag=0.1, life=10, size=0.12, light=60, trail=4, flash=1.2),
+          {"type": "lamp", "pos": [1.5, 63.0, -15.0], "color": "#ffd8a0", "light": 8, "reach": 14}],
+  sfx=[snd("hiss", at=4, gain=-6), snd("pop_c", at=ign, gain=-2)], dress=False)
+
+# 9b -- "Boom.": the shell breaks over the whole village, slow motion so the burst fills the sky
+S("boom", at(57), NIGHT, [CHAR("master", -3.0, 6.0, 180, "hollowShock", clips=[AT("gasp", 2)]), CHAR("elder", -0.6, 7.0, 176, "hollowShock", clips=[AT("gasp", 3)]),
+                           CHAR("ama", 2.0, 6.4, 184, "laugh", clips=[AT("gasp", 2)]), CHAR("strong", 4.6, 7.6, 186, "hollowShock", clips=[AT("gasp", 4)]),
+                           KIT(0.9, 8.2, 178, "bigHappy", clips=[AT("gasp", 3)], talk=None)],
+  DOF(path([((1.6, 2.8, 19.5), (0.0, 24.0, -30)), ((1.4, 3.0, 18.5), (0.0, 26.0, -30))], WIDE, shake=HIT(1, 0.9), ease="easeOutSine"), 0.006, maxblur=0.006),
+  vfx=WORLD(9) + [FIREWORK([1, 44, -34], 1, "mix", n=240, speed=1.7, size=0.55, life=50, light=260, flash=0.25)],
+  sfx=FIREWORK_SOUNDS(1, gain=0), speed=[[3, 0.6]], dress=False)
 
 # 10-11 -- "The heat kicks the metal's electrons up. When they fall back, they shoot out light.": the atom over the plaza
 AX, AY, AZ = 0.0, 14.0, -2.0
-at(58); a10, fx10 = ATOM(AX, AY, AZ, lf(60), 999)
-S("atom", at(58), NIGHT, [],
+at(60); a10, fx10 = ATOM(AX, AY, AZ, lf(63), 999)
+S("atom", at(60), NIGHT, [],
   DOF(path([((0.6, 13.6, 10.0), (0.0, 13.4, AZ)), ((0.4, 13.6, 8.6), (0.0, 13.4, AZ))], 46, ease="easeOutSine"), 0.012, maxblur=0.012),
-  vfx=WORLD(10) + [props(a10), FLAME(AX, AY - 4.9, AZ, 1.6, 10)], sfx=[snd("whoosh_quick", at=lf(60)), snd("pop_c", at=lf(64))], dress=False)
+  vfx=WORLD(10) + [props(a10), FLAME(AX, AY - 4.9, AZ, 1.6, 10)], sfx=[snd("whoosh_quick", at=lf(63)), snd("pop_c", at=lf(64))], dress=False)
 at(65); cur = fr(65)
-a11, fx11 = ATOM(AX, AY, AZ, fr(60) - cur, lf(67))
+a11, fx11 = ATOM(AX, AY, AZ, fr(63) - cur, lf(67))
 S("light", at(65), NIGHT, [],
   DOF(path([((0.4, 13.6, 8.6), (0.0, 13.4, AZ)), ((0.3, 13.6, 7.4), (0.0, 13.4, AZ))], 46, ease="easeOutSine"), 0.012, maxblur=0.012),
   vfx=WORLD(11) + [props(a11), FLAME(AX, AY - 4.9, AZ, 1.6, 10)] + fx11 + [FIREWORK([AX, AY + 1.7, AZ], lf(70), "red", n=60, speed=0.7, drag=0.09, life=22, size=0.2, light=60, trail=6)],

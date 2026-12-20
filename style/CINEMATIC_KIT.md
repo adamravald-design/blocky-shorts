@@ -73,6 +73,13 @@ S("slash", at(6), "village",
 10. **Turned buildings**: tilted pieces need `order="YXZ"` (turn first, then tilt about the piece's own axis). `ROOF` does this.
 11. Sparks need `glow` + `life` (they bloom and burn out in ~9 frames); plain boxes read as gravel.
 
+### Worlds (owner, 2026-12-20)
+- **Never the same set twice in a row; not one of the last 5 videos' worlds** (videos.csv notes `world:<name>`). The kit is the *style*
+  (light, fog, wet ground, leaves, acting, camera, interactions); the *place* changes with every topic.
+- Sky-dive: `SKYFALL(..., world=<theme>, night=)` builds the whole land below with the engine `landscape` (instanced: thousands of pieces,
+  a few draw calls). Themes: japan, desert, snow, beach, city, farm, jungle. It is shown only from the sky (gone after the whip);
+  a drone shot can add `{"type": "landscape", ...}` on its own (see fireworks "rise").
+
 ### Night + fireworks (added 2026-12-20, fireworks episode)
 - `VILLAGE(seed, night=True)` + scene `"villageNight"` (blue-hour sky, lantern strings that light the wet street).
 - `FIREWORK(pos, f, "red"|"green"|"blue"|"gold"|"mix", n, speed, size, light, launch=(x,y,z), rise, white=frames, flash)` + `FIREWORK_SOUNDS(f)`;

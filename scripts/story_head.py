@@ -459,7 +459,11 @@ def AT(clip, f): return {"clip": clip, "at": f}
 def APPEAR(items, f):
     """items pop in at local frame f (e.g. a held prop after the sky-fall landing)"""
     return [dict(i, pop=f) for i in items]
-def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984"):
+def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984",
+            world=None, night=False, keep=45, town=260, seed=3):
+    """world = a landscape theme ("japan", "desert", "snow", "beach", "city", "farm", "jungle"): the whole world below the dive (a town
+    with streets, lights at night, river, fields, forests, mountains out to ~900 studs), seen only from the sky (gone after the whip).
+    Pick the theme that matches the video's set, and never the same world as the last videos (style/CINEMATIC_KIT.md)."""
     """~2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down at his back while he falls face down through
     clouds at terminal speed, flailing; the ground rushes up; at f30-37 he flips upright and the camera whips down to the hero
     framing; he slams in at f40 (impact shake, dust, boom). Timed to the skyDive clip: land=50, height=480."""
@@ -496,7 +500,11 @@ def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, a
                        rr.choice(["#7f9a52", "#93a95e", "#6d8a48", "#c9b585", "#a8955f", "#b7a06c", "#5f7a44"]), rotY=rr.uniform(0, 90), noShadow=True))
     for k in range(4):
         land_.append(P("box", [x + rr.uniform(-200, 200), -0.02, z + 220], [5, 0.02, 520], "#8a8478", rotY=rr.uniform(-40, 40), noShadow=True))
-    v.append(props(land_))
+    if world:   # the real world below (engine "landscape"): replaces the old patchwork, which the set's ground plane hid anyway
+        v.append({"type": "landscape", "centre": [x, z], "keep": keep, "town": town, "theme": world, "night": night, "seed": seed, "show": [0, 40]})
+        camera["dof"] = {**camera.get("dof", {}), "maxblur": 0.004}     # the ground 480 studs down must read sharp, not as a smear
+    else:
+        v.append(props(land_))
     if clouds:
         cx, cz = x + fx * 3.2, z + fz * 3.2
         # cloud banks rushing past at the sides (never between camera and ground for long), one he punches through at f~13,

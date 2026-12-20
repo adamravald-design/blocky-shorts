@@ -35,7 +35,10 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
    upright and the camera whips down to the ground in 2 frames; he slams in at f58 (1.93 s) with shake, dust and boom, holds the prop by f62.
    Hook shot: `KIT(x, z, yaw, "scream", [(2, "bigHappy")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])`, camera `sf["camera"]`,
    `vfx=... + sf["vfx"]`, `sfx=sf["sfx"]`, and `**sf["over"]` (clear air so the ground reads). Held props: `props(APPEAR(HELD(...), sf["land"] + 4))`.
-   `far=` sets the colour of the plain seen from the sky (green for fields). The hook shot must be ≥ 2.4 s (72 frames): it covers the first line and runs into the second; the 2nd shot starts 1–2 words into line 2. Example: projects/seasalt/_shots.py.
+   **Always pass `world=` (owner, 2026-12-20: "the arena is too small, it must look like he falls into an actual world")**:
+   `SKYFALL(x, z, yaw, world="japan"|"desert"|"snow"|"beach"|"city"|"farm"|"jungle", night=...)` lays a whole landscape under the dive
+   (a town with streets, houses, lights at night, a river with bridges, fields, forests, mountains out to ~900 studs). Match the theme to the video's set.
+   `far=` (old) only colours the plain when no world is given. The hook shot must be ≥ 2.4 s (72 frames): it covers the first line and runs into the second; the 2nd shot starts 1–2 words into line 2. Example: projects/seasalt/_shots.py.
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.
@@ -49,6 +52,11 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
+**A NEW WORLD EVERY VIDEO (owner, 2026-12-20: "don't reuse the same background or arena for every video").** Before writing shots, read the
+`world:` notes of the last 5 rows in `videos.csv` and pick a set that is NOT among them and fits the topic (a forge for steel, a harbour for salt,
+a snowy mountain town for snowflakes, a desert for glass, a farm for food, a lab, a jungle, a castle...). Build it from the kit's world pieces plus
+new props, give it its own sky/light/time of day, and use the matching `SKYFALL(world=...)` theme. Write `world:<name>` in the videos.csv notes.
+The Japanese village (VILLAGE / "village" / "villageNight") is used up for now: katana training + fireworks.
 **Read `style/CINEMATIC_KIT.md` first** (the house style: reference 2 with our Roblox cast: rim-lit golden hour, wet stone, leaves and fog,
 SWING/SLICE/SPARKS interactions with micro-shakes and Foley, slow-mo close-ups, sync reactions, arrow diagrams), then `STYLE.md`.
 Use the cast in `scripts/cast.json` (kit + master, elder, smith, strong, ama) with `CHAR(...)`.

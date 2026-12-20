@@ -13,6 +13,18 @@ The tools below live in `scripts/story_head.py` (STYLE KIT), so every new episod
 - **Objects in hands**: `HELD(x, z, yaw, items)` puts props in front of a character's hands.
 - Default light is **bright clean daylight** (`nbeach`, `nfield`, `NOON`); golden hour (`gfield`, `gplaza`, `gtown`) for the hook and big moments.
 
+## Reference look, part 3 (2026-12-20, after a side-by-side with the reference)
+- **Colour separation**: the character, the ground and the background must differ in brightness or hue. Never orange on orange.
+  Beach: `WET_GROUND()` (dark, glossy) in front, a pale `ROCKFACE` behind, blue sky visible (`BEACH_LOOK`, scene `nbeach`).
+- **Low hero angles**: `hero(x, z, yaw, angle, dist)` puts the camera low at a three-quarter angle with the character large and off-centre.
+  Use it instead of straight-on eye-level shots. Aim the camera up a little so the sky shows behind the character.
+- **Acting in every shot**: clips `wave`, `holdOut` (both hands forward, put the prop there with `HELD(..., fwd=1.5, up=2.5)`),
+  `inspect`, `bendPick`, `handUpQuick`, `pointUp`, `armsUp`, `reachForward`. Never a stiff arms-down character in a close-up.
+- **Wet ground**: `PUDDLES([(x, z, r), ...])` makes real mirror puddles (they reflect sky and characters). Use 2–4, small, at the edges of the frame.
+- **Cliffs**: `ROCKFACE(x0, x1, z, height)` builds a rough rock face with ledges and plants; `LADDER(x, z, length, tilt)` leans against it with lamps.
+- **Clutter**: `SHELLS(area, n)` = fewer, bigger, colourful pieces (readable); keep gravel carpets for background only.
+- Copy `projects/styletest2/_shots.py`: it rebuilds the reference's beach frames with all of this.
+
 ## Light and world
 - Outdoor shots use the golden-hour scenes: `gfield` (meadow, houses on the horizon), `gplaza`, `gtown`. Use `nfield` (crisp noon) for contrast,
   and the old dark/storm looks only when the topic needs night or a storm.

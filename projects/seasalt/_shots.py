@@ -47,7 +47,7 @@ RIVER = [P("box", [RIVER_X, 0.05, -14], [2.6, 0.08, 26], "#3f6f96", rough=0.12, 
 sf = SKYFALL(0, 0, 10)
 S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(2, "bigHappy"), (5, "smug")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])],
   sf["camera"], vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0), sf["land"] + 4))],
-  crowds=PEOPLE, sfx=sf["sfx"])
+  crowds=PEOPLE, sfx=sf["sfx"], **sf["over"])
 # 7 "Rain is slightly acidic."  rain cloud over the cliff
 S("rain", at(7), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
   vfx=BASE() + [CLOUD([-15, 26, -6], 14, 0.85, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])

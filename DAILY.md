@@ -27,12 +27,13 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 3. **Hook title on screen for the first 2 s**: `story["hook"] = {"text": "HOTTER THAN THE SUN?", "highlight": "SUN"}` (2–5 words, one yellow word).
    It must say what the video is about to someone with the sound off. `make_story.sh` warns if it is missing.
 4. **A sound hit on frame 1**: `snd("thunder"|"whoosh_air"|"pop_c", at=0)` on the first shot.
-5. **SKY-FALL OPENING (owner, 2026-12-20): every video starts with Kit falling from high in the sky into the scene.**
-   `sf = SKYFALL(x, z, yaw)` gives the clips, the skydive camera (falls with Kit: screaming face mid-frame on frame 1, below the
-   hook title), the slam landing at frame 16 with impact shake, dust and boom, then settles into the hero framing.
-   Use it on the hook shot: `KIT(x, z, yaw, "scream", [(2, "bigHappy")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])`,
-   camera `sf["camera"]`, `vfx=... + sf["vfx"]`, `sfx=sf["sfx"]` (replaces the frame-1 sound hit). Held props: `props(APPEAR(HELD(...), sf["land"] + 4))`.
-   The hook shot must be ≥ 1.3 s (40 frames) so the landing has time to settle. Example: projects/seasalt/_shots.py.
+5. **SKYDIVE OPENING (owner, 2026-12-20): every video starts with Kit falling from high in the sky into the scene: a 2 s hook.**
+   `sf = SKYFALL(x, z, yaw)`: camera rides ABOVE him looking down while he falls on his back from 320 studs at terminal speed,
+   flailing (windmill arms, kicking legs), through clouds with the coast far below; a punch-through cloud at ~0.45 s; at f29 he flips
+   upright and the camera whips down to the ground in 2 frames; he slams in at f40 (1.33 s) with shake, dust and boom, holds the prop by f44.
+   Hook shot: `KIT(x, z, yaw, "scream", [(2, "bigHappy")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])`, camera `sf["camera"]`,
+   `vfx=... + sf["vfx"]`, `sfx=sf["sfx"]`, and `**sf["over"]` (clear air so the ground reads). Held props: `props(APPEAR(HELD(...), sf["land"] + 4))`.
+   `far=` sets the colour of the plain seen from the sky (green for fields). The hook shot must be ≥ 1.8 s (54 frames). Example: projects/seasalt/_shots.py.
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.

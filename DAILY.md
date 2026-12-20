@@ -7,7 +7,7 @@ Format: *science / history "what it takes to make X"* explainer, blocky 3D, narr
 **House skillset for EVERY video (owner, 2026-12-20: "from now on we make every video with this kinda skillset"):** the cinematic kit
 (`style/CINEMATIC_KIT.md`: rim-lit cinematic light, depth of field, fog, wet/reflective ground, living set dressing, the acting cast with
 synced reactions, physical interactions with Foley, slow motion, arrow/atom-style diagrams, real VFX like FIREWORK), a **new world per video**
-(step 4), the **sky-dive into that whole world** (`SKYFALL(world=...)`, step 2.5), ≥ 2 still review passes (step 5) and the 4 fps check of
+(step 4), the **sky-dive into that whole world** (`SKYFALL(world=...)`, step 2 rule 5), ≥ 2 still review passes (step 5) and the 4 fps check of
 the final MP4 (step 8). Reference episode: **`projects/fireworks/_shots.py`** (Every Firework Color Is A Burning Metal, 2026-12-20).
 
 Run the steps in order. Keep the user (the channel owner) posted in one short line per step.

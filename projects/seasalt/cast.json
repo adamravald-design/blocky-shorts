@@ -1,0 +1,7 @@
+{
+  "kit": { "skin": "#c98e68", "hair": { "style": "curly", "color": "#2a1c16" },
+           "outfit": { "torso": { "kind": "varsity", "color": "#2f6fd6", "strip": "#f4f2ee", "trim": "#ffffff" },
+                       "sleeves": { "color": "#2f6fd6", "cuff": "#ffffff" },
+                       "legs": { "color": "#2b3550", "shoes": "#f4f4f4" },
+                       "bag": { "color": "#e8dcc4", "strap": "#7a4e2e" } } }
+}

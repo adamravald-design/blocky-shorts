@@ -13,6 +13,7 @@ export type Outfit = {
   torso: TorsoPrint;
   sleeves?: { color: string; length?: number; cuff?: string }; // length 0..1 of the arm covered (default 1); cuff = varsity-style striped cuff colour
   legs: { color: string; length?: number; shoes?: string }; // length < 1 = shorts (rest is skin)
+  bag?: { color: string; strap?: string }; // satchel on a cross-body strap
 };
 
 const cache = new Map<string, THREE.Texture>();

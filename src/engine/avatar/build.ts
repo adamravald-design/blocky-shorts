@@ -46,6 +46,19 @@ export class Avatar {
     const torso = shadow(new THREE.Mesh(TORSO, [side, side, top, top, mat({ map: torsoFront(outfit.torso) }), side]));
     torso.position.y = 3;
     this.lean.add(torso);
+    if (outfit.bag) {
+      // cross-body strap (front and back) from the left shoulder (+x) to the right hip (-x), and a satchel on the front of the right hip
+      const strapM = mat({ color: outfit.bag.strap ?? "#5a3a22" }), bagM = mat({ color: outfit.bag.color });
+      const ang = Math.atan2(2, 2.1);
+      for (const z of [0.53, -0.53]) {
+        const st = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.9, 0.05), strapM));
+        st.position.set(0, 3, z); st.rotation.z = -ang; this.lean.add(st);
+      }
+      const bag = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.7, 0.3), bagM));
+      bag.position.set(-0.55, 2.15, 0.68); this.lean.add(bag);
+      const flap = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.89, 0.3, 0.34), strapM));
+      flap.position.set(-0.55, 2.36, 0.69); this.lean.add(flap);
+    }
 
     const armM = mat({ map: armSide(outfit, skin) }), armTop = mat({ color: outfit.sleeves?.color ?? outfit.torso.color }), hand = mat({ color: skin });
     const legM = mat({ map: legSide(outfit, skin) }), legTop = mat({ color: outfit.legs.color }), sole = mat({ color: outfit.legs.shoes ?? "#0c0a0e" });

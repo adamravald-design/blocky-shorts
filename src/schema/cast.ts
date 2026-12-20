@@ -19,6 +19,8 @@ export const characterDef = z.object({
     torso,
     sleeves: z.object({ color: hex, length: z.number().min(0).max(1).optional(), cuff: hex.optional() }).strict().optional(),
     legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional() }).strict(),
+    /** a satchel on a strap across the chest (left shoulder to right hip) */
+    bag: z.object({ color: hex, strap: hex.optional() }).strict().optional(),
   }).strict(),
 }).strict();
 

@@ -2,7 +2,7 @@
 # usage: scripts/new_episode.sh <ep>   -> projects/<ep>/ with cast.json, _head.py, _shots.py stub
 set -euo pipefail
 E=$1; D=projects/$E; mkdir -p $D/audio
-cp projects/lightning/cast.json $D/
+cp scripts/cast.json $D/
 sed "s#projects/<ep>#projects/$E#g" scripts/story_head.py > $D/_head.py
 [ -f $D/_shots.py ] || cat > $D/_shots.py <<PY
 # ==== $E: extra scenes/assets, then one S(...) per shot, cued on word indices from words.json

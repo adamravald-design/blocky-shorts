@@ -17,6 +17,8 @@
 - [ ] Hail — "A hailstone rides up and down a storm cloud, adding one layer of ice every trip." (updrafts recycle it; cut one open and count the rings)
 - [ ] Firework colors (timely: New Year's Eve) — "Every firework color is a burning metal." (strontium = red, barium = green, copper = blue; blue is the hardest: too hot and it washes out to white)
 - [~] Mistletoe (in progress 2026-12-20 12:00) (timely: Christmas) — "Mistletoe is a parasite. And birds plant it with their poop." (hemiparasite that taps the host tree for water via a haustorium; sticky viscin seeds spread by birds; dwarf mistletoe shoots seeds up to ~15 m)
+- [ ] Reindeer eyes (timely: Christmas) — "Reindeer eyes turn from gold to blue every winter." (tapetum lucidum: collagen fibres squeezed closer by higher eye pressure in the polar night → reflects blue, more sensitive but blurrier; Stokkan et al. 2013, Proc R Soc B)
+- [ ] Poinsettia red (timely: Christmas) — "A poinsettia's red 'petals' are leaves. And they only turn red in the dark." (bracts; needs ~14 h of unbroken darkness a night for ~8–10 weeks; a small light leak stops it; true flowers are the tiny yellow cyathia)
 
 ## Published
 - 2026-12-14 Why A Campfire Can't Make Glass (glass)

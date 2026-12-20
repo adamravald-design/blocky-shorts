@@ -1,0 +1,212 @@
+[
+ {
+  "n": 1,
+  "id": "01_hook",
+  "t": 0,
+  "dur": 1.53,
+  "line": "Mistletoe is a parasite.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 16 %"
+ },
+ {
+  "n": 2,
+  "id": "02_birds",
+  "t": 1.53,
+  "dur": 1.83,
+  "line": "And birds plant it with their poop.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 3,
+  "id": "03_three",
+  "t": 3.37,
+  "dur": 1.2,
+  "line": "You need 3 things.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 32 %"
+ },
+ {
+  "n": 4,
+  "id": "04_thing1",
+  "t": 4.57,
+  "dur": 1.5,
+  "line": "Thing 1. A hungry bird.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "close-up, whip-in, push-in 24 %"
+ },
+ {
+  "n": 5,
+  "id": "05_eats",
+  "t": 6.07,
+  "dur": 1.07,
+  "line": "It eats the white berries and",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 6,
+  "id": "06_flies",
+  "t": 7.13,
+  "dur": 1.3,
+  "line": "flies to another tree.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 12 %"
+ },
+ {
+  "n": 7,
+  "id": "07_thing2",
+  "t": 8.43,
+  "dur": 1.3,
+  "line": "Thing 2. Glue.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 25 %"
+ },
+ {
+  "n": 8,
+  "id": "08_wrapped",
+  "t": 9.73,
+  "dur": 0.93,
+  "line": "Each seed is wrapped in",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 7 %"
+ },
+ {
+  "n": 9,
+  "id": "09_sticky",
+  "t": 10.67,
+  "dur": 1.5,
+  "line": "sticky goo called viscin.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 10,
+  "id": "10_back_end",
+  "t": 12.17,
+  "dur": 1.87,
+  "line": "It comes out the bird's back end still sticky.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 10 %"
+ },
+ {
+  "n": 11,
+  "id": "11_glues",
+  "t": 14.03,
+  "dur": 1.77,
+  "line": "And glues itself to a branch.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 12,
+  "id": "12_thing3",
+  "t": 15.8,
+  "dur": 1.67,
+  "line": "Thing 3. A host tree.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "close-up, whip-in, push-in 20 %"
+ },
+ {
+  "n": 13,
+  "id": "13_sprout",
+  "t": 17.47,
+  "dur": 0.97,
+  "line": "The seed grows a tiny",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 14,
+  "id": "14_drill",
+  "t": 18.43,
+  "dur": 1.6,
+  "line": "drill that pushes through the bark.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 10 %"
+ },
+ {
+  "n": 15,
+  "id": "15_drinks",
+  "t": 20.03,
+  "dur": 1.57,
+  "line": "Then it drinks the tree's water for",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 7 %"
+ },
+ {
+  "n": 16,
+  "id": "16_years",
+  "t": 21.6,
+  "dur": 0.83,
+  "line": "years.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 5 %"
+ },
+ {
+  "n": 17,
+  "id": "17_no_bird",
+  "t": 22.43,
+  "dur": 1.83,
+  "line": "Some mistletoe doesn't even need the bird.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "close-up, whip-in, push-in 20 %"
+ },
+ {
+  "n": 18,
+  "id": "18_dwarf",
+  "t": 24.27,
+  "dur": 1.47,
+  "line": "Dwarf mistletoe shoots its seeds at",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 19,
+  "id": "19_sixty",
+  "t": 25.73,
+  "dur": 1.3,
+  "line": "60 miles per hour.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 7 %"
+ },
+ {
+  "n": 20,
+  "id": "20_kiss",
+  "t": 27.03,
+  "dur": 1.13,
+  "line": "So that kiss under the mistletoe?",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 11 %"
+ },
+ {
+  "n": 21,
+  "id": "21_parasite",
+  "t": 28.17,
+  "dur": 2.7,
+  "line": "It's a kiss under a parasite.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 21 %"
+ }
+]

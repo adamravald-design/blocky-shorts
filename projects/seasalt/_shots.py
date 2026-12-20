@@ -33,7 +33,8 @@ def BOAT(x, z, yaw=30):
 CLIFF = ROT(ROCKFACE(-40, 30, 0, 26, seed=7), 90, (0, 0))
 CLIFF = [dict(i, pos=[i["pos"][0] - 24, i["pos"][1], i["pos"][2]]) for i in CLIFF]
 RIVER_X = -8
-WORLD = ([WET_GROUND(cz=-8), P("box", [6, 0.015, 8], [40, 0.03, 30], DRY_SAND, tex={"kind": "sand", "tile": 4}, noShadow=True)]
+WORLD = ([WET_GROUND(size=900, cz=-8),   # 900: its edge must never show, also not from the sky-fall
+ P("box", [6, 0.015, 8], [40, 0.03, 30], DRY_SAND, tex={"kind": "sand", "tile": 4}, noShadow=True)]
          + CLIFF + LADDER(-17.5, -6, 22, 14) + BOAT(6, -14, 40) + BOAT(14, -4, -60)
          + ROCK(-4, 0, -10, 1.6, color="#b0aba2") + ROCK(9, 0, -18, 1.2) + ROCK(-14, 0, 8, 2.0))
 WATER = [SEA(SEA_Z), props(FOAM(SEA_Z))]
@@ -49,8 +50,8 @@ S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(4, "bigHappy"), (5, "smug"
   sf["camera"], vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0), sf["land"] + 4))],
   crowds=PEOPLE, sfx=sf["sfx"], **sf["over"])
 # 9 "(Rain is) slightly acidic."  the hook covers the long sky-fall  rain cloud over the cliff
-S("rain", at(9), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
-  vfx=BASE() + [CLOUD([-15, 26, -6], 14, 0.85, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])
+S("rain", at(8), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
+  vfx=BASE() + [CLOUD([-15, 26, -6], 16, 0.5, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])
 # 11 "It dissolves salt out of the rocks."  macro: salt crystals pop out of a wet rock
 S("dissolve", at(11), "nbeach", [],
   DOF(path([((-0.6, 2.8, -4.0), (-4, 1.2, -10)), ((-1.4, 2.5, -5.4), (-4, 1.2, -10))], 40, ease="easeOutSine"), 0.022, maxblur=0.022),
@@ -68,11 +69,11 @@ S("evaporate", at(24), "nbeach", [],
                 STEAM([-4, 0.3, SEA_Z - 6], 30, 2.4, "#ffffff", 0.5, 8, 9), STEAM([5, 0.3, SEA_Z - 10], 26, 2.4, "#ffffff", 0.45, 8, 9), STEAM([0, 0.3, SEA_Z - 18], 26, 2.8, "#ffffff", 0.4, 10, 9)],
   sfx=[snd("whoosh_air", at=0)])
 # 29 "But the salt stays."  close-up: Kit holds a pile of salt
-S("stays", at(29), "nbeach", [KIT(0, 0, 160, "hollowShock", [(31, "bigHappy")], [("holdOut", -100)], talk=None)],
+S("stays", at(29), "nbeach", [KIT(0, 0, 160, "bigHappy", [(31, "laugh")], [("holdOut", -100)], talk=None)],
   hero(0, 0, 160, angle=15, dist=7.0, h=2.8, ty=3.9, offset=0.5, fov=40, aperture=0.03),
   vfx=BASE() + [props(HELD(0, 0, 160, SALT(0, 0, 0, 22, 0.45, s=0.2, seed=4), fwd=1.5, up=2.5))], crowds=PEOPLE, sfx=[snd("pop_c", 31)])
 # 33 "For millions of years."  telephoto: tiny Kit, huge sea and cliff
-S("millions", at(34), "nbeach", [KIT(-2, -21, 200, "neutralTalk", talk=None)],
+S("millions", at(34), "nbeach", [KIT(-3, -16, 200, "neutralTalk", talk=None)],
   reveal([-8, 9, SEA_Z - 30], frm=(8, 4.0, 66), to=(7, 4.2, 56)),
   vfx=BASE(), sfx=[snd("riser", 34, gain=-6)])
 

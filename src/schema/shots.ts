@@ -30,8 +30,10 @@ export const actorSpec = z.object({
   blink: z.boolean().optional(),
   contactShadow: z.number().min(0).max(1).optional(),
   /** item carried in the right hand */
-  prop: z.enum(["spear"]).optional(),
+  prop: z.enum(["spear", "katana", "hammer"]).optional(),
   propColor: z.string().optional(),
+  /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
+  propAngle: z.number().optional(),
 }).strict();
 
 export const shotSpec = z.object({
@@ -55,6 +57,9 @@ export const shotSpec = z.object({
   }).strict()).optional(),
   /** per-shot overrides of the look preset (merged per top-level key: sky, fog, lights, post) */
   lookOverrides: z.record(z.unknown()).optional(),
+  /** slow motion / speed ramps: [[local frame, rate], ...] from that frame on, the shot's own time runs at rate
+   *  (0.25 = quarter speed, 1 = normal). Voice and captions keep real time. */
+  speed: z.array(z.tuple([z.number(), z.number().min(0).max(4)])).optional(),
   /** "auto" (default) blurs frames where the camera turns or travels fast; "off"; or explicit local frame ranges */
   motionBlur: z.union([z.literal("auto"), z.literal("off"), z.array(z.tuple([z.number(), z.number()]))]).optional(),
   /** local frame shown on the shot's first frame (default 0). Storyboards use it to show one chosen frame per shot */

@@ -462,31 +462,30 @@ def APPEAR(items, f):
 def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984"):
     """~2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down at his back while he falls face down through
     clouds at terminal speed, flailing; the ground rushes up; at f30-37 he flips upright and the camera whips down to the hero
-    framing; he slams in at f40 (impact shake, dust, boom). Timed to the skyDive clip: land=58, height=480."""
-    land, height = 58, 480
+    framing; he slams in at f40 (impact shake, dust, boom). Timed to the skyDive clip: land=50, height=480."""
+    land, height = 50, 480
     base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
     k0, k1 = base["keys"][0], base["keys"][-1]; p0 = k0["pos"]
     r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_)          # Kit's front; lying face down, his head points to +front
     y = lambda f: height * (1 - min(1, f / land))
     chest = lambda f: [x + fx * 3.2, round(y(f) - 0.9, 2), z + fz * 3.2]
     over = lambda f: [x - fx * 4.5, round(y(f) + 22, 2), z - fz * 4.5]  # above his back, a bit toward his feet: head at the top of the frame
-    keys = [{"f": 0, "pos": over(0), "target": chest(0)}, {"f": 46, "pos": over(46), "target": chest(46), "ease": "linear"},
-            {"f": 48, "pos": list(p0), "target": [x, ty + 1.5, z], "ease": "easeInOutQuad"},        # 2-frame whip cut down to the ground as he flips
+    keys = [{"f": 0, "pos": over(0), "target": chest(0)}, {"f": 38, "pos": over(38), "target": chest(38), "ease": "linear"},
+            {"f": 40, "pos": list(p0), "target": [x, ty + 1.5, z], "ease": "easeInOutQuad"},        # 2-frame whip cut down to the ground as he flips
             {"f": land, "pos": list(p0), "target": [x, ty - 0.4, z], "ease": "easeOutQuad"},
             {"f": land + 8, "pos": list(p0), "target": list(k0["target"]), "ease": "easeOutCubic"},
             {"u": 1, "pos": list(k1["pos"]), "target": list(k1["target"]), "ease": "easeOutSine"}]
-    camera = {"fov": 52, "keys": keys, "shake": IMPACT(land) + [{"f0": 0, "f1": 46, "ampDeg": [0.25, 0.25], "mode": "random"}],
+    camera = {"fov": 52, "keys": keys, "shake": IMPACT(land) + [{"f0": 0, "f1": 38, "ampDeg": [0.25, 0.25], "mode": "random"}],
               "dof": dict(base["dof"])}
     import random; r = random.Random(7); puffs = []
     for k in range(12):
         a = k / 12 * math.tau + r.uniform(-0.2, 0.2); d = r.uniform(2.6, 4.4); sz = r.uniform(0.3, 0.5)
-        puffs.append(P("box", [x, ground_y + 0.25, z], [sz, sz, sz], dust, opacity=0.6, noShadow=True, rotY=r.uniform(0, 90), show=[land, land + 13],
-                       anim={"f0": land, "f1": land + 13, "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+        puffs.append(P("box", [x, ground_y + 0.25, z], [sz, sz, sz], dust, opacity=0.6, noShadow=True, rotY=r.uniform(0, 90), show=[land, land + 9],
+                       anim={"f0": land, "f1": land + 9, "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
                              "to": {"pos": [math.cos(a) * d, r.uniform(0.3, 1.0), math.sin(a) * d], "scale": [1.3, 1.0, 1.3]}}))
     ring = P("cyl", [x, ground_y + 0.06, z], [1.0, 0.05, 1.0], "#ffffff", opacity=0.45, noShadow=True, show=[land, land + 9],
              anim={"f0": land, "f1": land + 9, "from": {"scale": [0.3, 1, 0.3]}, "to": {"scale": [5.0, 1, 5.0]}})
-    crater = P("cyl", [x, ground_y + 0.03, z], [1.7, 0.03, 1.7], "#8a7a62", opacity=0.55, noShadow=True, segments=10, pop=land)
-    v = [props(puffs + [ring, crater])]
+    v = [props(puffs + [ring])]      # no crater disc: it read as a pale plate under his feet
     # the world seen from 320 studs up: a huge plain under everything so no edge shows (the sea and the set sit on top)
     import random as _r; rr = _r.Random(11); land_ = [P("box", [x, -0.04, z], [1800, 0.02, 1800], far, noShadow=True)]
     # a patchwork seen from altitude (fields, scrub, dunes, a few roads) so height and speed read; kept off the set (>60 studs away)
@@ -503,11 +502,249 @@ def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, a
         # cloud banks rushing past at the sides (never between camera and ground for long), one he punches through at f~13,
         # speed specks that smear into streaks
         for hy, ox, oz, sz in [(440, -60, 25, 44), (380, 56, 40, 36), (300, 0, 2, 16), (240, -62, 60, 46), (180, 60, 80, 40), (120, -56, 100, 36)]:
-            v.append({"type": "cloud", "pos": [cx + ox, hy, cz + oz], "size": sz, "dark": 0.02, "rain": 0, "glow": 0.45})
+            v.append({"type": "cloud", "pos": [cx + ox, hy, cz + oz], "size": sz, "height": sz * 0.22, "dark": 0.0, "rain": 0, "glow": 0.12})   # flat, low glow: glowing lumps read as light bulbs from above
         v.append({"type": "embers", "count": 700, "box": [34, 460, 34], "centre": [cx, 250, cz], "size": 0.1, "hot": "#ffffff", "cool": "#e8f0ff", "gain": 1.0, "rise": 0.0, "wind": [0, 0]})
     return {"land": land, "clips": [AT("skyDive", 0)], "camera": camera, "vfx": v,
             "over": {"lookOverrides": {"fog": {"color": "#d6e4f2", "density": 0.0011}}},   # clear air: the ground must read from 320 up
-            "sfx": [snd("whoosh_air", at=0), snd("whoosh_quick", at=46), snd("thunder", at=land, gain=-9), snd("pop_b", at=land, gain=-4)]}
+            "sfx": [snd("whoosh_air", at=0), snd("whoosh_quick", at=38), snd("thunder", at=land, gain=-9), snd("pop_b", at=land, gain=-4)]}
+
+# ================================================================ CINEMATIC KIT (reference 2, owner 2026-12-20: "The best katana?",
+# style/reference_v_34pSNZHxY.md). Keep the Roblox characters; copy the world, light, acting, interactions and camera.
+# Golden hour from BEHIND the characters (rim light), wet stone that reflects, autumn colour, depth of field, low fog, leaves.
+VILLAGE_SKY = {"top": "#4a82d4", "horizon": "#ffd9a8", "gradientHeight": 0.42, "haze": "#ffe2bc", "hazeHeight": 0.07, "cloudLight": "#fff4e4",
+               "cloudDark": "#e8b49a", "cloudCover": 0.32, "cloudScale": 1.3, "cloudSeed": 7}
+VILLAGE_LOOK = {"sky": VILLAGE_SKY, "fog": {"color": "#f2dcc6", "density": 0.0028},
+                "lights": {"hemi": {"sky": "#ffeedc", "ground": "#8a7462", "intensity": 1.75},
+                           "key": {"color": "#ffc480", "intensity": 3.4, "from": [-0.55, 0.42, -0.72], "shadow": True}},
+                "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.24, "radius": 0.7, "threshold": 0.92}, "ao": {"radius": 1.5, "intensity": 1},
+                         "grade": {"saturation": 1.12, "contrast": 1.07, "lift": [0.0, 0.005, 0.02], "gain": [1.03, 1.0, 0.95], "gamma": 1, "vignette": 0.14}}}
+SCENES["village"] = dict(set="nightField", setParams={"ground": {"dark": "#7a746c", "light": "#9a948a", "straw": "#7a746c", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                         look="DAY_SUN", lookOverrides=VILLAGE_LOOK, shadow={"focus": [0, 0, -8], "extent": 44})
+TILE_RED, TILE_GREY, PLASTER, TIMBER, PAGODA_RED, BAMBOO_G = "#b8503a", "#545660", "#efe4cc", "#3e2c22", "#c8382a", "#7aa83a"
+
+def CHAR(name, x, z, yaw=0, face="neutralTalk", faces=(), clips=(), talk=None, **kw):
+    """any cast member (kit, master, elder, smith, strong, ama). Background characters don't talk unless talk=True."""
+    a = KIT(x, z, yaw, face, faces, clips, **kw); a["character"] = name
+    if not talk: a.pop("talk", None)
+    return a
+def ROOF(x, y, z, w, d, yaw=0, color=TILE_GREY, pitch=26, over=1.4, flare=True):
+    """a gabled tile roof (ridge along x before yaw), with flared eaves: two slopes, a ridge cap and a lower, flatter eave strip"""
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r)
+    rot = lambda lx, lz: (x + lx * c + lz * s_, z - lx * s_ + lz * c)
+    half = d / 2 + over; L = half / math.cos(math.radians(pitch)); rise = half * math.tan(math.radians(pitch)) * 0.5
+    t = {"kind": "strata", "tile": 1.6, "color2": "#2e2e36" if color == TILE_GREY else "#7a2e22", "strength": 1.4}
+    it = []
+    for sgn in (-1, 1):
+        px, pz = rot(0, sgn * half / 2)
+        it.append(P("box", [px, y + rise, pz], [w + 2 * over, 0.35, L], color, tex=t, rotY=yaw, rotX=sgn * pitch, order="YXZ"))
+        if flare:
+            ex, ez = rot(0, sgn * (half + 0.6))
+            it.append(P("box", [ex, y - 0.15, ez], [w + 2 * over + 1.0, 0.25, 1.8], color, tex=t, rotY=yaw, rotX=sgn * 10, order="YXZ"))
+    rx, rz = rot(0, 0)
+    it.append(P("box", [rx, y + 2 * rise + 0.1, rz], [w + 2 * over + 0.6, 0.45, 0.6], "#2a2a30", rotY=yaw))
+    for sgn in (-1, 1):   # upturned ridge ends
+        ex, ez = rot(sgn * (w / 2 + over + 0.3), 0)
+        it.append(P("box", [ex, y + 2 * rise + 0.45, ez], [0.6, 0.9, 0.6], "#2a2a30", rotY=yaw, rotZ=-sgn * 25))
+    return it
+def HOUSE(x, z, w=10, d=7, h=6, yaw=0, wall=PLASTER, timber=TIMBER, roof=TILE_GREY, lit=True, seed=1):
+    """a timber-framed shop: stone plinth, plaster walls, dark posts and beams, glowing shoji windows, a dark doorway, tile roof"""
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r)
+    rot = lambda lx, lz: (x + lx * c + lz * s_, z - lx * s_ + lz * c)
+    it = [P("box", [x, 0.4, z], [w + 0.6, 0.8, d + 0.6], "#8a847a", tex={"kind": "stone", "tile": 3}, rotY=yaw),
+          P("box", [x, 0.8 + h / 2, z], [w, h, d], wall, tex={"kind": "fabric", "tile": 6, "strength": 0.6}, rotY=yaw)]
+    for k in range(int(w // 3.3) + 1):                       # posts along the front
+        lx = -w / 2 + k * (w / int(w // 3.3)); px, pz = rot(lx, d / 2 + 0.05)
+        it.append(P("box", [px, 0.8 + h / 2, pz], [0.45, h, 0.3], timber, rotY=yaw))
+    for ly in (0.9, 0.8 + h * 0.62, 0.8 + h - 0.2):          # beams
+        px, pz = rot(0, d / 2 + 0.08); it.append(P("box", [px, ly, pz], [w + 0.2, 0.35, 0.3], timber, rotY=yaw))
+    import random; rr = random.Random(seed)
+    for k in range(2):                                        # shoji windows (warm paper, lit from inside) with a lattice
+        lx = (-w / 4) + k * (w / 2); px, pz = rot(lx, d / 2 + 0.1); wy = 0.8 + h * 0.62 + 1.2
+        it.append(P("box", [px, wy, pz], [2.2, 1.6, 0.12], "#fff2d0", glow=0.55 if lit else 0.0, rotY=yaw))
+        for g in (-0.55, 0.0, 0.55):
+            qx, qz = rot(lx + g, d / 2 + 0.17); it.append(P("box", [qx, wy, qz], [0.08, 1.6, 0.05], timber, rotY=yaw))
+        qx, qz = rot(lx, d / 2 + 0.17); it.append(P("box", [qx, wy, qz], [2.2, 0.08, 0.05], timber, rotY=yaw))
+    px, pz = rot(rr.uniform(-1, 1), d / 2 + 0.1)              # doorway with a short noren curtain
+    it += [P("box", [px, 0.8 + 1.7, pz], [2.0, 3.4, 0.12], "#2a2018", rotY=yaw),
+           P("box", [px, 0.8 + 3.0, pz + 0.02], [2.2, 0.9, 0.1], rr.choice(["#2a3e6a", "#8a2a24", "#3a5a3a"]), rotY=yaw)]
+    return it + ROOF(x, 0.8 + h, z, w, d, yaw, roof)
+def PAGODA(x, z, tiers=5, s=1.0, body=PAGODA_RED, roof=TILE_GREY, trim="#efe6d6"):
+    """a tiered pagoda: stone base, red tiers shrinking upward, wide dark roofs with flared eaves, white trim, a ringed spire"""
+    it = [P("box", [x, 0.8 * s, z], [12 * s, 1.6 * s, 12 * s], "#8e887e", tex={"kind": "stone", "tile": 3})]
+    y = 1.6 * s
+    for k in range(tiers):
+        w = (8.0 - k * 1.0) * s; hh = (4.2 - k * 0.35) * s
+        it += [P("box", [x, y + hh / 2, z], [w, hh, w], body, tex={"kind": "fabric", "tile": 5, "strength": 0.4}),
+               P("box", [x, y + hh * 0.82, z], [w + 0.1, 0.35 * s, w + 0.1], trim)]
+        for dx, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):   # a dark window band on each face
+            it.append(P("box", [x + dx * (w / 2 + 0.02), y + hh * 0.45, z + dz * (w / 2 + 0.02)], [1.8 * s if dz else 0.1, 1.3 * s, 0.1 if dz else 1.8 * s], "#2a1a16"))
+        ry = y + hh
+        rw = w + 4.2 * s
+        it += [P("box", [x, ry + 0.25 * s, z], [rw, 0.5 * s, rw], roof, tex={"kind": "strata", "tile": 1.6, "color2": "#2e2e36", "strength": 1.2}),
+               P("box", [x, ry + 0.75 * s, z], [rw - 1.6 * s, 0.6 * s, rw - 1.6 * s], roof),
+               P("box", [x, ry + 1.2 * s, z], [w - 1.0 * s, 0.4 * s, w - 1.0 * s], "#3a3a44")]
+        for dx in (-1, 1):
+            for dz in (-1, 1):   # upturned corners
+                it.append(P("box", [x + dx * rw / 2, ry + 0.55 * s, z + dz * rw / 2], [0.7 * s, 0.5 * s, 0.7 * s], roof, rotY=45, rotX=dz * 20, rotZ=-dx * 20))
+        y = ry + 1.4 * s
+    it += [P("cyl", [x, y + 3 * s, z], [0.18 * s, 6 * s], "#c8a040", metal=0.6, rough=0.4)] + \
+          [P("cyl", [x, y + (1.2 + k * 0.9) * s, z], [0.5 * s, 0.18 * s], "#c8a040", metal=0.6, rough=0.4) for k in range(5)]
+    return it
+def MAPLE(x, z, s=1.0, seed=1, colors=("#e0662a", "#d8462a", "#f09a30", "#e8b83a", "#c8381e")):
+    """an autumn maple: dark trunk with two branches and a fluffy canopy of overlapping low-poly balls in warm colours"""
+    import random; r = random.Random(seed)
+    it = [P("cyl", [x, 2.6 * s, z], [0.35 * s, 5.2 * s, 0.5 * s], "#4a3426", tex={"kind": "bark", "tile": 2}),
+          P("box", [x + 0.9 * s, 4.8 * s, z], [2.2 * s, 0.3 * s, 0.3 * s], "#4a3426", rotZ=35),
+          P("box", [x - 0.8 * s, 5.2 * s, z + 0.2 * s], [2.0 * s, 0.3 * s, 0.3 * s], "#4a3426", rotZ=-40)]
+    for k in range(16):
+        a = r.uniform(0, math.tau); d = r.uniform(0, 2.6) * s; rad = r.uniform(1.4, 2.4) * s
+        it.append(P("ball", [x + math.cos(a) * d, (6.6 + r.uniform(-1.2, 1.8)) * s, z + math.sin(a) * d * 0.8], [rad, rad * 0.85, rad], r.choice(colors), rough=0.85, detail=1, flat=True))
+    return it
+def BAMBOO(x, z, h=14, r=0.32, lean=0, seed=1, color=BAMBOO_G, leaves=True):
+    """one tall bamboo stalk with node rings and leaf tufts near the top"""
+    import random; rr = random.Random(seed)
+    it = [P("cyl", [x + math.sin(math.radians(lean)) * h / 2, h / 2, z], [r, h, r * 1.08], color, rotZ=-lean, segments=12)]
+    for k in range(1, int(h / 1.6)):
+        yk = k * 1.6; it.append(P("cyl", [x + math.sin(math.radians(lean)) * yk, yk, z], [r * 1.12, 0.14, r * 1.12], "#5e8a2c", rotZ=-lean, segments=12))
+    if leaves:
+        for k in range(7):
+            ty = h * rr.uniform(0.6, 1.0); a = rr.uniform(0, 360)
+            it.append(P("box", [x + math.sin(math.radians(lean)) * ty + math.cos(math.radians(a)) * 0.9, ty, z + math.sin(math.radians(a)) * 0.9],
+                        [1.8, 0.05, 0.38], rr.choice(["#6a9a34", "#7eaa3e", "#5a8a2e"]), rotY=a, rotZ=rr.uniform(-25, 10)))
+    return it
+def BAMBOO_GROVE(x0, x1, z0, z1, n=14, seed=3, h=(11, 17)):
+    import random; r = random.Random(seed); it = []
+    for k in range(n): it += BAMBOO(r.uniform(x0, x1), r.uniform(z0, z1), r.uniform(*h), r.uniform(0.25, 0.38), r.uniform(-6, 6), seed + k)
+    return it
+def LANTERNS(x0, x1, y, z, n=6, color="#ffe2a8", rope="#3a2a20", sag=0.8, glow=0.32):
+    """a string of glowing paper lanterns hung across a street"""
+    it = []; L = x1 - x0
+    for k in range(n * 3):
+        u0, u1 = k / (n * 3), (k + 1) / (n * 3); xa, xb = x0 + L * u0, x0 + L * u1
+        ya, yb = y - sag * 4 * u0 * (1 - u0), y - sag * 4 * u1 * (1 - u1)
+        it.append(P("box", [(xa + xb) / 2, (ya + yb) / 2, z], [math.hypot(xb - xa, yb - ya), 0.06, 0.06], rope, rotZ=math.degrees(math.atan2(yb - ya, xb - xa)), noShadow=True))
+    for k in range(n):
+        u = (k + 0.5) / n; lx = x0 + L * u; ly = y - sag * 4 * u * (1 - u) - 0.9
+        it += [P("ball", [lx, ly, z], [0.55, 0.72, 0.55], color, glow=glow, detail=2, noShadow=True),
+               P("cyl", [lx, ly + 0.72, z], [0.3, 0.14], "#2a1e18", noShadow=True), P("cyl", [lx, ly - 0.72, z], [0.3, 0.14], "#2a1e18", noShadow=True)]
+    return it
+def STONE_LANTERN(x, z, s=1.0, lit=True):
+    c, t = "#9a958c", {"kind": "stone", "tile": 2}
+    return [P("box", [x, 0.3 * s, z], [1.6 * s, 0.6 * s, 1.6 * s], c, tex=t), P("cyl", [x, 1.4 * s, z], [0.32 * s, 1.6 * s], c, tex=t, segments=8),
+            P("box", [x, 2.6 * s, z], [1.4 * s, 1.0 * s, 1.4 * s], c, tex=t), P("box", [x, 2.6 * s, z + 0.72 * s], [0.7 * s, 0.6 * s, 0.05], "#ffd890", glow=1.0 if lit else 0, noShadow=True),
+            P("cyl", [x, 3.5 * s, z], [0.15 * s, 0.8 * s, 1.3 * s], c, segments=4, rotY=45), P("ball", [x, 4.0 * s, z], [0.22 * s], c)]
+def WOOD_FENCE(x0, x1, z, h=2.6, color="#5a4030"):
+    n = int(abs(x1 - x0) / 0.55); it = [P("box", [(x0 + x1) / 2, h * 0.75, z], [abs(x1 - x0), 0.22, 0.18], "#3e2c22"), P("box", [(x0 + x1) / 2, h * 0.3, z], [abs(x1 - x0), 0.22, 0.18], "#3e2c22")]
+    return it + [P("box", [x0 + (x1 - x0) * k / n, h / 2, z + 0.12], [0.42, h + (0.2 if k % 2 else 0), 0.1], color, tex="wood") for k in range(n + 1)]
+def BARREL(x, z, s=1.0, color="#7a5434"):
+    return [P("cyl", [x, 1.0 * s, z], [0.85 * s, 2.0 * s, 0.8 * s], color, tex={"kind": "wood", "tile": 1.5}), P("cyl", [x, 0.5 * s, z], [0.86 * s, 0.14 * s], "#2a2a2a", metal=0.5),
+            P("cyl", [x, 1.55 * s, z], [0.87 * s, 0.14 * s], "#2a2a2a", metal=0.5)]
+def CRATE(x, z, s=1.0, yaw=0): return [P("box", [x, 0.7 * s, z], [1.4 * s, 1.4 * s, 1.4 * s], "#9a7650", tex={"kind": "wood", "tile": 1.5}, rotY=yaw)]
+def SWORD_RACK(x, z, yaw=0, n=4):
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r); rot = lambda lx: (x + lx * c, z - lx * s_)
+    it = [P("box", [*rot(-1.6)[:1], 1.4, rot(-1.6)[1]], [0.3, 2.8, 0.3], TIMBER, rotY=yaw), P("box", [rot(1.6)[0], 1.4, rot(1.6)[1]], [0.3, 2.8, 0.3], TIMBER, rotY=yaw)]
+    for k in range(n):
+        y = 0.8 + k * 0.55
+        it += [P("box", [x, y, z], [3.2, 0.06, 0.18], "#e4eaf0", metal=0.9, rough=0.2, rotY=yaw), P("box", [rot(-1.35)[0], y, rot(-1.35)[1]], [0.9, 0.16, 0.16], "#1c1a1e", rotY=yaw)]
+    return it
+def FORGE(x, z, yaw=0):
+    """a brick furnace with a glowing mouth and a chimney; pair with FLAME + EMBERS vfx at the mouth"""
+    t = {"kind": "stone", "tile": 1.4, "color2": "#7a4a38"}
+    r = math.radians(yaw); fx, fz = math.sin(r), math.cos(r)
+    return [P("box", [x, 2.0, z], [4.5, 4.0, 3.5], "#b0745a", tex=t, rotY=yaw), P("box", [x + fx * 1.76, 1.6, z + fz * 1.76], [1.8, 1.3, 0.1], "#ffb040", glow=2.2, rotY=yaw, noShadow=True),
+            P("box", [x, 6.5, z - fz * 0.6], [1.4, 5.0, 1.4], "#6a4a3a", tex=t, rotY=yaw)]
+def ANVIL(x, z, yaw=0):
+    return [P("cyl", [x, 0.8, z], [0.9, 1.6, 1.0], "#5a4030", tex="bark"), P("box", [x, 1.85, z], [1.8, 0.55, 0.8], "#3a3a42", metal=0.8, rough=0.35, rotY=yaw),
+            P("box", [x, 1.45, z], [0.9, 0.5, 0.6], "#33333a", metal=0.8, rough=0.35, rotY=yaw)]
+def TARGET_STAND(x, z, w=3.0, yaw=0):
+    """the timber stand bamboo targets stand in"""
+    return [P("box", [x, 0.25, z], [w, 0.5, 1.2], "#6a4a32", tex="wood", rotY=yaw), P("box", [x, 0.55, z], [w * 0.8, 0.2, 0.9], "#5a3e2a", rotY=yaw)]
+
+def VILLAGE(seed=1, leaves=True, fog=True, avoid=()):
+    """the default plaza: wet stone, a pagoda behind, shops both sides, maples, a bamboo grove, lanterns overhead, leaves and fog.
+    Characters stand round (0, 0) facing +Z (the camera). Returns a vfx list."""
+    world = (PAGODA(-5, -50, 5, 1.35) + HOUSE(-20, -14, 12, 8, 6, 90, seed=1) + HOUSE(21, -16, 12, 8, 6, -90, roof=TILE_RED, seed=2) + HOUSE(-24, -32, 10, 7, 5.5, 60, roof=TILE_RED, seed=3)
+             + HOUSE(18, -36, 12, 8, 6, -20, roof=TILE_RED, seed=4) + HOUSE(-2, -30, 9, 6, 5, 0, roof=TILE_RED, seed=5)
+             + MAPLE(-12, -26, 1.2, 1) + MAPLE(10, -24, 1.0, 2) + MAPLE(26, -44, 1.5, 3) + MAPLE(-30, -44, 1.4, 4) + MAPLE(6, -46, 1.1, 5)
+             + BAMBOO_GROVE(-17, -11, -6, 2, 10, seed=7) + LANTERNS(-15, 15, 10.5, -10, 7) + LANTERNS(-15, 15, 11, -20, 6)
+             + STONE_LANTERN(-8, -12) + STONE_LANTERN(8, -12) + WOOD_FENCE(-30, -14, -22) + BARREL(13, -8) + BARREL(14.4, -7) + CRATE(12.5, -5.5, 1, 20)
+             + SWORD_RACK(15, -2, -70))
+    v = [{"type": "wetfloor", "area": [-60, -90, 60, 40], "color": "#b6aea2", "color2": "#8c857a", "tile": 7, "wet": 0.24},
+         props(world), {"type": "scatter", "area": [-24, -30, 24, 14], "count": 130, "kinds": ["maple"], "size": [0.7, 1.1], "seed": seed, "avoid": [list(a) for a in avoid]}]
+    if fog: v.append({"type": "groundfog", "area": [-30, -40, 30, 8], "count": 22, "size": 10, "opacity": 0.13, "color": "#fff0dc"})
+    if leaves: v.append({"type": "leaves", "centre": [0, 8, -6], "box": [36, 16, 40], "count": 70, "size": 0.45})
+    return v
+
+# ---------------------------------------------------------------- interactions
+SLICE_KINDS = {
+    "bamboo": dict(shape="cyl", r=0.3, color=BAMBOO_G, inner="#f0e4b8", nodes=4, ringColor="#5e8a2c", chips=10, chipColor="#e8dca8"),
+    "log": dict(shape="cyl", r=0.8, color="#7a5636", inner="#e0c08a", tex={"kind": "bark", "tile": 2}, chips=14, chipColor="#d8b880"),
+    "carrot": dict(shape="cyl", r=0.35, color="#f08a2a", inner="#ffb860", chips=6, chipColor="#ffb860"),
+    "ice": dict(shape="box", size=[1.6, 1.6], color="#cfe8f4", inner="#ffffff", chips=14, chipColor="#e8f6ff"),
+    "tofu": dict(shape="box", size=[1.4, 1.4], color="#f4f0e2", inner="#ffffff", chips=6),
+    "cheese": dict(shape="box", size=[1.8, 1.4], color="#f4c03a", inner="#ffd860", chips=6),
+}
+def SLICE(x, z, f, kind="bamboo", h=6.0, cut=None, angle=40, dir=90, mode="clean", hover=3, delay=0, ground=0.0, **kw):
+    """a standing object cut at local frame f: the top piece hovers `hover` frames, slides down the cut toward `dir`
+    (degrees, 0 = +Z / toward camera, 90 = +X / screen right), tumbles, bounces and lies still; chips fly; the stump wobbles.
+    mode="stuck": the blade stops halfway (no separation, shudder + splinters). Stagger several with delay=1,2,3."""
+    d = dict(SLICE_KINDS[kind]); d.update(kw)
+    return {"type": "slice", "pos": [x, ground, z], "h": h, "cut": cut if cut is not None else h * 0.58, "angle": angle, "dir": dir, "f": f,
+            "hover": hover, "delay": delay, "mode": mode, "ground": ground, **d}
+def CUT_SOUNDS(f, n=1, land=14, kind="chop"):
+    """Foley for SLICE: a chop per piece on the cut frame (+delay) and a thud when the pieces land: sfx=sw["sfx"] + CUT_SOUNDS(24, 3)"""
+    return [snd(kind, at=max(0, f + k), gain=-2 - 2 * k) for k in range(n)] + [snd("thud", at=max(0, f + land), gain=-3)]
+def HAMMER_SOUNDS(hits): return [snd("clang", at=h, gain=-4) for h in hits]
+def DEBRIS(pos, f, n=10, colors=("#8a6a48",), size=(0.1, 0.3), speed=0.3, up=0.35, dir=0, spread=360, metal=0, shape="box"):
+    return {"type": "debris", "pos": list(pos), "f": f, "n": n, "colors": list(colors), "size": list(size), "speed": speed, "up": up, "dir": dir, "spread": spread, "metal": metal, "shape": shape}
+def SPARKS(pos, f, n=30, life=9):
+    """yellow spark burst (anvil hits, steel on steel): glowing bits that fly, bloom and burn out in about `life` frames"""
+    return {"type": "debris", "pos": list(pos), "f": f, "n": n, "colors": ["#ffd060", "#ffb030", "#fff0a0"], "size": [0.08, 0.16], "speed": 0.5, "up": 0.45,
+            "glow": 3.5, "life": life}
+def SLASH(center, radius, a0, a1, f, ax=(1, 0, 0), ay=(0, 1, 0), width=1.1, sweep=2, fade=5, color="#ffffff"):
+    """the curved white blade ribbon. The arc lies in the plane spanned by ax (angle 0) and ay (angle 90), round `center`."""
+    return {"type": "slash", "center": list(center), "radius": radius, "a0": a0, "a1": a1, "f": f, "ax": list(ax), "ay": list(ay), "width": width, "sweep": sweep, "fade": fade, "color": color}
+HIT = lambda f, amp=0.6: [{"f0": f, "f1": f + 3, "ampDeg": [amp, amp * 0.7], "mode": "alt", "decay": 0.55}]   # 2-3 frame micro-shake on every strike
+def SWING(x, z, yaw, f, kind="down", tilt=18, radius=5.4, width=1.3, side_tilt=22):
+    """a sword strike landing on local frame f by an actor at (x, z) facing yaw, holding prop="katana":
+    returns {"clips", "vfx" (the slash ribbon lined up with the blade), "sfx", "shake", "blur"}. Use: KIT(..., prop="katana", clips=sw["clips"])."""
+    r = math.radians(yaw); fwd = (math.sin(r), 0, math.cos(r)); right = (-math.cos(r), 0, math.sin(r))
+    sh = (x + right[0] * 1.0 + fwd[0] * 1.0, 3.3, z + right[2] * 1.0 + fwd[2] * 1.0)   # the right shoulder mid-lunge
+    if kind == "down":
+        t = math.radians(tilt); ay = (right[0] * math.sin(t), math.cos(t), right[2] * math.sin(t))   # tilted: a diagonal cut
+        slash = SLASH(sh, radius, 175, 25, f - 1, ax=fwd, ay=ay, width=width)
+        clip = "slashDown"
+    else:
+        t = math.radians(side_tilt)   # tilted so the camera sees a crescent, not an edge-on line: high on his right, low on his left
+        ax = (right[0] * math.cos(t), math.sin(t), right[2] * math.cos(t))
+        slash = SLASH((sh[0], sh[1] - 0.3, sh[2]), radius, -20, 200, f - 1, ax=ax, ay=fwd, width=width)
+        clip = "slashSide"
+    return {"clips": [AT(clip, f - 4)], "vfx": [slash], "sfx": [snd("whoosh_quick", at=max(0, f - 3)), snd("shing", at=max(0, f), gain=-3)],
+            "shake": HIT(f), "blur": [[f - 1, f + 2]]}
+def ARROW(p0, p1, color="#e8302a", f=0, w=0.28, head=0.8):
+    """a diagram force arrow in the world (red = what fails, green = what works). Pops in at local frame f."""
+    dx, dy, dz = (p1[i] - p0[i] for i in range(3)); L = math.sqrt(dx * dx + dy * dy + dz * dz)
+    rz = math.degrees(math.asin(dy / L)); ry = math.degrees(math.atan2(-dz, dx)); shaft = L - head
+    mid = [p0[0] + dx / L * shaft / 2, p0[1] + dy / L * shaft / 2, p0[2] + dz / L * shaft / 2]
+    tip = [p0[0] + dx / L * (shaft + head / 2), p0[1] + dy / L * (shaft + head / 2), p0[2] + dz / L * (shaft + head / 2)]
+    return [P("box", mid, [shaft, w, w], color, glow=0.6, rotY=ry, rotZ=rz, pop=f, noShadow=True),
+            P("cyl", tip, [0.0, head, w * 2.4], color, glow=0.6, rotY=ry, rotZ=rz - 90, pop=f + 2, noShadow=True)]
+def SLOWMO(f0, f1, rate=0.3):
+    """slow motion between real local frames f0 and f1 (voice keeps running): S(..., speed=SLOWMO(10, 40))"""
+    return [[f0, rate], [f1, 1.0]]
+def REAL(s, f0, f1, rate=0.3):
+    """the real (sound/caption) frame at which shot-time frame s happens inside SLOWMO(f0, f1, rate): sfx 'at' values are real frames"""
+    if s <= f0: return s
+    e = f0 + (f1 - f0) * rate                      # shot time reached when the slow motion ends
+    return round(f0 + (s - f0) / rate) if s <= e else round(f1 + (s - e))
+def DUTCH(camera, deg=8):
+    camera["roll"] = deg; return camera
+def whip_to(camera, f, frm, to_target, frames=2):
+    """append a whip-pan: hold, then swing to look at to_target in `frames` frames from local frame f"""
+    k = camera["keys"]; last = k[-1]
+    k.append({"f": f, "pos": list(last["pos"]), "target": list(last["target"]), "ease": "linear"})
+    k.append({"f": f + frames, "pos": list(frm), "target": list(to_target), "ease": "easeOutQuad"})
+    return camera
 # ==== seasalt: 10 s style demo — "Why is the sea salty?" in the reference look
 def ROT(items, yaw, pivot=(0, 0)):
     """rotate a list of props by yaw (deg) round a vertical axis through pivot (x, z)"""
@@ -543,7 +780,8 @@ def BOAT(x, z, yaw=30):
 CLIFF = ROT(ROCKFACE(-40, 30, 0, 26, seed=7), 90, (0, 0))
 CLIFF = [dict(i, pos=[i["pos"][0] - 24, i["pos"][1], i["pos"][2]]) for i in CLIFF]
 RIVER_X = -8
-WORLD = ([WET_GROUND(cz=-8), P("box", [6, 0.015, 8], [40, 0.03, 30], DRY_SAND, tex={"kind": "sand", "tile": 4}, noShadow=True)]
+WORLD = ([WET_GROUND(size=900, cz=-8),   # 900: its edge must never show, also not from the sky-fall
+ P("box", [6, 0.015, 8], [40, 0.03, 30], DRY_SAND, tex={"kind": "sand", "tile": 4}, noShadow=True)]
          + CLIFF + LADDER(-17.5, -6, 22, 14) + BOAT(6, -14, 40) + BOAT(14, -4, -60)
          + ROCK(-4, 0, -10, 1.6, color="#b0aba2") + ROCK(9, 0, -18, 1.2) + ROCK(-14, 0, 8, 2.0))
 WATER = [SEA(SEA_Z), props(FOAM(SEA_Z))]
@@ -559,8 +797,8 @@ S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(4, "bigHappy"), (5, "smug"
   sf["camera"], vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0), sf["land"] + 4))],
   crowds=PEOPLE, sfx=sf["sfx"], **sf["over"])
 # 9 "(Rain is) slightly acidic."  the hook covers the long sky-fall  rain cloud over the cliff
-S("rain", at(9), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
-  vfx=BASE() + [CLOUD([-15, 26, -6], 14, 0.85, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])
+S("rain", at(8), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
+  vfx=BASE() + [CLOUD([-15, 26, -6], 16, 0.5, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])
 # 11 "It dissolves salt out of the rocks."  macro: salt crystals pop out of a wet rock
 S("dissolve", at(11), "nbeach", [],
   DOF(path([((-0.6, 2.8, -4.0), (-4, 1.2, -10)), ((-1.4, 2.5, -5.4), (-4, 1.2, -10))], 40, ease="easeOutSine"), 0.022, maxblur=0.022),
@@ -578,11 +816,11 @@ S("evaporate", at(24), "nbeach", [],
                 STEAM([-4, 0.3, SEA_Z - 6], 30, 2.4, "#ffffff", 0.5, 8, 9), STEAM([5, 0.3, SEA_Z - 10], 26, 2.4, "#ffffff", 0.45, 8, 9), STEAM([0, 0.3, SEA_Z - 18], 26, 2.8, "#ffffff", 0.4, 10, 9)],
   sfx=[snd("whoosh_air", at=0)])
 # 29 "But the salt stays."  close-up: Kit holds a pile of salt
-S("stays", at(29), "nbeach", [KIT(0, 0, 160, "hollowShock", [(31, "bigHappy")], [("holdOut", -100)], talk=None)],
+S("stays", at(29), "nbeach", [KIT(0, 0, 160, "bigHappy", [(31, "laugh")], [("holdOut", -100)], talk=None)],
   hero(0, 0, 160, angle=15, dist=7.0, h=2.8, ty=3.9, offset=0.5, fov=40, aperture=0.03),
   vfx=BASE() + [props(HELD(0, 0, 160, SALT(0, 0, 0, 22, 0.45, s=0.2, seed=4), fwd=1.5, up=2.5))], crowds=PEOPLE, sfx=[snd("pop_c", 31)])
 # 33 "For millions of years."  telephoto: tiny Kit, huge sea and cliff
-S("millions", at(34), "nbeach", [KIT(-2, -21, 200, "neutralTalk", talk=None)],
+S("millions", at(34), "nbeach", [KIT(-3, -16, 200, "neutralTalk", talk=None)],
   reveal([-8, 9, SEA_Z - 30], frm=(8, 4.0, 66), to=(7, 4.2, 56)),
   vfx=BASE(), sfx=[snd("riser", 34, gain=-6)])
 

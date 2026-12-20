@@ -47,7 +47,9 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
-**Read `STYLE.md` first** (owner's chosen look: golden hour, motes, 3 depth layers, crane/orbit/dolly/telephoto moves, scale contrast, crowds).
+**Read `style/CINEMATIC_KIT.md` first** (the house style: reference 2 with our Roblox cast: rim-lit golden hour, wet stone, leaves and fog,
+SWING/SLICE/SPARKS interactions with micro-shakes and Foley, slow-mo close-ups, sync reactions, arrow diagrams), then `STYLE.md`.
+Use the cast in `scripts/cast.json` (kit + master, elder, smith, strong, ama) with `CHAR(...)`.
 Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `projects/glass/make_story.py`.
 - 16–20 shots, mean ~1.6–1.9 s with the STYLE.md pacing arc (slow hook crane, fast climax, end hold). Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
   2nd argument** so `lf(word)` inside the shot is local. One clear visual per sentence; numbers get a prop (thermometer, posts…).
@@ -56,7 +58,7 @@ Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `p
 - `KIT(...)` is the narrator (talk on by default). Use `talk=None` when facing away / background.
 - `scripts/make_story.sh <ep>` (writes story/final/storyboard json).
 
-## 5. Review & fix (do at least 2 passes)
+## 5. Review & fix (do at least 2 passes; tick the checklist at the end of style/CINEMATIC_KIT.md)
 First look at frame 1 alone (`npx remotion still ... --frame=1`) at phone size: would you stop scrolling? Is the subject obvious in under a second, and is the hook title readable? If not, fix that before anything else.
 `scripts/board.sh <ep>` then **look at both halves**. Check the STYLE.md review checklist, then fix before moving on — today's recurring problems:
 - narrator blocking the hero prop / bolt → move the actor or drop them from that shot;

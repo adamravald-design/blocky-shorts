@@ -14,6 +14,7 @@ import { applyLook, contactShadow, looks } from "../looks";
 import { sets } from "../sets";
 import { buildCrowd } from "../avatar/crowd";
 import { vfx } from "../vfx";
+import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";
 
@@ -53,6 +54,31 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       flag.position.set(-0.38, 5.4, 0); // small narrow flag below the tip, as on f01779
       g.add(pole, tip, flag);
       g.position.set(-0.05, 0, 0.66); // measured on f01779: the pole stands 1.55 studs from the body centre, in front of the arm
+      g.traverse((o) => { o.castShadow = true; });
+      hand.add(g);
+    }
+    if (a.prop === "katana" || a.prop === "hammer") {
+      // held in the right fist, sticking out forward (+Z of the hand) at a right angle to the arm, so arm swings sweep it
+      const hand = av.handAnchor("R"), g = new THREE.Group();
+      const dark = new THREE.MeshStandardMaterial({ color: "#1c1a1e", roughness: 0.6 });
+      const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b;
+      };
+      if (a.prop === "katana") {
+        box(0.2, 0.2, 1.1, dark, 0, -0.12, 0.2);                                                        // wrapped handle
+        const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 16), new THREE.MeshStandardMaterial({ color: a.propColor ?? "#b8902a", roughness: 0.35, metalness: 0.8 }));
+        guard.rotation.x = Math.PI / 2; guard.position.set(0, -0.12, 0.8); g.add(guard);
+        const steel = new THREE.MeshStandardMaterial({ color: "#e4eaf0", roughness: 0.18, metalness: 0.9, emissive: new THREE.Color("#9fb4c8"), emissiveIntensity: 0.25 });
+        const blade = box(0.06, 0.24, 4.0, steel, 0, -0.08, 2.85); blade.rotation.x = -0.05;             // slight curve upward
+        box(0.05, 0.12, 0.5, steel, 0, 0.02, 4.95).rotation.x = -0.35;                                    // tip
+      } else {
+        const wood = new THREE.MeshStandardMaterial({ color: "#7a5434", roughness: 0.8 });
+        box(0.18, 0.18, 2.4, wood, 0, -0.1, 0.8);
+        box(0.62, 1.15, 0.62, new THREE.MeshStandardMaterial({ color: a.propColor ?? "#3a3a40", roughness: 0.4, metalness: 0.7 }), 0, -0.1, 2.1);
+      }
+      // grip tilt: the blade/handle leans down along the arm (60 degrees for a katana) so a forward arm swing sweeps it out level,
+      // like a real two-handed grip; propAngle (degrees) overrides it per actor
+      g.rotation.x = THREE.MathUtils.degToRad(a.propAngle ?? (a.prop === "katana" ? 58 : 34));
       g.traverse((o) => { o.castShadow = true; });
       hand.add(g);
     }
@@ -123,6 +149,18 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
   return { stage, spec, start, update, seed };
 };
 
+/** the shot's own time at real local frame L, given speed segments [[f, rate], ...] (rate 1 before the first) */
+const warp = (speed: [number, number][] | undefined, L: number) => {
+  if (!speed?.length) return L;
+  const seg = [...speed].sort((p, q) => p[0] - q[0]);
+  let t = 0, f = 0, rate = 1;
+  for (const [f1, r] of seg) {
+    if (L <= f1) break;
+    t += (f1 - f) * rate; f = f1; rate = r;
+  }
+  return t + (L - f) * rate;
+};
+
 programs.add("reel", (e, props) => {
   const file = shotsFile.parse(props);
   const CAST = castFile.parse(file.cast ?? cast); // a video brings its own characters; data/cast.json is only the fallback
@@ -146,11 +184,11 @@ programs.add("reel", (e, props) => {
   return {
     update: (t) => {
       const b = at(t);
-      b.update(t - b.start + (b.spec.startAt ?? 0));
+      b.update(warp(b.spec.speed as [number, number][] | undefined, t - b.start) + (b.spec.startAt ?? 0));
       e.setStage(b.stage);
     },
     samples: (frame) => {
-      const b = at(frame), mb = b.spec.motionBlur ?? "auto", local = frame - b.start + (b.spec.startAt ?? 0);
+      const b = at(frame), mb = b.spec.motionBlur ?? "auto", local = warp(b.spec.speed as [number, number][] | undefined, frame - b.start) + (b.spec.startAt ?? 0);
       if (mb === "off") return 1;
       if (Array.isArray(mb)) return mb.some(([a, z]) => local >= a && local <= z) ? SAMPLES : 1;
       const sp = cameraSpeed(b.stage.camera, b.spec.camera, local, b.seed);

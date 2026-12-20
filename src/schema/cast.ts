@@ -21,6 +21,12 @@ export const characterDef = z.object({
     legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional() }).strict(),
     /** a satchel on a strap across the chest (left shoulder to right hip) */
     bag: z.object({ color: hex, strap: hex.optional() }).strict().optional(),
+    /** work apron over the front of the lower torso and thighs (smiths, cooks) */
+    apron: z.object({ color: hex, strap: hex.optional() }).strict().optional(),
+    /** a cloth sash round the waist (kimono belt) */
+    sash: z.object({ color: hex }).strict().optional(),
+    /** a cloth band round the forehead, knot at the back (hachimaki) */
+    headband: z.object({ color: hex }).strict().optional(),
   }).strict(),
 }).strict();
 

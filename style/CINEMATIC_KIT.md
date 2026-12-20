@@ -1,0 +1,83 @@
+# Cinematic kit: the house style for every video (owner, 2026-12-20)
+
+> "Keep the Roblox look, but everything else like this": reference 2, *The best katana?* (youtube.com/shorts/v_34pSNZHxY).
+> Full analysis: `style/reference_v_34pSNZHxY.md`. Training scene that uses every piece: `projects/katanatest/_shots.py` (copy from it).
+
+Our characters stay blocky Roblox avatars. The world, light, acting, object physics, camera, sound and pacing follow the reference.
+Every helper below is in `scripts/story_head.py`, in the **CINEMATIC KIT** section, so every new episode already has it.
+
+## 1. The 15 techniques and the call for each
+
+| # | Reference technique | Kit call |
+|---|---|---|
+| 1 | Simple characters, faces change every beat | `CHAR(name, x, z, yaw, face, faces=[(word, face)], clips=[AT(clip, f)])` with the cast `kit master elder smith strong ama` |
+| 2 | Wet stone with reflections, leaf decals | `VILLAGE()` already has it; for other worlds use `{"type": "wetfloor", ...}` + `{"type": "scatter", "kinds": ["maple"]}` |
+| 3 | Snappy timing: holds, 1-frame smears, no ease into impacts | The ACTION clips: `stance`, `slashDown`, `slashSide`, `hammerHit`, `hammerLoop`, `jammed` (strike on clip frame 4) |
+| 4 | Curved white slash ribbon fading in 3–5 frames | `SWING(...)["vfx"]` (lined up with the arm automatically) or `SLASH(center, radius, a0, a1, f, ax, ay)` |
+| 5 | 45° clean slice: hover 2–3 frames, slide, tumble, bounce | `SLICE(x, z, f, "bamboo"/"log"/"carrot"/"ice"/"tofu"/"cheese", delay=k)`; `mode="stuck"` = the blade jams halfway |
+| 6 | 2–3 frame camera impulse on every hit | `HIT(f)` in the camera's `shake` (`SWING` returns it as `sw["shake"]`) |
+| 7 | Macro cutaway to explain the physics | A close camera (fov 30–45, `DOF(..., 0.016–0.02)`) on a prop built for the diagram (see `blade_display` in katanatest) |
+| 8 | Red / green force arrows | `ARROW(p0, p1, "#3ad05a" or "#e8302a", f=pop_frame)`, in `props(...)` |
+| 9 | Golden-hour key from behind (rim light), cool shadows | Scene `"village"` (`VILLAGE_LOOK`); copy its `lights` for any outdoor scene |
+| 10 | Ground fog, dust motes, falling leaves | `VILLAGE()` adds `groundfog` + `leaves`; add `MOTES(c)` for dust in sunbeams |
+| 11 | Word-pop captions, lower third | Built in (captions) |
+| 12 | Background characters react in sync | `gasp`, `headGrab`, `laughLoop`, `point`, `dropArms`, `nod`, `thinkChin` on the SAME cue frame (±2) |
+| 13 | Layered Foley: whoosh → shing → thud | `SWING` (whoosh + shing), `CUT_SOUNDS(f, n)` (chop + thud), `HAMMER_SOUNDS(hits)` (clang), `SPARKS` for the picture |
+| 14 | Depth of field on the background | `DOF(camera, 0.008–0.012)` on medium shots, `0.016–0.02` on close-ups |
+| 15 | Exaggerated line-of-action poses | The strike clips lunge (torso 18–26°, hips ±30–40°, rootY −0.7); `yankLoop` leans back 26° |
+| + | Slow motion for "watch closely" beats | `speed=SLOWMO(f0, f1, 0.3)`; sound frames inside it: `REAL(shot_frame, f0, f1, 0.3)` |
+| + | Dutch tilt on the finale | `DUTCH(camera, -6)` (roll in degrees) |
+
+## 2. World pieces (all return prop lists: wrap them in `props(...)`)
+
+`PAGODA(x, z, tiers, s)`, `HOUSE(x, z, w, d, h, yaw, roof=TILE_GREY|TILE_RED)`, `ROOF(...)`, `MAPLE(x, z, s, seed)`,
+`BAMBOO(x, z, h)`, `BAMBOO_GROVE(x0, x1, z0, z1, n)`, `LANTERNS(x0, x1, y, z, n)`, `STONE_LANTERN(x, z)`, `WOOD_FENCE(x0, x1, z)`,
+`BARREL`, `CRATE`, `SWORD_RACK`, `FORGE(x, z)` (+ `FLAME`, `EMBERS`), `ANVIL(x, z)`, `TARGET_STAND(x, z, w, yaw)`.
+`VILLAGE(seed, avoid=[(x, z, r), ...])` builds the whole plaza (characters stand round (0, 0) facing +Z) and returns a vfx list.
+Props held in the right hand: `prop="katana"|"hammer"|"spear"`; `propAngle=` tilts it (default katana 58° down the arm, 18–25° for a ready stance).
+
+A topic that isn't Japanese still uses the kit: keep the light, wet ground, leaves and fog, the interactions, the camera and the Foley,
+and swap the buildings (the same `HOUSE`/`ROOF` pieces in other colours, or the older sets).
+
+## 3. Recipes (copy these)
+
+**A strike that cuts three things** (the signature shot):
+```python
+sw = SWING(KX, KZ, 90, 24, "side", radius=3.9)          # actor at (KX, KZ) facing +X; the blade lands on local frame 24
+S("slash", at(6), "village",
+  [KIT(KX, KZ, 90, "angryFrown", clips=[AT("stance", 0)] + sw["clips"], prop="katana", talk=None)],
+  DOF(path([(cam0, tgt), (cam1, tgt)], NORMAL, shake=sw["shake"], ease="easeOutSine"), 0.01, maxblur=0.01),
+  vfx=VILLAGE(2, avoid=AVOID) + [props(TARGET_STAND(...))] + [SLICE(x, z, 24, "bamboo", h=6.5, cut=3.0, angle=32, dir=80, delay=k) for k, (x, z) in enumerate(STALKS)] + sw["vfx"],
+  sfx=sw["sfx"] + CUT_SOUNDS(24, 3), motionBlur=sw["blur"], dress=False)
+```
+**The slow-motion close-up right after it**: same actor and SLICEs with the strike on frame 3, camera fov ~32 at ~9 studs,
+`DUTCH(..., -6)`, `speed=SLOWMO(0, 34, 0.3)`, sounds at `REAL(3, 0, 34)`.
+**The reaction**: 4–5 cast members in a shallow arc, all reacting within 2 frames of each other, the cut pieces lying in the foreground
+(`SLICE(..., f=-80)` = already fallen), the hero in the foreground with his back to the camera.
+**The forge**: smith facing the anvil, camera on the smith's FRONT side (never behind his arm), `FLAME(..., light=11)`, `SPARKS` + `HIT` +
+`HAMMER_SOUNDS` on every blow (hammerLoop blows land on frames 10, 25, 40...).
+**The diagram**: a big clean prop that fits the 9:16 frame (stand long things UPRIGHT), arrows popping in one after another (`f=6`, `f=30`).
+
+## 4. Rules learned in training (6 rounds, 2026-12-20; see the round sheets in the log)
+1. **Wet floor = mirror + a ROUGH stone layer.** A glossy top layer turns the low sun into a blown-out glare patch; small cobbles with
+   noisy normals glitter like confetti. Use the `flag` surface (big slabs, flat tops), `wet` 0.2–0.25, roughness 0.8 (the defaults).
+2. **Fewer, bigger leaves**: ~130 maple leaves over the plaza (size 0.7–1.1). Hundreds of small ones read as glitter.
+3. **Lantern glow ≤ 0.35** and warm cream paper; higher blows out to white balls. Bloom 0.24, threshold 0.92. Fog density ≤ 0.003.
+4. **Fill light 1.75** (hemi) with the rim key: faces must read even when the sun is behind the cast.
+5. **Medium-wide by default**: camera ~16–18 studs from the cast, height ~4, so feet and floor show; stagger the cast in a shallow arc
+   (gaps ≥ 3 studs), never a straight row behind the hero.
+6. **Never put the camera behind a working arm** (forge round 1–3): stand on the side the character faces.
+7. **A side slash must be tilted** (`side_tilt` 22°, the default) or the camera sees the ribbon edge-on as a flat line.
+8. **Held blades lean down the arm** (`propAngle` 58° default); at 0° the blade points straight up whenever the arm swings forward.
+9. **Bamboo radius 0.3**, stalks 6–7 tall, cut at ~3 (chest height of the lunge).
+10. **Turned buildings**: tilted pieces need `order="YXZ"` (turn first, then tilt about the piece's own axis). `ROOF` does this.
+11. Sparks need `glow` + `life` (they bloom and burn out in ~9 frames); plain boxes read as gravel.
+
+## 5. Review checklist (add to DAILY step 5)
+- [ ] Golden rim light from behind, faces still readable; wet stone reflects without glare or glitter.
+- [ ] Every strike has anticipation → 1-frame smear → held lunge, a slash ribbon, a micro-shake and whoosh + shing.
+- [ ] Every cut object hovers, slides, tumbles and comes to rest on the ground (check frames f+3, f+8, f+20).
+- [ ] At least one slow-motion close-up and one sync reaction shot per video.
+- [ ] Background characters react on the same beat; nobody stands idle in a reaction shot.
+- [ ] Diagram shots: one big readable object, ≤ 2 arrows, red = what fails, green = what works.
+- [ ] Medium shots show feet and floor; no camera behind an arm or inside a prop.

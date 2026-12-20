@@ -1,4 +1,9 @@
-# Visual style (owner's call, 2026-12-20): look like the reference short YC7kiScw35Q
+# Visual style
+**Current target (owner, 2026-12-20): reference 2 "The best katana?" with our Roblox characters → read `style/CINEMATIC_KIT.md` FIRST.**
+It is the premade skillset for every video: world, light, acting, slices/slashes/sparks, camera, slow motion, arrows and Foley.
+The sections below (reference 1, YC7kiScw35Q) still apply where the kit doesn't say otherwise.
+
+## Reference 1 (YC7kiScw35Q)
 Analysis: `style/reference_YC7kiScw35Q.md`. Demos: `projects/styletest/_shots.py` (camera + light), `projects/styletest2/_shots.py` (textures, clutter, close-ups, blur: copy this one).
 The tools below live in `scripts/story_head.py` (STYLE KIT), so every new episode has them.
 

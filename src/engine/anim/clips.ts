@@ -47,11 +47,11 @@ clips.add("skyFall", {
     ...both("hipPitch", [{ f: 0, v: 0 }, { f: 5, v: 18, ease: "sine" }, { f: 10, v: -10, ease: "sine" }, { f: 16, v: 0, ease: "sine" }]),
   },
 });
-// SKYDIVE (owner, 2026-12-20, v3): a 2 s hook. Falls 480 studs at terminal speed (~8.3 studs/frame) FACE DOWN, the camera above filming his back,
+// SKYDIVE (owner, 2026-12-20, v3): a 2 s hook. Falls 480 studs at terminal speed (~9.6 studs/frame) FACE DOWN, the camera above filming his back,
 // flailing like a real falling person (arms spread and flapping out of phase, legs kicking up and down, head wobble, body rocking),
-// flips upright f46-55 and slams down at f58 (crouch + spring), settled by f72.
+// flips upright f38-47 and slams down at f50 (crouch + spring), settled by f64.
 {
-  const LAND = 58, H = 480, FLIP0 = 46, FLIP1 = 55;
+  const LAND = 50, H = 480, FLIP0 = 38, FLIP1 = 47;
   const osc = (f0: number, f1: number, period: number, a: number, b: number, phase = 0, tail?: Key[]) => {
     const k: Key[] = [];
     for (let f = f0, i = 0; f <= f1; f += period / 2, i++) k.push({ f, v: (i + phase) % 2 ? b : a, ...(i ? { ease: "sine" } : {}) });
@@ -61,18 +61,88 @@ clips.add("skyFall", {
   clips.add("skyDive", {
     tracks: {
       rootY: [{ f: 0, v: H }, { f: LAND, v: 0, ease: "linear" }, { f: LAND + 3, v: -0.35, ease: "easeOutQuad" }, { f: LAND + 10, v: 0, ease: "backOut" }],
-      torsoPitch: [...osc(0, 45, 9, 86, 74), { f: FLIP0, v: 80 }, { f: FLIP1, v: -6, ease: "easeInOutQuad" }, { f: LAND + 2, v: 22, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "settle" }],
-      headRoll: [...osc(0, 45, 7, -9, 9), { f: FLIP1, v: 0, ease: "smooth" }],
-      headPitch: [...osc(0, 45, 11, -28, -12), { f: FLIP1, v: -12, ease: "smooth" }, { f: LAND + 2, v: 12, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "smooth" }],
-      "L.shoulderPitch": osc(0, 52, 8, 95, 165, 0, armTail),
-      "R.shoulderPitch": osc(0, 52, 8, 95, 165, 1, armTail),
-      "L.shoulderRoll": osc(0, 52, 6, 55, 100, 1, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
-      "R.shoulderRoll": osc(0, 52, 6, 55, 100, 0, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
-      "L.hipPitch": osc(0, 48, 7, -35, 20, 0, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
-      "R.hipPitch": osc(0, 48, 7, -35, 20, 1, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
+      torsoPitch: [...osc(0, 37, 9, 86, 74), { f: FLIP0, v: 80 }, { f: FLIP1, v: -6, ease: "easeInOutQuad" }, { f: LAND + 2, v: 22, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "settle" }],
+      headRoll: [...osc(0, 37, 7, -9, 9), { f: FLIP1, v: 0, ease: "smooth" }],
+      headPitch: [...osc(0, 37, 11, -28, -12), { f: FLIP1, v: -12, ease: "smooth" }, { f: LAND + 2, v: 12, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "smooth" }],
+      "L.shoulderPitch": osc(0, 44, 8, 95, 165, 0, armTail),
+      "R.shoulderPitch": osc(0, 44, 8, 95, 165, 1, armTail),
+      "L.shoulderRoll": osc(0, 44, 6, 55, 100, 1, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
+      "R.shoulderRoll": osc(0, 44, 6, 55, 100, 0, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
+      "L.hipPitch": osc(0, 40, 7, -35, 20, 0, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
+      "R.hipPitch": osc(0, 40, 7, -35, 20, 1, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
     },
   });
 }
+// ---------------------------------------------------------------- ACTION KIT (reference 2, "The best katana?")
+// Anime keyframing: 2-4 frames of anticipation, a 1-frame strike (motion blur smears it), a small overshoot, then a HELD
+// exaggerated follow-through pose with a strong line of action. Strike frame = f4 for slashDown/slashSide/hammerHit.
+const hold = (v: number, f: number): Key => ({ f, v });
+clips.add("stance", { tracks: {   // ready stance: low, wide, right hand on the hilt at the left hip
+  "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 5, v: 38, ease: "smooth" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 5, v: -32, ease: "smooth" }],
+  "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 5, v: 30, ease: "smooth" }], "L.shoulderRoll": [{ f: 0, v: 0 }, { f: 5, v: -28, ease: "smooth" }],
+  torsoPitch: [{ f: 0, v: 0 }, { f: 5, v: 10, ease: "smooth" }], rootY: [{ f: 0, v: 0 }, { f: 5, v: -0.45, ease: "smooth" }],
+  "L.hipPitch": [{ f: 0, v: 0 }, { f: 5, v: 26, ease: "smooth" }], "R.hipPitch": [{ f: 0, v: 0 }, { f: 5, v: -22, ease: "smooth" }],
+} });
+clips.add("slashDown", { tracks: {   // overhead diagonal cut: wind up behind the head, 1-frame strike down and across, deep lunge hold
+  "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 205, ease: "smooth" }, { f: 4, v: 52, ease: "linear" }, { f: 6, v: 58, ease: "backOut" }],
+  "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 3, v: 22, ease: "smooth" }, { f: 4, v: -18, ease: "linear" }, hold(-18, 6)],
+  "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 30, ease: "smooth" }, { f: 4, v: 70, ease: "linear" }, { f: 7, v: 64, ease: "settle" }],
+  "L.shoulderRoll": [{ f: 0, v: 0 }, { f: 3, v: 30, ease: "smooth" }, { f: 4, v: 78, ease: "linear" }, { f: 7, v: 72, ease: "settle" }],
+  torsoPitch: [{ f: 0, v: 0 }, { f: 3, v: -10, ease: "smooth" }, { f: 4, v: 26, ease: "linear" }, { f: 7, v: 22, ease: "settle" }],
+  headPitch: [{ f: 0, v: 0 }, { f: 3, v: -8, ease: "smooth" }, { f: 4, v: 6, ease: "linear" }],
+  rootY: [{ f: 0, v: 0 }, { f: 3, v: -0.15, ease: "smooth" }, { f: 4, v: -0.8, ease: "linear" }, { f: 7, v: -0.72, ease: "settle" }],
+  "L.hipPitch": [{ f: 0, v: 0 }, { f: 3, v: 12, ease: "smooth" }, { f: 4, v: 40, ease: "linear" }],
+  "R.hipPitch": [{ f: 0, v: 0 }, { f: 3, v: -8, ease: "smooth" }, { f: 4, v: -34, ease: "linear" }],
+} });
+clips.add("slashSide", { tracks: {   // horizontal pull-cut: arm cocked out to the right, 1-frame sweep across the body, lunge hold
+  "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 92, ease: "smooth" }, { f: 4, v: 84, ease: "linear" }],
+  "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 3, v: 105, ease: "smooth" }, { f: 4, v: -58, ease: "linear" }, { f: 6, v: -50, ease: "backOut" }],
+  "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 20, ease: "smooth" }, { f: 4, v: 55, ease: "linear" }],
+  "L.shoulderRoll": [{ f: 0, v: 0 }, { f: 3, v: 20, ease: "smooth" }, { f: 4, v: 80, ease: "linear" }],
+  torsoPitch: [{ f: 0, v: 0 }, { f: 3, v: -4, ease: "smooth" }, { f: 4, v: 18, ease: "linear" }, { f: 7, v: 15, ease: "settle" }],
+  rootY: [{ f: 0, v: 0 }, { f: 3, v: -0.2, ease: "smooth" }, { f: 4, v: -0.7, ease: "linear" }],
+  "L.hipPitch": [{ f: 0, v: 0 }, { f: 4, v: 36, ease: "linear" }], "R.hipPitch": [{ f: 0, v: 0 }, { f: 4, v: -30, ease: "linear" }],
+} });
+clips.add("jammed", { tracks: {      // the blade sticks: arms lock and buzz for 12 frames, then the hands rebound
+  "R.shoulderPitch": [hold(58, 0), { f: 1, v: 64 }, { f: 2, v: 54 }, { f: 3, v: 63 }, { f: 4, v: 55 }, { f: 5, v: 62 }, { f: 6, v: 56 }, { f: 8, v: 60 }, { f: 12, v: 58 }, { f: 15, v: 96, ease: "backOut" }],
+  "L.shoulderPitch": [hold(58, 0), { f: 1, v: 63 }, { f: 2, v: 55 }, { f: 3, v: 62 }, { f: 4, v: 56 }, { f: 6, v: 60 }, { f: 12, v: 58 }, { f: 15, v: 92, ease: "backOut" }],
+  ...both("shoulderRoll", [hold(-12, 0)]),
+  torsoPitch: [hold(22, 0), { f: 12, v: 20 }, { f: 15, v: -8, ease: "backOut" }],
+  rootY: [hold(-0.6, 0), { f: 15, v: -0.2, ease: "smooth" }],
+} });
+clips.add("hammerHit", { tracks: {   // two-handed overhead blow: wind-up, 1-frame slam at f4, arms vibrate on the anvil
+  ...both("shoulderPitch", [{ f: 0, v: 40 }, { f: 3, v: 188, ease: "smooth" }, { f: 4, v: 68, ease: "linear" }, { f: 5, v: 74 }, { f: 6, v: 66 }, { f: 7, v: 71 }, { f: 9, v: 68 }]),
+  ...both("shoulderRoll", [{ f: 0, v: -10 }, { f: 4, v: -18, ease: "linear" }]),
+  torsoPitch: [{ f: 0, v: 4 }, { f: 3, v: -12, ease: "smooth" }, { f: 4, v: 22, ease: "linear" }, { f: 9, v: 18, ease: "settle" }],
+  rootY: [{ f: 0, v: 0 }, { f: 3, v: 0.1, ease: "smooth" }, { f: 4, v: -0.45, ease: "linear" }, { f: 9, v: -0.3, ease: "settle" }],
+} });
+clips.add("hammerLoop", { loop: true, period: 15, tracks: {   // the same blow, repeated (montage, background smiths)
+  ...both("shoulderPitch", [{ f: 0, v: 70 }, { f: 9, v: 188, ease: "smooth" }, { f: 10, v: 68, ease: "linear" }, { f: 11, v: 74 }, { f: 12, v: 66 }, { f: 15, v: 70 }]),
+  torsoPitch: [{ f: 0, v: 18 }, { f: 9, v: -12, ease: "smooth" }, { f: 10, v: 22, ease: "linear" }, { f: 15, v: 18 }],
+} });
+clips.add("gasp", { tracks: {        // surprise: a little hop back, open hands up, head back
+  ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 3, v: 62, ease: "backOut" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 3, v: 48, ease: "backOut" }]),
+  torsoPitch: [{ f: 0, v: 0 }, { f: 3, v: -14, ease: "backOut" }], headPitch: [{ f: 0, v: 0 }, { f: 3, v: -10, ease: "backOut" }],
+  rootY: [{ f: 0, v: 0 }, { f: 2, v: 0.45, ease: "easeOutQuad" }, { f: 5, v: 0, ease: "easeInQuad" }],
+} });
+clips.add("headGrab", { loop: true, period: 4, tracks: {   // panic: both hands on the head, shaking
+  ...both("shoulderPitch", [{ f: 0, v: 158 }, { f: 2, v: 152 }, { f: 4, v: 158 }]), ...both("shoulderRoll", [{ f: 0, v: -24 }]),
+  torsoPitch: [{ f: 0, v: 4 }, { f: 2, v: 7 }, { f: 4, v: 4 }], rootY: [{ f: 0, v: 0 }, { f: 2, v: 0.06 }, { f: 4, v: 0 }],
+} });
+clips.add("laughLoop", { loop: true, period: 10, tracks: {   // laughing: hands on the belly, body bouncing, head thrown back
+  ...both("shoulderPitch", [{ f: 0, v: 32 }, { f: 5, v: 38, ease: "sine" }, { f: 10, v: 32, ease: "sine" }]), ...both("shoulderRoll", [{ f: 0, v: -28 }]),
+  torsoPitch: [{ f: 0, v: 2 }, { f: 5, v: 12, ease: "sine" }, { f: 10, v: 2, ease: "sine" }], headPitch: [{ f: 0, v: -14 }, { f: 5, v: -4, ease: "sine" }, { f: 10, v: -14, ease: "sine" }],
+  rootY: [{ f: 0, v: 0 }, { f: 5, v: 0.14, ease: "sine" }, { f: 10, v: 0, ease: "sine" }],
+} });
+clips.add("point", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 96, ease: "snap" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 3, v: -6, ease: "snap" }], torsoPitch: [{ f: 0, v: 0 }, { f: 3, v: 6, ease: "snap" }] } });
+clips.add("nod", { tracks: { headPitch: [{ f: 0, v: 0 }, { f: 4, v: 16, ease: "smooth" }, { f: 8, v: 0, ease: "smooth" }, { f: 12, v: 12, ease: "smooth" }, { f: 16, v: 0, ease: "smooth" }] } });
+clips.add("thinkChin", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 6, v: 128, ease: "smooth" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 6, v: -42, ease: "smooth" }], headPitch: [{ f: 0, v: 0 }, { f: 6, v: 6, ease: "smooth" }], "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 6, v: 40, ease: "smooth" }], "L.shoulderRoll": [{ f: 0, v: 0 }, { f: 6, v: -38, ease: "smooth" }] } });
+clips.add("yankLoop", { loop: true, period: 8, tracks: {    // pulling a stuck blade: leaning back hard, braced foot, jerks
+  ...both("shoulderPitch", [{ f: 0, v: 72 }, { f: 3, v: 80, ease: "easeOutQuad" }, { f: 8, v: 72, ease: "smooth" }]), ...both("shoulderRoll", [{ f: 0, v: -14 }]),
+  torsoPitch: [{ f: 0, v: -20 }, { f: 3, v: -26, ease: "easeOutQuad" }, { f: 8, v: -20, ease: "smooth" }], rootY: [{ f: 0, v: -0.4 }],
+  "L.hipPitch": [{ f: 0, v: 32 }], "R.hipPitch": [{ f: 0, v: -10 }],
+} });
+clips.add("dropArms", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 45 }, { f: 3, v: 0, ease: "easeInQuad" }]), ...both("shoulderRoll", [{ f: 0, v: -10 }, { f: 3, v: 4 }]) } });
 clips.add("presentPlate", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 14, v: 80, ease: "smooth" }] } });
 clips.add("cheerLoop", {
   loop: true, period: 12,

@@ -440,7 +440,10 @@ vfx.add("props", (p) => {
   };
   for (const it of (p.items ?? []) as any[]) {
     const s = it.size ?? [1, 1, 1];
-    const geo = it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], it.segments ?? 20) : new THREE.BoxGeometry(s[0], s[1], s[2]);
+    // shapes: "box" [w, h, d]; "cyl" [rTop, h, rBottom] (rTop 0 = cone); "ball" [rx, ry, rz] (low-poly sphere: foliage, lanterns, bushes, clouds)
+    const geo = it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], it.segments ?? 20)
+      : it.shape === "ball" ? new THREE.IcosahedronGeometry(1, it.detail ?? 1).scale(s[0], s[1] ?? s[0], s[2] ?? s[0])
+      : new THREE.BoxGeometry(s[0], s[1], s[2]);
     const h = it.shape === "cyl" ? s[1] : s[1];
     if (it.anchor === "bottom") geo.translate(0, h / 2, 0);
     if (it.anchor === "left") geo.translate(s[0] / 2, 0, 0);   // box grows along +x from pos (light rays)
@@ -451,7 +454,8 @@ vfx.add("props", (p) => {
     const m = new THREE.Mesh(geo, mat);
     const pos = (it.pos ?? [0, 0, 0]) as [number, number, number];
     m.position.set(pos[0], pos[1], pos[2]);   // with anchor "bottom", pos is the base
-    m.rotation.set(THREE.MathUtils.degToRad(it.rotX ?? 0), THREE.MathUtils.degToRad(it.rotY ?? 0), THREE.MathUtils.degToRad(it.rotZ ?? 0));
+    // order "YXZ" = turn (rotY) first, then tilt about the item's OWN x axis (roofs on a turned house); default XYZ tilts about world x
+    m.rotation.set(THREE.MathUtils.degToRad(it.rotX ?? 0), THREE.MathUtils.degToRad(it.rotY ?? 0), THREE.MathUtils.degToRad(it.rotZ ?? 0), it.order ?? "XYZ");
     m.castShadow = !it.noShadow; m.receiveShadow = true;
     g.add(m);
     if (it.pop !== undefined || it.anim || it.show || it.flicker || it.spin) live.push({ m, it, base: m.position.clone(), mat, h });
@@ -491,6 +495,11 @@ const SCATTER_GEO: Record<string, () => THREE.BufferGeometry> = {
   conch: () => mergeGeometries([new THREE.SphereGeometry(0.32, 10, 7).scale(1.2, 0.8, 0.9).toNonIndexed(), new THREE.ConeGeometry(0.2, 0.42, 10).rotateZ(Math.PI / 2).translate(0.52, 0.02, 0).toNonIndexed()]).translate(0, 0.22, 0),
   scallop: () => new THREE.CylinderGeometry(0.5, 0.5, 0.08, 10, 1, false, -Math.PI / 2, Math.PI).translate(0, 0.06, 0).rotateX(-0.25),
   leaf: () => new THREE.BoxGeometry(0.7, 0.03, 0.4).translate(0, 0.02, 0),
+  maple: () => {   // a flat five-pointed maple leaf lying on the ground
+    const sh = new THREE.Shape();
+    for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI * 2, rr = i % 2 === 0 ? 0.5 : 0.22; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    return new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(0, 0.03, 0);
+  },
   stick: () => new THREE.CylinderGeometry(0.05, 0.06, 1.4, 5).rotateZ(Math.PI / 2).translate(0, 0.06, 0),
   plank: () => new THREE.BoxGeometry(1.6, 0.12, 0.4).translate(0, 0.06, 0),
   grass: () => mergeGeometries([0, 1, 2].map((k) => new THREE.BoxGeometry(0.06, 0.7, 0.02).translate(0, 0.35, 0).rotateZ((k - 1) * 0.35).rotateY(k * 1.1))),
@@ -498,7 +507,7 @@ const SCATTER_GEO: Record<string, () => THREE.BufferGeometry> = {
 };
 const SCATTER_COL: Record<string, string[]> = {
   pebble: ["#8a8478", "#a09a8e", "#6e6a62", "#b8ae9c", "#7a6e60"], shell: ["#f4e6d8", "#f2c6b4", "#e8d2b0", "#ffffff"],
-  conch: ["#f6dcc8", "#f0b8a0"], scallop: ["#f6d6c0", "#f0a890", "#fff0e0", "#e8b0a0"], leaf: ["#c8862e", "#a8541e", "#d8a83a", "#6a8a2e"], stick: ["#6a4a30", "#7a5a3a"],
+  conch: ["#f6dcc8", "#f0b8a0"], scallop: ["#f6d6c0", "#f0a890", "#fff0e0", "#e8b0a0"], leaf: ["#c8862e", "#a8541e", "#d8a83a", "#6a8a2e"], maple: ["#d8502a", "#e8862a", "#c43a22", "#f0b030", "#b8301e"], stick: ["#6a4a30", "#7a5a3a"],
   plank: ["#8a6a48", "#7a5a3a"], grass: ["#5a7a2e", "#6e8e34", "#4a6a26", "#8a9a3a"], flower: ["#e84a6a", "#f4d03a", "#ffffff", "#9a6ae8"],
 };
 vfx.add("scatter", (p, seed) => {
@@ -519,10 +528,10 @@ vfx.add("scatter", (p, seed) => {
   }
   for (const [kind, mats] of per) {
     const geo = (SCATTER_GEO[kind] ?? SCATTER_GEO.pebble)();
-    const mat = new THREE.MeshStandardMaterial({ roughness: kind === "shell" || kind === "scallop" ? 0.5 : 0.9, flatShading: kind === "pebble" });
+    const mat = new THREE.MeshStandardMaterial({ roughness: kind === "shell" || kind === "scallop" ? 0.5 : kind === "maple" ? 0.45 : 0.9, flatShading: kind === "pebble", side: kind === "maple" ? THREE.DoubleSide : THREE.FrontSide });
     const im = new THREE.InstancedMesh(geo, mat, mats.length);
     mats.forEach((mm, i) => { im.setMatrixAt(i, mm); im.setColorAt(i, cols.get(kind)![i]); });
-    im.castShadow = kind !== "grass" && kind !== "leaf"; im.receiveShadow = true;
+    im.castShadow = kind !== "grass" && kind !== "leaf" && kind !== "maple"; im.receiveShadow = true;
     g.add(im);
   }
   return { object: g, update: () => {} };

@@ -34,6 +34,10 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
 - Length: 25 s vs 33 s (only after 2 weeks of 30 s data)
 
 ## Change log
+- 2026-12-20: owner: "keep the Roblox look, everything else like reference 2 (v_34pSNZHxY)". Built the cinematic kit (style/CINEMATIC_KIT.md:
+  village world, wet flagstones, slice/slash/debris/sparks physics, action + reaction clips, katana/hammer props, slow motion, Dutch tilt,
+  arrows, synthesised Foley) and trained it over 6 still rounds in projects/katanatest. Biggest fixes: glitter/glare floor, blade grip,
+  edge-on slash, cramped cameras, roofs on turned houses. Compare views_d7 / stayed_pct of kit videos against the earlier style.
 - 2026-12-20: opening rules (bright moving subject on frame 1, voice from 0.0 s, hook title, sound hit) after the owner saw 42.5 % swiped away. Track `stayed_pct` in videos.csv; goal ≥ 70 %.
 - 2026-12-20: owner chose the look of reference short YC7kiScw35Q → STYLE.md (golden hour, camera moves, dense world, slower pacing arc). Compare views_d7/avg_view_pct of new-style videos vs before.
 - 2026-12-18: format changed to ~30 s by the owner; compare avg_view_pct and views_d7 against the 59 s episodes.

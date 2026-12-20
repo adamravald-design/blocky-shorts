@@ -47,3 +47,12 @@ How to place them:
 | `crowd_panic` | 11.73 s | background layer (give it `dur`) | Crowd Screaming |
 | `crowd_cheer` | 5.13 s | background layer (give it `dur`) | Short Crowd Cheer 2.flac |
 | `hiss` | 3.0 s | single event | Steam.wav |
+
+## Cinematic Foley (synthesised by `scripts/sfx_synth.py`, reference 2)
+| Sound | Length | What it is | Where to use it |
+|---|---|---|---|
+| `shing` | 0.9 s | bright metallic blade ring | the frame a blade strikes or is drawn (SWING adds it) |
+| `chop` | 0.35 s | wood knock and crack | the frame a blade bites into wood or bamboo (SLICE) |
+| `thud` | 0.45 s | heavy piece landing on stone | cut pieces, dropped tools, a body landing |
+| `clang` | 1.4 s | hammer on steel over an anvil | every hammer blow (put it on the spark frame) |
+Layer them like the reference: whoosh (anticipation, 2–3 frames early) → shing/chop (the hit) → thud (the landing).

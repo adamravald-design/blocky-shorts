@@ -270,5 +270,37 @@
   "seconds": 0.77,
   "what": "transition sound",
   "where": "transitions and cuts to a new place or time"
+ },
+ "shing": {
+  "title": "synthesised blade ring",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 0.9
+ },
+ "chop": {
+  "title": "synthesised wood chop",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 0.35
+ },
+ "thud": {
+  "title": "synthesised heavy landing",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 0.45
+ },
+ "clang": {
+  "title": "synthesised anvil hit",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 1.4
  }
 }

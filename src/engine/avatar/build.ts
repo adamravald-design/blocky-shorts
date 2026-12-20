@@ -60,6 +60,25 @@ export class Avatar {
       flap.position.set(-0.55, 2.36, 0.69); this.lean.add(flap);
     }
 
+    if (outfit.sash) {
+      // belt: a band just wider than the torso at the waist, with a knot on the front-left
+      const sm = mat({ color: outfit.sash.color });
+      const band = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.34, 1.06), sm));
+      band.position.set(0, 2.3, 0); this.lean.add(band);
+      const knot = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.14), sm));
+      knot.position.set(0.55, 2.3, 0.58); this.lean.add(knot);
+    }
+    if (outfit.apron) {
+      // apron: a flat panel from the chest to mid-thigh, with a neck strap
+      const am = mat({ color: outfit.apron.color });
+      const panel = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.5, 0.06), am));
+      panel.position.set(0, 2.45, 0.54); this.lean.add(panel);
+      const pocket = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.07), mat({ color: outfit.apron.strap ?? "#3a2a1e" })));
+      pocket.position.set(0, 1.85, 0.57); this.lean.add(pocket);
+      const tie = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.16, 1.04), mat({ color: outfit.apron.strap ?? "#3a2a1e" })));
+      tie.position.set(0, 2.55, 0); this.lean.add(tie);
+    }
+
     const armM = mat({ map: armSide(outfit, skin) }), armTop = mat({ color: outfit.sleeves?.color ?? outfit.torso.color }), hand = mat({ color: skin });
     const legM = mat({ map: legSide(outfit, skin) }), legTop = mat({ color: outfit.legs.color }), sole = mat({ color: outfit.legs.shoes ?? "#0c0a0e" });
     for (const s of ["L", "R"] as const) {
@@ -82,6 +101,18 @@ export class Avatar {
     this.headMat = mat({ roughness: 0.7 });
     this.head.add(shadow(new THREE.Mesh(headGeometry(), this.headMat)));
     this.head.add(buildHair(def.hair.style, def.hair.color));
+    if (outfit.headband) {
+      // hachimaki: an open ring round the forehead and a knot with two short tails at the back
+      const hm = mat({ color: outfit.headband.color, side: THREE.DoubleSide });
+      const ring = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.635, 0.63, 0.2, 40, 1, true), hm));
+      ring.position.y = 0.97; this.head.add(ring);
+      const knot = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.16), hm));
+      knot.position.set(0, 0.97, -0.66); this.head.add(knot);
+      for (const sx of [-1, 1]) {
+        const tail = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.05), hm));
+        tail.position.set(sx * 0.12, 0.78, -0.72); tail.rotation.z = sx * 0.35; this.head.add(tail);
+      }
+    }
     this.lean.add(this.head);
     this.setExpression(expression);
   }

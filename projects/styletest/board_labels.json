@@ -1,0 +1,42 @@
+[
+ {
+  "n": 1,
+  "id": "01_crane",
+  "t": 0,
+  "dur": 3.2,
+  "line": "Golden hour crane over the crowd.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, pull-back x1.2, rising"
+ },
+ {
+  "n": 2,
+  "id": "02_orbit",
+  "t": 3.2,
+  "dur": 2.4,
+  "line": "Orbit the hero.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium"
+ },
+ {
+  "n": 3,
+  "id": "03_dolly",
+  "t": 5.6,
+  "dur": 2.8,
+  "line": "Low dolly past the fence.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 4,
+  "id": "04_reveal",
+  "t": 8.4,
+  "dur": 3.27,
+  "line": "Telephoto scale reveal.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, push-in 7 %"
+ }
+]

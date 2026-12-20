@@ -32,8 +32,9 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
+**Read `STYLE.md` first** (owner's chosen look: golden hour, motes, 3 depth layers, crane/orbit/dolly/telephoto moves, scale contrast, crowds).
 Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `projects/glass/make_story.py`.
-- ~20–24 shots, mean 1.2–1.5 s (a new visual at least every 1.5 s). Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
+- 16–20 shots, mean ~1.6–1.9 s with the STYLE.md pacing arc (slow hook crane, fast climax, end hold). Each `S(name, at(cue_word), scene, actors, camera, vfx=..., sfx=...)` — **`at(cue)` must be the
   2nd argument** so `lf(word)` inside the shot is local. One clear visual per sentence; numbers get a prop (thermometer, posts…).
 - Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
   `pop` (frame), `anim {f0,f1,from,to,ease}` (pos is an offset), `show [f0,f1]`, `flicker`, `spin`, `anchor:"bottom"`.
@@ -41,7 +42,7 @@ Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `p
 - `scripts/make_story.sh <ep>` (writes story/final/storyboard json).
 
 ## 5. Review & fix (do at least 2 passes)
-`scripts/board.sh <ep>` then **look at both halves**. Fix before moving on — today's recurring problems:
+`scripts/board.sh <ep>` then **look at both halves**. Check the STYLE.md review checklist, then fix before moving on — today's recurring problems:
 - narrator blocking the hero prop / bolt → move the actor or drop them from that shot;
 - white/pale props on a pale sky → darker backdrop or night scene; glow so strong it whites out the frame → glow ≤ 1.6, step camera back;
 - props floating (check base y), effect `show` windows that end before the storyboard frame, camera cropping the narrator at the edge;

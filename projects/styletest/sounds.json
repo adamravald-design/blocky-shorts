@@ -1,0 +1,19 @@
+[
+ {
+  "t": 0,
+  "type": "whoosh_air"
+ },
+ {
+  "t": 3.9,
+  "type": "bell_pop"
+ },
+ {
+  "t": 5.6,
+  "type": "whoosh_short"
+ },
+ {
+  "t": 8.9,
+  "type": "riser",
+  "gain": -6
+ }
+]

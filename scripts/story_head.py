@@ -289,3 +289,69 @@ def snd(t, w=None, at=None, gain=None, lead=None):
     return d
 def nxt(w): return lf(w)                     # alias: local frame of word w in the shot being written
 
+
+# ---------------------------------------------------------------- STYLE KIT (see STYLE.md): reference-short look
+# golden-hour light: low warm sun, long shadows, warm haze, bloom on highlights, saturated grade
+GOLDEN_SKY = {"top": "#5b86c9", "horizon": "#ffc38a", "gradientHeight": 0.42, "haze": "#ffd6a8", "hazeHeight": 0.09, "cloudLight": "#fff0dc",
+              "cloudDark": "#e0a088", "cloudCover": 0.3, "cloudScale": 1.4, "cloudSeed": 4}
+GOLDEN = {"sky": GOLDEN_SKY, "fog": {"color": "#f2c9a0", "density": 0.006},
+          "lights": {"hemi": {"sky": "#ffe2c0", "ground": "#8a6a50", "intensity": 1.1},
+                     "key": {"color": "#ffc68a", "intensity": 3.6, "from": [-0.75, 0.32, -0.55], "shadow": True}},
+          "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.45, "radius": 0.85, "threshold": 0.85}, "ao": {"radius": 1.5, "intensity": 1},
+                   "grade": {"saturation": 1.18, "contrast": 1.06, "lift": [0, 0, 0], "gain": [1.08, 1.0, 0.9], "gamma": 1, "vignette": 0.15}}}
+NOON = {"sky": BLUE_SKY, "fog": {"color": "#cfe0f2", "density": 0.003},
+        "lights": {"hemi": {"sky": "#e6efff", "ground": "#a08c70", "intensity": 1.0}, "key": {"color": "#fff6e8", "intensity": 3.4, "from": [0.35, 0.85, 0.4], "shadow": True}},
+        "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.2, "radius": 0.6, "threshold": 0.95},
+                 "grade": {"saturation": 1.15, "contrast": 1.08, "lift": [0, 0, 0], "gain": [1.02, 1.0, 0.97], "gamma": 1, "vignette": 0.1}}}
+# floating dust / pollen motes in the light (use in most outdoor shots)
+MOTES = lambda c, n=260, box=(30, 14, 30): {"type": "embers", "count": n, "box": list(box), "centre": list(c), "size": 0.07,
+                                            "hot": "#fff6e2", "cool": "#ffdcae", "gain": 0.9, "rise": 0.25, "wind": [0.4, 0.1]}
+WIDE, NORMAL, TELE = 62, 47, 24          # vertical fov: ~24 mm wide, ~35 mm, ~85-135 mm telephoto
+
+def path(points, fov=WIDE, shake=None, ease="easeInOutQuad"):
+    """camera through several (pos, target) points spread over the shot: cranes, dollies, reveals"""
+    n = len(points) - 1
+    keys = [{"u": round(i / n, 4), "pos": list(p), "target": list(t), **({} if i == 0 else {"ease": ease if n == 1 else "linear"})}
+            for i, (p, t) in enumerate(points)]
+    if n > 1: keys[1]["ease"] = "easeInCubic"; keys[-1]["ease"] = "easeOutCubic"
+    c = {"fov": fov, "keys": keys}
+    if shake: c["shake"] = shake
+    return c
+def crane(target, start, end, fov=WIDE, **kw):
+    """rise / sweep: start low and close, end high and further (or the reverse for a crane-down)"""
+    return path([(start, target), (end, target)], fov, **kw)
+def orbit(target, radius, h, a0, a1, fov=NORMAL, steps=4, **kw):
+    """circle round a hero subject from angle a0 to a1 (degrees, 0 = camera at +Z), constant radius and height"""
+    pts = [((target[0] + radius * math.sin(math.radians(a0 + (a1 - a0) * i / steps)), h,
+             target[2] + radius * math.cos(math.radians(a0 + (a1 - a0) * i / steps))), target) for i in range(steps + 1)]
+    return path(pts, fov, ease="linear", **kw)
+def dolly(start, end, look_ahead=12, fov=WIDE, **kw):
+    """low tracking move along a line, looking ahead where it travels (parallax past foreground objects)"""
+    dx, dz = end[0] - start[0], end[2] - start[2]; L = math.hypot(dx, dz) or 1
+    ahead = lambda p: (p[0] + dx / L * look_ahead, p[1] - 0.4, p[2] + dz / L * look_ahead)
+    return path([(start, ahead(start)), (end, ahead(end))], fov, ease="linear", **kw)
+def reveal(target, frm, to, **kw):
+    """telephoto scale reveal: long lens, slow push toward something colossal (tiny characters in front)"""
+    return path([(frm, target), (to, target)], TELE, ease="easeInOutSine", **kw)
+# golden-hour versions of the common sets (reference look); NOON_* for crisp daytime contrast
+SCENES.update({
+    "gplaza": dict(set="tabletPlaza", setParams=PLAZA_P, look="DAY_SUN", lookOverrides=GOLDEN, shadow={"focus": [0, 0, -3], "extent": 40}),
+    "gtown":  dict(set="fireStreet", setParams={"bowls": None, "houses": {"lit": 0.3}}, look="DAY_SUN", lookOverrides=GOLDEN, shadow={"focus": [0, 0, -10], "extent": 55}),
+    "gfield": dict(set="nightField", setParams={"ground": {"dark": "#5a6a2e", "light": "#9aa04a", "straw": "#c8b060", "strawCount": 900, "repeat": 40},
+                                                "houses": {"lit": 0.0, "z": -110, "wall": "#e0c8a0", "roof": "#a04a2a"}},
+                   look="DAY_SUN", lookOverrides=GOLDEN, shadow={"focus": [0, 0, -6], "extent": 60}),
+    "nfield": dict(set="nightField", setParams={"ground": {"dark": "#4a6a2e", "light": "#7a9a4a", "straw": "#9ab060", "strawCount": 900, "repeat": 40},
+                                                "houses": {"lit": 0.0, "z": -110, "wall": "#c8b8a0", "roof": "#8a3a2a"}},
+                   look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 60}),
+})
+DRESS["gplaza"] = PLAZA_DRESS
+def TREE(x, z, s=1.0, c="#4f7a32"):
+    return [P("cyl", [x, 1.4 * s, z], [0.28 * s, 2.8 * s], "#6a4a30"), P("box", [x, 3.6 * s, z], [2.6 * s, 2.2 * s, 2.6 * s], c),
+            P("box", [x + 0.3 * s, 4.9 * s, z - 0.2 * s], [1.7 * s, 1.2 * s, 1.7 * s], c)]
+def FENCE(x0, x1, z, step=1.6):
+    n = int(abs(x1 - x0) / step); it = [P("box", [(x0 + x1) / 2, 0.9, z], [abs(x1 - x0), 0.14, 0.14], "#8a6a48")]
+    return it + [P("box", [x0 + i * step * (1 if x1 > x0 else -1), 0.6, z], [0.2, 1.2, 0.2], "#7a5a3a") for i in range(n + 1)]
+def ROCKS(cx, cz, n=12, spread=(20, 14), seed=1):
+    import random; r = random.Random(seed)
+    return [P("box", [cx + r.uniform(-spread[0], spread[0]) / 2, 0.25, cz + r.uniform(-spread[1], spread[1]) / 2],
+              [r.uniform(0.5, 1.4), r.uniform(0.3, 0.8), r.uniform(0.5, 1.2)], r.choice(["#8a8478", "#9a9488", "#7a7468"]), rotY=r.uniform(0, 90)) for _ in range(n)]

@@ -7,7 +7,7 @@ Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. 
 1. (H) "How did people make X" history/science topics beat person-stories. Evidence: Persia ice 5,094 (best), glass 1,829.
 2. (H) Open with a literally-true weird twist in the first 2 s ("Lightning is hotter than the sun. And it starts with ice.").
 3. (H) Titles: a shock claim or a "how/why" question, ≤ 50 chars, 1–2 emoji at the end.
-4. (H) **~30 s** (owner's call, 2026-12-18), ~200 wpm, a visual change every ~1.3 s. Shorter should raise average view % and loops; glass (59 s) held 62 %.
+4. (H) **~30 s** (owner's call, 2026-12-18), ~200 wpm, 16–20 moving shots in the STYLE.md arc (owner's reference look, 2026-12-20). Shorter should raise average view % and loops; glass (59 s) held 62 %.
 5. (C) Post 2 shorts/day (owner's call, 2026-12-18). Every short gets one ~1–2k push then flattens → consistency (daily) matters more than any single video.
 
 ## Production lessons (read before making anything; every run adds to this)
@@ -26,8 +26,10 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
 - Title: shock-claim vs how-question
 - Ending: callback joke vs "follow for part 2" cliffhanger
 - Topic: pure science (lightning) vs history-science (Persian ice houses)
+- VO pace: ~200 wpm vs ~170 wpm (the reference style uses ~160)
 - Length: 25 s vs 33 s (only after 2 weeks of 30 s data)
 
 ## Change log
+- 2026-12-20: owner chose the look of reference short YC7kiScw35Q → STYLE.md (golden hour, camera moves, dense world, slower pacing arc). Compare views_d7/avg_view_pct of new-style videos vs before.
 - 2026-12-18: format changed to ~30 s by the owner; compare avg_view_pct and views_d7 against the 59 s episodes.
 - 2026-12-18: playbook created from 11 videos (vidIQ).

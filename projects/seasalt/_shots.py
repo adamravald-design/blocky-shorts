@@ -48,8 +48,8 @@ sf = SKYFALL(0, 0, 10)
 S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(4, "bigHappy"), (5, "smug")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])],
   sf["camera"], vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0), sf["land"] + 4))],
   crowds=PEOPLE, sfx=sf["sfx"], **sf["over"])
-# 7 "Rain is slightly acidic."  rain cloud over the cliff
-S("rain", at(7), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
+# 9 "(Rain is) slightly acidic."  the hook covers the long sky-fall  rain cloud over the cliff
+S("rain", at(9), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
   vfx=BASE() + [CLOUD([-15, 26, -6], 14, 0.85, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])
 # 11 "It dissolves salt out of the rocks."  macro: salt crystals pop out of a wet rock
 S("dissolve", at(11), "nbeach", [],

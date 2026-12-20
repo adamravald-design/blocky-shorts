@@ -47,11 +47,11 @@ clips.add("skyFall", {
     ...both("hipPitch", [{ f: 0, v: 0 }, { f: 5, v: 18, ease: "sine" }, { f: 10, v: -10, ease: "sine" }, { f: 16, v: 0, ease: "sine" }]),
   },
 });
-// SKYDIVE (owner, 2026-12-20, v3): a 2 s hook. Falls 320 studs at terminal speed (8 studs/frame) FACE DOWN, the camera above filming his back,
+// SKYDIVE (owner, 2026-12-20, v3): a 2 s hook. Falls 480 studs at terminal speed (~8.3 studs/frame) FACE DOWN, the camera above filming his back,
 // flailing like a real falling person (arms spread and flapping out of phase, legs kicking up and down, head wobble, body rocking),
-// flips upright f30-37 and slams down at f40 (crouch + spring), settled by f54.
+// flips upright f46-55 and slams down at f58 (crouch + spring), settled by f72.
 {
-  const LAND = 40, H = 320, FLIP0 = 30, FLIP1 = 37;
+  const LAND = 58, H = 480, FLIP0 = 46, FLIP1 = 55;
   const osc = (f0: number, f1: number, period: number, a: number, b: number, phase = 0, tail?: Key[]) => {
     const k: Key[] = [];
     for (let f = f0, i = 0; f <= f1; f += period / 2, i++) k.push({ f, v: (i + phase) % 2 ? b : a, ...(i ? { ease: "sine" } : {}) });
@@ -61,15 +61,15 @@ clips.add("skyFall", {
   clips.add("skyDive", {
     tracks: {
       rootY: [{ f: 0, v: H }, { f: LAND, v: 0, ease: "linear" }, { f: LAND + 3, v: -0.35, ease: "easeOutQuad" }, { f: LAND + 10, v: 0, ease: "backOut" }],
-      torsoPitch: [...osc(0, 28, 9, 86, 74), { f: FLIP0, v: 80 }, { f: FLIP1, v: -6, ease: "easeInOutQuad" }, { f: LAND + 2, v: 22, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "settle" }],
-      headRoll: [...osc(0, 28, 7, -9, 9), { f: FLIP1, v: 0, ease: "smooth" }],
-      headPitch: [...osc(0, 28, 11, -28, -12), { f: FLIP1, v: -12, ease: "smooth" }, { f: LAND + 2, v: 12, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "smooth" }],
-      "L.shoulderPitch": osc(0, 36, 8, 95, 165, 0, armTail),
-      "R.shoulderPitch": osc(0, 36, 8, 95, 165, 1, armTail),
-      "L.shoulderRoll": osc(0, 36, 6, 55, 100, 1, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
-      "R.shoulderRoll": osc(0, 36, 6, 55, 100, 0, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
-      "L.hipPitch": osc(0, 32, 7, -35, 20, 0, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
-      "R.hipPitch": osc(0, 32, 7, -35, 20, 1, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
+      torsoPitch: [...osc(0, 45, 9, 86, 74), { f: FLIP0, v: 80 }, { f: FLIP1, v: -6, ease: "easeInOutQuad" }, { f: LAND + 2, v: 22, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "settle" }],
+      headRoll: [...osc(0, 45, 7, -9, 9), { f: FLIP1, v: 0, ease: "smooth" }],
+      headPitch: [...osc(0, 45, 11, -28, -12), { f: FLIP1, v: -12, ease: "smooth" }, { f: LAND + 2, v: 12, ease: "easeOutQuad" }, { f: LAND + 12, v: 0, ease: "smooth" }],
+      "L.shoulderPitch": osc(0, 52, 8, 95, 165, 0, armTail),
+      "R.shoulderPitch": osc(0, 52, 8, 95, 165, 1, armTail),
+      "L.shoulderRoll": osc(0, 52, 6, 55, 100, 1, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
+      "R.shoulderRoll": osc(0, 52, 6, 55, 100, 0, [{ f: LAND + 3, v: 70, ease: "easeOutQuad" }, { f: LAND + 14, v: 0, ease: "smooth" }]),
+      "L.hipPitch": osc(0, 48, 7, -35, 20, 0, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
+      "R.hipPitch": osc(0, 48, 7, -35, 20, 1, [{ f: FLIP1, v: 10, ease: "smooth" }, { f: LAND, v: 0, ease: "smooth" }]),
     },
   });
 }

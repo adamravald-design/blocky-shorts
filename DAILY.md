@@ -15,6 +15,8 @@ no character sheets, the repo itself is the studio).
 ## 1. Research and pick today's topic
 Follow **RESEARCH.md** (daily part every day, plus the Monday part on Mondays) and obey the rules in **learnings.md**.
 Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.sh <ep>`.
+**Slot already filled?** If `topics.md` has a `[~]` entry marked `FOR <today> <your slot>` (made ahead in a manual session with the owner),
+do NOT make another short: check that episode's draft/upload status, finish only what is missing, and notify the owner.
 **Claim the topic immediately** so the other slot can't pick it: mark it `- [~] <topic> (in progress <date> <slot>)` in `topics.md`,
 commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 

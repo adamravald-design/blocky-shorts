@@ -355,3 +355,31 @@ def ROCKS(cx, cz, n=12, spread=(20, 14), seed=1):
     import random; r = random.Random(seed)
     return [P("box", [cx + r.uniform(-spread[0], spread[0]) / 2, 0.25, cz + r.uniform(-spread[1], spread[1]) / 2],
               [r.uniform(0.5, 1.4), r.uniform(0.3, 0.8), r.uniform(0.5, 1.2)], r.choice(["#8a8478", "#9a9488", "#7a7468"]), rotY=r.uniform(0, 90)) for _ in range(n)]
+# ---------------------------------------------------------------- DETAIL KIT (reference look, part 2): textures, clutter, close-ups, depth of field
+# surface textures on any prop: P(..., tex="sand"|"strata"|"wood"|"stone"|"grit"|"bark"|"fabric") or tex={"kind": .., "tile": studs, "color2": "#..", "strength": ..}
+def GROUND(kind="sand", color="#e2c89a", size=180, tile=6, color2=None, cx=0, cz=-30):
+    """a textured ground slab over the set's own ground (sand ripples, grit soil, stone paving)"""
+    return P("box", [cx, 0.01, cz], [size, 0.02, size], color, tex={"kind": kind, "tile": tile, **({"color2": color2} if color2 else {})}, noShadow=True)
+def SCATTER(area, n=600, kinds=("pebble", "shell", "scallop"), size=(0.25, 0.7), seed=1, avoid=(), colors=None, y=0.0):
+    """hundreds of small objects on the ground (one draw call per kind). avoid = [(x, z, r)] spots to keep clear"""
+    d = {"type": "scatter", "area": list(area), "count": n, "kinds": list(kinds), "size": list(size), "seed": seed, "y": y, "avoid": [list(a) for a in avoid]}
+    if colors: d["colors"] = colors
+    return d
+def DOF(camera, aperture=0.012, at=None, maxblur=0.012):
+    """background blur on any camera dict; focus = the camera target (or `at`)"""
+    camera["dof"] = {"aperture": aperture, "maxblur": maxblur, **({"at": list(at)} if at else {})}
+    return camera
+def closeup(x, z, yaw=0, side=1.2, dist=6.0, h=4.6, ty=4.0, push=0.12, aperture=0.014, fov=40):
+    """chest-up shot of a character standing at (x, z) facing `yaw` (0 = +Z), background blurred"""
+    r = math.radians(yaw); fx, fz = math.sin(r), math.cos(r); sx, sz = math.cos(r), -math.sin(r)
+    pos = (x + fx * dist + sx * side, h, z + fz * dist + sz * side); tgt = (x, ty, z)
+    end = (x + fx * dist * (1 - push) + sx * side, h, z + fz * dist * (1 - push) + sz * side)
+    return DOF(path([(pos, tgt), (end, tgt)], fov, ease="easeOutSine"), aperture)
+def HELD(x, z, yaw, items, fwd=1.25, up=3.1):
+    """move prop items (built around 0,0,0) into a character's hands at (x, z) facing yaw"""
+    r = math.radians(yaw); ox, oz = x + math.sin(r) * fwd, z + math.cos(r) * fwd
+    return [dict(i, pos=[i["pos"][0] + ox, i["pos"][1] + up, i["pos"][2] + oz]) for i in items]
+SCENES.update({
+    "nbeach": dict(set="nightField", setParams={"ground": {"dark": "#c8aa78", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                   look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 50}),
+})

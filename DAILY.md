@@ -19,6 +19,14 @@ Episode folder name: short lowercase slug, e.g. `rainbow`. `scripts/new_episode.
 commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 
 ## 2. Script (`projects/<ep>/script.txt`, **95–110 words → ~30 s** after processing)
+**THE FIRST 2 SECONDS (owner, 2026-12-20: 42.5 % of feed viewers swiped away; best video kept 71.7 %).** Every video, no exceptions:
+1. **Frame 1 is the hook image**: one clear subject in the centre, bright against a darker or plainer background, already moving
+   (`fast_start(...)` on the first shot's camera). No establishing shot, no busy grid of objects, no slow camera start.
+2. **Words from 0.0 s**: the hook line is ≤ 8 words and makes a promise the viewer wants answered ("This fire can't make glass. Here's why.").
+   `make_story.sh` warns if the voice starts after 0.1 s: trim the silence.
+3. **Hook title on screen for the first 2 s**: `story["hook"] = {"text": "HOTTER THAN THE SUN?", "highlight": "SUN"}` (2–5 words, one yellow word).
+   It must say what the video is about to someone with the sound off. `make_story.sh` warns if it is missing.
+4. **A sound hit on frame 1**: `snd("thunder"|"whoosh_air"|"pop_c", at=0)` on the first shot.
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.
@@ -42,6 +50,7 @@ Copy patterns from `projects/lightning/_shots.py` (newest, most complete) and `p
 - `scripts/make_story.sh <ep>` (writes story/final/storyboard json).
 
 ## 5. Review & fix (do at least 2 passes)
+First look at frame 1 alone (`npx remotion still ... --frame=1`) at phone size: would you stop scrolling? Is the subject obvious in under a second, and is the hook title readable? If not, fix that before anything else.
 `scripts/board.sh <ep>` then **look at both halves**. Check the STYLE.md review checklist, then fix before moving on — today's recurring problems:
 - narrator blocking the hero prop / bolt → move the actor or drop them from that shot;
 - white/pale props on a pale sky → darker backdrop or night scene; glow so strong it whites out the frame → glow ≤ 1.6, step camera back;

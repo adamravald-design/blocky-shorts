@@ -110,7 +110,12 @@ const castPath = path.join(dir, "cast.json");
 const cast = fs.existsSync(castPath) ? JSON.parse(fs.readFileSync(castPath, "utf8")) : undefined;
 const file = shotsFile.parse({ fps: FPS, width: story.width ?? 720, height: story.height ?? 960, shots, cast });
 for (const s of file.shots) for (const a of s.actors) if (cast && !cast[a.character]) throw new Error(`shot ${s.id}: character "${a.character}" is not in cast.json (${Object.keys(cast).join(", ")})`);
-fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio }, null, 1));
+if (words.length && words[0].t > 0.12) console.warn(`the voice starts at ${words[0].t.toFixed(2)} s: trim the silence so it starts within 0.1 s (viewers swipe in the first second)`);
+if (!story.hook) console.warn("no story.hook: add a 2-5 word hook title for the first 2 s");
+// hook title for the first ~2 s: story.hook = { text, highlight?, frames? (default 60) }
+const hook = story.hook ? { text: story.hook.text, highlight: story.hook.highlight, until: story.hook.frames ?? 60 } : undefined;
+if (hook && hook.text.split(/\s+/).length > 6) console.warn(`hook text "${hook.text}" is long: keep it to 2-5 words`);
+fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio, ...(hook ? { hook } : {}) }, null, 1));
 sounds.sort((a, b) => a.t - b.t);
 fs.writeFileSync(path.join(dir, "sounds.json"), JSON.stringify(sounds, null, 1));
 const lens = shots.map((s: any) => s.frames / FPS);

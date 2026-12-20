@@ -383,3 +383,8 @@ SCENES.update({
     "nbeach": dict(set="nightField", setParams={"ground": {"dark": "#c8aa78", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
                    look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 50}),
 })
+# ---------------------------------------------------------------- OPENING (owner, 2026-12-20: 42.5 % swiped away in the feed)
+def fast_start(camera, ease="easeOutQuart"):
+    """the first shot must already be moving on frame 1: make its first camera move start fast and settle"""
+    if len(camera["keys"]) > 1: camera["keys"][1]["ease"] = ease
+    return camera

@@ -4,13 +4,15 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { CanvasHost } from "./CanvasHost";
 import { Captions, type Caption } from "./Captions";
+import { HookText, type Hook } from "./HookText";
 
-export type FinalProps = { shots: Record<string, unknown>; captions: Caption[]; audio?: string; scale?: number };
+export type FinalProps = { shots: Record<string, unknown>; captions: Caption[]; audio?: string; scale?: number; hook?: Hook };
 
-export const Final: React.FC<FinalProps> = ({ shots, captions, audio, scale }) => (
+export const Final: React.FC<FinalProps> = ({ shots, captions, audio, scale, hook }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <CanvasHost program="reel" props={shots} scale={scale} />
     <Captions captions={captions} />
+    <HookText hook={hook} />
     {audio ? <Audio src={staticFile(audio)} /> : null}
   </AbsoluteFill>
 );

@@ -1,5 +1,9 @@
 {
  "audio": "audio/styletest2.wav",
+ "hook": {
+  "text": "The sea vanishes every 100 years",
+  "highlight": "vanishes"
+ },
  "names": [],
  "sfx": [],
  "endHoldFrames": 20,

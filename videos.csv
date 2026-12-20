@@ -1,15 +1,15 @@
-date,video_id,episode,title,topic_category,hook_style,title_style,length_s,post_time_local,experiment,views_d2,views_d7,views_d28,likes_d7,avg_view_pct,notes
-2026-11-05,QaNE-UnWgaw,,The Woman Paid to Shoot Peas at Windows,weird-job-history,story,statement,54,,,,,1371,,56.7,pre-automation; lifetime views as of 2026-12-18
-2026-11-06,Ys7DuhvNv3g,,How Ancient Persians Made Ice in the Desert,how-made-history,story,how-question,56,,,,,5094,,,best ever; lifetime views as of 2026-12-18
-2026-11-07,sdHyHCZgToA,,He Sold Ice to People Who Had Never Seen It,business-history,story,statement,54,,,,,1410,,,lifetime as of 2026-12-18
-2026-11-09,0RpZRYj58xE,,The Man Toyota Rejected,business-history,story,statement,51,,,,,1834,,,lifetime as of 2026-12-18
-2026-11-09,ej5CgOHFKjA,,How Polynesians Crossed the Pacific Without a Map,how-made-history,story,how-question,66,,,,,1290,,,lifetime as of 2026-12-18
-2026-11-12,PaGsthKu-c4,,The Man That Sold The Eiffel Tower Twice,con-history,story,statement,63,,,,,1300,,,lifetime as of 2026-12-18
-2026-11-14,4NUQx-Zcktg,,How Molotov Cocktail Got Its Name,name-origin,story,how-question,67,,,,,1057,,60.0,lifetime as of 2026-12-18
-2026-11-15,neIF9QihK9c,,The Life Of Bert,character-story,story,statement,29,,,,,1676,,63.1,lifetime as of 2026-12-18
-2026-11-15,WM4f83auS5M,,He Bought the Roman Empire at an Auction,con-history,story,statement,49,,,,,1326,,,lifetime as of 2026-12-18
-2026-12-14,5T4mMB9qGu4,glass,Why A Campfire Can't Make Glass,science-recipe,what-it-takes,why-question,59,,,,,1829,,61.8,science-recipe series ep1
-2026-12-18,9o8MqHX8m38,lightning,Lightning Is Hotter Than The Sun🔥😧,science-recipe,weird-twist,shock-claim,59,,,925,,,,science-recipe ep2; 925 on day 1
-2026-12-19,ROvS4A3dbaQ,snowflake,Every Snowflake Starts With Dust ❄️😧,science-recipe,weird-twist,shock-claim,34,12:00,hook-AB:weird-twist (12:00 slot),,,,,,science-recipe ep3; first ~30 s format
-2026-12-19,4LOmj-_EpMk,candycane,How Do You Turn Sugar Into Glass? 🍬😧,science-recipe,question,how-question,30,17:00,hook-AB:question (17:00 slot),,,,,,science-recipe ep4; first question-hook arm
-2026-12-20,D-7ypdY_HKA,mistletoe,Mistletoe Is A Parasite Planted By Bird Poop 🌿😧,science-recipe,weird-twist,shock-claim,31,12:00,hook-AB:weird-twist (12:00 slot),,,,,,science-recipe ep5; voice pace 221 wpm (fast)
+date,video_id,episode,title,topic_category,hook_style,title_style,length_s,post_time_local,experiment,views_d2,views_d7,views_d28,likes_d7,avg_view_pct,stayed_pct,notes
+2026-11-05,QaNE-UnWgaw,,The Woman Paid to Shoot Peas at Windows,weird-job-history,story,statement,54,,,,,1371,,56.7,,pre-automation; lifetime views as of 2026-12-18
+2026-11-06,Ys7DuhvNv3g,,How Ancient Persians Made Ice in the Desert,how-made-history,story,how-question,56,,,,,5094,,,,best ever; lifetime views as of 2026-12-18
+2026-11-07,sdHyHCZgToA,,He Sold Ice to People Who Had Never Seen It,business-history,story,statement,54,,,,,1410,,,,lifetime as of 2026-12-18
+2026-11-09,0RpZRYj58xE,,The Man Toyota Rejected,business-history,story,statement,51,,,,,1834,,,,lifetime as of 2026-12-18
+2026-11-09,ej5CgOHFKjA,,How Polynesians Crossed the Pacific Without a Map,how-made-history,story,how-question,66,,,,,1290,,,,lifetime as of 2026-12-18
+2026-11-12,PaGsthKu-c4,,The Man That Sold The Eiffel Tower Twice,con-history,story,statement,63,,,,,1300,,,,lifetime as of 2026-12-18
+2026-11-14,4NUQx-Zcktg,,How Molotov Cocktail Got Its Name,name-origin,story,how-question,67,,,,,1057,,60.0,,lifetime as of 2026-12-18
+2026-11-15,neIF9QihK9c,,The Life Of Bert,character-story,story,statement,29,,,,,1676,,63.1,,lifetime as of 2026-12-18
+2026-11-15,WM4f83auS5M,,He Bought the Roman Empire at an Auction,con-history,story,statement,49,,,,,1326,,,,lifetime as of 2026-12-18
+2026-12-14,5T4mMB9qGu4,glass,Why A Campfire Can't Make Glass,science-recipe,what-it-takes,why-question,59,,,,,1829,,61.8,71.7,science-recipe series ep1
+2026-12-18,9o8MqHX8m38,lightning,Lightning Is Hotter Than The Sun🔥😧,science-recipe,weird-twist,shock-claim,59,,,925,,,,science-recipe ep2; 925 on day 1,61.3
+2026-12-19,ROvS4A3dbaQ,snowflake,Every Snowflake Starts With Dust ❄️😧,science-recipe,weird-twist,shock-claim,34,12:00,hook-AB:weird-twist (12:00 slot),,,,,,62.7,science-recipe ep3; first ~30 s format
+2026-12-19,4LOmj-_EpMk,candycane,How Do You Turn Sugar Into Glass? 🍬😧,science-recipe,question,how-question,30,17:00,hook-AB:question (17:00 slot),,,,,,55.3,science-recipe ep4; first question-hook arm
+2026-12-20,D-7ypdY_HKA,mistletoe,Mistletoe Is A Parasite Planted By Bird Poop 🌿😧,science-recipe,weird-twist,shock-claim,31,12:00,hook-AB:weird-twist (12:00 slot),,,,,,,science-recipe ep5; voice pace 221 wpm (fast)

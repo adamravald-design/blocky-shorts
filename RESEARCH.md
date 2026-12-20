@@ -17,7 +17,10 @@
    note 3 breakout titles/hooks (outlier score ≥ 3) in `topics.md` as new backlog ideas adapted to our format. Never copy.
 4. Optional (5): `vidiq_channel_analytics` report `audience_retention` for last week's best video → where viewers drop;
    write the lesson (e.g. "drop at 8 s when the home example runs long") into `learnings.md`.
-5. Update `learnings.md`: compare the experiment arms by median views_d7, promote/demote rules (cite numbers), log the change.
+5. **Stayed-to-watch %** is only in YouTube Studio (not in vidIQ or the API). In the Monday run's final message, ask the owner for a
+   screenshot of Analytics → "What viewers did" (28 days). When one is shared in a session, fill `stayed_pct` in `videos.csv` for each listed video
+   and compare openings: what did the ≥ 70 % videos show on frame 1? Write it into rule 6 of `learnings.md`.
+6. Update `learnings.md`: compare the experiment arms by median views_d7, promote/demote rules (cite numbers), log the change.
    Re-rank `topics.md` backlog by the rules. Commit "Weekly learnings <date>".
 6. Include a 3-line summary (best video, what changed in the playbook, next experiment) in the day's notification to the owner.
 

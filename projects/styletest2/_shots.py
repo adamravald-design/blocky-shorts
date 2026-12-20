@@ -31,6 +31,6 @@ S("shells", at(10), "nbeach", [KIT(0, 0, 0, "bigHappy", clips=[("reachForward", 
 S("huge", at(14), "nbeach", [KIT(0, 0, 180, "neutralTalk", talk=None)],
   reveal([0, 16, CLIFF_Z], frm=(1.0, 2.0, 70), to=(1.0, 2.2, 60)), vfx=[props(BEACH), CLUTTER], crowds=PEOPLE, sfx=[snd("riser", 15, gain=-6)])
 
-story = {"audio": "audio/styletest2.wav", "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots}
+story = {"audio": "audio/styletest2.wav", "hook": {"text": "The sea vanishes every 100 years", "highlight": "vanishes"}, "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), indent=1)
 print(f"{len(shots)} shots written")

@@ -4471,5 +4471,10 @@
    "f": 273
   }
  ],
- "audio": "audio/styletest2.wav"
+ "audio": "audio/styletest2.wav",
+ "hook": {
+  "text": "The sea vanishes every 100 years",
+  "highlight": "vanishes",
+  "until": 60
+ }
 }

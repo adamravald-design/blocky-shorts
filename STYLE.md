@@ -25,6 +25,10 @@ The tools below live in `scripts/story_head.py` (STYLE KIT), so every new episod
 - **Clutter**: `SHELLS(area, n)` = fewer, bigger, colourful pieces (readable); keep gravel carpets for background only.
 - Copy `projects/styletest2/_shots.py`: it rebuilds the reference's beach frames with all of this.
 
+## Kit's look (owner, 2026-12-20)
+Blue open jacket over a white tee, cream satchel on a brown cross-body strap (`scripts/cast.json`, copied into every new episode).
+The saturated blue is what makes Kit pop against sand, rock and sky. Keep backgrounds away from strong blue behind him in close-ups.
+
 ## Light and world
 - Outdoor shots use the golden-hour scenes: `gfield` (meadow, houses on the horizon), `gplaza`, `gtown`. Use `nfield` (crisp noon) for contrast,
   and the old dark/storm looks only when the topic needs night or a storm.

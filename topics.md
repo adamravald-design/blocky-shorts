@@ -16,7 +16,7 @@
 - [x] Candy canes (2026-12-19 17:00) — "A candy cane is glass. Made of sugar." (sugar heated to ~150 °C hard-crack stage cools into an amorphous sugar glass; timely for December)
 - [ ] Hail — "A hailstone rides up and down a storm cloud, adding one layer of ice every trip." (updrafts recycle it; cut one open and count the rings)
 - [ ] Firework colors (timely: New Year's Eve) — "Every firework color is a burning metal." (strontium = red, barium = green, copper = blue; blue is the hardest: too hot and it washes out to white)
-- [ ] Mistletoe (timely: Christmas) — "Mistletoe is a parasite. And birds plant it with their poop." (hemiparasite that taps the host tree for water via a haustorium; sticky viscin seeds spread by birds; dwarf mistletoe shoots seeds up to ~15 m)
+- [~] Mistletoe (in progress 2026-12-20 12:00) (timely: Christmas) — "Mistletoe is a parasite. And birds plant it with their poop." (hemiparasite that taps the host tree for water via a haustorium; sticky viscin seeds spread by birds; dwarf mistletoe shoots seeds up to ~15 m)
 
 ## Published
 - 2026-12-14 Why A Campfire Can't Make Glass (glass)

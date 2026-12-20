@@ -13,6 +13,8 @@ Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. 
 ## Production lessons (read before making anything; every run adds to this)
 Each run appends 1–3 short lines: a problem it hit and the fix, or something that made the video better.
 Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
+- 2026-12-20 (reindeer): macro/cut-away shots on the nightField set showed brown ground under the object; put a dark backdrop box just behind it (`BACK` in reindeer/_shots.py) and pull the camera back so the whole diagram fits (eye radius 3.2 needs ~16 units at fov 45). `tex="fabric"` on animal fur reads as a dark checker mesh; leave fur untextured.
+- 2026-12-20 (reindeer): new engine option `anchor: "left"` makes a box grow along +x from its pos (light rays/beams via `BEAM`). Script of 100 words with Liam came out at 31 s / ~194 wpm after processing: 100 words is the right length.
 - 2026-12-20 (mistletoe): narration came out at 221 wpm, too fast to follow. Keep the script ≤ 100 words for 30 s rather than speeding the voice; target 195–210 wpm.
 - 2026-12-19 (voice.sh): `head -1` after tighten_pauses caused a broken pipe; fixed in the script.
 

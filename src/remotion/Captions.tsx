@@ -34,10 +34,11 @@ export const Captions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
   let word: string | null = null;
   for (const c of captions) if (c.f <= frame) word = c.w; else break;
   if (!ready || word === null) return null;
-  const k = height / 960, size = CAPTION_TUNE.xHeight * EM_PER_XHEIGHT * k;
+  // size by width; place by the 3:4 design frame, which sits in the middle of a taller 9:16 frame (Engine.fitFov) -> 66 % down on 9:16
+  const k = width / 720, size = CAPTION_TUNE.xHeight * EM_PER_XHEIGHT * k, a = Math.min(1, (width / height) / 0.75), y0 = (height * (1 - a)) / 2;
   const base: React.CSSProperties = {
     position: "absolute", left: 0, width, textAlign: "center", whiteSpace: "nowrap",
-    top: CAPTION_TUNE.baseline * k - ASCENT * size, fontFamily: FONT, fontSize: size, lineHeight: 1.4, fontWeight: 700,
+    top: y0 + CAPTION_TUNE.baseline * (height * a / 960) - ASCENT * size, fontFamily: FONT, fontSize: size, lineHeight: 1.4, fontWeight: 700,
     WebkitTextStroke: `${CAPTION_TUNE.outline * 2 * k}px #000`, paintOrder: "stroke fill", letterSpacing: 0,
   };
   const s = CAPTION_TUNE.shadow * k;

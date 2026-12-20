@@ -108,7 +108,7 @@ const shots = story.shots.map((s: any, i: number) => {
 });
 const castPath = path.join(dir, "cast.json");
 const cast = fs.existsSync(castPath) ? JSON.parse(fs.readFileSync(castPath, "utf8")) : undefined;
-const file = shotsFile.parse({ fps: FPS, width: story.width ?? 720, height: story.height ?? 960, shots, cast });
+const file = shotsFile.parse({ fps: FPS, width: story.width ?? 1080, height: story.height ?? 1920, shots, cast });
 for (const s of file.shots) for (const a of s.actors) if (cast && !cast[a.character]) throw new Error(`shot ${s.id}: character "${a.character}" is not in cast.json (${Object.keys(cast).join(", ")})`);
 if (words.length && words[0].t > 0.12) console.warn(`the voice starts at ${words[0].t.toFixed(2)} s: trim the silence so it starts within 0.1 s (viewers swipe in the first second)`);
 if (!story.hook) console.warn("no story.hook: add a 2-5 word hook title for the first 2 s");

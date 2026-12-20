@@ -1,8 +1,8 @@
 {
  "shots": {
   "fps": 30,
-  "width": 720,
-  "height": 960,
+  "width": 1080,
+  "height": 1920,
   "shots": [
    {
     "id": "01_hook",

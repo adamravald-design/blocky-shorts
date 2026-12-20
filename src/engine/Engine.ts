@@ -49,7 +49,14 @@ export class Engine {
   }
 
   makeCamera(fov = 47) { // 47 deg: measured default of the reference
-    return new THREE.PerspectiveCamera(fov, this.width / this.height, 0.3, 30000);
+    return new THREE.PerspectiveCamera(Engine.fitFov(fov, this.width / this.height), this.width / this.height, 0.3, 30000);
+  }
+
+  /** Shots are framed for a 3:4 frame (720x960). On a taller frame (9:16 Shorts, 1080x1920) keep the same horizontal field and
+   *  open up the vertical one, so every framing keeps its width and gains headroom and foreground instead of cropping the sides. */
+  static fitFov(fov: number, aspect: number, design = 3 / 4) {
+    if (aspect >= design) return fov;
+    return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * design / aspect));
   }
 
   /** post chain for the default stage */

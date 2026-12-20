@@ -2,7 +2,9 @@
 
 **Two shorts per day** for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`): the **12:00** slot and the **17:00** slot, Europe/Helsinki.
 Each run makes ONE short for the slot named in its task prompt. The two runs share this repo, so always `git pull --rebase` before every push.
-Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, 9:16 (720×960), **~30 s (27–33 s)**.
+Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, **9:16 at 1080×1920** (owner 2026-12-20: "at least 1080p"; full-screen Shorts, no bars), **~30 s (27–33 s)**.
+Shots are still framed as before: the engine keeps a 3:4 frame's width and opens up the height on 9:16 (`Engine.fitFov`), so framings
+gain headroom and foreground. Keep key action in the middle 75 % of the height; captions sit 66 % down, the hook 22 % down.
 
 **House skillset for EVERY video (owner, 2026-12-20: "from now on we make every video with this kinda skillset"):** the cinematic kit
 (`style/CINEMATIC_KIT.md`: rim-lit cinematic light, depth of field, fog, wet/reflective ground, living set dressing, the acting cast with
@@ -63,6 +65,9 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 a snowy mountain town for snowflakes, a desert for glass, a farm for food, a lab, a jungle, a castle...). Build it from the kit's world pieces plus
 new props, give it its own sky/light/time of day, and use the matching `SKYFALL(world=...)` theme. Write `world:<name>` in the videos.csv notes.
 The Japanese village (VILLAGE / "village" / "villageNight") is used up for now: katana training + fireworks.
+Ready-made worlds (table in `style/CINEMATIC_KIT.md` → Worlds): `HARBOR()` / "harbor", `SNOWTOWN()` / "snowtown", `DESERT()` / "desert",
+each with its sky-dive `SKYFALL(0, 3, 0, **SKY_WORLD["<scene>"])`. Use one that fits the topic and isn't in the last 5 rows; dress it with
+topic props, and if none fits, build a new world from the pieces and add it to the table.
 **Read `style/CINEMATIC_KIT.md` first** (the house style: reference 2 with our Roblox cast: rim-lit golden hour, wet stone, leaves and fog,
 SWING/SLICE/SPARKS interactions with micro-shakes and Foley, slow-mo close-ups, sync reactions, arrow diagrams), then `STYLE.md`.
 Use the cast in `scripts/cast.json` (kit + master, elder, smith, strong, ama) with `CHAR(...)`.
@@ -82,17 +87,19 @@ First look at frame 1 alone (`npx remotion still ... --frame=1`) at phone size: 
 - props floating (check base y), effect `show` windows that end before the storyboard frame, camera cropping the narrator at the edge;
 - several round props merging (spacing ≥ 2.2× radius).
 Re-render only the frames you fixed: `npx remotion still src/index.ts Final out/x.jpeg --props=projects/<ep>/storyboard.json --frame=<shot-1> --gl=swangle`.
+At 1080×1920 run at most 2 stills at once and add `--scale=0.5` (with `"scale": 1` in the props copy): 4 at once with the default 2× supersampling
+runs out of memory and gives blank white frames.
 
 ## 6. Mix
 `scripts/mix.sh <ep>` → `public/audio/<ep>.wav`.
 
 ## 7. Commit and render on GitHub (~10 min)
 `git add -A && git commit -m "Episode: <ep>" && git push origin main` (needs `public/audio/<ep>.wav` and `projects/<ep>/final.json` — both tracked).
-Then `scripts/cloud_render.sh <ep>` → downloads `out/<ep>.mp4`. The run summary also has the public release URL:
+Then `scripts/cloud_render.sh <ep> 20 1` (20 machines, 1080×1920; ~2-3× the pixels of the old 720×960, so use all 20) → downloads `out/<ep>.mp4`. The run summary also has the public release URL:
 `https://github.com/adamravald-design/blocky-shorts/releases/download/<ep>-<run_id>/<ep>.mp4`.
 
 ## 8. Check the MP4
-ffprobe: 720×960, audio present, frame count = sum of shot frames.
+ffprobe: 1080×1920, audio present, frame count = sum of shot frames.
 **Frame-by-frame check** (the storyboard shows only one frame per shot, so it misses most placement bugs):
 Extract **4 fps** and look at every frame in 3 sheets (`ffmpeg -i out/<ep>.mp4 -vf "fps=4,scale=240:-1" g/%03d.jpg`, then tile 8x5 from
 001, 041, 081), the way the owner watches it. Look for everything that reads as **buggy** (owner, 2026-12-20): a face hidden behind an arm;

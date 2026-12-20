@@ -11,12 +11,12 @@ export const HookText: React.FC<{ hook?: Hook }> = ({ hook }) => {
   const { height, width } = useVideoConfig();
   const ready = useCaptionFont();
   if (!hook || !ready || frame >= hook.until) return null;
-  const k = height / 960, out = Math.min(1, Math.max(0, (hook.until - frame) / 4));
+  const k = width / 720, a = Math.min(1, (width / height) / 0.75), y0 = (height * (1 - a)) / 2, out = Math.min(1, Math.max(0, (hook.until - frame) / 4));
   const pop = frame < 5 ? 0.86 + 0.14 * Math.sin((frame / 5) * Math.PI * 0.5) + 0.05 * Math.sin((frame / 5) * Math.PI) : 1;
   const hl = (hook.highlight ?? "").toUpperCase();
   const words = hook.text.toUpperCase().split(/\s+/);
   return (
-    <div style={{ position: "absolute", left: 0, top: 120 * k, width, display: "flex", justifyContent: "center", opacity: out }}>
+    <div style={{ position: "absolute", left: 0, top: y0 + 120 * (height * a / 960), width, display: "flex", justifyContent: "center", opacity: out }}>
       <div style={{ maxWidth: width * 0.86, textAlign: "center", fontFamily: "CaptionFont", fontWeight: 700, fontSize: 58 * k, lineHeight: 1.12,
         color: "#FCFCFC", WebkitTextStroke: `${10 * k}px #000`, paintOrder: "stroke fill", textShadow: `0 ${4 * k}px 0 #000`,
         transform: `scale(${pop}) rotate(-2deg)` }}>

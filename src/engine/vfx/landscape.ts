@@ -3,7 +3,8 @@
 // hills and mountains, out to ~900 studs. Everything is instanced (a handful of draw calls for thousands of pieces) so the sky-dive
 // shot renders about as fast as before. Themes give every video its own world (THEMES below). Static: a pure function of nothing.
 // { type: "landscape", centre: [x, z] (landing spot), keep: 45 (radius left free for the real set), town: 260 (town radius),
-//   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle", night: false, seed, show: [f0, f1] }
+//   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle", night: false, seed, show: [f0, f1],
+//   sea: dz (optional: everything beyond centre z + dz, toward -z, is open sea with boats; a sand strip along the coast) }
 import * as THREE from "three";
 import { vfx } from "./index";
 import { rng } from "../core/rng";
@@ -14,11 +15,12 @@ const THEMES: Record<string, Theme> = {
   japan:  { ground: "#5e6e44", fields: ["#6e8a48", "#7f9a52", "#5a7a40", "#8a9a5a", "#4e6e4a", "#9aa868"], roofs: ["#545660", "#4a4c56", "#b8503a", "#5e6068", "#3e4048"],
             walls: "#efe4cc", street: "#8a8070", trees: ["#3e5e2e", "#4a6a34", "#c8502a", "#d8742a", "#2e4e2a"], hills: ["#4e6a3e", "#5a7448", "#46603a"], water: "#3a6a8a",
             light: "#ffc070", treeShape: "ball", block: 26, houseH: [4, 7] },
-  desert: { ground: "#d8b880", fields: ["#c8a870", "#e0c48c", "#b89860", "#9aa058", "#d0b078"], roofs: ["#e8d8b8", "#d8c4a0", "#c8a878", "#f0e4cc"], walls: "#e8d4b0",
-            street: "#c0a070", trees: ["#6a8a3a", "#7a9a42"], hills: ["#c8945a", "#d8a86a", "#b8804a"], water: "#3a8aa8", light: "#ffc880", treeShape: "palm", block: 22, houseH: [3, 6] },
-  snow:   { ground: "#e8eef4", fields: ["#f0f4f8", "#dce6ee", "#e4ecf2", "#cfdae4"], roofs: ["#f4f8fc", "#8a4a3a", "#f0f4f8", "#5a5a66"], walls: "#a8785a",
-            street: "#b8c0c8", trees: ["#2e4a3a", "#3a5644", "#26402e"], hills: ["#dfe8f0", "#cdd8e2", "#e8eef4"], water: "#5a8aa8", light: "#ffd090", treeShape: "cone",
-            snowCaps: true, block: 24, houseH: [4, 7] },
+  desert: { ground: "#c89c64", fields: ["#c09060", "#d4aa72", "#b88a58", "#8a9a50", "#6a8a3a", "#d8b47c"], roofs: ["#f0e6d4", "#c86a3a", "#e8dcc4", "#3a7ab8", "#d8c4a0"],
+            walls: "#f0dcb8", street: "#8a6a48", trees: ["#5a8a34", "#6a9a3a"], hills: ["#c8945a", "#d8a86a", "#b8804a"], water: "#2a8aa8", light: "#ffc880",
+            treeShape: "palm", block: 22, houseH: [3, 6] },
+  snow:   { ground: "#dfe6ee", fields: ["#eef2f6", "#d0dae4", "#c4ced8", "#e6ecf2", "#b8c4d0"], roofs: ["#f4f8fc", "#8a4a3a", "#5a5a66", "#a83a2a", "#f0f4f8"],
+            walls: "#a8785a", street: "#6e7680", trees: ["#2e4a3a", "#3a5644", "#26402e"], hills: ["#dfe8f0", "#cdd8e2", "#e8eef4"], water: "#3a6a8a",
+            light: "#ffd090", treeShape: "cone", snowCaps: true, block: 24, houseH: [4, 7] },
   beach:  { ground: "#e8d6a6", fields: ["#7aa84a", "#8ab854", "#e0cc98", "#6a983e"], roofs: ["#d8603a", "#e8e0d0", "#3a8ab8", "#f0c040"], walls: "#f4ece0",
             street: "#c8b890", trees: ["#4a8a3a", "#5a9a42"], hills: ["#6a9a48", "#7aa852"], water: "#2a9ac8", light: "#ffd080", treeShape: "palm", block: 22, houseH: [3, 6] },
   city:   { ground: "#6a6c70", fields: ["#5a7a48", "#6a8a52", "#7a7c80"], roofs: ["#8a8c94", "#6a6c74", "#a8aab0", "#4a4c54", "#b0a898"], walls: "#9a9ca4",
@@ -37,7 +39,9 @@ vfx.add("landscape", (p, seed) => {
   const dim = night ? 0.8 : 1;
   const col = (hex: string, k = 1) => new THREE.Color(hex).multiplyScalar(k * dim);
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
-  const kept = (x: number, z: number, pad = 0) => Math.hypot(x - cx, z - cz) < keep + pad;
+  const seaZ = p.sea === undefined ? -Infinity : cz + p.sea;
+  const wet = (z: number, pad = 0) => z < seaZ + pad;             // in the sea (or too close to the shore to build)
+  const kept = (x: number, z: number, pad = 0) => Math.hypot(x - cx, z - cz) < keep + pad || wet(z, pad + 6);
   // instanced batches: one mesh per (geometry, material kind)
   type Batch = { geo: THREE.BufferGeometry; mats: THREE.Matrix4[]; cols: THREE.Color[]; glow?: boolean };
   const batches: Record<string, Batch> = {
@@ -63,6 +67,7 @@ vfx.add("landscape", (p, seed) => {
   let layer = 0;
   for (let i = 0; i < 420; i++) {
     const a = r() * Math.PI * 2, d = town * 0.9 + Math.pow(r(), 0.8) * (far - town * 0.9), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (wet(z, 40)) continue;
     put("flat", x, 0.02 + (layer++ % 40) * 0.0008, z, 30 + r() * 70, 0.02, 24 + r() * 60, col(pick(th.fields), 0.9 + r() * 0.2), r() * 0.5 - 0.25);
   }
   // river: a winding band across the map (avoiding the set), with two bridges inside the town
@@ -70,6 +75,7 @@ vfx.add("landscape", (p, seed) => {
   const RW = p.river === false ? 0 : 16;
   if (RW) for (let i = 0; i < 90; i++) {
     const [x0, z0] = rv(i / 90), [x1, z1] = rv((i + 1) / 90), L = Math.hypot(x1 - x0, z1 - z0);
+    if (wet(Math.min(z0, z1))) continue;
     put("flat", (x0 + x1) / 2, 0.065, (z0 + z1) / 2, L + 2, 0.03, RW, col(th.water, 1.0), -Math.atan2(z1 - z0, x1 - x0));
   }
   const nearRiver = (x: number, z: number) => RW > 0 && Math.abs(z - rv((x - cx) / (far * 2) + 0.5)[1]) < RW / 2 + 5;
@@ -102,13 +108,13 @@ vfx.add("landscape", (p, seed) => {
     }
   }
   // bridges over the river inside the town
-  if (RW) for (const t of [0.5 - 90 / (far * 2), 0.5 + 70 / (far * 2)]) { const [x, z] = rv(t); put("box", x, 0, z, 7, 0.9, RW + 8, col("#7a5a3a")); }
+  if (RW) for (const t of [0.5 - 90 / (far * 2), 0.5 + 70 / (far * 2)]) { const [x, z] = rv(t); if (wet(z)) continue; put("box", x, 0, z, 7, 0.9, RW + 8, col("#7a5a3a")); }
   // forests: clumps of trees around the town and on the hills
   for (let c = 0; c < 26; c++) {
     const a = r() * Math.PI * 2, d = town * 0.95 + r() * (far * 0.7 - town), fx = cx + Math.cos(a) * d, fz = cz + Math.sin(a) * d, rad = 25 + r() * 55;
     for (let k = 0; k < 70; k++) {
       const x = fx + (r() - 0.5) * rad * 2, z = fz + (r() - 0.5) * rad * 2, t = 3 + r() * 4;
-      if (nearRiver(x, z)) continue;
+      if (nearRiver(x, z) || wet(z, 3)) continue;
       if (th.treeShape === "cone") put("cone", x, 0, z, t * 0.8, t * 3, t * 0.8, col(pick(th.trees), 0.9 + r() * 0.2));
       else if (th.treeShape === "palm") { put("box", x, 0, z, 0.6, t * 2, 0.6, col("#8a6a48")); put("ball", x, t * 2, z, t * 0.9, t * 0.35, t * 0.9, col(pick(th.trees))); }
       else put("ball", x, t * 0.8, z, t, t * 0.8, t, col(pick(th.trees), 0.9 + r() * 0.2));
@@ -118,8 +124,21 @@ vfx.add("landscape", (p, seed) => {
   for (let k = 0; k < 40; k++) {
     const a = r() * Math.PI * 2, d = far * (0.55 + r() * 0.5), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     const rad = 60 + r() * 120, h = rad * (0.35 + r() * 0.5);
+    if (wet(z, rad)) continue;
     put("hill", x, -1, z, rad, h, rad, col(pick(th.hills), 0.85 + r() * 0.25), r() * 6);
     if (th.snowCaps || h > 90) put("hill", x, -1 + h * 0.7, z, rad * 0.3, h * 0.3, rad * 0.3, col("#f4f8fc"), r() * 6);
+  }
+  // the open sea: one plane over everything beyond the coast (above the fields), a sand strip along the shore (not over the set),
+  // and boats with white wakes so the water reads as sea from 480 studs up
+  if (p.sea !== undefined) {
+    put("flat", cx, 0.07, seaZ - W / 4, W, 0.02, W / 2, col(th.water));
+    for (const sgn of [-1, 1]) put("flat", cx + sgn * (W / 4 + keep / 2 + 2), 0.072, seaZ + 4, W / 2 - keep - 4, 0.02, 9, col("#e8d6a6"));
+    for (let k = 0; k < 16; k++) {
+      const x = cx + (r() - 0.5) * far * 1.2, z = seaZ - 50 - r() * far * 0.6, yaw = r() * Math.PI, L = 6 + r() * 8;
+      if (Math.hypot(x - cx, z - cz) < keep + 40) continue;
+      put("box", x, 0.07, z, L * 0.35, 1.2, L, col(pick(["#f4f4f0", "#e8e0d0", "#d8503a", "#3a6ab8"])), yaw);
+      put("flat", x + Math.sin(yaw) * L * 1.6, 0.075, z + Math.cos(yaw) * L * 1.6, L * 0.25, 0.01, L * 2.4, col("#ffffff", 0.9), yaw);
+    }
   }
   for (const [name, b] of Object.entries(batches)) {
     if (!b.mats.length) continue;

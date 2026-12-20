@@ -79,6 +79,21 @@ S("slash", at(6), "village",
 - Sky-dive: `SKYFALL(..., world=<theme>, night=)` builds the whole land below with the engine `landscape` (instanced: thousands of pieces,
   a few draw calls). Themes: japan, desert, snow, beach, city, farm, jungle. It is shown only from the sky (gone after the whip);
   a drone shot can add `{"type": "landscape", ...}` on its own (see fireworks "rise").
+- **Ready-made worlds** (`scripts/story_head.py`, section WORLDS; test stills: `projects/worldtest`). Each is a fn returning a vfx list
+  (`fn(seed, avoid=[(x, z, r)...], night=False)`), a scene name with its own light, and a sky-dive theme: `SKYFALL(x, z, yaw, **SKY_WORLD[scene])`.
+  Characters stand round (0, 0) facing +Z; the background is toward -Z.
+
+  | fn | scene | sky-dive | the place | fits topics like |
+  |---|---|---|---|---|
+  | `VILLAGE()` | village / villageNight | japan | Japanese plaza, pagoda, maples, lanterns (**retired for now**) | steel, fire, paper |
+  | `HARBOR()` | harbor | beach + open sea | stone quay ending at z -18, sea behind with boats, pier, striped lighthouse, colourful houses, golden sun over the water | salt, fish, boats, waves, tides, rope, sponges |
+  | `SNOWTOWN()` | snowtown | snow | alpine square, log cabins with smoking chimneys and icicles, snowy pines, snowman, sled, huge snow-capped mountains, falling snow | snowflakes, ice, cold, avalanches, hot chocolate |
+  | `DESERT()` | desert | desert | oasis market: adobe houses, striped spice stalls, palms round a pool, dunes on the horizon, drifting dust | glass, sand, spices, mirages, cactus, heat |
+
+  Pieces to build new worlds from: `TOWNHOUSE`, `GABLE` (closed 45° roof), `BOAT`, `PIER`, `LIGHTHOUSE`, `NETS`, `FISH_CRATE`, `BOLLARD`,
+  `LOG_CABIN` (returns props + chimney top for `STEAM`), `PINE`/`PINES`, `MOUNTAIN`, `SNOWMAN`, `SLED`, `WOODPILE`, `ADOBE`, `PALM`, `STALL`,
+  `DUNE`, `LAMP_POST`, plus the village pieces (HOUSE, PAGODA, MAPLE, BAMBOO, LANTERNS, BARREL, CRATE, FORGE, ANVIL ...).
+  When a topic needs a place that isn't here (a farm, a lab, a castle, a jungle, a city street), build it the same way and add it to this table.
 
 ### Night + fireworks (added 2026-12-20, fireworks episode)
 - `VILLAGE(seed, night=True)` + scene `"villageNight"` (blue-hour sky, lantern strings that light the wet street).

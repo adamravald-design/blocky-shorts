@@ -9,7 +9,7 @@ import { Registry } from "./core/registry";
 import { applyToneMapping, makePipeline, type PostParams } from "./post/pipeline";
 
 export type EngineInfo = { renderer: string; vendor: string; webgl2: boolean };
-export type Stage = { scene: THREE.Scene; camera: THREE.PerspectiveCamera; post?: PostParams };
+export type Stage = { scene: THREE.Scene; camera: THREE.PerspectiveCamera; post?: PostParams; focus?: number };
 export type ProgramResult = ((frame: number) => void) | { update: (frame: number) => void; samples?: (frame: number) => number };
 export type Program = (engine: Engine, props: Record<string, unknown>) => ProgramResult;
 export const programs = new Registry<Program>("program");
@@ -75,6 +75,8 @@ export class Engine {
       let c = this.composers.get(s);
       if (!c) this.composers.set(s, (c = makePipeline(this.renderer, s.scene, s.camera, this.width * this.scale, this.height * this.scale, s.post)));
       applyToneMapping(this.renderer, s.post);
+      const dof = (c as any).dof;
+      if (dof && s.focus) dof.uniforms.focus.value = s.focus;
       c.render();
     } else {
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

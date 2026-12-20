@@ -87,6 +87,8 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     scene.add(built.object);
     return built;
   });
+  const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
+  const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {
     actors.forEach(({ av, a, at, blob, path }, ai) => {
       const [x, z, dist, heading] = at(local);
@@ -107,6 +109,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
     });
     evalCamera(camera, spec.camera, local, seed);
+    if (dofSpec) { const t = dofSpec.at ?? camera.userData.target; stage.focus = camera.position.distanceTo(new THREE.Vector3(t[0], t[1], t[2])); }
     for (const c of crowds) c.update(local);
     for (const v of fx) {
       if (v.follow >= 0 && actors[v.follow]) {
@@ -117,7 +120,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     }
     for (const v of setFx) v.update(local, camera);
   };
-  return { stage: { scene, camera, post: look.post }, spec, start, update, seed };
+  return { stage, spec, start, update, seed };
 };
 
 programs.add("reel", (e, props) => {

@@ -2,6 +2,17 @@
 Analysis: `style/reference_YC7kiScw35Q.md`. Demo of every tool: `projects/styletest/_shots.py`.
 The tools below live in `scripts/story_head.py` (STYLE KIT), so every new episode has them.
 
+## Detail (the biggest gap to the reference: closed 2026-12-20)
+- **Textured surfaces**: every big surface gets `tex=`: `"sand"` (wind ripples), `"strata"` (layered cliff rock), `"wood"` (grain + planks),
+  `"stone"` (cobbles), `"grit"` (soil, plaster, concrete), `"bark"`, `"fabric"`. Ground: `GROUND("sand"|"grit"|"stone", colour)`.
+  Use light, natural base colours (`#f0dcb4` sand, `#e0bc90` cliff); the texture darkens them a little.
+- **Clutter**: `SCATTER(area, n, kinds, size)` puts hundreds of small things on the ground (`pebble`, `shell`, `scallop`, `conch`, `leaf`,
+  `stick`, `plank`, `grass`, `flower`). Use 1,500–2,500 per outdoor location, plus a denser patch around the hero spot. `avoid=[(x, z, r)]` keeps feet clear.
+- **Close-ups with blur**: `closeup(x, z, yaw)` frames a character chest-up with the background blurred. At least a third of the shots should be close
+  (a character with an object, or the object itself). Add blur to any camera with `DOF(camera, aperture)` (0.02–0.03 for close, 0.01 for wide).
+- **Objects in hands**: `HELD(x, z, yaw, items)` puts props in front of a character's hands.
+- Default light is **bright clean daylight** (`nbeach`, `nfield`, `NOON`); golden hour (`gfield`, `gplaza`, `gtown`) for the hook and big moments.
+
 ## Light and world
 - Outdoor shots use the golden-hour scenes: `gfield` (meadow, houses on the horizon), `gplaza`, `gtown`. Use `nfield` (crisp noon) for contrast,
   and the old dark/storm looks only when the topic needs night or a storm.
@@ -33,6 +44,5 @@ Lenses: `WIDE` 62, `NORMAL` 47, `TELE` 24 (vertical fov). Use shake (`IMPACT`, `
 5. Is the pacing arc right (slower setup, fast climax, a hold at the end)?
 
 ## Not possible yet in the engine
-- No depth-of-field blur: use the telephoto lens and haze to separate subject and background instead.
 - No music bed in the mixer yet; voice + SFX only.
 - VO pace: the reference is ~160 wpm, ours is ~200 wpm (the owner asked for a faster voice). Kept at ~200 wpm; it is in the experiment backlog.

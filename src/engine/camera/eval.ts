@@ -30,6 +30,7 @@ export const evalCamera = (cam: THREE.PerspectiveCamera, spec: CameraSpec, f: nu
   cam.position.setFromSpherical(s).add(tgt);
   cam.up.set(0, 1, 0);
   cam.lookAt(tgt);
+  cam.userData.target = [tgt.x, tgt.y, tgt.z];
 
   // shake: an offset drawn for every whole frame; sub-frame samples slide between consecutive offsets, so shaken
   // frames smear (the reference shows motion blur along the shake direction)

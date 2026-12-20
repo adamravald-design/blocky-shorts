@@ -41,7 +41,9 @@ export const shotSpec = z.object({
   setParams: z.record(z.unknown()).optional(),
   look: z.string(),
   actors: z.array(actorSpec),
-  camera: z.object({ fov: z.number().min(10).max(100).optional(), keys: z.array(camKey).min(1), shake: z.array(shake).optional(), roll: z.number().optional() }).strict(),
+  camera: z.object({ fov: z.number().min(10).max(100).optional(), keys: z.array(camKey).min(1), shake: z.array(shake).optional(), roll: z.number().optional(),
+    /** depth of field: blur far from the focus point (default: the camera target). aperture = blur of distant things (0.004–0.02) */
+    dof: z.object({ aperture: z.number().min(0).max(0.1), maxblur: z.number().min(0).max(0.1).optional(), at: v3.optional() }).strict().optional() }).strict(),
   /** where the sun's shadow box sits and how wide it is (studs). Default: around the first actor, 14 studs */
   shadow: z.object({ focus: v3, extent: z.number().positive() }).strict().optional(),
   /** effects: { type: "embers" | "flame" | "fireballs" | "rain" | "steam" | "water", ...parameters } */

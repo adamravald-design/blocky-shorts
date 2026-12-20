@@ -90,4 +90,4 @@ First read `automation.json`.
 ## 10. Log
 Change the topic's `[~]` to `[x]` in `topics.md`, add the video title + date under **Published**, and append a row to `videos.csv`
 (date, video_id once known — find it the next day with the Monday refresh if needed —, episode, title, topic_category,
-hook_style, title_style, length_s, post_time_local = slot time, experiment). Commit and push.
+hook_style, title_style, length_s, post_time_local = slot time, experiment). Add today's production lessons to `learnings.md` (see RESEARCH.md, "End of every run"). Commit and push.

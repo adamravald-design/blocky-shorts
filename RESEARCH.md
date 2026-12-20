@@ -1,7 +1,7 @@
 # Research & learning loop
 
 ## Every day (free) — before picking the topic
-1. Read `learnings.md` (rules + running experiment) and the last 7 rows of `videos.csv`.
+1. Read `learnings.md` (rules, **production lessons**, running experiment) and the last 7 rows of `videos.csv`.
 2. Pick the topic: first unchecked backlog item in `topics.md` that fits the rules, unless a web search shows a timely angle
    (season, news, a viral science fact this week) for another backlog item or a new one. Fact-check with web search.
 3. Apply the running experiment (e.g. today's hook style) and record it in the new `videos.csv` row (`experiment` column).
@@ -20,3 +20,8 @@
 5. Update `learnings.md`: compare the experiment arms by median views_d7, promote/demote rules (cite numbers), log the change.
    Re-rank `topics.md` backlog by the rules. Commit "Weekly learnings <date>".
 6. Include a 3-line summary (best video, what changed in the playbook, next experiment) in the day's notification to the owner.
+
+## End of every run (free)
+Append 1–3 lines to **Production lessons** in `learnings.md`: what went wrong and the fix (voice pace, a storyboard problem,
+a render failure), or a trick that worked. Say which episode. Don't repeat a lesson that's already listed; merge it instead.
+On Mondays, also check the lessons against results: if videos following a lesson did better, move it into **Rules**.

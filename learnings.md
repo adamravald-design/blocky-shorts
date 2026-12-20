@@ -10,6 +10,12 @@ Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. 
 4. (H) **~30 s** (owner's call, 2026-12-18), ~200 wpm, a visual change every ~1.3 s. Shorter should raise average view % and loops; glass (59 s) held 62 %.
 5. (C) Post 2 shorts/day (owner's call, 2026-12-18). Every short gets one ~1–2k push then flattens → consistency (daily) matters more than any single video.
 
+## Production lessons (read before making anything; every run adds to this)
+Each run appends 1–3 short lines: a problem it hit and the fix, or something that made the video better.
+Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
+- 2026-12-20 (mistletoe): narration came out at 221 wpm, too fast to follow. Keep the script ≤ 100 words for 30 s rather than speeding the voice; target 195–210 wpm.
+- 2026-12-19 (voice.sh): `head -1` after tighten_pauses caused a broken pipe; fixed in the script.
+
 ## Running experiment
 - **Hook style A/B**: the 12:00 slot uses `weird-twist`, the 17:00 slot uses a `question` hook ("How do you make a diamond from peanut butter?");
   swap slots each Monday so post time doesn't bias the result.

@@ -45,7 +45,7 @@ RIVER = [P("box", [RIVER_X, 0.05, -14], [2.6, 0.08, 26], "#3f6f96", rough=0.12, 
 
 # 0 "The sea is salty because of rocks."  hook: Kit holds a rock up, sea behind
 sf = SKYFALL(0, 0, 10)
-S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(2, "bigHappy"), (5, "smug")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])],
+S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(4, "bigHappy"), (5, "smug")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])],
   sf["camera"], vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0), sf["land"] + 4))],
   crowds=PEOPLE, sfx=sf["sfx"], **sf["over"])
 # 7 "Rain is slightly acidic."  rain cloud over the cliff

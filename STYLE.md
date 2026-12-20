@@ -54,7 +54,7 @@ Lenses: `WIDE` 62, `NORMAL` 47, `TELE` 24 (vertical fov). Use shake (`IMPACT`, `
 
 ## Review checklist (add to the storyboard passes)
 0. **Frame 1** (see DAILY.md step 2): one bright moving subject, hook title on screen, voice and a sound hit from 0.0 s.
-   **Skydive**: the hook shot uses `SKYFALL(...)`: top-down camera, Kit's face readable mid-frame (not under the hook title) on frame 1, ground visible far below (not white fog), lands at 1.33 s, nothing held during the fall.
+   **Skydive**: the hook shot uses `SKYFALL(...)`: top-down camera on Kit's BACK (owner: face down), his whole body mid-frame below the hook title on frame 1, ground visible far below (not white fog), lands at 1.33 s, nothing held during the fall.
 1. Is the hook a moving wide shot of a lit, detailed world (not a narrator close-up)?
 2. Does every outdoor shot have warm light, motes and three depth layers?
 3. Does the camera move in every shot, with at least 1 crane, 1 orbit and 1 telephoto reveal per video?

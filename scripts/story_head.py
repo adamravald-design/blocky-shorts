@@ -460,16 +460,16 @@ def APPEAR(items, f):
     """items pop in at local frame f (e.g. a held prop after the sky-fall landing)"""
     return [dict(i, pop=f) for i in items]
 def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984"):
-    """2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down while he falls on his back through
+    """2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down at his back while he falls face down through
     clouds at terminal speed, flailing; the ground rushes up; at f30-37 he flips upright and the camera whips down to the hero
     framing; he slams in at f40 (impact shake, dust, boom). Timed to the skyDive clip: land=40, height=320 (8 studs/frame)."""
     land, height = 40, 320
     base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
     k0, k1 = base["keys"][0], base["keys"][-1]; p0 = k0["pos"]
-    r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_)          # Kit's front; lying on his back, his head points to -front
+    r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_)          # Kit's front; lying face down, his head points to +front
     y = lambda f: height * (1 - min(1, f / land))
-    chest = lambda f: [x - fx * 3.2, round(y(f) + 0.9, 2), z - fz * 3.2]
-    over = lambda f: [x + fx * 2.2, round(y(f) + 11.5, 2), z + fz * 2.2]  # above him, a bit toward his feet: head at the top of the frame
+    chest = lambda f: [x + fx * 3.2, round(y(f) - 0.9, 2), z + fz * 3.2]
+    over = lambda f: [x - fx * 2.2, round(y(f) + 11.5, 2), z - fz * 2.2]  # above his back, a bit toward his feet: head at the top of the frame
     keys = [{"f": 0, "pos": over(0), "target": chest(0)}, {"f": 29, "pos": over(29), "target": chest(29), "ease": "linear"},
             {"f": 31, "pos": list(p0), "target": [x, ty + 1.5, z], "ease": "easeInOutQuad"},        # 2-frame whip cut down to the ground as he flips
             {"f": land, "pos": list(p0), "target": [x, ty - 0.4, z], "ease": "easeOutQuad"},
@@ -488,12 +488,21 @@ def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, a
     crater = P("cyl", [x, ground_y + 0.03, z], [1.7, 0.03, 1.7], "#8a7a62", opacity=0.55, noShadow=True, segments=10, pop=land)
     v = [props(puffs + [ring, crater])]
     # the world seen from 320 studs up: a huge plain under everything so no edge shows (the sea and the set sit on top)
-    v.append(props([P("box", [x, -0.04, z], [1800, 0.02, 1800], far, noShadow=True)]))
+    import random as _r; rr = _r.Random(11); land_ = [P("box", [x, -0.04, z], [1800, 0.02, 1800], far, noShadow=True)]
+    # a patchwork seen from altitude (fields, scrub, dunes, a few roads) so height and speed read; kept off the set (>60 studs away)
+    for k in range(90):
+        px, pz = x + rr.uniform(-420, 420), z + rr.uniform(-60, 420)
+        if math.hypot(px - x, pz - z) < 60: continue
+        land_.append(P("box", [px, -0.03 + k * 0.0002, pz], [rr.uniform(25, 80), 0.02, rr.uniform(25, 80)],
+                       rr.choice(["#7f9a52", "#93a95e", "#6d8a48", "#c9b585", "#a8955f", "#b7a06c", "#5f7a44"]), rotY=rr.uniform(0, 90), noShadow=True))
+    for k in range(4):
+        land_.append(P("box", [x + rr.uniform(-200, 200), -0.02, z + 220], [5, 0.02, 520], "#8a8478", rotY=rr.uniform(-40, 40), noShadow=True))
+    v.append(props(land_))
     if clouds:
-        cx, cz = x - fx * 3.2, z - fz * 3.2
+        cx, cz = x + fx * 3.2, z + fz * 3.2
         # cloud banks rushing past at the sides (never between camera and ground for long), one he punches through at f~13,
         # speed specks that smear into streaks
-        for hy, ox, oz, sz in [(290, -30, -10, 36), (250, 13, 9, 26), (200, 0, -2, 16), (165, 34, -14, 40), (120, -32, 18, 34), (80, 30, 24, 30)]:
+        for hy, ox, oz, sz in [(285, -44, 20, 34), (245, 40, 30, 28), (200, 0, 2, 14), (160, -46, 50, 38), (118, 44, 60, 34), (78, -40, 80, 30)]:
             v.append({"type": "cloud", "pos": [cx + ox, hy, cz + oz], "size": sz, "dark": 0.02, "rain": 0, "glow": 0.45})
         v.append({"type": "embers", "count": 700, "box": [22, 300, 22], "centre": [cx, 170, cz], "size": 0.1, "hot": "#ffffff", "cool": "#e8f0ff", "gain": 1.0, "rise": 0.0, "wind": [0, 0]})
     return {"land": land, "clips": [AT("skyDive", 0)], "camera": camera, "vfx": v,

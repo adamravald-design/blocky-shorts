@@ -7,7 +7,7 @@
   "line": "The sea is salty because of rocks.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "close-up, push-in 11 %"
+  "camera": "close-up, push-in 12 %"
  },
  {
   "n": 2,
@@ -27,7 +27,7 @@
   "line": "It dissolves salt out of the rocks.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "close-up, push-in 29 %"
+  "camera": "close-up, push-in 23 %"
  },
  {
   "n": 4,
@@ -37,7 +37,7 @@
   "line": "Rivers carry it to the sea.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "medium, pan/whip"
+  "camera": "wide, pan/whip"
  },
  {
   "n": 5,
@@ -47,7 +47,7 @@
   "line": "The sun evaporates the water.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "very wide, rising"
+  "camera": "very wide"
  },
  {
   "n": 6,
@@ -67,6 +67,6 @@
   "line": "millions of years.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "very wide, push-in 6 %"
+  "camera": "very wide, push-in 8 %"
  }
 ]

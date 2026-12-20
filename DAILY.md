@@ -67,7 +67,12 @@ Then `scripts/cloud_render.sh <ep>` → downloads `out/<ep>.mp4`. The run summar
 `https://github.com/adamravald-design/blocky-shorts/releases/download/<ep>-<run_id>/<ep>.mp4`.
 
 ## 8. Check the MP4
-ffprobe: 720×960, audio present, frame count = sum of shot frames. Pull 6 frames across it and look at them.
+ffprobe: 720×960, audio present, frame count = sum of shot frames.
+**Frame-by-frame check** (the storyboard shows only one frame per shot, so it misses most placement bugs):
+`ffmpeg -i out/<ep>.mp4 -vf "fps=2,scale=360:-1,tile=6x5" -frames:v 1 out/<ep>_grid.jpg`, then look at every tile for:
+objects floating or sunk into the ground; a held prop that is not in the hands or is hidden behind an arm; effects not coming from their
+source (rain beside its cloud, salt hovering above a rock); props overlapping or z-fighting (flicker, black holes); people cut off at the
+frame edge; an effect you cannot see (steam lost in bloom); flat slabs standing in for real objects.
 If broken: fix, re-render. Never upload a broken video.
 
 ## 8b. Thumbnail — PAUSED (owner, 2026-12-19: "just upload the videos for now"). Skip this step until the owner asks for thumbnails again.

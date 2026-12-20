@@ -383,39 +383,99 @@ SCENES.update({
     "nbeach": dict(set="nightField", setParams={"ground": {"dark": "#c8aa78", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
                    look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 50}),
 })
-
-# ==== styletest2: detail kit demo (textured sand + cliff, shell/pebble clutter, close-up with background blur, bright daylight)
-CLIFF_Z = -34
-def CLIFF():
-    it = [P("box", [0, 30, CLIFF_Z - 6], [200, 60, 12], "#ead4b4", tex={"kind": "strata", "tile": 34, "color2": "#d4b08c", "strength": 1.8}),
-          P("box", [0, 60.4, CLIFF_Z - 6], [200, 0.8, 12.4], "#6a8a3a", tex="grit"),
-          P("box", [-30, 9, CLIFF_Z + 1], [26, 18, 6], "#d8b084", tex={"kind": "strata", "tile": 24, "color2": "#bf9068", "strength": 1.8}, rotY=8),
-          P("box", [34, 7, CLIFF_Z + 2], [22, 14, 6], "#dcb488", tex={"kind": "strata", "tile": 24, "color2": "#c4946a", "strength": 1.8}, rotY=-10)]
-    for k in range(34):   # ladder up the cliff
-        it.append(P("box", [6, 0.8 + k * 1.7, CLIFF_Z + 0.4], [2.4, 0.18, 0.18], "#7a5a3a", tex="wood"))
-    it += [P("box", [4.8, 29, CLIFF_Z + 0.4], [0.22, 58, 0.22], "#6a4a30", tex="wood"), P("box", [7.2, 29, CLIFF_Z + 0.4], [0.22, 58, 0.22], "#6a4a30", tex="wood")]
-    it += [P("cyl", [4.4, 6 + 7 * k, CLIFF_Z + 0.6], [0.25, 0.6], "#ffd890", glow=1.2) for k in range(7)]
+# ---------------------------------------------------------------- OPENING (owner, 2026-12-20: 42.5 % swiped away in the feed)
+def fast_start(camera, ease="easeOutQuart"):
+    """the first shot must already be moving on frame 1: make its first camera move start fast and settle"""
+    if len(camera["keys"]) > 1: camera["keys"][1]["ease"] = ease
+    return camera
+# ---------------------------------------------------------------- REFERENCE LOOK, part 3 (owner, 2026-12-20): colour separation, low hero angles,
+# acting, wet ground with reflections, rough rock faces, readable clutter
+# COLOUR RULE: character, ground and background must differ in brightness or hue (never orange on orange).
+# Beach: dark cool WET sand in front, pale cliff behind, blue sky; reserve saturated colour for the character and hero props.
+BEACH_LOOK = {"sky": {**BLUE_SKY, "cloudCover": 0.45}, "fog": {"color": "#d8e2ec", "density": 0.004},
+              "lights": {"hemi": {"sky": "#e2ecff", "ground": "#8a8070", "intensity": 1.15}, "key": {"color": "#fff4e6", "intensity": 3.0, "from": [0.55, 0.6, 0.55], "shadow": True}},
+              "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.22, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.5, "intensity": 1},
+                       "grade": {"saturation": 1.02, "contrast": 1.06, "lift": [0.01, 0.012, 0.02], "gain": [1.0, 1.0, 1.0], "gamma": 1, "vignette": 0.12}}}
+SCENES["nbeach"] = dict(SCENES["nbeach"], lookOverrides=BEACH_LOOK)
+WET_SAND, DRY_SAND, PALE_CLIFF = "#a69680", "#d6c6a6", "#d9cbb4"
+def WET_GROUND(color=WET_SAND, size=180, tile=5, cx=0, cz=-30):
+    """dark, slightly glossy wet sand with ripples"""
+    g = GROUND("sand", color, size, tile, color2="#8e8270", cx=cx, cz=cz); g["rough"] = 0.45
+    return g
+def PUDDLES(spots, color="#525860"):
+    """mirror puddles on wet ground: spots = [(x, z, radius), ...]; they reflect sky and characters"""
+    return {"type": "puddles", "spots": [list(s) for s in spots], "color": color, "y": 0.035}
+def hero(x, z, yaw=0, angle=35, dist=9.0, h=1.6, ty=3.4, offset=1.3, fov=NORMAL, push=0.12, aperture=0.02, end_angle=None):
+    """LOW three-quarter angle on a character: camera near the ground looking slightly up, character large and off-centre.
+    angle = degrees round from the character's front; offset shifts the aim sideways so the character sits on a third."""
+    def at(a, d):
+        r = math.radians(yaw + a)
+        return (x + math.sin(r) * d, h, z + math.cos(r) * d)
+    ry = math.radians(yaw + angle + 90); tgt = (x + math.sin(ry) * offset, ty, z + math.cos(ry) * offset)
+    a1 = angle if end_angle is None else end_angle
+    return DOF(path([(at(angle, dist), tgt), (at(a1, dist * (1 - push)), tgt)], fov, ease="easeOutSine"), aperture, maxblur=aperture)
+def ROCKFACE(x0, x1, z, h=40, seed=1, color=PALE_CLIFF, color2="#bfae94", depth=10, plants=True):
+    """a rough cliff: overlapping uneven rock slabs stepping back with height, ledges, overhangs and plants on the ledges"""
+    import random; r = random.Random(seed); it = []
+    x = x0
+    while x < x1:
+        w = r.uniform(5, 11); y = 0
+        while y < h:
+            hh = r.uniform(4, 9); jut = r.uniform(-1.2, 1.6) - y * 0.04
+            it.append(P("box", [x + w / 2 + r.uniform(-0.6, 0.6), y + hh / 2, z + jut], [w * r.uniform(1.0, 1.25), hh, depth], color,
+                        tex={"kind": "strata", "tile": 16, "color2": color2, "strength": 1.6}, rotY=r.uniform(-6, 6), rotZ=r.uniform(-3, 3)))
+            if plants and r.random() < 0.35:
+                for k in range(r.randint(1, 3)):
+                    it.append(P("box", [x + r.uniform(0.5, w - 0.5), y + hh + 0.3, z + jut + depth / 2 - 0.3], [r.uniform(0.6, 1.4), r.uniform(0.4, 0.9), 0.8],
+                                r.choice(["#5a7a34", "#6e8a3a", "#4a6a2e"]), rotY=r.uniform(0, 90)))
+            y += hh
+        x += w
     return it
-def BOAT(x, z, yaw=30):
-    return [P("box", [x, 0.6, z], [2.4, 1.0, 6], "#c84a3a", tex="wood", rotY=yaw, rotZ=14), P("box", [x, 1.15, z], [2.0, 0.12, 5.4], "#e8dcc8", tex="wood", rotY=yaw, rotZ=14)]
-def BIGSHELL(s=1.0):   # a scallop: fan of ribs
-    return [P("box", [math.sin(math.radians(a)) * 0.45 * s, 0.05 * s, -math.cos(math.radians(a)) * 0.45 * s + 0.3 * s], [0.22 * s, 0.14 * s, 1.0 * s],
-              ("#f6d6c0", "#f0a890")[k % 2], rotY=-a, rough=0.5) for k, a in enumerate(range(-60, 61, 15))] + [P("box", [0, 0.04, 0.5 * s], [0.5 * s, 0.12 * s, 0.3 * s], "#e8b8a0")]
-BEACH = [GROUND("sand", "#f0dcb4", color2="#e2c89c", tile=5), *CLIFF(), *BOAT(-9, -14), *BOAT(14, -22, -50),
-         P("box", [-4, 0.25, -26], [3, 0.5, 2], "#8a8478", tex="stone"), P("box", [10, 0.4, -12], [2, 0.8, 1.6], "#7a7468", tex="stone", rotY=30)]
-CLUTTER = SCATTER([-24, -32, 24, 14], 2200, ("pebble", "pebble", "shell", "scallop", "conch", "stick"), (0.15, 0.45), seed=4, avoid=[(0, 0, 1.6)])
-PEOPLE = [crowd([-22, -30, -6, -20], 22, "water", 0, 5, mood="calm"), crowd([7, -30, 22, -20], 20, "fire", 0, 9, mood="calm")]
+def LADDER(x, z, length=24, tilt=14, width=2.2, lamps=True, color="#8a8e94"):
+    """a ladder leaning against a cliff at `tilt` degrees from vertical (foot at x, z; top leans toward -z)"""
+    t = math.radians(tilt); dy, dz = math.cos(t), -math.sin(t); it = []
+    for sx in (-width / 2, width / 2):
+        it.append(P("box", [x + sx, dy * length / 2, z + dz * length / 2], [0.16, length, 0.16], color, rotX=-tilt, metal=0.6, rough=0.4))
+    for k in range(int(length / 0.9)):
+        d = 0.6 + k * 0.9
+        it.append(P("box", [x, dy * d, z + dz * d], [width, 0.1, 0.1], color, metal=0.6, rough=0.4))
+    if lamps:
+        for d in range(6, int(length), 7):
+            it.append(P("box", [x + width / 2 + 0.3, dy * d, z + dz * d], [0.25, 0.4, 0.25], "#ffe2a0", glow=1.4))
+    return it
+def SHELLS(area, n=320, seed=2, avoid=()):
+    """readable beach clutter: fewer, bigger, colourful shells and pebbles spaced out (not a gravel carpet)"""
+    return SCATTER(area, n, ("shell", "scallop", "conch", "pebble"), (0.3, 0.8), seed=seed, avoid=avoid,
+                   colors={"shell": ["#f4e4d4", "#f2b49a", "#ffffff", "#e8a07a"], "scallop": ["#f08a6a", "#f6c8a8", "#e86a5a", "#fff0e0"],
+                           "conch": ["#f6dcc8", "#e8b090"], "pebble": ["#6e6a66", "#8a847c", "#4e4a48", "#a09a92"]})
 
-S("hook", at(0), "nbeach", [KIT(0, 0, 0, "neutralTalk", talk=None)],
-  crane([0, 16, CLIFF_Z], start=(3, 1.4, 14), end=(10, 10, 34), fov=WIDE), vfx=[props(BEACH), CLUTTER], crowds=PEOPLE, sfx=[snd("whoosh_air", at=0)])
-S("nobody", at(6), "nbeach", [KIT(0, 0, 20, "hollowShock", [(8, "nervous")])],
-  closeup(0, 0, 20), vfx=[props(BEACH), CLUTTER], crowds=PEOPLE)
-S("shells", at(10), "nbeach", [KIT(0, 0, 0, "bigHappy", clips=[("reachForward", -100)], talk=None)],
-  DOF(path([((3.0, 1.1, 8.0), (0, 0.6, 3.2)), ((-2.0, 1.0, 7.4), (0, 0.6, 3.2))], NORMAL, ease="easeInOutSine"), 0.03),
-  vfx=[props(BEACH, [dict(i, pos=[i["pos"][0], i["pos"][1] + 0.5, i["pos"][2] + 3.2]) for i in BIGSHELL(0.9)]), CLUTTER,
-       SCATTER([-6, 0, 6, 9], 700, ("shell", "scallop", "conch", "pebble"), (0.12, 0.35), seed=9, avoid=[(0, 3.2, 1.0)])], crowds=PEOPLE)
-S("huge", at(14), "nbeach", [KIT(0, 0, 180, "neutralTalk", talk=None)],
-  reveal([0, 16, CLIFF_Z], frm=(1.0, 2.0, 70), to=(1.0, 2.2, 60)), vfx=[props(BEACH), CLUTTER], crowds=PEOPLE, sfx=[snd("riser", 15, gain=-6)])
+# ==== styletest2: the reference's ocean frames rebuilt with the detail kit (colour separation, low hero angles, acting,
+# wet sand + puddles, rough rock face, leaning ladder, readable shells, close-up with blur, hook title)
+CZ = -34   # cliff foot
+def BOAT(x, z, yaw=30):
+    return [P("box", [x, 0.5, z], [2.4, 1.0, 6], "#c84a3a", tex="wood", rotY=yaw, rotZ=12), P("box", [x, 1.05, z], [2.0, 0.12, 5.4], "#e8dcc8", tex="wood", rotY=yaw, rotZ=12)]
+def BIGSHELL(s=1.0):   # scallop: fan of ribs, tipped up to face the camera
+    return [P("box", [math.sin(math.radians(a)) * 0.45 * s, 0.45 * s * math.cos(math.radians(a)) * 0.9, 0.1 * s], [0.2 * s, 1.0 * s, 0.14 * s],
+              ("#f6d6c0", "#f08a6a")[k % 2], rotZ=-a, rough=0.5) for k, a in enumerate(range(-60, 61, 15))] + [P("box", [0, -0.05 * s, 0.12 * s], [0.5 * s, 0.3 * s, 0.18 * s], "#e8b8a0")]
+WORLD = ([WET_GROUND(), P("box", [0, 0.015, CZ + 3], [200, 0.03, 8], DRY_SAND, tex={"kind": "sand", "tile": 4}, noShadow=True)]
+         + ROCKFACE(-70, 70, CZ - 5, 24, seed=3) + LADDER(4, CZ + 4.5, 26, 12) + BOAT(-8, -6, 35) + BOAT(16, -12, -55))
+CLUT = SHELLS([-20, -28, 20, 14], 600, seed=5, avoid=[(0, 0, 1.4), (1.4, CZ + 6.5, 1.4)])
+POOLS = PUDDLES([(-2.5, 3.5, 1.6), (2.8, 6, 1.2), (-5, -2, 2.0), (6, 1, 1.4), (1, -6, 1.6)])
+PEOPLE = [crowd([-26, -14, -12, -8], 12, "water", 0, 5, mood="calm"), crowd([12, -14, 26, -8], 12, "fire", 0, 9, mood="calm")]
+
+S("hook", at(0), "nbeach", [KIT(0, 0, 15, "bigHappy", [(3, "neutralTalk")], [("wave", 0), ("wave", 4)])],
+  fast_start(hero(0, 0, 15, angle=28, dist=11, h=1.4, ty=4.6, offset=1.1, aperture=0.012)),
+  vfx=[props(WORLD), CLUT, POOLS], crowds=PEOPLE, sfx=[snd("whoosh_air", at=0)])
+S("ladder", at(6), "nbeach", [KIT(1.4, CZ + 6.5, 20, "neutralTalk", talk=None)],
+  crane([2.5, 8, CZ], start=(-6, 3, CZ + 26), end=(-3, 6, CZ + 18), fov=NORMAL),
+  vfx=[props(WORLD), CLUT, POOLS], crowds=PEOPLE)
+S("hold", at(10), "nbeach", [KIT(0, 0, 0, "hollowShock", [(12, "bigHappy")], [("holdOut", -100)], talk=None)],
+  hero(0, 0, 0, angle=-12, dist=7.5, h=2.8, ty=3.9, offset=0.5, fov=40, aperture=0.03),
+  vfx=[props(WORLD, HELD(0, 0, 0, BIGSHELL(0.9), fwd=1.5, up=2.5)), CLUT, POOLS], crowds=PEOPLE)
+S("shells", at(14), "nbeach", [KIT(7, -7, 200, "neutralTalk", clips=[("bendPick", -100)], talk=None)],
+  DOF(path([((-2.5, 3.6, 7.5), (0.3, 0.0, 1.5)), ((-1.0, 3.2, 6.6), (0.3, 0.0, 1.5))], NORMAL, ease="easeInOutSine"), 0.012, maxblur=0.015),
+  vfx=[props(WORLD), CLUT, POOLS, SCATTER([-3, -1, 4, 5], 70, ("shell", "scallop", "conch"), (0.35, 0.8), seed=11,
+       colors={"shell": ["#f4e4d4", "#f2b49a", "#ffffff"], "scallop": ["#f08a6a", "#f6c8a8", "#e86a5a"], "conch": ["#f6dcc8", "#e8b090"]})], crowds=PEOPLE)
 
 story = {"audio": "audio/styletest2.wav", "hook": {"text": "The sea vanishes every 100 years", "highlight": "vanishes"}, "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), indent=1)

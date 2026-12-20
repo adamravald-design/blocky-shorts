@@ -383,3 +383,68 @@ SCENES.update({
     "nbeach": dict(set="nightField", setParams={"ground": {"dark": "#c8aa78", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
                    look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 50}),
 })
+# ---------------------------------------------------------------- OPENING (owner, 2026-12-20: 42.5 % swiped away in the feed)
+def fast_start(camera, ease="easeOutQuart"):
+    """the first shot must already be moving on frame 1: make its first camera move start fast and settle"""
+    if len(camera["keys"]) > 1: camera["keys"][1]["ease"] = ease
+    return camera
+# ---------------------------------------------------------------- REFERENCE LOOK, part 3 (owner, 2026-12-20): colour separation, low hero angles,
+# acting, wet ground with reflections, rough rock faces, readable clutter
+# COLOUR RULE: character, ground and background must differ in brightness or hue (never orange on orange).
+# Beach: dark cool WET sand in front, pale cliff behind, blue sky; reserve saturated colour for the character and hero props.
+BEACH_LOOK = {"sky": {**BLUE_SKY, "cloudCover": 0.45}, "fog": {"color": "#d8e2ec", "density": 0.004},
+              "lights": {"hemi": {"sky": "#e2ecff", "ground": "#8a8070", "intensity": 1.15}, "key": {"color": "#fff4e6", "intensity": 3.0, "from": [0.55, 0.6, 0.55], "shadow": True}},
+              "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.22, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.5, "intensity": 1},
+                       "grade": {"saturation": 1.02, "contrast": 1.06, "lift": [0.01, 0.012, 0.02], "gain": [1.0, 1.0, 1.0], "gamma": 1, "vignette": 0.12}}}
+SCENES["nbeach"] = dict(SCENES["nbeach"], lookOverrides=BEACH_LOOK)
+WET_SAND, DRY_SAND, PALE_CLIFF = "#a69680", "#d6c6a6", "#d9cbb4"
+def WET_GROUND(color=WET_SAND, size=180, tile=5, cx=0, cz=-30):
+    """dark, slightly glossy wet sand with ripples"""
+    g = GROUND("sand", color, size, tile, color2="#8e8270", cx=cx, cz=cz); g["rough"] = 0.45
+    return g
+def PUDDLES(spots, color="#525860"):
+    """mirror puddles on wet ground: spots = [(x, z, radius), ...]; they reflect sky and characters"""
+    return {"type": "puddles", "spots": [list(s) for s in spots], "color": color, "y": 0.035}
+def hero(x, z, yaw=0, angle=35, dist=9.0, h=1.6, ty=3.4, offset=1.3, fov=NORMAL, push=0.12, aperture=0.02, end_angle=None):
+    """LOW three-quarter angle on a character: camera near the ground looking slightly up, character large and off-centre.
+    angle = degrees round from the character's front; offset shifts the aim sideways so the character sits on a third."""
+    def at(a, d):
+        r = math.radians(yaw + a)
+        return (x + math.sin(r) * d, h, z + math.cos(r) * d)
+    ry = math.radians(yaw + angle + 90); tgt = (x + math.sin(ry) * offset, ty, z + math.cos(ry) * offset)
+    a1 = angle if end_angle is None else end_angle
+    return DOF(path([(at(angle, dist), tgt), (at(a1, dist * (1 - push)), tgt)], fov, ease="easeOutSine"), aperture, maxblur=aperture)
+def ROCKFACE(x0, x1, z, h=40, seed=1, color=PALE_CLIFF, color2="#bfae94", depth=10, plants=True):
+    """a rough cliff: overlapping uneven rock slabs stepping back with height, ledges, overhangs and plants on the ledges"""
+    import random; r = random.Random(seed); it = []
+    x = x0
+    while x < x1:
+        w = r.uniform(5, 11); y = 0
+        while y < h:
+            hh = r.uniform(4, 9); jut = r.uniform(-1.2, 1.6) - y * 0.04
+            it.append(P("box", [x + w / 2 + r.uniform(-0.6, 0.6), y + hh / 2, z + jut], [w * r.uniform(1.0, 1.25), hh, depth], color,
+                        tex={"kind": "strata", "tile": 16, "color2": color2, "strength": 1.6}, rotY=r.uniform(-6, 6), rotZ=r.uniform(-3, 3)))
+            if plants and r.random() < 0.35:
+                for k in range(r.randint(1, 3)):
+                    it.append(P("box", [x + r.uniform(0.5, w - 0.5), y + hh + 0.3, z + jut + depth / 2 - 0.3], [r.uniform(0.6, 1.4), r.uniform(0.4, 0.9), 0.8],
+                                r.choice(["#5a7a34", "#6e8a3a", "#4a6a2e"]), rotY=r.uniform(0, 90)))
+            y += hh
+        x += w
+    return it
+def LADDER(x, z, length=24, tilt=14, width=2.2, lamps=True, color="#8a8e94"):
+    """a ladder leaning against a cliff at `tilt` degrees from vertical (foot at x, z; top leans toward -z)"""
+    t = math.radians(tilt); dy, dz = math.cos(t), -math.sin(t); it = []
+    for sx in (-width / 2, width / 2):
+        it.append(P("box", [x + sx, dy * length / 2, z + dz * length / 2], [0.16, length, 0.16], color, rotX=-tilt, metal=0.6, rough=0.4))
+    for k in range(int(length / 0.9)):
+        d = 0.6 + k * 0.9
+        it.append(P("box", [x, dy * d, z + dz * d], [width, 0.1, 0.1], color, metal=0.6, rough=0.4))
+    if lamps:
+        for d in range(6, int(length), 7):
+            it.append(P("box", [x + width / 2 + 0.3, dy * d, z + dz * d], [0.25, 0.4, 0.25], "#ffe2a0", glow=1.4))
+    return it
+def SHELLS(area, n=320, seed=2, avoid=()):
+    """readable beach clutter: fewer, bigger, colourful shells and pebbles spaced out (not a gravel carpet)"""
+    return SCATTER(area, n, ("shell", "scallop", "conch", "pebble"), (0.3, 0.8), seed=seed, avoid=avoid,
+                   colors={"shell": ["#f4e4d4", "#f2b49a", "#ffffff", "#e8a07a"], "scallop": ["#f08a6a", "#f6c8a8", "#e86a5a", "#fff0e0"],
+                           "conch": ["#f6dcc8", "#e8b090"], "pebble": ["#6e6a66", "#8a847c", "#4e4a48", "#a09a92"]})

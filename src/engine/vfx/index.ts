@@ -8,6 +8,7 @@ import { hash01, rng } from "../core/rng";
 import { softDiscTexture } from "../tex/textures";
 import { applySurface } from "../tex/surface";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 export type Vfx = { object: THREE.Object3D; update: (f: number, camera: THREE.PerspectiveCamera) => void };
 export type VfxBuilder = (params: Record<string, any>, seed: number) => Vfx;
@@ -446,6 +447,7 @@ vfx.add("props", (p) => {
     const mat = new THREE.MeshStandardMaterial({ color: it.color ?? "#8a7a6a", roughness: it.rough ?? 0.9, metalness: it.metal ?? 0, transparent: it.opacity !== undefined, opacity: it.opacity ?? 1,
       emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0, flatShading: !!it.flat });
     if (it.tex) applySurface(mat, it.tex, it.color ?? "#8a7a6a", it.shape === "cyl" ? [2 * s[0], s[1], 2 * s[0]] : s);
+    if (it.tex && it.rough !== undefined) mat.roughness = it.rough;
     const m = new THREE.Mesh(geo, mat);
     const pos = (it.pos ?? [0, 0, 0]) as [number, number, number];
     m.position.set(pos[0], pos[1], pos[2]);   // with anchor "bottom", pos is the base
@@ -486,7 +488,7 @@ vfx.add("props", (p) => {
 const SCATTER_GEO: Record<string, () => THREE.BufferGeometry> = {
   pebble: () => new THREE.IcosahedronGeometry(0.5, 1).scale(1, 0.5, 0.8).translate(0, 0.18, 0),
   shell: () => new THREE.SphereGeometry(0.4, 10, 6).scale(1.25, 0.55, 0.8).translate(0, 0.15, 0),
-  conch: () => new THREE.ConeGeometry(0.3, 0.9, 10).rotateZ(Math.PI / 2 - 0.15).translate(0, 0.25, 0),
+  conch: () => mergeGeometries([new THREE.SphereGeometry(0.32, 10, 7).scale(1.2, 0.8, 0.9).toNonIndexed(), new THREE.ConeGeometry(0.2, 0.42, 10).rotateZ(Math.PI / 2).translate(0.52, 0.02, 0).toNonIndexed()]).translate(0, 0.22, 0),
   scallop: () => new THREE.CylinderGeometry(0.5, 0.5, 0.08, 10, 1, false, -Math.PI / 2, Math.PI).translate(0, 0.06, 0).rotateX(-0.25),
   leaf: () => new THREE.BoxGeometry(0.7, 0.03, 0.4).translate(0, 0.02, 0),
   stick: () => new THREE.CylinderGeometry(0.05, 0.06, 1.4, 5).rotateZ(Math.PI / 2).translate(0, 0.06, 0),
@@ -523,5 +525,27 @@ vfx.add("scatter", (p, seed) => {
     im.castShadow = kind !== "grass" && kind !== "leaf"; im.receiveShadow = true;
     g.add(im);
   }
+  return { object: g, update: () => {} };
+});
+
+// ---------------------------------------------------------------- puddles: real mirror reflections of the sky and characters on wet ground
+// { spots: [[x, z, r], ...], y, color (tint), res } -- all spots share one planar reflector, so the cost is one extra scene render
+vfx.add("puddles", (p, seed) => {
+  const r = rng(seed * 13 + 5), geos: THREE.BufferGeometry[] = [];
+  for (const [x, z, rad] of (p.spots ?? []) as number[][]) {
+    // an irregular blob: a circle with a wobbly rim
+    const n = 22, pts: THREE.Vector2[] = [];
+    const wob = Array.from({ length: 5 }, () => r() * 6.28);
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, k = rad * (0.85 + 0.12 * Math.sin(a * 2 + wob[0]) + 0.08 * Math.sin(a * 3 + wob[1])); pts.push(new THREE.Vector2(x + Math.cos(a) * k * 1.3, -(z + Math.sin(a) * k))); }
+    geos.push(new THREE.ShapeGeometry(new THREE.Shape(pts)));
+  }
+  const g = new THREE.Group();
+  if (!geos.length) return { object: g, update: () => {} };
+  const geo = mergeGeometries(geos); // stays in the XY plane: the reflector takes its mirror plane from the mesh orientation
+  const res = p.res ?? 512;
+  const mirror = new Reflector(geo, { color: new THREE.Color(p.color ?? "#8a8a90"), textureWidth: res, textureHeight: Math.round(res * 1.33), clipBias: 0.003 });
+  mirror.rotation.x = -Math.PI / 2;
+  mirror.position.y = p.y ?? 0.04;
+  g.add(mirror);
   return { object: g, update: () => {} };
 });

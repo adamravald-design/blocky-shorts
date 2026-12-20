@@ -30,6 +30,10 @@ clips.add("armsUp", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 2
 clips.add("castForward", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 7, v: 95, ease: "snap" }, { f: 9, v: 90 }], torsoPitch: [{ f: 0, v: 0 }, { f: 9, v: 0 }, { f: 11, v: -10, ease: "snap" }] } });
 clips.add("castUpBoth", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 4, v: 150, ease: "snap" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 4, v: 25, ease: "snap" }]) } });
 clips.add("reachForward", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 62, ease: "snap" }] } }); // arm held forward and down, as in S24
+// acting poses for close-ups (owner's reference, 2026-12-20): hold an object out with both hands, look down at it, bend to pick up
+clips.add("holdOut", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 5, v: 50, ease: "backOut" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 5, v: -12, ease: "smooth" }]) } });
+clips.add("inspect", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 6, v: 70, ease: "smooth" }]), headPitch: [{ f: 0, v: 0 }, { f: 8, v: 14, ease: "smooth" }], torsoPitch: [{ f: 0, v: 0 }, { f: 8, v: 6, ease: "smooth" }] } });
+clips.add("bendPick", { tracks: { torsoPitch: [{ f: 0, v: 0 }, { f: 9, v: 32, ease: "smooth" }], "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 9, v: 55, ease: "smooth" }], headPitch: [{ f: 0, v: 0 }, { f: 9, v: 12, ease: "smooth" }] } });
 clips.add("presentPlate", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 14, v: 80, ease: "smooth" }] } });
 clips.add("cheerLoop", {
   loop: true, period: 12,

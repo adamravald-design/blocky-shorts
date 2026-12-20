@@ -7,36 +7,36 @@
   "line": "Every 100 years the sea disappears.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "very wide, pull-back x1.4, rising"
+  "camera": "medium, push-in 11 %"
  },
  {
   "n": 2,
-  "id": "02_nobody",
+  "id": "02_ladder",
   "t": 3,
   "dur": 2.4,
   "line": "And nobody knows why.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "medium, push-in 12 %"
+  "camera": "wide, push-in 32 %"
  },
  {
   "n": 3,
-  "id": "03_shells",
+  "id": "03_hold",
   "t": 5.4,
   "dur": 2.8,
   "line": "Look at these shells.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "close-up, push-in 18 %"
+  "camera": "close-up, push-in 12 %"
  },
  {
   "n": 4,
-  "id": "04_huge",
+  "id": "04_shells",
   "t": 8.2,
   "dur": 3.47,
   "line": "The cliff is huge.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "very wide, push-in 9 %"
+  "camera": "close-up, push-in 18 %"
  }
 ]

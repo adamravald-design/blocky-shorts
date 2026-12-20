@@ -2,10 +2,5 @@
  {
   "t": 0,
   "type": "whoosh_air"
- },
- {
-  "t": 8.5,
-  "type": "riser",
-  "gain": -6
  }
 ]

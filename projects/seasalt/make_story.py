@@ -208,7 +208,7 @@ def FOOTPRINTS(x0, z0, x1, z1, n=8):
 # ---------------------------------------------------------------- actors, cameras, effects
 def KIT(x, z, yaw=0, face="neutralTalk", faces=(), clips=(), **kw):
     a = {"character": "kit", "pos": [x, z], **({} if yaw is None else {"yaw": yaw}), "talk": True, "faces": [{"f": 0, "v": face}] + [{"word": w, "v": v} for w, v in faces]}
-    if clips: a["clips"] = [({"clip": c, "word": w} if w >= 0 else {"clip": c, "at": w}) for c, w in clips]
+    if clips: a["clips"] = [(cw if isinstance(cw, dict) else {"clip": cw[0], "word": cw[1]} if cw[1] >= 0 else {"clip": cw[0], "at": cw[1]}) for cw in clips]
     a.update(kw)
     if a.get("talk") is None: del a["talk"]
     return a
@@ -449,6 +449,45 @@ def SHELLS(area, n=320, seed=2, avoid=()):
                    colors={"shell": ["#f4e4d4", "#f2b49a", "#ffffff", "#e8a07a"], "scallop": ["#f08a6a", "#f6c8a8", "#e86a5a", "#fff0e0"],
                            "conch": ["#f6dcc8", "#e8b090"], "pebble": ["#6e6a66", "#8a847c", "#4e4a48", "#a09a92"]})
 
+# ---------------------------------------------------------------- SKY-FALL OPENING (owner, 2026-12-20): EVERY video starts with the
+# main character dropping out of the sky into the scene. Use it on the hook shot:
+#   sf = SKYFALL(0, 0, 10)
+#   S("hook", at(0), "nbeach", [KIT(0, 0, 10, "shocked", [...], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])], sf["camera"],
+#     vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(...), sf["land"] + 4))], sfx=sf["sfx"])
+# Props the character holds must APPEAR after the landing (they cannot fall with the flailing hands).
+def AT(clip, f): return {"clip": clip, "at": f}
+def APPEAR(items, f):
+    """items pop in at local frame f (e.g. a held prop after the sky-fall landing)"""
+    return [dict(i, pop=f) for i in items]
+def SKYFALL(x, z, yaw=0, land=16, height=40, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0):
+    """character falls `height` studs and lands at frame `land` (the skyFall clip is timed for land=16).
+    The camera sits at the hero framing, looks up at the falling body, follows it down, takes an impact shake, then settles into the hero shot."""
+    base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
+    k0, k1 = base["keys"][0], base["keys"][-1]
+    # skydive cam: the camera falls WITH the character (face + scream visible from frame 1), brakes a few frames early,
+    # so the body drops past it into the landing; then the impact and the settle into the hero framing
+    fall = lambda f, end: height * (1 - min(1, f / end) ** 2)
+    cam_land = land - 3; p0 = k0["pos"]
+    # aim ABOVE the head while falling, so the face sits mid-frame, below the hook title
+    keys = [{"f": f, "pos": [p0[0], round(p0[1] + fall(f, cam_land), 2), p0[2]], "target": [x, round(ty + 1.8 + fall(f, land) * 0.97, 2), z],
+             **({} if f == 0 else {"ease": "linear"})} for f in (0, 3, 6, 9, 11)]
+    # camera stops and waits at the landing spot; the body slams down into a still frame (sharp background)
+    keys += [{"f": cam_land, "pos": list(p0), "target": [x, ty - 0.4, z], "ease": "easeOutQuad"},
+             {"f": land, "pos": list(p0), "target": [x, ty - 0.4, z], "ease": "linear"},
+             {"f": land + 8, "pos": list(p0), "target": list(k0["target"]), "ease": "easeOutCubic"},
+             {"u": 1, "pos": list(k1["pos"]), "target": list(k1["target"]), "ease": "easeOutSine"}]
+    camera = {"fov": fov, "keys": keys, "shake": IMPACT(land), "dof": dict(base["dof"])}   # focus follows the target = the falling body
+    import random; r = random.Random(7); puffs = []
+    for k in range(12):
+        a = k / 12 * math.tau + r.uniform(-0.2, 0.2); d = r.uniform(2.6, 4.4); sz = r.uniform(0.3, 0.5)
+        puffs.append(P("box", [x, ground_y + 0.25, z], [sz, sz, sz], dust, opacity=0.6, noShadow=True, rotY=r.uniform(0, 90), show=[land, land + 13],
+                       anim={"f0": land, "f1": land + 13, "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+                             "to": {"pos": [math.cos(a) * d, r.uniform(0.3, 1.0), math.sin(a) * d], "scale": [1.3, 1.0, 1.3]}}))
+    ring = P("cyl", [x, ground_y + 0.06, z], [1.0, 0.05, 1.0], "#ffffff", opacity=0.45, noShadow=True, show=[land, land + 9],
+             anim={"f0": land, "f1": land + 9, "from": {"scale": [0.3, 1, 0.3]}, "to": {"scale": [5.0, 1, 5.0]}})
+    crater = P("cyl", [x, ground_y + 0.03, z], [1.7, 0.03, 1.7], "#8a7a62", opacity=0.55, noShadow=True, segments=10, pop=land)
+    return {"land": land, "clips": [AT("skyFall", 0)], "camera": camera, "vfx": [props(puffs + [ring, crater])],
+            "sfx": [snd("whoosh_air", at=0), snd("thunder", at=land, gain=-9), snd("pop_b", at=land, gain=-4)]}
 # ==== seasalt: 10 s style demo — "Why is the sea salty?" in the reference look
 def ROT(items, yaw, pivot=(0, 0)):
     """rotate a list of props by yaw (deg) round a vertical axis through pivot (x, z)"""
@@ -495,9 +534,10 @@ BASE = lambda: [props(WORLD), CLUT] + WATER
 RIVER = [P("box", [RIVER_X, 0.05, -14], [2.6, 0.08, 26], "#3f6f96", rough=0.12, metal=0.1), P("box", [RIVER_X, 0.04, -14], [3.4, 0.06, 26], "#6e6250", rough=0.5)]
 
 # 0 "The sea is salty because of rocks."  hook: Kit holds a rock up, sea behind
-S("hook", at(0), "nbeach", [KIT(0, 0, 10, "bigHappy", [(5, "smug")], [("holdOut", -100)])],
-  fast_start(hero(0, 0, 10, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018)),
-  vfx=BASE() + [props(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0))], crowds=PEOPLE, sfx=[snd("whoosh_air", at=0)])
+sf = SKYFALL(0, 0, 10)
+S("hook", at(0), "nbeach", [KIT(0, 0, 10, "scream", [(2, "bigHappy"), (5, "smug")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])],
+  sf["camera"], vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(0, 0, 10, ROCK(0, -0.45, 0, 0.75, color="#b8b2a8"), fwd=1.8, up=3.0), sf["land"] + 4))],
+  crowds=PEOPLE, sfx=sf["sfx"])
 # 7 "Rain is slightly acidic."  rain cloud over the cliff
 S("rain", at(7), "nbeach", [], crane([-15, 12, -6], start=(6, 3, 18), end=(9, 8, 22), fov=WIDE),
   vfx=BASE() + [CLOUD([-15, 26, -6], 14, 0.85, 1.0), RAIN([-15, 12, -6], 900, (12, 24, 10))], crowds=PEOPLE, sfx=[snd("rain_light", at=0)])

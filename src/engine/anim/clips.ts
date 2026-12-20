@@ -34,6 +34,19 @@ clips.add("reachForward", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 3
 clips.add("holdOut", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 5, v: 50, ease: "backOut" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 5, v: -12, ease: "smooth" }]) } });
 clips.add("inspect", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 6, v: 70, ease: "smooth" }]), headPitch: [{ f: 0, v: 0 }, { f: 8, v: 14, ease: "smooth" }], torsoPitch: [{ f: 0, v: 0 }, { f: 8, v: 6, ease: "smooth" }] } });
 clips.add("bendPick", { tracks: { torsoPitch: [{ f: 0, v: 0 }, { f: 9, v: 32, ease: "smooth" }], "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 9, v: 55, ease: "smooth" }], headPitch: [{ f: 0, v: 0 }, { f: 9, v: 12, ease: "smooth" }] } });
+// OPENING (owner, 2026-12-20): every video starts with the character dropping out of the sky into the scene.
+// Body falls 40 studs in 16 frames (gravity curve), arms flail overhead, then a crouch-and-spring landing; settles by f30.
+clips.add("skyFall", {
+  tracks: {
+    rootY: [{ f: 0, v: 40 }, { f: 16, v: 0, ease: "easeInQuad" }, { f: 19, v: -0.35, ease: "easeOutQuad" }, { f: 26, v: 0, ease: "backOut" }],
+    torsoPitch: [{ f: 0, v: -8 }, { f: 16, v: -4 }, { f: 18, v: 22, ease: "easeOutQuad" }, { f: 28, v: 0, ease: "settle" }],
+    headPitch: [{ f: 0, v: -22 }, { f: 16, v: -10 }, { f: 18, v: 12, ease: "easeOutQuad" }, { f: 28, v: 0, ease: "smooth" }],
+    "L.shoulderPitch": [{ f: 0, v: 150 }, { f: 4, v: 175, ease: "sine" }, { f: 8, v: 145, ease: "sine" }, { f: 12, v: 175, ease: "sine" }, { f: 16, v: 160, ease: "sine" }, { f: 19, v: 40, ease: "easeOutQuad" }, { f: 30, v: 0, ease: "smooth" }],
+    "R.shoulderPitch": [{ f: 0, v: 175 }, { f: 4, v: 145, ease: "sine" }, { f: 8, v: 175, ease: "sine" }, { f: 12, v: 145, ease: "sine" }, { f: 16, v: 160, ease: "sine" }, { f: 19, v: 40, ease: "easeOutQuad" }, { f: 30, v: 0, ease: "smooth" }],
+    ...both("shoulderRoll", [{ f: 0, v: 35 }, { f: 16, v: 35 }, { f: 19, v: 70, ease: "easeOutQuad" }, { f: 30, v: 0, ease: "smooth" }]),
+    ...both("hipPitch", [{ f: 0, v: 0 }, { f: 5, v: 18, ease: "sine" }, { f: 10, v: -10, ease: "sine" }, { f: 16, v: 0, ease: "sine" }]),
+  },
+});
 clips.add("presentPlate", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 14, v: 80, ease: "smooth" }] } });
 clips.add("cheerLoop", {
   loop: true, period: 12,

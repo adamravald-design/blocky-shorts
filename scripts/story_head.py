@@ -660,18 +660,21 @@ def TARGET_STAND(x, z, w=3.0, yaw=0):
     """the timber stand bamboo targets stand in"""
     return [P("box", [x, 0.25, z], [w, 0.5, 1.2], "#6a4a32", tex="wood", rotY=yaw), P("box", [x, 0.55, z], [w * 0.8, 0.2, 0.9], "#5a3e2a", rotY=yaw)]
 
-def VILLAGE(seed=1, leaves=True, fog=True, avoid=()):
+def VILLAGE(seed=1, leaves=True, fog=True, avoid=(), night=False):
     """the default plaza: wet stone, a pagoda behind, shops both sides, maples, a bamboo grove, lanterns overhead, leaves and fog.
     Characters stand round (0, 0) facing +Z (the camera). Returns a vfx list."""
     world = (PAGODA(-5, -50, 5, 1.35) + HOUSE(-20, -14, 12, 8, 6, 90, seed=1) + HOUSE(21, -16, 12, 8, 6, -90, roof=TILE_RED, seed=2) + HOUSE(-24, -32, 10, 7, 5.5, 60, roof=TILE_RED, seed=3)
              + HOUSE(18, -36, 12, 8, 6, -20, roof=TILE_RED, seed=4) + HOUSE(-2, -30, 9, 6, 5, 0, roof=TILE_RED, seed=5)
              + MAPLE(-12, -26, 1.2, 1) + MAPLE(10, -24, 1.0, 2) + MAPLE(26, -44, 1.5, 3) + MAPLE(-30, -44, 1.4, 4) + MAPLE(6, -46, 1.1, 5)
-             + BAMBOO_GROVE(-17, -11, -6, 2, 10, seed=7) + LANTERNS(-15, 15, 10.5, -10, 7) + LANTERNS(-15, 15, 11, -20, 6)
+             + BAMBOO_GROVE(-17, -11, -6, 2, 10, seed=7) + LANTERNS(-15, 15, 10.5, -10, 7, glow=0.6 if night else 0.32) + LANTERNS(-15, 15, 11, -20, 6, glow=0.6 if night else 0.32)
              + STONE_LANTERN(-8, -12) + STONE_LANTERN(8, -12) + WOOD_FENCE(-30, -14, -22) + BARREL(13, -8) + BARREL(14.4, -7) + CRATE(12.5, -5.5, 1, 20)
              + SWORD_RACK(15, -2, -70))
     v = [{"type": "wetfloor", "area": [-60, -90, 60, 40], "color": "#b6aea2", "color2": "#8c857a", "tile": 7, "wet": 0.24},
          props(world), {"type": "scatter", "area": [-24, -30, 24, 14], "count": 130, "kinds": ["maple"], "size": [0.7, 1.1], "seed": seed, "avoid": [list(a) for a in avoid]}]
-    if fog: v.append({"type": "groundfog", "area": [-30, -40, 30, 8], "count": 22, "size": 10, "opacity": 0.13, "color": "#fff0dc"})
+    if fog: v.append({"type": "groundfog", "area": [-30, -40, 30, 8], "count": 22, "size": 10, "opacity": 0.1 if night else 0.13, "color": "#8c88b0" if night else "#fff0dc"})
+    if night:   # the lantern strings and stone lanterns really light the wet street
+        v += [{"type": "lamp", "pos": [lx, 9.2, lz], "color": "#ffb45a", "light": 7, "reach": 20} for lx in (-10, 0, 10) for lz in (-10, -20)]
+        v += [{"type": "lamp", "pos": [lx, 2.8, -11.2], "color": "#ffc070", "light": 3, "reach": 9} for lx in (-8, 8)]
     if leaves: v.append({"type": "leaves", "centre": [0, 8, -6], "box": [36, 16, 40], "count": 70, "size": 0.45})
     return v
 
@@ -745,3 +748,72 @@ def whip_to(camera, f, frm, to_target, frames=2):
     k.append({"f": f, "pos": list(last["pos"]), "target": list(last["target"]), "ease": "linear"})
     k.append({"f": f + frames, "pos": list(frm), "target": list(to_target), "ease": "easeOutQuad"})
     return camera
+
+
+# ================================================================ NIGHT + FIREWORKS (2026-12-20, "Every firework color is a burning metal")
+# Blue hour over the village: deep blue sky with the last orange at the horizon, lanterns lighting the wet street, fireworks
+# lighting everything in their colour. VILLAGE(night=True) + scene "villageNight".
+DUSK_SKY = {"top": "#0e1844", "horizon": "#d8724e", "gradientHeight": 0.34, "haze": "#6a4a6e", "hazeHeight": 0.05, "cloudLight": "#9a7090",
+            "cloudDark": "#262044", "cloudCover": 0.2, "cloudScale": 1.3, "cloudSeed": 7}
+VILLAGE_DUSK = {"sky": DUSK_SKY, "fog": {"color": "#2c2a4a", "density": 0.0032},
+                "lights": {"hemi": {"sky": "#7a8ad0", "ground": "#3a2a32", "intensity": 1.3},
+                           "key": {"color": "#ffa888", "intensity": 1.1, "from": [-0.55, 0.22, -0.8], "shadow": True}},
+                "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.45, "radius": 0.8, "threshold": 0.85}, "ao": {"radius": 1.5, "intensity": 1},
+                         "grade": {"saturation": 1.18, "contrast": 1.08, "lift": [0.0, 0.0, 0.025], "gain": [1.02, 1.0, 1.02], "gamma": 1, "vignette": 0.2}}}
+SCENES["villageNight"] = dict(SCENES["village"], lookOverrides=VILLAGE_DUSK)
+METAL = {"red": ["#ff2a1a", "#ff5034"], "green": ["#2aff4a", "#7aff5a"], "blue": ["#2a4cff", "#4a74ff"], "gold": ["#ffc040", "#ffe080"],
+         "white": ["#fff4e0"], "purple": ["#b040ff", "#ff40c0"], "mix": ["#ff2a1a", "#2aff4a", "#2a4cff", "#ffc040"]}
+def FIREWORK(pos, f, color="red", n=110, speed=1.1, drag=0.07, life=42, size=0.32, launch=None, rise=22, white=None, light=120, trail=7, flash=1.0):
+    """one firework: optional launch from `launch` (x, y, z) climbing for `rise` frames, bursting at `pos` on local frame f.
+    color = a METAL key or a list of hex colours; white = frames after the burst when it washes out to white (overheated copper)"""
+    d = {"type": "firework", "pos": list(pos), "f": f, "colors": METAL.get(color, color) if isinstance(color, str) else list(color),
+         "n": n, "speed": speed, "drag": drag, "life": life, "size": size, "light": light, "trail": trail, "flash": flash}
+    if launch: d.update({"from": list(launch), "rise": rise})
+    if white is not None: d["white"] = white
+    return d
+def FIREWORK_SOUNDS(f, launch=False, rise=22, gain=0):
+    """boom on the burst (+ crackle as the stars burn out), and the launch thump/whistle when it was fired from the ground"""
+    out = [snd("boom", at=max(0, f), gain=-3 + gain), snd("crackle", at=max(0, f + 8), gain=-8 + gain)]
+    if launch: out.append(snd("launch", at=max(0, f - rise), gain=-4 + gain))
+    return out
+def PUFF(x, y, z, f, n=8, color="#8a8494", size=0.9, spread=2.2, rise=2.5, frames=18):
+    """a quick smoke puff (mortar mouth, a landing): boxes that grow, drift up and vanish"""
+    import random; r = random.Random(int(x * 7 + z * 13 + f)); it = []
+    for k in range(n):
+        a = k / n * math.tau + r.uniform(-0.3, 0.3); sz = size * r.uniform(0.7, 1.2)
+        it.append(P("ball", [x, y, z], [sz, sz * 0.8, sz], color, opacity=0.5, noShadow=True, show=[f, f + frames], detail=1,
+                    anim={"f0": f, "f1": f + frames, "ease": "easeOutQuad", "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+                          "to": {"pos": [math.cos(a) * spread, rise * r.uniform(0.6, 1.2), math.sin(a) * spread], "scale": [1.6, 1.4, 1.6]}}))
+    return it
+def MORTAR(x, z, tilt=0):
+    """a firework mortar: a dark tube in a wooden crate, mouth at y ~2.3"""
+    return [P("box", [x, 0.6, z], [1.8, 1.2, 1.8], "#7a5434", tex={"kind": "wood", "tile": 1.5}), P("cyl", [x, 1.45, z], [0.55, 1.9, 0.6], "#2a2a30", rough=0.6, rotZ=tilt),
+            P("cyl", [x, 2.38, z], [0.62, 0.12, 0.62], "#45454c")]
+def SHELL_CUTAWAY(x, y, z, f_open, r=1.8, colors=("#ff2a1a", "#2aff4a", "#2a4cff"), paper="#c8a070", seed=4):
+    """a firework shell that splits in two at local frame f_open (halves slide left/right) and shows what's inside:
+    a black gunpowder core surrounded by coloured star pellets. The stars glow a little so they read as 'stars'."""
+    import random; rr = random.Random(seed); it = []
+    mk = lambda rz, dx: P("hemi", [x, y, z], [r, r, r], paper, rotZ=rz, double=True, tex="fabric", rough=0.9,
+                          anim={"f0": f_open, "f1": f_open + 8, "ease": "backOut", "from": {"pos": [0, 0, 0]}, "to": {"pos": [dx, 0, 0]}})
+    it += [mk(-90, r * 1.25), mk(90, -r * 1.25)]
+    it.append(P("ball", [x, y, z], [r * 0.38], "#1a1a1e", rough=0.8, detail=2))          # the gunpowder core
+    for k in range(26):                                                                   # star pellets packed round it
+        u, v = rr.uniform(-1, 1), rr.uniform(0, math.tau); rad = r * rr.uniform(0.6, 0.82); w = math.sqrt(1 - u * u)
+        it.append(P("ball", [x + rad * w * math.cos(v) * 0.55, y + rad * u, z + rad * w * math.sin(v)], [r * 0.15], colors[k % len(colors)], glow=0.5, detail=1))
+    return it
+def ATOM(x, y, z, f_up, f_down, color="#ff2a1a", r1=1.7, r2=2.9):
+    """the light-emission diagram: a nucleus, two orbit rings (facing the camera at +Z), one electron that jumps to the outer
+    ring at f_up (heat) and falls back at f_down, where it throws out a burst of `color` light. Returns (props, vfx)."""
+    it = []
+    for k, (dx, dy, dz) in enumerate([(0, 0, 0), (0.42, 0.1, 0.1), (-0.38, 0.18, 0), (0.05, -0.4, 0.1), (0.1, 0.42, -0.1), (-0.3, -0.3, 0.15), (0.35, -0.25, -0.1)]):
+        it.append(P("ball", [x + dx, y + dy, z + dz], [0.36], "#e8503a" if k % 2 == 0 else "#a8a8b8", detail=2, rough=0.5))
+    for rad in (r1, r2):
+        for k in range(44):
+            a = k / 44 * math.tau
+            it.append(P("box", [x + rad * math.cos(a), y + rad * math.sin(a), z], [rad * math.tau / 44 * 0.7, 0.07, 0.07], "#8ab8ff", glow=0.9, rotZ=math.degrees(a) + 90, noShadow=True))
+    e = dict(glow=2.2, detail=2, noShadow=True)
+    it.append(P("ball", [x, y + r1, z], [0.3], "#7ad8ff", show=[-999, f_down], anim={"f0": f_up, "f1": f_up + 5, "ease": "backOut", "from": {"pos": [0, 0, 0]}, "to": {"pos": [0, r2 - r1, 0]}}, **e))
+    it.append(P("ball", [x, y + r1, z], [0.3], "#7ad8ff", show=[f_down, 9999], anim={"f0": f_down, "f1": f_down + 3, "ease": "easeInQuad", "from": {"pos": [0, r2 - r1, 0]}, "to": {"pos": [0, 0, 0]}}, **e))
+    it += ARROW([x + 0.9, y + r1 + 0.1, z + 0.3], [x + 0.9, y + r2 + 0.1, z + 0.3], "#3ad05a", f=f_up, w=0.16, head=0.5)
+    fx = [FIREWORK([x, y + r1, z], f_down + 2, [color], n=36, speed=0.45, drag=0.09, life=16, size=0.14, light=25, trail=5, flash=0.5)]
+    return it, fx

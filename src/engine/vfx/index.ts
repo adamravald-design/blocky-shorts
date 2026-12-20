@@ -122,7 +122,7 @@ vfx.add("flame", (p, seed) => {
   g.position.set(...((p.pos ?? [0, 0, 0]) as [number, number, number]));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
-    uniforms: { uT: { value: 0 }, uSeed: { value: (seed % 97) * 0.37 }, uCore: { value: hdr("#fefea2", gain / Math.sqrt(Math.max(1, size / 1.6))) }, uMid: { value: hdr("#f08a3c", gain * 0.8) }, uTip: { value: hdr("#c04848", gain * 0.5) } },
+    uniforms: { uT: { value: 0 }, uSeed: { value: (seed % 97) * 0.37 }, uCore: { value: hdr(p.colors?.[0] ?? "#fefea2", gain / Math.sqrt(Math.max(1, size / 1.6))) }, uMid: { value: hdr(p.colors?.[1] ?? "#f08a3c", gain * 0.8) }, uTip: { value: hdr(p.colors?.[2] ?? "#c04848", gain * 0.5) } },
     vertexShader: QUAD_VERT, fragmentShader: FLAME_FRAG,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(size, size * 1.7), mat);
@@ -134,7 +134,7 @@ vfx.add("flame", (p, seed) => {
   const halo = new THREE.Sprite(additive(disc(), hdr("#ff9a3c", 0.16 / big)));
   halo.scale.setScalar(size * 3);
   halo.position.y = size * 0.6;
-  const light = new THREE.PointLight("#ff9a3c", p.light ?? 9, p.reach ?? 14, 2);
+  const light = new THREE.PointLight(p.colors?.[1] ?? "#ff9a3c", p.light ?? 9, p.reach ?? 14, 2);   // colors: [core, mid, tip] tints the flame (metal-salt flames)
   light.position.y = size * 0.8;
   g.add(quad, burst, halo, light);
   const base = light.intensity;
@@ -443,12 +443,14 @@ vfx.add("props", (p) => {
     // shapes: "box" [w, h, d]; "cyl" [rTop, h, rBottom] (rTop 0 = cone); "ball" [rx, ry, rz] (low-poly sphere: foliage, lanterns, bushes, clouds)
     const geo = it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], it.segments ?? 20)
       : it.shape === "ball" ? new THREE.IcosahedronGeometry(1, it.detail ?? 1).scale(s[0], s[1] ?? s[0], s[2] ?? s[0])
+      : it.shape === "hemi" ? new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(s[0], s[1] ?? s[0], s[2] ?? s[0])   // dome, open side down
       : new THREE.BoxGeometry(s[0], s[1], s[2]);
     const h = it.shape === "cyl" ? s[1] : s[1];
     if (it.anchor === "bottom") geo.translate(0, h / 2, 0);
     if (it.anchor === "left") geo.translate(s[0] / 2, 0, 0);   // box grows along +x from pos (light rays)
     const mat = new THREE.MeshStandardMaterial({ color: it.color ?? "#8a7a6a", roughness: it.rough ?? 0.9, metalness: it.metal ?? 0, transparent: it.opacity !== undefined, opacity: it.opacity ?? 1,
-      emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0, flatShading: !!it.flat });
+      emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0, flatShading: !!it.flat,
+      side: it.double ? THREE.DoubleSide : THREE.FrontSide });   // double: the inside of an open shell / dome shows
     if (it.tex) applySurface(mat, it.tex, it.color ?? "#8a7a6a", it.shape === "cyl" ? [2 * s[0], s[1], 2 * s[0]] : s);
     if (it.tex && it.rough !== undefined) mat.roughness = it.rough;
     const m = new THREE.Mesh(geo, mat);

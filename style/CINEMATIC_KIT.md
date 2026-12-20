@@ -73,6 +73,12 @@ S("slash", at(6), "village",
 10. **Turned buildings**: tilted pieces need `order="YXZ"` (turn first, then tilt about the piece's own axis). `ROOF` does this.
 11. Sparks need `glow` + `life` (they bloom and burn out in ~9 frames); plain boxes read as gravel.
 
+### Night + fireworks (added 2026-12-20, fireworks episode)
+- `VILLAGE(seed, night=True)` + scene `"villageNight"` (blue-hour sky, lantern strings that light the wet street).
+- `FIREWORK(pos, f, "red"|"green"|"blue"|"gold"|"mix", n, speed, size, light, launch=(x,y,z), rise, white=frames, flash)` + `FIREWORK_SOUNDS(f)`;
+  `MORTAR(x, z)`, `PUFF(...)`, `SHELL_CUTAWAY(x, y, z, f_open, r)`, `ATOM(x, y, z, f_up, f_down)` → (props, vfx), `{"type": "lamp", ...}` for coloured light.
+- Night lanterns glow ≤ 0.6; bursts seen from the skydive ≥ 90 studs below Kit with flash ≤ 0.35; follow a launch by craning back, not just tilting.
+
 ## 5. Review checklist (add to DAILY step 5)
 - [ ] Golden rim light from behind, faces still readable; wet stone reflects without glare or glitter.
 - [ ] Every strike has anticipation → 1-frame smear → held lunge, a slash ribbon, a micro-shake and whoosh + shing.

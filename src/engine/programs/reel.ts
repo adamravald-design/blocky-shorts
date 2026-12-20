@@ -14,7 +14,8 @@ import { applyLook, contactShadow, looks } from "../looks";
 import { sets } from "../sets";
 import { buildCrowd } from "../avatar/crowd";
 import { vfx } from "../vfx";
-import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
+import "../vfx/action";
+import "../vfx/fireworks";   // slice, slash, debris, leaves, groundfog, wetfloor
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";
 

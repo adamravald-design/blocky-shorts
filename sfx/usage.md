@@ -55,4 +55,7 @@ How to place them:
 | `chop` | 0.35 s | wood knock and crack | the frame a blade bites into wood or bamboo (SLICE) |
 | `thud` | 0.45 s | heavy piece landing on stone | cut pieces, dropped tools, a body landing |
 | `clang` | 1.4 s | hammer on steel over an anvil | every hammer blow (put it on the spark frame) |
+| `boom` | 2.2 s | firework shell breaking, rolling echo | the burst frame of a firework (FIREWORK_SOUNDS adds it) |
+| `crackle` | 1.6 s | stars sizzling and popping | 4–8 frames after a burst |
+| `launch` | 1.3 s | mortar thump + rising whistle | the frame a shell leaves the mortar |
 Layer them like the reference: whoosh (anticipation, 2–3 frames early) → shing/chop (the hit) → thud (the landing).

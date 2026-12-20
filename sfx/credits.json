@@ -302,5 +302,29 @@
   "source": "synth",
   "kind": "oneshot",
   "seconds": 1.4
+ },
+ "boom": {
+  "title": "synthesised firework break",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 2.2
+ },
+ "crackle": {
+  "title": "synthesised firework crackle",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 1.6
+ },
+ "launch": {
+  "title": "synthesised mortar launch and whistle",
+  "creator": "scripts/sfx_synth.py",
+  "licence": "generated in code (no licence needed)",
+  "source": "synth",
+  "kind": "oneshot",
+  "seconds": 1.3
  }
 }

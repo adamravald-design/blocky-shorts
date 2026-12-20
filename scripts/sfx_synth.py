@@ -1,5 +1,5 @@
 """Synthesised Foley for the cinematic kit (no licences needed): blade "shing", wood "chop", landing "thud", anvil "clang".
-usage: .venv/bin/python scripts/sfx_synth.py   -> sfx/shing.wav, chop.wav, thud.wav, clang.wav (48 kHz mono 16-bit)"""
+usage: .venv/bin/python scripts/sfx_synth.py   -> sfx/shing.wav, chop.wav, thud.wav, clang.wav, boom.wav, crackle.wav, launch.wav (48 kHz mono 16-bit)"""
 import numpy as np, wave, os
 SR = 48000
 rng = np.random.default_rng(7)
@@ -35,3 +35,18 @@ for f, a, d in [(812, 1.0, 0.5), (1236, 0.8, 0.42), (1795, 0.55, 0.3), (2547, 0.
     s += a * np.sin(2 * np.pi * f * x) * env(x, 0.001, d)
 s += 1.2 * hp(noise(len(x)), 0.3) * env(x, 0.0003, 0.008)
 save("clang", s)
+# boom: a firework shell breaking: a sharp crack, a deep thump and a long rolling echo
+x = t(2.2); s = 1.4 * hp(noise(len(x)), 0.4) * env(x, 0.0003, 0.012) + np.sin(2 * np.pi * (62 * x - 12 * x * x)) * env(x, 0.002, 0.18)
+s += 0.55 * lp(noise(len(x)), 0.02) * env(x, 0.01, 0.6) + 0.25 * lp(noise(len(x)), 0.008) * env(x, 0.15, 0.9)
+save("boom", s)
+# crackle: the stars sizzling and popping as they burn out
+x = t(1.6); s = 0.08 * hp(noise(len(x)), 0.6) * env(x, 0.05, 0.5)
+for k in range(60):
+    st = int(rng.uniform(0.05, 1.45) * SR); L = int(0.006 * SR); a = rng.uniform(0.3, 1.0) * (1 - st / len(x)) ** 0.5
+    s[st:st + L] += a * hp(noise(L), 0.5) * np.exp(-np.arange(L) / (0.0015 * SR))
+save("crackle", s)
+# launch: the mortar thump and a rising whistle of sparks as the shell climbs
+x = t(1.3); f = 900 + 1400 * x / 1.3
+s = 1.2 * np.sin(2 * np.pi * (80 * x - 30 * x * x)) * env(x, 0.001, 0.06) + 0.9 * hp(noise(len(x)), 0.3) * env(x, 0.0005, 0.02)
+s += 0.35 * hp(noise(len(x)), 0.5) * (1 - np.exp(-x / 0.1)) * np.exp(-x / 0.9) + 0.12 * np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - np.exp(-x / 0.15)) * np.exp(-x / 0.7)
+save("launch", s)

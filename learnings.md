@@ -38,3 +38,4 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
 - 2026-12-20: owner chose the look of reference short YC7kiScw35Q → STYLE.md (golden hour, camera moves, dense world, slower pacing arc). Compare views_d7/avg_view_pct of new-style videos vs before.
 - 2026-12-18: format changed to ~30 s by the owner; compare avg_view_pct and views_d7 against the 59 s episodes.
 - 2026-12-18: playbook created from 11 videos (vidIQ).
+- 2026-12-20: owner: every video opens with Kit falling from the sky into the scene (SKYFALL helper, DAILY step 2 rule 5). Lessons from building it: a camera looking UP at a falling body shows only the soles: fall WITH him (skydive cam); aim above the head so the hook title doesn't cover the face; let the camera stop before the landing so the slam happens in a still frame (a following camera smears the whole picture); keep dust puffs small (≤0.5) and short-lived (13 frames).

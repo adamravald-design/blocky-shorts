@@ -27,6 +27,12 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 3. **Hook title on screen for the first 2 s**: `story["hook"] = {"text": "HOTTER THAN THE SUN?", "highlight": "SUN"}` (2–5 words, one yellow word).
    It must say what the video is about to someone with the sound off. `make_story.sh` warns if it is missing.
 4. **A sound hit on frame 1**: `snd("thunder"|"whoosh_air"|"pop_c", at=0)` on the first shot.
+5. **SKY-FALL OPENING (owner, 2026-12-20): every video starts with Kit falling from high in the sky into the scene.**
+   `sf = SKYFALL(x, z, yaw)` gives the clips, the skydive camera (falls with Kit: screaming face mid-frame on frame 1, below the
+   hook title), the slam landing at frame 16 with impact shake, dust and boom, then settles into the hero framing.
+   Use it on the hook shot: `KIT(x, z, yaw, "scream", [(2, "bigHappy")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])`,
+   camera `sf["camera"]`, `vfx=... + sf["vfx"]`, `sfx=sf["sfx"]` (replaces the frame-1 sound hit). Held props: `props(APPEAR(HELD(...), sf["land"] + 4))`.
+   The hook shot must be ≥ 1.3 s (40 frames) so the landing has time to settle. Example: projects/seasalt/_shots.py.
 - Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.

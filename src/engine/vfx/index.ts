@@ -427,7 +427,7 @@ vfx.add("cloud", (p, seed) => {
 // ---------------------------------------------------------------- props (simple matte primitives)
 // items: [{ shape: "box" | "cyl", pos: [x, y, z] (centre), size: [w, h, d] or [radius, height], color, rotY, rotZ, glow }]
 vfx.add("props", (p) => {
-  // item extras: segments (cylinder sides), anchor "bottom" (scale grows from the base), pop (local frame: springs in),
+  // item extras: segments (cylinder sides), anchor "bottom" (scale grows from the base) / "left" (from the -x end), pop (local frame: springs in),
   // anim {f0, f1, from: {scale, pos, glow}, to: {...}, ease}, show [f0, f1] (visible only then), flicker (glow wobble), spin (deg/frame)
   const g = new THREE.Group();
   const live: { m: THREE.Mesh; it: any; base: THREE.Vector3; mat: THREE.MeshStandardMaterial; h: number }[] = [];
@@ -442,6 +442,7 @@ vfx.add("props", (p) => {
     const geo = it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], it.segments ?? 20) : new THREE.BoxGeometry(s[0], s[1], s[2]);
     const h = it.shape === "cyl" ? s[1] : s[1];
     if (it.anchor === "bottom") geo.translate(0, h / 2, 0);
+    if (it.anchor === "left") geo.translate(s[0] / 2, 0, 0);   // box grows along +x from pos (light rays)
     const mat = new THREE.MeshStandardMaterial({ color: it.color ?? "#8a7a6a", roughness: it.rough ?? 0.9, metalness: it.metal ?? 0, transparent: it.opacity !== undefined, opacity: it.opacity ?? 1,
       emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0, flatShading: !!it.flat });
     if (it.tex) applySurface(mat, it.tex, it.color ?? "#8a7a6a", it.shape === "cyl" ? [2 * s[0], s[1], 2 * s[0]] : s);

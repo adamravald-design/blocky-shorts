@@ -1,0 +1,172 @@
+[
+ {
+  "n": 1,
+  "id": "01_hook",
+  "t": 0,
+  "dur": 2.3,
+  "line": "Why do reindeer eyes turn blue every winter?",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 51 %, rising"
+ },
+ {
+  "n": 2,
+  "id": "02_night",
+  "t": 2.3,
+  "dur": 2.47,
+  "line": "In the Arctic, the sun disappears for weeks.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "very wide, push-in 9 %"
+ },
+ {
+  "n": 3,
+  "id": "03_three",
+  "t": 4.77,
+  "dur": 1.57,
+  "line": "A reindeer needs 3 things.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, whip-in, push-in 32 %"
+ },
+ {
+  "n": 4,
+  "id": "04_thing1",
+  "t": 6.33,
+  "dur": 1.37,
+  "line": "Thing 1. A mirror.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, whip-in, push-in 16 %"
+ },
+ {
+  "n": 5,
+  "id": "05_tapetum",
+  "t": 7.7,
+  "dur": 2.4,
+  "line": "Behind the eye sits a shiny layer called the tapetum.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 14 %"
+ },
+ {
+  "n": 6,
+  "id": "06_summer",
+  "t": 10.1,
+  "dur": 1.6,
+  "line": "In summer, it glows gold.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium"
+ },
+ {
+  "n": 7,
+  "id": "07_thing2",
+  "t": 11.7,
+  "dur": 1.33,
+  "line": "Thing 2. Pressure.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, whip-in, push-in 18 %"
+ },
+ {
+  "n": 8,
+  "id": "08_squeeze",
+  "t": 13.03,
+  "dur": 2.4,
+  "line": "In winter, the eye squeezes that mirror tight.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 12 %"
+ },
+ {
+  "n": 9,
+  "id": "09_fibres",
+  "t": 15.43,
+  "dur": 2.53,
+  "line": "The fibres pack closer, and gold turns blue.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 18 %, shake"
+ },
+ {
+  "n": 10,
+  "id": "10_thing3",
+  "t": 17.97,
+  "dur": 2.17,
+  "line": "Thing 3. Every scrap of light.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, whip-in, push-in 31 %"
+ },
+ {
+  "n": 11,
+  "id": "11_bounce",
+  "t": 20.13,
+  "dur": 2.33,
+  "line": "The blue mirror bounces dim light back through the eye.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 10 %"
+ },
+ {
+  "n": 12,
+  "id": "12_result",
+  "t": 22.47,
+  "dur": 1.43,
+  "line": "Result? Winter eyes are about",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 21 %"
+ },
+ {
+  "n": 13,
+  "id": "13_thousand",
+  "t": 23.9,
+  "dur": 1.9,
+  "line": "1,000 times more sensitive.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 12 %, shake"
+ },
+ {
+  "n": 14,
+  "id": "14_blurry",
+  "t": 25.8,
+  "dur": 1.67,
+  "line": "The price? Blurrier vision.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 8 %"
+ },
+ {
+  "n": 15,
+  "id": "15_rednose",
+  "t": 27.47,
+  "dur": 1,
+  "line": "So forget the red nose.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 11 %"
+ },
+ {
+  "n": 16,
+  "id": "16_superpower",
+  "t": 28.47,
+  "dur": 1.67,
+  "line": "Rudolph's real superpower is",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium"
+ },
+ {
+  "n": 17,
+  "id": "17_blue_eyes",
+  "t": 30.13,
+  "dur": 1.87,
+  "line": "his blue eyes.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 10 %"
+ }
+]

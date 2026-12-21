@@ -29,7 +29,7 @@ do NOT make another short: check that episode's draft/upload status, finish only
 **Claim the topic immediately** so the other slot can't pick it: mark it `- [~] <topic> (in progress <date> <slot>)` in `topics.md`,
 commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 
-## 2. Script (`projects/<ep>/script.txt`, **95–110 words → ~30 s** after processing)
+## 2. Script (`projects/<ep>/script.txt`, **80–90 words**: the ~5.2 s faceplant intro comes first, so the body must stay ≤ ~26 s for a ~31 s video; quake had 95 words = 35 s)
 **THE FIRST 2 SECONDS (owner, 2026-12-20: 42.5 % of feed viewers swiped away; best video kept 71.7 %).** Every video, no exceptions:
 1. **Frame 1 is the hook image**: one clear subject in the centre, bright against a darker or plainer background, already moving
    (`fast_start(...)` on the first shot's camera). No establishing shot, no busy grid of objects, no slow camera start.

@@ -32,6 +32,11 @@ const LENS_WARN = 1.6;     // closer than this = warning
 const LOOM_ERR = 0.12, LOOM_WARN = 0.08;   // a crowd member's head this big on screen (fraction of the frame height) looms in the lens
 const NEAR = 0.3;          // the camera's near plane: a camera this close to a surface cuts into it
 const DECAL_TOP = 0.22;    // props whose top is below this lie on the ground (wet patches, tracks): feet walk over them
+// "middle of nowhere" (owner, 2026-12-21: "they are pulling a statue in the middle of nowhere ... build a world per video"):
+// rays through the frame; the share that lands on bare ground far from the lens (no prop, person, building, water or terrain)
+const BARE_FAR = 30;                       // ground further than this from the lens is background
+const OPEN = 6;                            // ground with nothing standing within this many studs is open expanse
+const BARE_WARN = 0.09, BARE_ERR = 0.12;   // share of the frame that is far, open bare ground (calibrated 2026-12-21: the empty statue road = 14 %, every built shot <= 8 %)
 
 const args = process.argv.slice(2);
 const dir = args.find((a) => !a.startsWith("--"));
@@ -121,6 +126,7 @@ const add = (f: Omit<Finding, "f0" | "f1" | "at" | "parts"> & { f: number; parts
 
 let start = 0;
 const t0 = Date.now();
+const bareLog: string[] = [];
 for (const [si, spec] of file.shots.entries()) {
   const built = buildShot(fake, spec, start, si, CAST);
   const scene = built.stage.scene, cam = built.stage.camera;
@@ -298,6 +304,58 @@ for (const [si, spec] of file.shots.entries()) {
       } else lens(x.p.name, x.b);
     }
   }
+  // 5. the world around the action: sample the start, middle and end of the shot
+  {
+    const targets: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!(m as { isMesh?: boolean }).isMesh) return;
+      const mt = (Array.isArray(m.material) ? m.material[0] : m.material) as { transparent?: boolean; side?: number; opacity?: number; visible?: boolean };
+      if (!mt || mt.transparent || mt.side === THREE.BackSide || (mt.opacity ?? 1) < 1 || mt.visible === false) return;
+      targets.push(m);
+    });
+    const waterOf = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if ((x.userData.collide as { type?: string } | undefined)?.type === "water") return true; return false; };
+    const visible = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
+    const rc = new THREE.Raycaster(), COLS = 18, ROWS = 32;
+    let worst = 0, worstF = start;
+    for (const L of [0, Math.floor(spec.frames / 2), spec.frames - 1]) {
+      built.update(warp(spec.speed as [number, number][] | undefined, L) + (spec.startAt ?? 0));
+      scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+      if (cam.position.y > 40) continue;                 // an aerial view (the sky-dive) sees the whole world from far: not a background
+      for (const t of targets) if ((t as { isInstancedMesh?: boolean }).isInstancedMesh) (t as THREE.InstancedMesh).boundingSphere = null;   // members move
+      const live = targets.filter(visible);
+      // what stands on the ground right now: people, solid props (not decals), set pieces. Ground with something within
+      // OPEN studs is a street, a yard, the road between the pullers; ground with nothing near is open expanse
+      const occ = new Set<string>(), C = 2, key = (x: number, z: number) => `${Math.floor(x / C)},${Math.floor(z / C)}`;
+      for (const p of people) { const t = (p.parts.find((q) => q.part === "torso") ?? p.parts[0]).box().c; occ.add(key(t.x, t.z)); }
+      for (const p of props) {
+        if (!visible(p.mesh)) continue;
+        const b = shapeBox(p);
+        if (topY(b) < DECAL_TOP) continue;
+        const hx = Math.abs(b.u[0].x) * b.e[0] + Math.abs(b.u[1].x) * b.e[1] + Math.abs(b.u[2].x) * b.e[2];
+        const hz = Math.abs(b.u[0].z) * b.e[0] + Math.abs(b.u[1].z) * b.e[1] + Math.abs(b.u[2].z) * b.e[2];
+        for (let x = Math.floor((b.c.x - hx) / C); x <= Math.floor((b.c.x + hx) / C); x++) for (let z = Math.floor((b.c.z - hz) / C); z <= Math.floor((b.c.z + hz) / C); z++) occ.add(`${x},${z}`);
+      }
+      const R = Math.ceil(OPEN / C);
+      const open = (x: number, z: number) => {
+        const gx = Math.floor(x / C), gz = Math.floor(z / C);
+        for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (occ.has(`${gx + i},${gz + j}`)) return false;
+        return true;
+      };
+      let bare = 0;
+      for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) {
+        rc.setFromCamera(new THREE.Vector2(((i + 0.5) / COLS) * 2 - 1, ((j + 0.5) / ROWS) * 2 - 1), cam);
+        rc.far = 3000;
+        const h = rc.intersectObjects(live, false)[0];
+        if (h && h.point.y < 0.3 && h.distance > BARE_FAR && !waterOf(h.object) && open(h.point.x, h.point.z)) { bare++; if (debugShot && spec.id.includes(debugShot)) console.log(`bare f${L} col ${i} row ${j} at ${h.point.x.toFixed(0)},${h.point.z.toFixed(0)} d=${h.distance.toFixed(0)}`); }
+      }
+      const frac = bare / (COLS * ROWS);
+      if (frac > worst) { worst = frac; worstF = start + L; }
+    }
+    if (worst >= BARE_WARN && !allowed("world", "bare"))
+      add({ level: worst >= BARE_ERR ? "error" : "warn", shot: spec.id, what: "middle of nowhere", a: "background", b: `${Math.round(worst * 100)}% of the frame is far open bare ground`, depth: +worst.toFixed(2), f: worstF });
+    bareLog.push(`${spec.id}:${Math.round(worst * 100)}%`);
+  }
   start += spec.frames;
   process.stdout.write(`\r  checked ${si + 1}/${file.shots.length} shots`);
 }
@@ -382,5 +440,6 @@ const acrossShots = (list: Finding[]) => {
 };
 for (const f of acrossShots(squash(errors))) console.log(print(f));
 for (const f of acrossShots(squash(warns))) console.log(print(f));
+console.log(`  far open bare ground per shot: ${bareLog.join("  ")}`);
 console.log(`collisions: ${errors.length} errors, ${warns.length} warnings in ${file.shots.length} shots (${((Date.now() - t0) / 1000).toFixed(1)} s) -> ${path.join(dir, "collisions.json")}`);
 if (errors.length && !warnOnly) { console.log("fix these (or mark a deliberate touch: item soft / noCollide, shot allowTouch) before rendering"); process.exit(1); }

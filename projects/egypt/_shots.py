@@ -48,7 +48,7 @@ def BLOCK_PILE(x, z, seed=1):
 PYRAMID, STEP_PYRAMID, OBELISK, BLOCK_PILE = ASSET(PYRAMID), ASSET(STEP_PYRAMID), ASSET(OBELISK), ASSET(BLOCK_PILE)
 EGYPT_BG = PYRAMID(-45, 200, 140, 90) + PYRAMID(-70, -235, 150, 96) + PYRAMID(85, -300, 130, 84, "#dcc08a") + PYRAMID(-180, -330, 90, 58, "#d8bc86") + \
            STEP_PYRAMID(18, -150, 58, 26) + OBELISK(15, -26) + BLOCK_PILE(-12.6, -1.6, 2) + BLOCK_PILE(13.5, 9, 3)
-WORLD = lambda seed: DESERT(seed, avoid=AV) + [props(EGYPT_BG)]
+WORLD = lambda seed: DESERT(seed, avoid=AV) + [props(EGYPT_BG + HAUL)] + HAUL_FX
 
 def SLEDGE(x, z=0.0, block=True, s=1.0):
     """a wooden sledge along +x: two runners with upturned tips, cross-beams, a limestone block lashed on with rope"""
@@ -65,6 +65,33 @@ def SLEDGE(x, z=0.0, block=True, s=1.0):
                    P("box", [x + lx * s, by, z + 1.17 * s], [0.16 * s, 2.36 * s, 0.08 * s], ROPE_C), P("box", [x + lx * s, by, z - 1.17 * s], [0.16 * s, 2.36 * s, 0.08 * s], ROPE_C)]
     return it
 SLEDGE = ASSET(SLEDGE)
+# ---- the haul road behind the town (owner: "they are pulling a statue in the middle of nowhere"): one world for the whole video.
+# The colossus is dragged from the quarry it was cut in (west) toward the Nile (south bank), past the workers' camp (north side).
+CX, CZ = -2.0, -66.0                       # the colossus sledge centre (in the open sand behind the town)
+def ROLLERS(x, z):
+    """spare timber rollers stacked by the road (two below, one on top)"""
+    return [P("cyl", [x, 0.33, z - 0.36], [0.33, 3.4], WOOD, rotZ=90, tex={"kind": "wood", "tile": 1}), P("cyl", [x, 0.33, z + 0.36], [0.33, 3.4], WOOD, rotZ=90, tex={"kind": "wood", "tile": 1}),
+            P("cyl", [x + 0.2, 0.95, z], [0.33, 3.4], "#8a6440", rotZ=90, tex={"kind": "wood", "tile": 1})]
+ROLLERS = ASSET(ROLLERS)
+def ROADSIDE():
+    """both edges of the haul road, between the rope teams (outer hands at +-12.6) and the onlookers (from +-15.8): water jars for wetting
+    the sand, spare rollers"""
+    it = []
+    for k, x in enumerate(range(int(CX + 16), int(CX + 96), 8)):
+        for sd in (1, -1):
+            it += JAR_ROW(x + (4 if sd < 0 else 0), CZ + sd * 14.2, 4) if (k + (sd < 0)) % 2 == 0 else ROLLERS(x + (4 if sd < 0 else 0), CZ + sd * 14.2)
+    return it
+QUARRY_FLOOR = [P("box", [CX - 30.5, 0.03, CZ - 1], [37, 0.03, 46], "#e6d6b2", rough=1, noShadow=True)]          # pale limestone chips underfoot
+HAUL = QUARRY(CX - 47, CZ - 20, CZ + 26, 30, 4) + QUARRY_FLOOR + UNFINISHED_OBELISK(CX - 34, CZ - 10, 20) + SCAFFOLD(CX - 43.5, CZ + 14, 12, 7, 90) + \
+       BLOCK_PILE(CX - 26, CZ + 12, 5) + BLOCK_PILE(CX - 40, CZ - 4, 6) + SLEDGE(CX - 24, CZ + 4) + \
+       WORK_CAMP(CX + 18, CX + 80, CZ + 21, 5, 1) + ROADSIDE()
+HAUL_FX = NILE(CZ - 44, -200, 160, 28, 7, 1) + [props(BARGE(CX - 62, CZ - 40, 8))] + [
+    {"type": "scatter", "area": [CX - 47, CZ - 22, CX - 13, CZ + 22], "count": 220, "kinds": ["pebble"], "size": [0.3, 0.9], "seed": 11,
+     "colors": ["#efe2c4", "#e0d0ac", "#d4c098"]}]
+# people along the road: onlookers both sides (clear of the outer ropes at +-12.1), quarry men at the unfinished obelisk
+HAUL_CROWDS = lambda seed=1: [crowd([CX - 10, CZ + 16.5, CX + 70, CZ + 20.3], 20, "egypt", 180, seed, cheer=0.25),
+                              crowd([CX - 10, CZ - 20.3, CX + 70, CZ - 16.5], 18, "egypt", 0, seed + 1, cheer=0.25),
+                              crowd([CX - 31, CZ - 20, CX - 22, CZ - 4], 6, "egypt", 270, seed + 2)]
 PULL_X = (5.0, 8.4, 11.8)                  # pullers' distance ahead of the sledge centre (3.4 apart: leaning runners reach ~2.8 ahead)
 ROW_Z, ROPE_Z_CREW = 2.1, 0.6              # the two rows stand at z = +-2.1 (inner arms 0.2 apart); each rope runs through the inner hands
 def ROPES(x, sides=(-1, 1), y=3.25, n=3):
@@ -297,7 +324,6 @@ S("painting", at(85), D, [],
 CALLOUT(86, "~4,000", "number", sub="years old", y=0.25)
 
 # ---------------------------------------------------------------- 15-17. the real thing: a colossus on a giant sledge, rows of men on ropes, Kit pouring water
-CX, CZ = -2.0, -66.0                       # the colossus sledge centre (in the open sand behind the town)
 def COLOSSUS(x, z, s=1.25):
     """a seated king, facing +x, on a giant sledge"""
     c, t = "#ece2cc", {"kind": "grit", "tile": 4, "strength": 1.2}; Y0 = 1.3
@@ -338,7 +364,7 @@ S("statue", at(89), D, [KIT(kx + 2.0, kz, 90, "neutralTalk", clips=[AT("holdOut"
   DOF(path([((CX + 102, 11.0, CZ + 19), (CX + 18, 9.0, CZ)), ((CX + 106, 19.0, CZ + 23), (CX + 18, 9.0, CZ))], 32, ease="easeInOutSine"), 0.003, maxblur=0.003),   # back far enough that no puller's head looms (collide.ts)
   vfx=WORLD(15) + [props(MOVE(STATUE_ITEMS(), 0, L15, (V_PULL * L15, 0, 0)) + WET_ROAD()),
                    props(HELD(kx + 2.0, kz, 90, JUG(0.8, tilt=-55), fwd=1.1, up=2.7) + POUR(kx + 3.5, kz, 0, 999, top=2.5))],
-  crowds=GANG("worried", 3), sfx=[snd("crowd_panic", at=0, gain=-16), snd("thud", at=lf(91), gain=-8)], dress=False, shadow=SHADOW_C)
+  crowds=GANG("worried", 3) + HAUL_CROWDS(40), sfx=[snd("crowd_panic", at=0, gain=-16), snd("thud", at=lf(91), gain=-8)], dress=False, shadow=SHADOW_C)
 CALLOUT(89, "172", "number", sub="men pulling", y=0.25)
 # the two close-ups look back at Kit from inside the gap between the inner teams: the teams are behind the camera, so they are left out
 at(95)
@@ -346,12 +372,12 @@ S("water_guy", at(95), D, [KIT(kx, kz, 90, "dotSmile", clips=[AT("holdOut", 0)],
   DOF(path([((kx + 6.4, 1.6, kz - 0.6), (kx + 0.6, 3.2, kz)), ((kx + 5.4, 1.5, kz - 0.6), (kx + 0.6, 3.4, kz))], 46, ease="easeOutSine"), 0.016, maxblur=0.016),
   vfx=WORLD(16) + [props(STATUE_ITEMS() + WET_ROAD()),
                    props(HELD(kx, kz, 90, JUG(0.8, tilt=-55), fwd=1.1, up=2.7) + POUR(kx + 1.5, kz, 0, 999, top=2.5) + [PATCH(kx + 1.7, kz, 0, 20, r=1.4)]),
-                   SPLASH(kx + 1.5, kz, 2), SPLASH(kx + 1.5, kz, 16, 10)],
+                   SPLASH(kx + 1.5, kz, 2), SPLASH(kx + 1.5, kz, 16, 10)], crowds=HAUL_CROWDS(40),
   sfx=[snd("crowd_panic", at=0, gain=-18), snd("splash", at=1, gain=-8), snd("drip", at=14, gain=-8)], dress=False, shadow=SHADOW_C)
 at(100)
 S("easiest", at(100), D, [KIT(kx, kz, 90, "smug", clips=[AT("holdOut", 0), AT("nod", lf(101))], talk=None)],
   DOF(path([((kx + 6.6, 4.0, kz - 0.6), (kx, 3.4, kz)), ((kx + 5.2, 4.0, kz - 0.6), (kx, 3.45, kz))], NORMAL, ease="easeOutSine"), 0.012, maxblur=0.012),
-  vfx=WORLD(17) + [props(STATUE_ITEMS() + WET_ROAD()), props(HELD(kx, kz, 90, JUG(0.8), fwd=1.9, up=2.15))],   # jug low and forward, camera aimed so the klerk logo sits above the caption
+  vfx=WORLD(17) + [props(STATUE_ITEMS() + WET_ROAD()), props(HELD(kx, kz, 90, JUG(0.8), fwd=1.9, up=2.15))], crowds=HAUL_CROWDS(40),   # jug low and forward, camera aimed so the klerk logo sits above the caption
   sfx=[snd("crowd_cheer", at=0, gain=-20), snd("pop_soft", at=lf(101), gain=-8)], dress=False, shadow=SHADOW_C)
 
 story = {"audio": "audio/egypt.wav", "hook": {"text": "Their secret: WATER", "highlight": "WATER"}, "callouts": CALLOUTS,

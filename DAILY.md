@@ -93,6 +93,9 @@ Copy patterns from **`projects/fireworks/_shots.py`** (the reference episode for
   - New world builders: wrap them `X = ASSET(X)` (`ASSET(X, terrain=True)` for dunes, mountains) so asset-inside-asset is caught.
   - A deliberate contact (a hand on a shoulder, a hug): `S(..., allowTouch=[["kit", "ama"]])` in that shot only.
   - `COLLIDE=warn scripts/make_story.sh <ep>` builds a draft anyway; never render with errors.
+  - **Middle of nowhere** (same report): rays through each shot; > 12 % of the frame on far (> 30 studs), open (nothing within 6)
+    bare ground = error, > 9 % = warn. The line "far open bare ground per shot" shows every shot's share. Fix it by building the place
+    the action really happens in (STYLE.md "One built world per video"), never by just moving the camera to the sky.
 
 ## 5. Review & fix (do at least 2 passes; tick the checklist at the end of style/CINEMATIC_KIT.md)
 First look at frame 1 alone (`npx remotion still ... --frame=1`) at phone size: would you stop scrolling? Is the subject obvious in under a second, and is the hook title readable? If not, fix that before anything else.

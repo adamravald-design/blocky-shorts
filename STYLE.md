@@ -44,6 +44,15 @@ The channel mascot. The cast key stays `kit` so old episodes still build, but in
 - Add `MOTES(centre)` (dust in the sunlight) to almost every outdoor shot.
 - **Three layers in every frame**: foreground (fence, rocks, a tree, a prop edge), the subject, and a background (mountains, houses, sky).
   Helpers: `TREE`, `FENCE`, `ROCKS`. Build a `WORLD = ...` list once per episode and add it to every shot in that place.
+- **One built world per video, and every shot plays inside it** (owner, 2026-12-21: "they are pulling a statue in the middle of
+  nowhere... build a world per video that the video plays inside"). When the story moves somewhere (out of the town, to the work
+  site), that place is built too: ask "where would this really happen, and what would stand around it?" A colossus is dragged
+  from the **quarry** it was cut in, past the **workers' camp**, to the **river** where a barge waits, with **onlookers** and
+  **supplies** along the road. Ancient builders: `QUARRY`, `UNFINISHED_OBELISK`, `SCAFFOLD`, `NILE` (water, palms, reeds, boats),
+  `REED_BOAT`, `BARGE`, `WORK_CAMP` (`MUD_HUT`, `BREAD_OVEN`, `CAMPFIRE`, `JAR_ROW`, `AWNING`), `ROT_ITEMS` to turn any builder.
+  Put the new place into `WORLD` (so the sky-dive and every shot see the same world), not only into the shots that are there.
+  `collide.ts` measures it: more than 12 % of a frame on far, open bare ground (no prop, person, building or water within 6 studs)
+  = "middle of nowhere" error.
 - **Scale contrast**: tiny Kit or crowds against something colossal (a mountain, a cloud, a giant version of the topic's object).
 - **Crowds** react to big moments: `crowd([x0, z0, x1, z1], n, "water"|"fire", facing_deg, seed)`. Facing 180 means looking away from the camera.
 

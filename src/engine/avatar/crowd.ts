@@ -109,8 +109,9 @@ export const buildCrowd = (spec: CrowdSpec) => {
     });
   }
   // standers: best of several random spots, keeping clear of each other and of the walkers' lanes
-  const placed: { x: number; z: number; yaw: number }[] = [];
-  const tries = n > 400 ? 6 : 24;
+  for (const w of who) w.cheer = !w.walking && r() < (spec.cheer ?? 0.15);   // decided first: a cheerer's raised arms tilt ~0.85 ahead / behind him
+  const placed: { x: number; z: number; yaw: number; cheer: boolean }[] = [];
+  const tries = n > 400 ? 6 : n > 100 ? 24 : 96;          // small crowds can afford a thorough search: nobody stands in anybody
   for (const w of who) {
     if (w.walking) continue;
     let best = { x: w.x, z: w.z, score: -1 };
@@ -121,16 +122,18 @@ export const buildCrowd = (spec: CrowdSpec) => {
       for (const ln of lanes) score = Math.min(score, Math.abs(perp - ln) / 3.0);
       const c0 = Math.cos(w.yaw), s0 = Math.sin(w.yaw);
       for (const o of placed) {
+        // clear in BOTH men's frames: each is 4 wide across his own arms, and the two can face up to 0.5 rad apart
         const dx = o.x - x, dz = o.z - z, lat = Math.abs(dx * c0 - dz * s0), fwd = Math.abs(dx * s0 + dz * c0);
-        score = Math.min(score, Math.max(lat / 4.0, fwd / 1.3));
+        const c1 = Math.cos(o.yaw), s1 = Math.sin(o.yaw), lat1 = Math.abs(dx * c1 - dz * s1), fwd1 = Math.abs(dx * s1 + dz * c1);
+        const deep = w.cheer || o.cheer ? 2.1 : 1.3;
+        score = Math.min(score, Math.max(lat / 4.0, fwd / deep), Math.max(lat1 / 4.0, fwd1 / deep));
         if (score < best.score) break;
       }
       if (score > best.score) best = { x, z, score };
       if (score >= 1) break;
     }
-    w.x = best.x; w.z = best.z; placed.push({ x: w.x, z: w.z, yaw: w.yaw });
+    w.x = best.x; w.z = best.z; placed.push({ x: w.x, z: w.z, yaw: w.yaw, cheer: w.cheer });
   }
-  for (const w of who) w.cheer = !w.walking && r() < (spec.cheer ?? 0.15);
   const c = new THREE.Color();
   who.forEach((w, i) => {
     const shirt = pal.shirts[Math.floor(r() * pal.shirts.length)], legc = pal.legs[Math.floor(r() * pal.legs.length)];

@@ -1222,6 +1222,109 @@ def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=No
         if v_ is not None: c[k_] = v_
     CALLOUTS.append(c); return c
 
+# ---------------------------------------------------------------- ancient work sites (owner, 2026-12-21: "they are pulling a statue in the middle of
+# nowhere": every place the story goes is a built place). Quarry, river, workers' camp: put them round any big ancient job.
+def ROT_ITEMS(items, cx, cz, yaw):
+    """turn prop items about the point (cx, cz) by yaw degrees (each item's own rotY turns with them)"""
+    rt = _rot(cx, cz, yaw); out = []
+    for i in items:
+        nx, nz = rt(i["pos"][0] - cx, i["pos"][2] - cz)
+        out.append(dict(i, pos=[nx, i["pos"][1], nz], rotY=i.get("rotY", 0) + yaw))
+    return out
+def QUARRY(x, z0, z1, h=28, seed=1):
+    """a limestone quarry wall whose face is at x looking +x, from z0 to z1: stepped cut faces, half-cut blocks in the foot, cut lines"""
+    import random; r = random.Random(seed)
+    rock = ROCKFACE(0, max(4, z1 - z0 - 8), 0, h, seed, color="#d2b688", color2="#a88a5e", depth=10, plants=False)   # -8: the last slab overshoots
+    it = SHIFT(ROT_ITEMS(rock, 0, 0, 90), (x - 6, 0, z1))
+    zz = z0 + 3
+    while zz < z1 - 3:                                                         # blocks half cut out of the foot of the wall
+        if r.random() < 0.6:
+            it += [P("box", [x + 1.4, 1.1, zz], [2.4, 2.2, 2.3], "#ecdcb8", tex={"kind": "grit", "tile": 3, "strength": 1.4}),
+                   P("box", [x + 2.62, 1.1, zz + 1.2], [0.06, 2.2, 0.08], "#8a7454"), P("box", [x + 2.62, 2.22, zz], [0.06, 0.06, 2.3], "#8a7454")]
+        zz += r.uniform(3.2, 5.0)
+    for k in range(3):                                                         # cut terraces stepping up the wall
+        it.append(P("box", [x - 1.0 - k * 2.0, 4.5 + k * 4.5, (z0 + z1) / 2 + r.uniform(-6, 6)], [4, 0.6, (z1 - z0) * r.uniform(0.35, 0.6)], "#dccaa0", tex={"kind": "grit", "tile": 4}))
+    return it
+def SCAFFOLD(x, z, h=9, w=6, yaw=0):
+    """a lashed timber scaffold with two plank decks (against a quarry wall or a statue)"""
+    rt = _rot(x, z, yaw); it = []
+    for lx in (-w / 2, w / 2):
+        for lz in (-0.9, 0.9):
+            px, pz = rt(lx, lz); it.append(P("cyl", [px, h / 2, pz], [0.13, h, 0.15], "#7a5a3a", segments=8))
+    for y in (h * 0.45, h * 0.9):
+        px, pz = rt(0, 0); it.append(P("box", [px, y, pz], [w + 0.6, 0.18, 2.2], "#9a7650", tex={"kind": "wood", "tile": 1.5}, rotY=yaw))
+    return it
+def UNFINISHED_OBELISK(x, z, L=22, yaw=0):
+    """a giant obelisk still lying in its trench in the quarry floor (like the one at Aswan)"""
+    rt = _rot(x, z, yaw); tx, tz = rt(0, L / 2 + 0.9)
+    return [P("box", [x, 0.03, z], [5.0, 0.04, L + 4], "#9a8460", noShadow=True, rotY=yaw),                       # the trench floor
+            P("box", [x, 1.2, z], [2.6, 2.4, L], "#efe2c0", tex={"kind": "grit", "tile": 5, "strength": 1.2}, rotY=yaw),
+            P("cyl", [tx, 1.2, tz], [0.0, 1.8, 1.6], "#efe2c0", segments=4, rotX=90, rotY=yaw, flat=True)]
+def BARGE(x, z, yaw=0, s=2.2):
+    """the big flat stone barge waiting at the bank for the statue: a wide deck, cabin, steering oars, no sail"""
+    rt = _rot(x, z, yaw); it = REED_BOAT(x, z, yaw, s, sail=False)
+    it.append(P("box", [x, 0.78 * s, z], [7.0 * s, 0.16 * s, 2.6 * s], "#8a6a44", tex={"kind": "wood", "tile": 3}, rotY=yaw))
+    cx_, cz_ = rt(-2.6 * s, 0); it.append(P("box", [cx_, 1.3 * s, cz_], [1.4 * s, 0.9 * s, 1.6 * s], "#c8a878", rotY=yaw))
+    for sd in (-1, 1):
+        ox, oz = rt(-4.2 * s, sd * 0.9 * s); it.append(P("box", [ox, 0.9 * s, oz], [3.2 * s, 0.12, 0.2], "#5a3e24", rotY=yaw + sd * 18, rotZ=-25))
+    return it
+def REED_BOAT(x, z, yaw=0, s=1.0, sail=True):
+    """a Nile boat: a long curved hull with tall upturned ends, a mast and a square linen sail"""
+    rt = _rot(x, z, yaw); L = 9 * s; it = [P("box", [x, 0.35 * s, z], [L, 0.7 * s, 2.0 * s], "#6a4a2a", tex={"kind": "wood", "tile": 2}, rotY=yaw)]
+    for sd in (-1, 1):
+        px, pz = rt(sd * (L / 2 + 0.7 * s), 0)
+        it.append(P("box", [px, 1.0 * s, pz], [2.0 * s, 0.5 * s, 1.4 * s], "#6a4a2a", rotY=yaw, rotZ=sd * 32))
+    if sail:
+        it += [P("cyl", [x, 3.6 * s, z], [0.1 * s, 6.4 * s, 0.12 * s], "#5a3e24"),
+               P("box", [x, 4.4 * s, z], [0.06, 3.4 * s, 3.6 * s], "#f2ead6", rotY=yaw + 12)]
+    return it
+def MUD_HUT(x, z, w=5, d=4, h=3, yaw=0, color="#b8946a"):
+    """a workers' mud-brick hut: flat palm-thatch roof, a dark doorway"""
+    rt = _rot(x, z, yaw); dx, dz = rt(0, d / 2 + 0.03)
+    return [P("box", [x, h / 2, z], [w, h, d], color, tex={"kind": "grit", "tile": 3, "strength": 1.5}, rotY=yaw),
+            P("box", [x, h + 0.12, z], [w + 0.6, 0.24, d + 0.6], "#a08a4a", rotY=yaw),
+            P("box", [dx, 0.9, dz], [1.0, 1.8, 0.06], "#2a1e16", rotY=yaw)]
+def BREAD_OVEN(x, z): return [P("hemi", [x, 0, z], [1.1, 1.2, 1.1], "#a87a52", tex={"kind": "grit", "tile": 2}), P("box", [x, 0.4, z + 1.02], [0.5, 0.5, 0.1], "#2a1a12")]
+def JAR_ROW(x, z, n=5, yaw=0, s=0.8):
+    """water jars standing in a row (for the water carriers)"""
+    rt = _rot(x, z, yaw); it = []
+    for k in range(n):
+        px, pz = rt((k - (n - 1) / 2) * 1.15 * s, 0)
+        it += [P("ball", [px, 0.62 * s, pz], [0.5 * s, 0.62 * s, 0.5 * s], "#b8603a", rough=0.8), P("cyl", [px, 1.25 * s, pz], [0.24 * s, 0.36 * s, 0.3 * s], "#a8502e")]
+    return it
+def AWNING(x, z, w=6, d=4, yaw=0, color="#e8dcc0"):
+    """a linen sun shade on four poles (overseers, scribes)"""
+    rt = _rot(x, z, yaw); it = []
+    for lx, lz in ((-w / 2, -d / 2), (w / 2, -d / 2), (-w / 2, d / 2), (w / 2, d / 2)):
+        px, pz = rt(lx, lz); it.append(P("cyl", [px, 1.6, pz], [0.1, 3.2, 0.12], "#6a4a30", segments=6))
+    it.append(P("box", [x, 3.25, z], [w + 0.4, 0.08, d + 0.4], color, rotY=yaw))
+    return it
+def NILE(z, x0, x1, width=30, seed=1, bank=1):
+    """the river along x at z (bank = +1: the near bank is on its +z side): water, palms and reeds on the bank, sailing boats.
+    Returns vfx entries."""
+    import random; r = random.Random(seed); edge = z + bank * width / 2; items = []
+    x = x0 + r.uniform(0, 8)
+    while x < x1:
+        items += PALM(x, edge + bank * r.uniform(2.5, 6), r.uniform(9, 13), r.uniform(4, 12), r.randint(1, 99), r.uniform(0, 360)); x += r.uniform(9, 16)
+    for k in range(3): items += REED_BOAT(x0 + (x1 - x0) * (0.2 + 0.3 * k) + r.uniform(-10, 10), z + r.uniform(-width * 0.25, width * 0.25), r.uniform(-10, 10), r.uniform(0.9, 1.3))
+    lo, hi = sorted((edge - bank * 1.5, edge + bank * 2.0))
+    return [{"type": "water", "pos": [(x0 + x1) / 2, 0.06, z], "size": [x1 - x0, width], "deep": "#1e5a6a", "light": "#3a90a0", "line": "#cfeff0", "lineAmount": 0.3,
+             "glint": "#fff0d0", "glintGain": 0.8, "scale": 0.8},
+            props(items),
+            {"type": "scatter", "area": [x0, lo, x1, hi], "count": int((x1 - x0) * 2.2), "kinds": ["grass"], "size": [1.6, 2.6], "seed": seed + 3,
+             "colors": ["#6a8a3a", "#7a9a42", "#5a7a2e"]}]
+def WORK_CAMP(x0, x1, z, seed=1, side=1):
+    """the workers' village along a haul road: mud huts, bread ovens, cooking fires, jar rows, an overseers' awning (side: +1 = the camp spreads to +z)"""
+    import random; r = random.Random(seed); it = []; x = x0
+    while x < x1:
+        k = r.random()
+        if k < 0.45: it += MUD_HUT(x + 2.5, z + side * r.uniform(3, 6), r.uniform(4.5, 6), r.uniform(3.5, 4.5), r.uniform(2.6, 3.4), r.uniform(-8, 8), r.choice(["#b8946a", "#c4a070", "#a88660"])); x += 8
+        elif k < 0.6: it += BREAD_OVEN(x + 1.2, z + side * 2.5) + BREAD_OVEN(x + 3.6, z + side * 3.2); x += 6
+        elif k < 0.75: it += CAMPFIRE(x + 2, z + side * 3.5); x += 6
+        elif k < 0.88: it += JAR_ROW(x + 2.5, z + side * 1.5, 5); x += 6
+        else: it += AWNING(x + 3, z + side * 4, 6, 4); x += 8
+    return it
+
 # ---------------------------------------------------------------- assets for the no-trespassing check (scripts/collide.ts)
 # Every item a builder returns gets one asset id ("PALM#3"), so the checker can tell two separate things built into each other
 # (a crate inside a wall) from the parts of one thing (a palm's trunk and leaves overlap on purpose). The outermost builder wins.
@@ -1237,8 +1340,9 @@ def ASSET(fn, name=None, terrain=False):
     return tagged
 for _n in ("PEDESTAL", "CAMPFIRE", "FURNACE", "BENCH", "CRUCIBLE", "TREE", "LADDER", "HOUSE", "PAGODA", "MAPLE", "BAMBOO", "STONE_LANTERN",
            "BARREL", "CRATE", "SWORD_RACK", "FORGE", "ANVIL", "TARGET_STAND", "LAMP_POST", "TOWNHOUSE", "BOAT", "PIER", "LIGHTHOUSE", "FISH_CRATE",
-           "BOLLARD", "LOG_CABIN", "PINE", "SNOWMAN", "SLED", "WOODPILE", "ADOBE", "PALM", "STALL"):
+           "BOLLARD", "LOG_CABIN", "PINE", "SNOWMAN", "SLED", "WOODPILE", "ADOBE", "PALM", "STALL",
+           "SCAFFOLD", "UNFINISHED_OBELISK", "REED_BOAT", "BARGE", "MUD_HUT", "BREAD_OVEN", "JAR_ROW", "AWNING"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n])
-for _n in ("DUNE", "MOUNTAIN", "ROCKFACE"):
+for _n in ("DUNE", "MOUNTAIN", "ROCKFACE", "QUARRY"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n], terrain=True)
 

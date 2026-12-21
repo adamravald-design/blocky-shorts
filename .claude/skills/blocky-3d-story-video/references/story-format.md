@@ -101,6 +101,12 @@ props may sink in), `noCollide` (decoration that may pass through anything, use 
 torso, head and legs. Items whose top is below 0.22 are ground decals. Shot key `allowTouch: [["a", "b"], ...]` lets two named
 things touch in that shot. Spacing that passes: a person is 4 wide across the arms and 1 deep; side by side ≥ 4.2 apart, one behind
 the other ≥ 2.5 with arms held forward; two rope rows z ±2.1 with the rope through the inner hands at ±0.6.
+Crowd standers are placed clear in both members' frames; a cheering member (arms overhead) needs 2.1 in front and behind.
+
+The same run checks the **world around the action**: rays through the start, middle and end of each shot (aerial frames above
+y 40 are skipped); the share landing on bare ground further than 30 studs from the lens with nothing standing within 6 studs is
+"far open bare ground". ≥ 12 % = error "middle of nowhere", ≥ 9 % = warn. Allow it only for a deliberate empty-desert beat:
+`allowTouch: [["world", "bare"]]`.
 
 ## Long stories
 A 2-minute story is about 100 shots, too many to write by hand as JSON. Write `projects/<name>/make_story.py` that builds `story.json`:

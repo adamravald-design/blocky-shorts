@@ -1,5 +1,50 @@
 {
  "audio": "audio/fireworks.wav",
+ "callouts": [
+  {
+   "word": 9,
+   "kind": "number",
+   "text": "1,500\u00b0C",
+   "x": 0.5,
+   "y": 0.28,
+   "dur": 45,
+   "sub": "hotter than lava"
+  },
+  {
+   "word": 14,
+   "kind": "label",
+   "text": "STRONTIUM",
+   "x": 0.5,
+   "y": 0.3,
+   "dur": 45,
+   "sub": "burns red",
+   "color": "#ff2a1a"
+  },
+  {
+   "word": 19,
+   "kind": "stamp",
+   "text": "MYTH",
+   "x": 0.5,
+   "y": 0.3,
+   "dur": 45
+  },
+  {
+   "word": 24,
+   "kind": "check",
+   "text": "Hard edge",
+   "x": 0.5,
+   "y": 0.3,
+   "dur": 45
+  },
+  {
+   "word": 27,
+   "kind": "cross",
+   "text": "Soft spine",
+   "x": 0.5,
+   "y": 0.3,
+   "dur": 45
+  }
+ ],
  "names": [],
  "sfx": [],
  "endHoldFrames": 20,

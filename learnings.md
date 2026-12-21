@@ -9,6 +9,8 @@ Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. 
 3. (H) Titles: a shock claim or a "how/why" question, ≤ 50 chars, 1–2 emoji at the end.
 4. (H) **~30 s** (owner's call, 2026-12-18), ~200 wpm, 16–20 moving shots in the STYLE.md arc (owner's reference look, 2026-12-20). Shorter should raise average view % and loops; glass (59 s) held 62 %.
 6. (H) **The first 2 s decide the feed swipe.** Evidence (YouTube Studio "stayed to watch", 28 d to 2026-12-20): campfire glass 71.7 % (one bright fire, dark night, a "why" question) vs sugar glass 55.3 % (busy grid with a red X); channel 57.5 %. Rules in DAILY.md step 2. Target ≥ 70 %.
+7. (H) **Reference 3 criteria (owner, 2026-12-21; style/reference_xKDHbRca_gk.md)**: every key noun/number visual on its word (CALLOUT, 4-8 per video),
+   one human-fingerprint line per script, dense SFX, one content lane. Evidence: a Roblox-style channel monetized in 7 days; check our stayed-to-watch and avg view % against it.
 5. (C) Post 2 shorts/day (owner's call, 2026-12-18). Every short gets one ~1–2k push then flattens → consistency (daily) matters more than any single video.
 
 ## Production lessons (read before making anything; every run adds to this)
@@ -28,6 +30,7 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
   Compare views_d7 after 6 videos each, then keep the winner and start a new experiment.
 
 ## Experiment backlog (one at a time)
+- Captions: a 2-3 word phrase with the spoken word highlighted yellow (reference 3) vs today's single white word (reference 1).
 - Post time: 12:00 vs 17:00 (read from the hook test data, slots swap weekly)
 - Title: shock-claim vs how-question
 - Ending: callback joke vs "follow for part 2" cliffhanger

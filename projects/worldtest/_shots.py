@@ -14,7 +14,12 @@ for name, fn, cues in [("harbor", HARBOR, (0, 8, 11)), ("snowtown", SNOWTOWN, (1
       DOF(path([((-6.0, 4.6, -8.0), (0, 3.6, 2.0)), ((-5.0, 4.5, -7.0), (0, 3.6, 2.0))], NORMAL, ease="easeOutSine"), 0.01, maxblur=0.01),
       vfx=fn(3, avoid=AV), dress=False)
 
-story = {"audio": "audio/fireworks.wav", "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots,
+CALLOUT(9, "1,500°C", "number", sub="hotter than lava", y=0.28)
+CALLOUT(14, "STRONTIUM", "label", sub="burns red", color="#ff2a1a", y=0.3)
+CALLOUT(19, "MYTH", "stamp", y=0.3)
+CALLOUT(24, "Hard edge", "check", y=0.3, x=0.5)
+CALLOUT(27, "Soft spine", "cross", y=0.3)
+story = {"audio": "audio/fireworks.wav", "callouts": CALLOUTS, "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots,
          "hook": {"text": "New worlds", "highlight": "worlds"}}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), indent=1)
 print(f"{len(shots)} shots written")

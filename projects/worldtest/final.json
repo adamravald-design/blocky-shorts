@@ -94336,5 +94336,50 @@
   "text": "New worlds",
   "highlight": "worlds",
   "until": 60
- }
+ },
+ "callouts": [
+  {
+   "kind": "number",
+   "text": "1,500°C",
+   "x": 0.5,
+   "y": 0.28,
+   "sub": "hotter than lava",
+   "f": 122,
+   "until": 167
+  },
+  {
+   "kind": "label",
+   "text": "STRONTIUM",
+   "x": 0.5,
+   "y": 0.3,
+   "sub": "burns red",
+   "color": "#ff2a1a",
+   "f": 185,
+   "until": 230
+  },
+  {
+   "kind": "stamp",
+   "text": "MYTH",
+   "x": 0.5,
+   "y": 0.3,
+   "f": 248,
+   "until": 293
+  },
+  {
+   "kind": "check",
+   "text": "Hard edge",
+   "x": 0.5,
+   "y": 0.3,
+   "f": 311,
+   "until": 356
+  },
+  {
+   "kind": "cross",
+   "text": "Soft spine",
+   "x": 0.5,
+   "y": 0.3,
+   "f": 341,
+   "until": 386
+  }
+ ]
 }

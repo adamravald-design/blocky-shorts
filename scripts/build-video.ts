@@ -58,6 +58,18 @@ const soundFrames: number[] = (story.soundWords ?? []).map((s: { afterWord: numb
 });
 captions.sort((a, b) => a.f - b.f);
 
+// on-screen callouts (reference 3): { word, kind, text, sub?, color?, x?, y?, rot?, dur? (frames, default 45), sound? }
+// pop in on the word's first frame; each gets its own sound (number: pop_b, label: pop, stamp: thud, check: bell_pop, cross: thud)
+const CALLOUT_SOUND: Record<string, string> = { number: "pop_b", label: "pop", stamp: "thud", check: "bell_pop", cross: "thud" };
+const callouts = (story.callouts ?? []).map((c: any, k: number) => {
+  checkWord(c.word);
+  if (!CALLOUT_SOUND[c.kind]) throw new Error(`callouts[${k}]: unknown kind "${c.kind}". Known: ${Object.keys(CALLOUT_SOUND).join(", ")}`);
+  const f = frameOf(c.word), { word, dur, sound, ...rest } = c;
+  const snd = sound === undefined ? CALLOUT_SOUND[c.kind] : sound;
+  if (snd) { if (!SOUNDS.includes(snd) && !fs.existsSync(path.join("sfx", `${snd}.wav`))) throw new Error(`callouts[${k}]: unknown sound "${snd}"`); sounds.push({ t: f / FPS, type: snd, gain: c.kind === "stamp" ? -2 : -5 }); }
+  return { ...rest, f, until: f + (dur ?? 45) };
+});
+
 const starts: number[] = story.shots.map((s: { id: string; cue?: number; cueSound?: number }, i: number) => {
   if (i === 0) return 0;
   if (s.cueSound !== undefined) { if (soundFrames[s.cueSound] === undefined) throw new Error(`shot ${s.id}: cueSound ${s.cueSound} is not in soundWords`); return soundFrames[s.cueSound]; }
@@ -115,7 +127,7 @@ if (!story.hook) console.warn("no story.hook: add a 2-5 word hook title for the 
 // hook title for the first ~2 s: story.hook = { text, highlight?, frames? (default 60) }
 const hook = story.hook ? { text: story.hook.text, highlight: story.hook.highlight, until: story.hook.frames ?? 60 } : undefined;
 if (hook && hook.text.split(/\s+/).length > 6) console.warn(`hook text "${hook.text}" is long: keep it to 2-5 words`);
-fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio, ...(hook ? { hook } : {}) }, null, 1));
+fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio, ...(hook ? { hook } : {}), ...(callouts.length ? { callouts } : {}) }, null, 1));
 sounds.sort((a, b) => a.t - b.t);
 fs.writeFileSync(path.join(dir, "sounds.json"), JSON.stringify(sounds, null, 1));
 const lens = shots.map((s: any) => s.frames / FPS);

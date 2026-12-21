@@ -101,6 +101,16 @@ S("slash", at(6), "village",
   `MORTAR(x, z)`, `PUFF(...)`, `SHELL_CUTAWAY(x, y, z, f_open, r)`, `ATOM(x, y, z, f_up, f_down)` → (props, vfx), `{"type": "lamp", ...}` for coloured light.
 - Night lanterns glow ≤ 0.6; bursts seen from the skydive ≥ 90 studs below Kit with flash ≤ 0.35; follow a launch by craning back, not just tilting.
 
+### On-screen callouts (reference 3, 2026-12-21: style/reference_xKDHbRca_gk.md)
+"Every key noun and number has an on-screen asset on its word." The 3D shows the thing; a 2D callout names it.
+- `CALLOUT(word, text, kind, sub=, color=, x=0.5, y=0.3, rot=, dur=45)` → add `"callouts": CALLOUTS` to the story dict.
+  kinds: `"number"` (huge yellow digits + white sub line: `CALLOUT(31, "1,500°C", "number", sub="hotter than lava")`),
+  `"label"` (white card + colour dot: `CALLOUT(14, "STRONTIUM", "label", sub="burns red", color="#ff2a1a")`),
+  `"stamp"` (slammed red frame: MYTH / FALSE / 100 % REAL), `"check"` / `"cross"` (green tick / red cross + text, for the works / fails pair).
+- Each pops in on its word with a rubber-band scale and its own sound (number pop_b, label pop, stamp thud, check bell_pop, cross thud).
+- **4-8 per 30 s video**: every number the narrator says, the 1-3 key materials, the verdict. Never two at once unless it's a ✓/✕ pair
+  (put them at y 0.26 and 0.36). Keep them at y 0.25-0.4 (the hook sits at 22 % in the first 2 s, captions at 66 %) and off faces.
+
 ## 5. Review checklist (add to DAILY step 5)
 - [ ] Golden rim light from behind, faces still readable; wet stone reflects without glare or glitter.
 - [ ] Every strike has anticipation → 1-frame smear → held lunge, a slash ribbon, a micro-shake and whoosh + shing.
@@ -112,4 +122,5 @@ S("slash", at(6), "village",
 - [ ] A new world for this video (not in the last 5 videos' `world:` notes), and the sky-dive lands in that whole world (`SKYFALL(world=)`).
 - [ ] Every face that talks or reacts is visible (no arm over it, no head cut by the frame); nobody freezes in an end pose.
 - [ ] Key props are lit (a `lamp` near them at night); no shot is > 1 s of empty sky; flashes ≤ 0.35 so the effect shows.
+- [ ] Every number and key material has a `CALLOUT` on its word (4-8 per video), none covering a face or the action.
 - [ ] The final MP4 checked at 4 fps (DAILY step 8) before it goes to the owner.

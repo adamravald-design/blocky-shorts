@@ -51,6 +51,10 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.
 - Short sentences, one idea each, numbers written as digits. Verify every fact (web search); no "core of the sun"-type errors.
+- **Human fingerprint (reference 3, owner 2026-12-21): one line of personality per script**: a joke, an opinion, a "wait, what?",
+  or an aside to the viewer ("Yes, really." / "Don't try this in your kitchen."). Generic, list-like AI phrasing is what gets channels
+  refused for "reused content". Read the script out loud: if it could be any channel's, rewrite one line so it's ours.
+- Every number and key material you say gets a `CALLOUT` on its word (style/CINEMATIC_KIT.md → On-screen callouts): plan them with the script.
 - `.venv/bin/python scripts/script_check.py projects/<ep>/script.txt` (structure CHECKs about story format can be ignored).
 
 ## 3. Voice (ElevenLabs connector)

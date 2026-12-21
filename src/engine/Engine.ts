@@ -97,6 +97,7 @@ export class Engine {
   release(stage: Stage) {
     const c = this.composers.get(stage);
     if (c) { c.dispose(); (c as any).renderTarget1?.dispose(); (c as any).renderTarget2?.dispose(); for (const pass of (c as any).passes ?? []) pass.dispose?.(); this.composers.delete(stage); }
+    stage.scene.environment?.dispose();
     stage.scene.traverse((o: any) => {
       o.geometry?.dispose?.();
       for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {

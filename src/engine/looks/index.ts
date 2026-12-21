@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Registry } from "../core/registry";
 import type { PostParams } from "../post/pipeline";
 import { buildSky, type SkyParams } from "./sky";
+import { skyEnvironment, type EnvParams } from "./premium";
 
 export type LookPreset = {
   sky: SkyParams;
@@ -13,6 +14,10 @@ export type LookPreset = {
     key: { color: string; intensity: number; from: [number, number, number]; shadow?: boolean };
   };
   post: PostParams;
+  /** light and reflections from the sky (premium finish); omit = off */
+  env?: EnvParams;
+  /** round every box edge (premium finish) */
+  bevel?: boolean;
 };
 export const looks = new Registry<LookPreset>("look");
 
@@ -42,6 +47,7 @@ looks.add("INTERIOR_NEUTRAL", {"sky": {"top": "#cfd9e6", "horizon": "#e6ecf2", "
 export const applyLook = (scene: THREE.Scene, look: LookPreset, focus = new THREE.Vector3(0, 2, 0), shadowExtent = 14) => {
   scene.add(buildSky(look.sky));
   scene.fog = new THREE.FogExp2(look.fog.color, look.fog.density);
+  if (look.env) { scene.environment = skyEnvironment(look.sky, look.env, look.lights.key.from); scene.environmentIntensity = look.env.intensity; }
   const l = look.lights;
   scene.add(new THREE.HemisphereLight(l.hemi.sky, l.hemi.ground, l.hemi.intensity));
   const key = new THREE.DirectionalLight(l.key.color, l.key.intensity);

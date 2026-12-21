@@ -14,6 +14,10 @@ export interface SkyParams {
   cloudCover: number;
   cloudScale: number;
   cloudSeed: number;
+  /** 0..1: big billowing sunlit clouds standing on the horizon, on top of the flat layer */
+  cumulus?: number;
+  /** direction the sun comes from (lights the cumulus) */
+  sunFrom?: [number, number, number];
 }
 
 /** Procedural sky dome: vertical gradient + horizon haze + fBm clouds projected on a flat cloud layer. */
@@ -33,6 +37,8 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
       uCover: { value: p.cloudCover },
       uScale: { value: p.cloudScale },
       uSeed: { value: p.cloudSeed },
+      uCumulus: { value: p.cumulus ?? 0 },
+      uSun: { value: new THREE.Vector3(...(p.sunFrom ?? [0.5, 0.8, 0.6])).normalize() },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -45,7 +51,8 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
     fragmentShader: /* glsl */ `
       varying vec3 vDir;
       uniform vec3 uTop, uHorizon, uHaze, uCloudLight, uCloudDark;
-      uniform float uGradientHeight, uHazeHeight, uCover, uScale, uSeed;
+      uniform float uGradientHeight, uHazeHeight, uCover, uScale, uSeed, uCumulus;
+      uniform vec3 uSun;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p) {
         vec2 i = floor(p), f = fract(p);
@@ -56,6 +63,20 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
         float a = 0.5, s = 0.0;
         for (int i = 0; i < 6; i++) { s += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; }
         return s;
+      }
+      // billows: rounded lumps at several sizes, sampled in 3D on the sky dome (no seam in any direction)
+      float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float noise3(vec3 p) {
+        vec3 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), u.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), u.x), u.y),
+                   mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), u.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), u.x), u.y), u.z);
+      }
+      float heap(vec3 d) {
+        vec3 q = vec3(d.x, d.y * 1.9, d.z) * 4.2 + uSeed;
+        float mass = noise3(q), s = 0.0, a = 0.5;
+        vec3 r = q * 2.3;
+        for (int i = 0; i < 5; i++) { s += a * (1.0 - abs(noise3(r) * 2.0 - 1.0)); r = r * 2.07 + 9.3; a *= 0.5; }
+        return mass * 0.9 + s * 0.42 - 0.95 - smoothstep(0.25, 0.8, d.y) * 0.35 + uCumulus * 0.4;
       }
       void main() {
         vec3 d = normalize(vDir);
@@ -68,6 +89,11 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
           float c = smoothstep(edge - 0.12, edge + 0.18, n) * smoothstep(0.0, 0.05, d.y);
           float shade = smoothstep(0.2, 0.9, fbm(p * 2.3 + 5.0));
           col = mix(col, mix(uCloudDark, uCloudLight, shade), c);
+        }
+        if (uCumulus > 0.0 && d.y > 0.0) {
+          float a = heap(d), body = smoothstep(0.0, 0.16, a);
+          float lit = clamp(0.62 + (a - heap(normalize(d + uSun * 0.035 + vec3(0.0, 0.03, 0.0)))) * 4.5, 0.0, 1.0);   // the side facing the sun is bright
+          col = mix(col, mix(uCloudDark, uCloudLight, lit), body * smoothstep(0.0, 0.04, d.y));
         }
         col = mix(uHaze, col, smoothstep(0.0, uHazeHeight, h));
         gl_FragColor = vec4(col, 1.0);

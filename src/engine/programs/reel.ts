@@ -2,6 +2,7 @@
 // post chain), built the first time one of its frames is requested. Everything is a pure function of the frame.
 import * as THREE from "three";
 import cast from "../../../data/cast.json";
+import { premiumMeshes } from "../looks/premium";
 import { castFile } from "../../schema/cast";
 import { shotsFile, type ShotSpec } from "../../schema/shots";
 import { evalClip, clips, type Pose } from "../anim/clips";
@@ -122,6 +123,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     scene.add(built.object);
     return built;
   });
+  if (look.bevel) premiumMeshes(scene);
   const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
   const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: scripts/mix.sh <ep>  -> public/audio/<ep>.wav (voice + sfx + bed)
+# usage: scripts/mix.sh <ep>  -> public/audio/<ep>.wav (voice + sfx; no music bed: owner 2026-12-21)
 set -euo pipefail
 D=projects/$1
 .venv/bin/python scripts/mix_audio.py $D/audio/narration.wav $D/words.json public/audio/$1.wav --sounds $D/sounds.json --sfx-dir sfx | tail -1

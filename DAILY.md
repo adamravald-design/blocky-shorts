@@ -82,6 +82,7 @@ Copy patterns from **`projects/fireworks/_shots.py`** (the reference episode for
 - Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
   `pop` (frame), `anim {f0,f1,from,to,ease}` (pos is an offset), `show [f0,f1]`, `flicker`, `spin`, `anchor:"bottom"`.
 - `KIT(...)` is the narrator (talk on by default). Use `talk=None` when facing away / background.
+- Voice: `scripts/voice.sh` pitches the narration up 25 % (high, owner 2026-12-21) at the same overall pace as before (x1.265); `PITCH=1.3 scripts/voice.sh ...` to go higher. No music bed: `mix.sh` mixes voice + sound effects only.
 - `scripts/make_story.sh <ep>` (writes story/final/storyboard json) and then runs the **no-trespassing check** (`scripts/collide.ts`, ~15 s):
   every frame of every shot, real 3D shapes. Nobody may walk or reach through anybody, stand inside a prop, or have a rope through
   the torso. A moving prop may not drive into another prop, two separate assets may not be built into each other, and the camera

@@ -27,7 +27,7 @@ The formula (every video):
 - [ ] Persian air conditioning (desert, sequel to our best) — "Persians had air conditioning 2,000 years ago. No electricity." (windcatchers / badgir in Yazd + qanat; verify numbers)
 - [ ] Roman sea concrete (harbour) — "This Roman pier has been in the sea for 2,000 years. And it's getting stronger." (seawater + volcanic ash grow Al-tobermorite and phillipsite crystals; modern concrete crumbles in seawater within decades; Jackson et al., American Mineralogist 2013/2017)
 - [ ] The Great Emu War (farm) — "In 1932, Australia sent soldiers with machine guns to fight birds. The birds won." (Major Meredith, 2 Lewis guns, ~20,000 emus, 9,860 rounds for his own claim of 986 kills, gun jammed after 12; Nov–Dec 1932)
-- [~] Greek fire (in progress 2026-12-21 manual, ep greekfire, Byzantine night sea battle) (harbour, night) — "This fire burned ON water. And nobody knows the recipe anymore." (Byzantine siphons on ships; recipe lost)
+- [x] Greek fire (delivered 2026-12-21 manual, ep greekfire, Byzantine night sea battle) (harbour, night) — "This fire burned ON water. And nobody knows the recipe anymore." (Byzantine siphons on ships; recipe lost)
 - [ ] Viking sunstone (snowtown / harbour) — "Vikings found the sun through thick clouds. With a rock." (Iceland spar calcite; label as a theory, a calcite crystal was found in a 1592 shipwreck)
 - [x] Zhang Heng's earthquake detector (made 2026-12-21, ep quake, Han palace world) — "China built an earthquake detector 1,900 years ago" (132 AD; 138 AD Longxi quake; distance kept as "hundreds of km")
 - [ ] The Dancing Plague (city) — "In 1518, hundreds of people danced in the street for weeks. They couldn't stop." (Strasbourg; verify numbers)

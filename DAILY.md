@@ -58,6 +58,15 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   or an aside to the viewer ("Yes, really." / "Don't try this in your kitchen."). Generic, list-like AI phrasing is what gets channels
   refused for "reused content". Read the script out loud: if it could be any channel's, rewrite one line so it's ours.
 - Every number and key material you say gets a `CALLOUT` on its word (style/CINEMATIC_KIT.md → On-screen callouts): plan them with the script.
+- **Script rules from the BmPheKM-Jgc teardown + freshstack method (2026-12-21)** (the opening skyfall is untouched by these):
+  - **Every line must be actable on screen.** If Klerk can't DO it or a prop can't SHOW it in that shot, rewrite the line. Props, signs and
+    callouts carry the exposition; the narrator never explains what the picture already shows.
+  - **Strange claim acted out, not asked.** "Did you know that ..." is followed by the weird fact HAPPENING on screen within 1 s
+    (fire burning on water, the sand being wetted), never by a question to the viewer.
+  - **Micro-story arc**: problem -> attempt -> reaction (laugh/shock) -> **the turn at ~2/3 of the runtime** (the twist or the science payoff).
+  - **Re-hook every 5-7 s** (15-25 % of the runtime): a new number, a "but", a reveal or a location change, each with a callout + sound hit.
+  - **Decide the last line's form before writing**: callback to the hook, a one-line twist, or an open question. No "and that's why..." summaries.
+  - **No dead air**: 1 idea per sentence, no filler, written for ~200 wpm with almost no pauses (talk share >= 0.9, see step 3).
 - `.venv/bin/python scripts/script_check.py projects/<ep>/script.txt` (structure CHECKs about story format can be ignored).
 
 ## 3. Voice (ElevenLabs connector)
@@ -66,6 +75,9 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   (one sentence per line; `[excited]` before the single "Zap!"-type word only). Poll `creative_get_flow_run_status`.
 - `scripts/voice.sh <ep> <urlA> <urlB>`; pick the take with lower noise / no problems (`PICK=B` to switch).
   Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
+  Pause tightening: `TIGHT=<s>` sets the typical pause kept between sentences (default 0.36; 0.20 = ~1 s shorter body, silence cuts only,
+  no time-stretch: a phase-vocoder stretch made the freshstack voice robotic). Only the body after "Did you know" is tightened: the intro is added after.
+  TIGHT=0.20 is waiting on the owner's listen (2026-12-21); until approved, keep the default.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
 **A NEW WORLD EVERY VIDEO (owner, 2026-12-20: "don't reuse the same background or arena for every video").** Before writing shots, read the
@@ -113,7 +125,8 @@ At 1080×1920 run at most 2 stills at once and add `--scale=0.5` (with `"scale":
 runs out of memory and gives blank white frames.
 
 ## 6. Mix
-`scripts/mix.sh <ep>` → `public/audio/<ep>.wav`.
+`scripts/mix.sh <ep>` → `public/audio/<ep>.wav`. It ends with `scripts/master.sh`: a two-pass loudness master to **-14 LUFS / -1.5 dBTP**
+(YouTube's playback level; quake measured -12.5 LUFS with a 0.0 dBTP peak = clipping after re-encode).
 
 ## 7. Commit and render on GitHub (~10 min)
 `git add -A && git commit -m "Episode: <ep>" && git push origin main` (needs `public/audio/<ep>.wav` and `projects/<ep>/final.json` — both tracked).
@@ -131,6 +144,11 @@ objects floating or sunk into the ground; a held prop that is not in the hands o
 source (rain beside its cloud, salt hovering above a rock); props overlapping or z-fighting (flicker, black holes); people cut off at the
 frame edge; an effect you cannot see (steam lost in bloom); flat slabs standing in for real objects.
 If broken: fix, re-render. Never upload a broken video.
+**Pulse check (2026-12-21)**: `.venv/bin/python scripts/pulse.py out/<ep>.mp4 projects/<ep>/words.json` prints a per-second luma/motion/CUT strip
+and PASS/FIX on talk share, pauses, wpm, cuts/min, dark seconds, blown highlights and loudness. Fix every FIX you can before delivering.
+**One-gap loop (freshstack method)**: after each render, pick the ONE biggest gap (pulse FIX, frame-check bug or reference difference),
+fix only that, and log it in `projects/<ep>/REVISIONS.md` as `vN: gap -> change -> result`, with a 1-10 score for look / motion / pace /
+captions / sound / story. Fix brightness with grade gamma, not exposure (exposure blows out lights). Say plainly what we can't match yet.
 
 ## 8b. Thumbnail — PAUSED (owner, 2026-12-19: "just upload the videos for now"). Skip this step until the owner asks for thumbnails again.
 `.venv/bin/python scripts/thumbnail.py <ep> <frame> "<LINE 1>" "<LINE 2>" --top` → `out/<ep>_thumb.jpg` (1080×1920, title on a dark band, line 2 yellow).

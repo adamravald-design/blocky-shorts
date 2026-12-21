@@ -70,6 +70,15 @@ Lenses: `WIDE` 62, `NORMAL` 47, `TELE` 24 (vertical fov). Use shake (`IMPACT`, `
 - 16–20 shots, mean ~1.6–1.9 s, with an arc: hook crane 2–2.5 s, setup shots ~2 s, **climax 1.0–1.3 s with shake**, final hold 2–2.5 s.
 - A big cut gets a boom or whoosh (`snd("thunder"/"whoosh_air", ...)`).
 
+## Reference 4 (BmPheKM-Jgc, a 132-try Claude 3D film walkthrough, 2026-12-21)
+What it does that we copy: a new visual every 1.5-2 s (20-28 cuts/min); the camera always moves; 99 % talk share at 200+ wpm;
+one-word captions with an emphasis colour; **warm interiors vs cool exteriors** in the same video; constant particles (dust, embers, sparks,
+motes) in every shot; props and signs carry the exposition; a micro-story (refuse -> laugh -> twist/science payoff) with the turn at 2/3;
+the hook acted out in the first 3 s. What we can't match yet: hand-tuned per-shot lighting at their level and an ink-outline look
+(possible as a post pass; the owner has not decided on it).
+- **Particles rule**: every shot has at least one particle layer that fits the world (motes outdoors, embers near fire, spray at sea, dust indoors).
+- **Warm/cool rule**: when a story moves inside, the inside is warm (2700-3500 K lamps) and the outside cool, so each cut reads as a new place.
+
 ## Review checklist (add to the storyboard passes)
 0. **Frame 1** (see DAILY.md step 2): one bright moving subject, hook title on screen, voice and a sound hit from 0.0 s.
    **Skydive**: the hook shot uses `SKYFALL(...)`: top-down camera on Kit's BACK (owner: face down), his whole body mid-frame below the hook title on frame 1, ground visible far below (not white fog), lands at 1.93 s, nothing held during the fall.

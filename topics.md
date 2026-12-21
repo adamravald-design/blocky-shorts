@@ -19,7 +19,7 @@ The formula (every video):
 - Pick a world that fits the place and time (desert, harbour, snowtown, farm, city), never one from the last 5 videos.
 
 ## Backlog (top = next)
-- [~] **Egypt wet sand** (in progress 2026-12-21, manual session) world: desert. "How Ancient Egyptians Moved Giant Stones With Water".
+- [x] **Egypt wet sand** (made 2026-12-21, delivered for manual posting; first Klerk video) world: desert. "How Ancient Egyptians Moved Giant Stones With Water".
   Hook: "The Egyptians had a cheat code for moving giant stones. Water." Facts: a sledge drags on dry sand because sand piles up in front of it;
   the right amount of water (~5 %) makes sand about twice as stiff, so the pulling force roughly halves = half the workers
   (Fall/Bonn et al., Phys. Rev. Lett. 2014, Univ. of Amsterdam); too wet and it gets worse again; the tomb of Djehutihotep (~1900 BC)

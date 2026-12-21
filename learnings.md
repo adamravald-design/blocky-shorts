@@ -18,6 +18,9 @@ Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. 
 ## Production lessons (read before making anything; every run adds to this)
 Each run appends 1–3 short lines: a problem it hit and the fix, or something that made the video better.
 Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
+- 2026-12-21 (egypt): in a 9:16 frame the horizontal view is narrow. Close cameras (5–8 units) on a crew or on Klerk crop heads and hide the subject, so film crowds from high and ahead (y 10–11, 16+ units back), and keep Klerk's hero close-ups ~7 units away with the target at chest height. Held props in front of the chest hide the klerk logo: hold them low and forward (`HELD(fwd=1.9, up=2.15)`) in the shot the logo has to read.
+- 2026-12-21 (egypt): callouts used to run 45 frames past the cut ("2 TONS" over "DRY SAND"). build-video.ts now ends a callout at the next cut; pass `carry=True` when the next shot is about the same number.
+- 2026-12-21 (egypt): 105 words came out at 30.7 s / ~205 wpm with Liam: on target. Tombs, caves and night need hemi ≥ 1.5 plus a fill lamp near the camera, or the scene goes near-black.
 - 2026-12-20 (owner: "at least 1080p"): output is now 1080×1920 9:16 (was 720×960, a 3:4 frame that Shorts showed with bars). `Engine.fitFov` keeps old framings' width; the cloud workflow splits chunks by cost because the motion-blurred sky-dive (8 samples a frame) timed out on an even split. Stills: max 2 at once at scale 1, or they come out blank white.
 - 2026-12-20 (worlds): ready-made HARBOR / SNOWTOWN / DESERT (projects/worldtest). Props behind the camera must go through `BACKDROP()` at z ≥ 52, or they block wide cameras (z ~30) and cover the town in the sky-dive.
 - 2026-12-20 (reindeer): macro/cut-away shots on the nightField set showed brown ground under the object; put a dark backdrop box just behind it (`BACK` in reindeer/_shots.py) and pull the camera back so the whole diagram fits (eye radius 3.2 needs ~16 units at fov 45). `tex="fabric"` on animal fur reads as a dark checker mesh; leave fur untextured.
@@ -41,6 +44,7 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
 - Length: 25 s vs 33 s (only after 2 weeks of 30 s data)
 
 ## Change log
+- 2026-12-21: owner: new main character **Klerk** (hoodie with a clean "klerk" logo, baggy gym pants). Built into the engine (hoodie torso, baggy legs) and set in scripts/cast.json; see STYLE.md.
 - 2026-12-21: owner: "our current video topics are ass". Dropped the "what it takes to make X" science lane (reindeer stopped) for Ancient Genius + Wild True Stories (topics.md). Compare views_d7 of the new lane with the science run (median ~1.4k).
 - 2026-12-20: owner: "keep the Roblox look, everything else like reference 2 (v_34pSNZHxY)". Built the cinematic kit (style/CINEMATIC_KIT.md:
   village world, wet flagstones, slice/slash/debris/sparks physics, action + reaction clips, katana/hammer props, slow motion, Dutch tilt,

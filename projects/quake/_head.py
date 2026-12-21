@@ -1,0 +1,1393 @@
+"""Shared story helpers (looks, scenes, props, cameras, S()). new_episode.sh copies this to projects/quake/_head.py;
+make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/quake/make_story.py"""
+import json, os, math
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+W = json.load(open(os.path.join(HERE, "words.json"), encoding="utf-8"))["words"]
+fr = lambda i: round(W[i]["t"] * 30)
+shots = []
+CUE = [0]
+lf = lambda w: fr(w) - fr(CUE[0])          # local frame of word w inside the current shot
+
+# ---------------------------------------------------------------- looks
+BLUE_SKY = {"top": "#4f86d8", "horizon": "#b4d2f4", "gradientHeight": 0.5, "haze": "#e2edf9", "hazeHeight": 0.06, "cloudLight": "#ffffff", "cloudDark": "#aebcd8", "cloudCover": 0.36, "cloudScale": 1.3, "cloudSeed": 5}
+DAY_L = {"hemi": {"sky": "#dfe6ff", "ground": "#9a948c", "intensity": 1.0}, "key": {"color": "#fff0d8", "intensity": 3.0, "from": [0.5, 0.62, 0.62], "shadow": True}}
+DAY = {"sky": BLUE_SKY, "fog": {"color": "#cfdcf2", "density": 0.004}, "lights": DAY_L,
+       "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.3, "radius": 0.6, "threshold": 0.92}, "ao": {"radius": 1.2, "intensity": 1}, "grade": {"saturation": 1.05, "contrast": 1, "lift": [0, 0, 0], "gain": [1, 1, 1], "gamma": 1, "vignette": 0}}}
+NIGHT_POST = {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.36, "radius": 0.8, "threshold": 0.92}, "ao": {"radius": 1.5, "intensity": 1}, "grade": {"saturation": 1.05, "contrast": 1.0, "lift": [0, 0, 0], "gain": [1.03, 0.98, 0.93], "gamma": 1, "vignette": 0}}
+FIRE_N = {"post": NIGHT_POST, "lights": {"hemi": {"sky": "#9a6a60", "ground": "#3a2018", "intensity": 1.4}, "key": {"color": "#ffd8c0", "intensity": 2.6, "from": [0.5, 0.55, 0.8], "shadow": True}}}
+STORM_SKY = {"top": "#1a2030", "horizon": "#4a5670", "gradientHeight": 0.5, "haze": "#56607a", "hazeHeight": 0.05, "cloudLight": "#6a7490", "cloudDark": "#1c2230", "cloudCover": 0.75, "cloudScale": 1.1, "cloudSeed": 7}
+STORM = {"sky": STORM_SKY, "fog": {"color": "#3a4458", "density": 0.005}, "post": NIGHT_POST,
+         "lights": {"hemi": {"sky": "#7a88aa", "ground": "#2a2a34", "intensity": 1.5}, "key": {"color": "#d8e4ff", "intensity": 2.4, "from": [0.4, 0.8, 0.7], "shadow": True}}}
+FLASH = {**STORM, "post": {**NIGHT_POST, "exposure": 1.1, "bloom": {"strength": 0.3, "radius": 0.8, "threshold": 0.93}},
+         "lights": {"hemi": {"sky": "#c8d4ff", "ground": "#4a4a5a", "intensity": 2.4}, "key": {"color": "#eef4ff", "intensity": 3.6, "from": [-0.3, 0.9, 0.5], "shadow": True}}}
+KITCH_L = {"lights": {"hemi": {"sky": "#e6ddd2", "ground": "#8a7a6a", "intensity": 1.5}, "key": {"color": "#ffe6c0", "intensity": 2.4, "from": [0.5, 0.65, 0.7], "shadow": True}}}
+KITCH_HOT = {"lights": {"hemi": {"sky": "#e8c8a8", "ground": "#7a4a30", "intensity": 1.3}, "key": {"color": "#ffc890", "intensity": 2.6, "from": [-0.6, 0.5, 0.6], "shadow": True}},
+             "post": {**NIGHT_POST, "bloom": {"strength": 0.22, "radius": 0.6, "threshold": 0.96}}}
+KITCH_COOL = {"lights": {"hemi": {"sky": "#d8e2ec", "ground": "#7a7a80", "intensity": 1.6}, "key": {"color": "#e8f0ff", "intensity": 2.2, "from": [0.5, 0.65, 0.7], "shadow": True}}}
+RAIN_L = {"lights": {"hemi": {"sky": "#b0bacc", "ground": "#70757f", "intensity": 1.9}, "key": {"color": "#e6ecf8", "intensity": 1.2, "from": [0.4, 0.8, 0.7], "shadow": False}},
+          "fog": {"color": "#8a93a4", "density": 0.012}}
+BEACH_G = {"ground": {"dark": "#b89a68", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 300, "repeat": 40}, "houses": {"count": 0}}
+PLAZA_P = {"sign": {"x": -9.55, "y": -80, "z": -18, "w": 4, "h": 7, "panel": "#786a92", "trim": "#847690", "glyph": "#8f8068", "yaw": 0}}
+
+SCENES = {
+    "plaza":   dict(set="tabletPlaza", setParams=PLAZA_P, look="DAY_COOL", lookOverrides=DAY, shadow={"focus": [0, 0, -3], "extent": 30}),
+    "camp":    dict(set="nightField", setParams={"houses": {"lit": 0.5}}, look="NIGHT_EMBER", lookOverrides=FIRE_N, shadow={"focus": [0, 0, 0], "extent": 20}),
+    "lab":     dict(set="kitchen", setParams={"chairs": [], "table": None}, look="INTERIOR_NEUTRAL", lookOverrides=KITCH_L, shadow={"focus": [-4, 3, -4], "extent": 26}),
+    "labHot":  dict(set="kitchen", setParams={"chairs": [], "table": None}, look="INTERIOR_NEUTRAL", lookOverrides=KITCH_HOT, shadow={"focus": [-4, 3, -4], "extent": 26}),
+    "labCool": dict(set="kitchen", setParams={"chairs": [], "table": None}, look="INTERIOR_NEUTRAL", lookOverrides=KITCH_COOL, shadow={"focus": [-4, 3, -4], "extent": 26}),
+    "rain":    dict(set="waterStreet", setParams={"houses": {"lit": 0.3}}, look="RAIN_OVERCAST", lookOverrides=RAIN_L, shadow={"focus": [2, 0, -6], "extent": 40}),
+    "town":    dict(set="fireStreet", setParams={"bowls": None, "houses": {"lit": 0.2}}, look="DAY_SUN", lookOverrides=DAY, shadow={"focus": [0, 0, -10], "extent": 50}),
+    "storm":   dict(set="nightField", setParams=BEACH_G, look="NIGHT_EMBER", lookOverrides=STORM, shadow={"focus": [0, 0, -6], "extent": 40}),
+    "flash":   dict(set="nightField", setParams=BEACH_G, look="NIGHT_EMBER", lookOverrides=FLASH, shadow={"focus": [0, 0, -6], "extent": 40}),
+    "beach":   dict(set="nightField", setParams=BEACH_G, look="DAY_SUN", lookOverrides=DAY, shadow={"focus": [0, 0, -4], "extent": 40}),
+}
+
+# ---------------------------------------------------------------- props (assets) v2: more detail, animated
+def P(shape, pos, size, color, **kw): return dict(shape=shape, pos=list(pos), size=list(size), color=color, **kw)
+def props(*groups):
+    items = []
+    for g in groups: items += g
+    return {"type": "props", "items": items}
+def popped(items, f):
+    """every item springs in at local frame f (None = already there)"""
+    if f is None: return items
+    return [dict(i, pop=f) for i in items]
+def at(cue): CUE[0] = cue; return cue
+
+def PEDESTAL(x, z):
+    return [P("cyl", [x, 0.12, z], [1.3, 0.24], "#c8c4bc"), P("cyl", [x, 1.15, z], [0.9, 1.9, 1.0], "#eceae4", segments=12, flat=True),
+            P("cyl", [x, 2.16, z], [1.12, 0.14], "#d8d4cc"), P("cyl", [x, 2.29, z], [1.18, 0.12], "#1f9e9a"),
+            P("box", [x, 1.25, z + 0.98], [0.9, 0.45, 0.06], "#f8f6f0"), P("box", [x, 1.25, z + 1.0], [0.6, 0.08, 0.04], "#1f9e9a")]
+def SAND(x, y, z, s=1.0, pop=None):
+    it = [P("cyl", [x, y + 0.18 * s, z], [1.2 * s, 0.36 * s, 1.45 * s], "#e0c088", segments=14, flat=True),
+          P("cyl", [x + 0.05 * s, y + 0.58 * s, z], [0.75 * s, 0.46 * s, 1.15 * s], "#e6c890", segments=12, flat=True),
+          P("cyl", [x + 0.1 * s, y + 1.0 * s, z - 0.05 * s], [0.05 * s, 0.42 * s, 0.75 * s], "#ecd29c", segments=10, flat=True)]
+    for k in range(9):
+        a = k * 2.4; r = (1.45 + 0.25 * (k % 3)) * s
+        it.append(P("box", [x + math.cos(a) * r, y + 0.04 * s, z + math.sin(a) * r], [0.12 * s, 0.08 * s, 0.12 * s], ("#d0ae76", "#f0d8a8", "#c8a06a")[k % 3], rotY=k * 37))
+    return popped(it, pop)
+def SODA(x, y, z, s=1.0, pop=None):
+    it = [P("cyl", [x + 0.4 * s, y + 0.35 * s, z + 0.2 * s], [0.25 * s, 0.7 * s, 1.0 * s], "#f8f8f4", segments=12, flat=True),
+          P("box", [x - 0.6 * s, y + 1.0 * s, z - 0.5 * s], [1.2 * s, 2.0 * s, 0.75 * s], "#dccca4", rotY=-12),
+          P("box", [x - 0.6 * s, y + 2.1 * s, z - 0.5 * s], [1.2 * s, 0.3 * s, 0.4 * s], "#cdbd96", rotY=-12, rotX=-15),
+          P("box", [x - 0.62 * s, y + 1.25 * s, z - 0.11 * s], [1.0 * s, 0.45 * s, 0.03 * s], "#2f6fc0", rotY=-12),
+          P("box", [x - 0.62 * s, y + 0.75 * s, z - 0.11 * s], [0.6 * s, 0.12 * s, 0.03 * s], "#ffffff", rotY=-12),
+          P("cyl", [x + 1.1 * s, y + 0.12 * s, z + 0.6 * s], [0.25 * s, 0.24 * s, 0.2 * s], "#b8bcc4", rough=0.4, metal=0.5)]
+    return popped(it, pop)
+def LIME(x, y, z, s=1.0, pop=None):
+    rocks = [(0, 0.45, 0, 0.95, 25, 10, "#bdb8aa"), (0.8, 0.35, 0.35, 0.72, 50, -15, "#aca796"), (-0.75, 0.32, 0.3, 0.66, 10, 20, "#c8c4b6"),
+             (0.15, 1.05, 0.1, 0.55, 70, 30, "#c0bcae"), (-0.3, 0.2, 0.9, 0.4, 15, 40, "#b0ac9c")]
+    it = [P("cyl", [x + dx * s, y + dy * s, z + dz * s], [r * 0.55 * s, r * s, r * 0.7 * s], c, segments=5, flat=True, rotY=ry, rotZ=rz) for dx, dy, dz, r, ry, rz, c in rocks]
+    it += [P("cyl", [x + 1.35 * s, y + 0.18 * s, z + 0.9 * s], [0.12 * s, 0.36 * s, 0.6 * s], "#eeece6", segments=10, flat=True)]
+    it += [P("box", [x + (1.0 + 0.3 * k) * s, y + 0.05 * s, z + (1.4 - 0.2 * k) * s], [0.1 * s, 0.08 * s, 0.1 * s], "#e8e6e0", rotY=k * 30) for k in range(4)]
+    return popped(it, pop)
+def PANE(x, y, z, w=2.2, h=2.8, yaw=0, tint="#bfe6ee", glow=0.3, frame=True, dissolve=None):
+    """a glass pane: tinted, see-through, a highlight streak and a thin edge; dissolve = (f0, f1) shrinks and sinks it"""
+    it = [P("box", [x, y, z], [w, h, 0.1], tint, rotY=yaw, glow=glow, opacity=0.8, rough=0.08, metal=0.2, noShadow=True),
+          P("box", [x - w * 0.18, y + h * 0.18, z + 0.06], [w * 0.5, 0.07, 0.02], "#ffffff", rotY=yaw, glow=1.0, rotZ=-28),
+          P("box", [x + w * 0.1, y + h * 0.05, z + 0.06], [w * 0.28, 0.05, 0.02], "#ffffff", rotY=yaw, glow=0.8, rotZ=-28)]
+    if frame: it += [P("box", [x, y - h / 2, z], [w + 0.04, 0.06, 0.14], "#9fd0d8", rotY=yaw, glow=0.2)]
+    if dissolve:
+        f0, f1 = dissolve
+        it = [dict(i, anim={"f0": f0, "f1": f1, "from": {"scale": [1, 1, 1]}, "to": {"scale": [0.75, 0.25, 1], "pos": [0, -h * 0.38, 0]}, "ease": "linear"}) for i in it]
+    return it
+def THERMO(x, z, level, s=1.0, rise=None, level0=0.05):
+    """glass thermometer; with rise=(f0, f1) the red column climbs from level0 to level"""
+    h = 8 * s; base = 0.9 * s
+    fill = P("cyl", [x, base, z + 0.05], [0.2 * s, h * level], "#e02a2a", glow=0.9, anchor="bottom")
+    if rise: fill["anim"] = {"f0": rise[0], "f1": rise[1], "from": {"scale": [1, level0 / level, 1]}, "to": {"scale": [1, 1, 1]}, "ease": "out"}
+    it = [P("box", [x, base + h / 2, z - 0.5 * s], [1.8 * s, h + 1.4 * s, 0.2 * s], "#f4f2ec"), P("box", [x, base + h / 2, z - 0.42 * s], [1.6 * s, h + 1.2 * s, 0.05 * s], "#1f9e9a"),
+          P("cyl", [x, base + h / 2, z], [0.38 * s, h], "#e8f4f8", opacity=0.5, rough=0.1, noShadow=True),
+          P("cyl", [x, base - 0.1 * s, z], [0.75 * s, 0.95 * s], "#e02a2a", glow=0.8, segments=24), fill,
+          P("cyl", [x, base + h + 0.1, z], [0.38 * s, 0.2 * s], "#c8c8c8", metal=0.6, rough=0.3)]
+    it += [P("box", [x + 0.48 * s, base + h * f, z], [(0.5 if k % 2 == 0 else 0.3) * s, 0.07 * s, 0.06], "#2a2a2a") for k, f in enumerate((0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.98))]
+    return it
+def CRYSTALS(x, z, s=1.0, pop=None):
+    """quartz: six-sided prisms with six-sided pointed tips, slightly see-through, on a bed of sand"""
+    spec = [(0, 0, 2.8, 0, 0, "#f6f0f8"), (1.15, 0.4, 1.9, 22, -16, "#f6dcea"), (-1.05, 0.3, 2.1, -16, 20, "#eef2fa"), (0.45, -0.9, 1.5, 34, 10, "#ece2f2"),
+            (-0.55, 1.0, 1.2, 12, -28, "#fae8f2"), (0.9, 1.0, 0.9, -30, -20, "#f2eef8")]
+    it = []
+    for k, (dx, dz, h, rz, rx, c) in enumerate(spec):
+        r = 0.32 * s * (0.8 + h / 6); hh = h * s; tip = r * 1.6
+        sx, sy = math.sin(math.radians(rz)), math.cos(math.radians(rz))
+        cx, cy = x + dx * s - sx * hh / 2, hh / 2 * sy
+        tx, ty = x + dx * s - sx * (hh + tip / 2), (hh + tip / 2) * sy
+        kw = dict(segments=6, flat=True, rough=0.2, metal=0.15, opacity=0.9, glow=0.14, rotZ=rz, rotX=rx)
+        grp = [P("cyl", [cx, cy, z + dz * s], [r, hh, r], c, **kw), P("cyl", [tx, ty, z + dz * s], [0.0, tip, r], c, **kw)]
+        it += popped(grp, None if pop is None else pop + k * 2)
+    it += [P("cyl", [x, 0.1, z], [2.0 * s, 0.2, 2.5 * s], "#e3c48c", segments=14, flat=True)]
+    it += [P("box", [x + math.cos(k * 1.9) * 2.6 * s, 0.05, z + math.sin(k * 1.9) * 2.6 * s], [0.14, 0.1, 0.14], "#f0eaf4", rotY=k * 40, glow=0.1) for k in range(7)]
+    return it
+def CAMPFIRE(x, z, pot=True, heat=None):
+    """stone ring, crossed logs, glowing coals, a tripod with a pot of sand; heat=(f0, f1) warms the sand to a dull glow"""
+    it = [P("cyl", [x + math.cos(a) * 1.55, 0.25, z + math.sin(a) * 1.55], [0.32, 0.5, 0.42], ("#6a6a70", "#7a7a80", "#5a5a62")[k % 3], segments=6, flat=True, rotY=k * 23)
+          for k, a in enumerate([k * math.pi / 5 for k in range(10)])]
+    it += [P("cyl", [x - 0.35, 0.3, z + 0.15], [0.17, 2.0], "#5a3a22", rotZ=90, rotY=35), P("cyl", [x + 0.35, 0.3, z + 0.15], [0.17, 2.0], "#4e3220", rotZ=90, rotY=-35),
+           P("cyl", [x, 0.45, z - 0.35], [0.16, 1.8], "#6a4428", rotZ=90, rotY=90), P("cyl", [x, 0.08, z], [1.05, 0.12], "#3a2a22"),
+           P("box", [x - 0.3, 0.16, z + 0.3], [0.3, 0.15, 0.3], "#ff6a1a", glow=1.2, flicker=0.4, rotY=20), P("box", [x + 0.4, 0.16, z - 0.1], [0.28, 0.14, 0.28], "#ff8a2a", glow=1.1, flicker=0.5, rotY=50),
+           P("box", [x + 0.05, 0.16, z + 0.55], [0.22, 0.12, 0.22], "#ff5a10", glow=1.0, flicker=0.6)]
+    if pot:
+        sand = P("cyl", [x, 2.2, z], [0.68, 0.06], "#e3c48c")
+        if heat: sand.update(glow=0.0, color="#e8a868", anim={"f0": heat[0], "f1": heat[1], "from": {"glow": 0.0}, "to": {"glow": 0.35}})
+        it += [P("cyl", [x - 1.1, 1.35, z + 0.3], [0.06, 2.8], "#2a2a2a", rotZ=-8), P("cyl", [x + 1.1, 1.35, z + 0.3], [0.06, 2.8], "#2a2a2a", rotZ=8),
+               P("cyl", [x, 1.35, z - 0.9], [0.06, 2.8], "#2a2a2a", rotX=-10), P("cyl", [x, 2.62, z], [0.03, 0.6], "#3a3a3a"),
+               P("cyl", [x, 1.75, z], [0.75, 0.9, 0.55], "#34343a", segments=16, metal=0.4, rough=0.5), P("cyl", [x, 2.2, z], [0.8, 0.08], "#4a4a52", metal=0.4), sand]
+    return it
+def FURNACE(x, z, hot=True):
+    it = [P("box", [x, 2.6, z], [4.6, 5.2, 3.6], "#8a3e2c"), P("box", [x, 5.4, z], [5.0, 0.5, 4.0], "#5a2a1e"), P("box", [x, 0.2, z], [5.0, 0.4, 4.0], "#4a2418"),
+          P("cyl", [x + 1.2, 8.6, z - 0.5], [0.6, 6, 0.7], "#4a4440", metal=0.3), P("cyl", [x + 1.2, 11.7, z - 0.5], [0.75, 0.3], "#3a3430"),
+          P("box", [x, 2.3, z + 1.82], [2.4, 1.9, 0.1], "#ff7a1a" if hot else "#3a2a22", glow=1.4 if hot else 0, flicker=0.25 if hot else 0),
+          P("cyl", [x, 3.25, z + 1.82], [1.2, 0.1], "#ff9a3a" if hot else "#3a2a22", rotX=90, glow=1.2 if hot else 0, flicker=0.25 if hot else 0),
+          P("box", [x, 3.95, z + 1.86], [3.0, 0.25, 0.12], "#3a3a3a", metal=0.6), P("box", [x, 1.15, z + 1.86], [3.0, 0.25, 0.12], "#3a3a3a", metal=0.6)]
+    it += [P("box", [x + dx, 0.6 + dy, z + 1.81], [1.0, 0.05, 0.02], "#5a2a1e") for dx in (-1.75, 1.75) for dy in (0.9, 1.8, 2.7, 3.6, 4.4)]
+    it += [P("box", [x + dx, 1.05 + dy, z + 1.81], [0.04, 0.85, 0.02], "#5a2a1e") for dx in (-1.75, 1.75) for dy in (0, 1.8, 3.4)]
+    it += [P("cyl", [x + 3.0, 0.35, z + 1.2], [0.5, 0.7, 0.9], "#1e1a18", segments=7, flat=True), P("box", [x + 2.8, 2.0, z + 2.0], [0.12, 4.0, 0.12], "#5a5a62", rotZ=-12, metal=0.6),
+           P("box", [x + 3.1, 2.0, z + 2.0], [0.12, 4.0, 0.12], "#5a5a62", rotZ=-8, metal=0.6)]
+    return it
+def BENCH(x, z):
+    return [P("box", [x, 2.75, z], [6, 0.3, 2.6], "#8a6a48"), P("box", [x, 2.92, z], [5.6, 0.05, 2.2], "#4a4a52", metal=0.5, rough=0.4)] + \
+           [P("box", [x + sx, 1.3, z + sz], [0.3, 2.6, 0.3], "#5a4030") for sx in (-2.7, 2.7) for sz in (-1.1, 1.1)] + \
+           [P("box", [x, 0.8, z], [5.4, 0.2, 2.0], "#6a5038"), P("box", [x + 2.1, 3.0, z + 0.7], [0.9, 0.12, 0.5], "#2a2a2a"), P("box", [x + 2.1, 3.12, z + 0.7], [0.7, 0.12, 0.35], "#1f9e9a"),
+            P("cyl", [x - 2.3, 3.3, z + 0.6], [0.22, 0.6, 0.28], "#e8f0f4", opacity=0.6, rough=0.1), P("cyl", [x - 2.3, 3.15, z + 0.6], [0.24, 0.25], "#7ac8e0", opacity=0.8)]
+def CRUCIBLE(x, y, z, hot=0.0, ramp=None):
+    c = "#ff8a20" if hot or ramp else "#e3c48c"
+    melt = P("cyl", [x, y + 0.92, z], [0.64, 0.08], c, glow=1.1 * hot)
+    if ramp: melt["anim"] = {"f0": ramp[0], "f1": ramp[1], "from": {"glow": 0.0}, "to": {"glow": 1.1}, "ease": "in"}
+    return [P("cyl", [x, y + 0.45, z], [0.7, 0.9, 0.5], "#4a4a52", segments=16, metal=0.3, rough=0.5), melt,
+            P("box", [x + 0.95, y + 0.75, z], [0.5, 0.08, 0.12], "#5a5a62", metal=0.5)]
+def HONEY(x, y, z, drip=None):
+    it = [P("cyl", [x, y, z], [0.1, 4.5], "#8a8a92", rotZ=80, metal=0.6, rough=0.3), P("cyl", [x - 2.3, y + 0.4, z], [0.18, 0.8], "#3a2a22", rotZ=80),
+          P("cyl", [x + 1.6, y - 0.1, z], [0.55, 0.8, 0.45], "#ff9a2a", glow=1.0, segments=16), P("cyl", [x + 1.6, y + 0.3, z], [0.4, 0.2, 0.55], "#ffa83a", glow=1.0, segments=16)]
+    d1 = P("cyl", [x + 1.6, y - 0.8, z], [0.18, 0.9, 0.08], "#ffb04a", glow=1.1)
+    d2 = P("cyl", [x + 1.6, y - 1.45, z], [0.14, 0.28, 0.14], "#ffc060", glow=1.2)
+    if drip:
+        d1["anim"] = {"f0": drip[0], "f1": drip[1], "from": {"scale": [1, 0.4, 1], "pos": [0, 0.3, 0]}, "to": {"scale": [1, 1.6, 1], "pos": [0, -0.25, 0]}}
+        d2["anim"] = {"f0": drip[0], "f1": drip[1], "from": {"pos": [0, 0.6, 0]}, "to": {"pos": [0, -1.1, 0]}, "ease": "in"}
+    return it + [d1, d2]
+def BOLT(x, z, top=30, ground=0.0, show=None):
+    pts = [(x, top), (x + 2.2, top * 0.72), (x - 0.8, top * 0.5), (x + 1.6, top * 0.28), (x + 0.2, ground)]
+    branch = [(x - 0.8, top * 0.5), (x - 3.4, top * 0.36), (x - 4.2, top * 0.22)]
+    it = []
+    for seq, w in ((pts, 1.0), (branch, 0.55)):
+        for (x0, y0), (x1, y1) in zip(seq, seq[1:]):
+            L = math.hypot(x1 - x0, y1 - y0); ang = math.degrees(math.atan2(x1 - x0, y1 - y0))
+            it += [P("box", [(x0 + x1) / 2, (y0 + y1) / 2, z], [0.5 * w, L + 0.4, 0.5 * w], "#f2f6ff", rotZ=-ang, glow=3, noShadow=True),
+                   P("box", [(x0 + x1) / 2, (y0 + y1) / 2, z - 0.3], [1.4 * w, L, 0.2], "#8ab0ff", rotZ=-ang, glow=1.2, noShadow=True)]
+    if show:
+        it = [dict(i, show=list(show)) for i in it] + [dict(i, show=[show[1] + 3, show[1] + 7]) for i in it]   # strike, then a second flicker
+    return it
+def TUBES(x, z, s=1.0, cool=None, hot=True):
+    """fulgurites: branching glassy tubes half buried in a scorched patch; cool=(f0, f1) fades the glow"""
+    c, g = ("#ffd890", 1.0) if hot else ("#d8d0b8", 0.12)
+    spec = [(0, 0, 1.6, 10, 0), (0.5, 0.3, 1.0, -35, 20), (-0.4, 0.2, 1.1, 30, -10), (0.2, -0.4, 0.8, 60, 30), (-0.7, -0.2, 0.7, -60, 0), (0.8, -0.5, 0.6, -70, -20)]
+    it = []
+    for dx, dz, h, rz, rx in spec:
+        t = P("cyl", [x + dx * s, 0.25 + h * s * 0.3, z + dz * s], [0.13 * s, h * s, 0.1 * s], c, rotZ=rz, rotX=rx, glow=g, segments=7, flat=True, rough=0.3)
+        if cool: t["anim"] = {"f0": cool[0], "f1": cool[1], "from": {"glow": 1.0}, "to": {"glow": 0.25}}
+        it += [t, P("cyl", [x + dx * s - math.sin(math.radians(rz)) * h * s * 0.5, 0.25 + h * s * 0.3 + math.cos(math.radians(rz)) * h * s * 0.5, z + dz * s],
+                    [0.06 * s, 0.05, 0.06 * s], "#3a2a1a", rotZ=rz, rotX=rx)]
+    return it + [P("cyl", [x, 0.05, z], [1.6 * s, 0.1, 1.9 * s], "#4a3a2a", segments=12, flat=True), P("cyl", [x, 0.06, z], [1.0 * s, 0.1, 1.2 * s], "#2a2018", segments=9, flat=True)]
+def GLINTS(cx, cz, n=40, spread=(24, 18), f0=0):
+    """sand grains catching the sun: tiny white sparks that twinkle in turn"""
+    it = []
+    for k in range(n):
+        x = cx + ((k * 7.31) % spread[0]) - spread[0] / 2; z = cz + ((k * 4.17) % spread[1]) - spread[1] / 2
+        it.append(P("box", [x, 0.06, z], [0.15, 0.04, 0.15], "#ffffff", glow=2.6, flicker=0.9, rotY=k * 31, pop=f0 + (k % 12) * 2, noShadow=True))
+    return it
+SEA = lambda z=-24: {"type": "water", "pos": [0, 0.06, z - 150], "size": [500, 300]}
+SEA_N = lambda z=-24: {"type": "water", "pos": [0, 0.06, z - 150], "size": [500, 300], "deep": "#0f2a4a", "light": "#2a4a7a", "line": "#8ab0e0", "lineAmount": 0.3}
+FOAM = lambda z=-24: [P("box", [0, 0.09, z + 0.4], [500, 0.04, 0.8], "#f4f8fa", glow=0.3, noShadow=True), P("box", [0, 0.08, z + 1.6], [500, 0.03, 1.6], "#d8c49a", noShadow=True)]
+def SHELLS():
+    spec = [(-3, 4, "#f4e0d0"), (3.5, 2.5, "#f8ece0"), (-5.5, -1, "#e8c8b8"), (6, -4, "#f0d8c8"), (1.8, 6, "#fff4e8"), (-1.5, -6, "#e8d0c0")]
+    return [P("cyl", [x, 0.1, z], [0.0, 0.18, 0.35], c, segments=5, flat=True, rotY=k * 41) for k, (x, z, c) in enumerate(spec)] + \
+           [P("box", [x + 0.9, 0.05, z - 0.6], [0.5, 0.06, 0.12], "#e8885a", rotY=k * 72) for k, (x, z, c) in enumerate(spec[:2])]
+def FOOTPRINTS(x0, z0, x1, z1, n=8):
+    return [P("box", [x0 + (x1 - x0) * k / n + (0.35 if k % 2 else -0.35), 0.035, z0 + (z1 - z0) * k / n], [0.55, 0.02, 0.85], "#c8a872", noShadow=True) for k in range(n)]
+
+# ---------------------------------------------------------------- actors, cameras, effects
+def KIT(x, z, yaw=0, face="neutralTalk", faces=(), clips=(), **kw):
+    a = {"character": "kit", "pos": [x, z], **({} if yaw is None else {"yaw": yaw}), "talk": True, "faces": [{"f": 0, "v": face}] + [{"word": w, "v": v} for w, v in faces]}
+    if clips: a["clips"] = [(cw if isinstance(cw, dict) else {"clip": cw[0], "word": cw[1]} if cw[1] >= 0 else {"clip": cw[0], "at": cw[1]}) for cw in clips]
+    a.update(kw)
+    if a.get("talk") is None: del a["talk"]
+    return a
+def cam(target, frm, push=0.2, whip=None, shake=None, fov=47, rise=0, to=None):
+    t = list(target); p0 = list(frm)
+    near = math.dist(p0, t) < 9.5
+    p1 = list(to) if to else [p0[i] + (t[i] - p0[i]) * (min(push, 0.07) if near else push) for i in range(3)]
+    p1[1] += rise
+    if not to: p1[0] += 0.7 * (1 if len(shots) % 2 else -1)
+    keys = [{"f": -1, "pos": p0, "target": [t[0] + whip, t[1], t[2]]}, {"f": 4, "pos": p0, "target": t, "ease": "easeOutCubic"}] if whip else [{"u": 0, "pos": p0, "target": t}]
+    keys += [{"u": 1, "pos": p1, "target": t, "ease": "linear"}]
+    c = {"fov": fov, "keys": keys}
+    if shake: c["shake"] = shake
+    return c
+def track(target, frm, delta, fov=47):
+    t1 = [target[i] + delta[i] for i in range(3)]; p1 = [frm[i] + delta[i] for i in range(3)]
+    return {"fov": fov, "keys": [{"u": 0, "pos": list(frm), "target": list(target)}, {"u": 1, "pos": p1, "target": t1, "ease": "linear"}]}
+def med(x, z, side=3.0, dist=12.0, h=4.4, ty=4.0, **kw): return cam([x, ty, z], [x + side, h, z + dist], **kw)
+def close(x, z, side=1.5, dist=8.0, h=4.9, ty=4.7, **kw): return cam([x, ty, z], [x + side, h, z + dist], **kw)
+def wide(x, z, side=7, dist=30, h=9, ty=4, **kw): return cam([x, ty, z], [x + side, h, z + dist], **kw)
+def obj(x, y, z, dist=7, side=2, h=None, **kw): return cam([x, y, z], [x + side, (h if h is not None else y + 2.2), z + dist], **kw)
+IMPACT = lambda f=0: [{"f0": f, "f1": f + 10, "ampDeg": [0.5, 0.5], "mode": "alt", "decay": 0.75}]
+RUMBLE = lambda f=0, n=40: [{"f0": f, "f1": f + n, "ampDeg": [0.04, 0.4], "mode": "alt", "bursts": 2}]
+FLAME = lambda x, y, z, size=2.2, light=9: {"type": "flame", "pos": [x, y, z], "size": size, "light": light}
+EMBERS = lambda c, n=140, box=(8, 10, 8), size=0.11: {"type": "embers", "count": n, "box": list(box), "centre": list(c), "size": size}
+RAIN = lambda c, n=1500, box=(30, 24, 18): {"type": "rain", "count": n, "box": list(box), "centre": list(c)}
+STEAM = lambda pos, n=10, size=1.2, color="#f2efe9", op=0.45, spread=1.2, rise=5: {"type": "steam", "pos": list(pos), "count": n, "spread": spread, "rise": rise, "size": size, "color": color, "opacity": op}
+SMOKE = lambda pos: STEAM(pos, 8, 2.2, "#3a3230", 0.35, 1.5, 10)
+CLOUD = lambda pos, size=15, dark=0.9, rain=1.0, glow=0.22: {"type": "cloud", "pos": list(pos), "size": size, "dark": dark, "rain": rain, "glow": glow}
+def crowd(area, n, pal="water", facing=0, seed=1, **kw): return {"palette": pal, "count": n, "area": list(area), "facing": facing, "cheer": 0, "seed": seed, **kw}
+TOWNFOLK = lambda seed=1, mood="calm": [crowd([-6, -70, 12, -16], 30, "water", 0, seed, mood=mood, walk=0.5, walkDir=0, bothWays=True),
+                                       crowd([-6, -70, 12, -16], 22, "fire", 0, seed + 5, mood=mood, walk=0.5, walkDir=0, bothWays=True)]
+PLAZA_DRESS = [P("box", [-12, 0.8, -14], [1.6, 1.6, 1.6], "#8a6a48", rotY=25), P("box", [-11.8, 2.2, -14.2], [1.1, 1.1, 1.1], "#9a7a54"),
+               P("cyl", [12, 0.9, -16], [0.75, 1.8, 0.65], "#6a4a30"), P("cyl", [13.4, 0.9, -15.4], [0.75, 1.8, 0.65], "#6a4a30"),
+               P("cyl", [-14, 5, -22], [0.14, 10], "#4a3a30"), P("box", [-13.1, 8.2, -22], [1.7, 3.2, 0.08], "#1f9e9a"),
+               P("cyl", [14, 5, -22], [0.14, 10], "#4a3a30"), P("box", [14.9, 8.2, -22], [1.7, 3.2, 0.08], "#e8b83a"),
+               P("box", [-7, 0.04, 3], [14, 0.04, 0.3], "#c8c4bc"), P("box", [7, 0.04, 3], [14, 0.04, 0.3], "#c8c4bc"),
+               P("box", [-9, 2.2, -10], [3.2, 4.4, 0.15], "#f4f2ec"), P("box", [-9, 3.4, -9.9], [2.4, 0.3, 0.05], "#1f9e9a"), P("box", [-9, 2.6, -9.9], [2.6, 0.12, 0.05], "#2a2a2a"),
+               P("box", [-9, 2.1, -9.9], [2.0, 0.12, 0.05], "#2a2a2a"), P("cyl", [-10.4, 0.0, -10], [0.08, 0.1], "#4a3a30")]
+LAB_DRESS = [P("box", [-10.5, 3.2, -10], [5, 6.4, 1.4], "#8a5a3a"), P("box", [-10.5, 4.3, -9.25], [4.6, 0.15, 0.2], "#5a3a26"), P("box", [-10.5, 2.1, -9.25], [4.6, 0.15, 0.2], "#5a3a26"),
+             P("cyl", [-11.6, 4.75, -9.6], [0.3, 0.8], "#4a7a9a", opacity=0.8), P("cyl", [-10.6, 4.7, -9.6], [0.35, 0.7], "#e8e8e0"), P("cyl", [-9.5, 4.8, -9.6], [0.25, 0.9], "#5a8a4a", opacity=0.8),
+             P("cyl", [-11.2, 2.6, -9.6], [0.4, 0.8], "#c8502a"), P("box", [-9.8, 2.5, -9.6], [1.2, 0.6, 0.6], "#d8c8a0"),
+             P("box", [3, 7.2, -10.8], [3.4, 2.4, 0.15], "#f4f0e6"), P("box", [2.2, 7.6, -10.7], [1.2, 0.12, 0.05], "#1f9e9a"), P("box", [3.6, 6.8, -10.7], [1.6, 0.12, 0.05], "#e02a2a"),
+             P("box", [3.0, 7.2, -10.7], [0.12, 1.6, 0.05], "#2a2a2a"),
+             P("box", [8.5, 4.6, -10.6], [4.2, 0.2, 0.9], "#6a4a30"), P("cyl", [7.4, 5.1, -10.6], [0.4, 0.8], "#4a7a9a", opacity=0.8), P("cyl", [9.7, 5.15, -10.6], [0.3, 0.9], "#5a8a4a", opacity=0.8),
+             P("box", [-2, 0.03, -4], [11, 0.06, 7], "#3a5a6a"), P("box", [-2, 0.045, -4], [9.6, 0.06, 5.6], "#5a7a8a"),
+             P("box", [6, 2.0, -9.6], [2.4, 4.0, 1.6], "#c8ccd2", metal=0.3), P("box", [6, 3.4, -8.78], [0.12, 0.8, 0.05], "#2a2a2a")]
+BEACH_DRESS = [P("cyl", [9, 2.5, -10], [0.18, 5], "#8a6a48"), P("cyl", [9, 5.0, -10], [0.0, 0.9, 3.2], "#e84a3a", segments=8),
+               P("cyl", [-8, 0.4, -6], [0.5, 0.8, 0.7], "#6a6a70", segments=6, flat=True, rotY=30), P("cyl", [-9.2, 0.3, -5.2], [0.35, 0.6, 0.5], "#7a7a80", segments=5, flat=True),
+               P("box", [5, 0.08, -3], [1.6, 0.12, 3.4], "#2f8fd8", rotY=-20), P("box", [5.1, 0.15, -3], [1.4, 0.04, 0.4], "#ffffff", rotY=-20),
+               P("cyl", [-4, 0.25, -12], [0.45, 0.5], "#e8c83a"), P("box", [-4, 0.55, -12], [0.12, 0.25, 0.9], "#e8c83a", rotX=0)] + SHELLS()
+DRESS = {"plaza": PLAZA_DRESS, "lab": LAB_DRESS, "labHot": LAB_DRESS, "labCool": LAB_DRESS, "beach": BEACH_DRESS, "storm": BEACH_DRESS[:4], "flash": BEACH_DRESS[:4]}
+LAYER = {"camp": ("fire", -3), "rain": ("rain_heavy", -2), "storm": ("rain_light", -4), "flash": ("rain_light", -4), "labHot": ("fire", -10)}
+
+def S(id, cue, scene, actors, camera, vfx=(), crowds=(), sfx=(), sound=None, dress=True, **over):
+    CUE[0] = cue
+    s = {"id": f"{len(shots) + 1:02d}_{id}", "cue": cue, **json.loads(json.dumps(SCENES[scene])), "actors": actors, "camera": camera}
+    v = list(vfx)
+    if dress and scene in DRESS: v.append(props(DRESS[scene]))
+    if scene == "beach": v += [props(FOAM())]
+    if scene in ("storm", "flash"): v += [props(FOAM())]
+    sky = [x for x in v if x.get("type") == "landscape" and x.get("show")]
+    if sky:
+        for x in v:
+            if x.get("type") == "props":
+                for it in x.get("items", []):
+                    if it.get("backdrop"): it["show"] = [sky[0]["show"][1], 10 ** 6]
+    if v: s["vfx"] = v
+    if crowds: s["crowds"] = list(crowds)
+    if sound: s["sound"] = sound
+    for k, val in over.items():
+        if isinstance(val, dict) and isinstance(s.get(k), dict): s[k] = {**s[k], **val}
+        else: s[k] = val
+    sx = list(sfx)
+    if scene in LAYER: sx.append({"type": LAYER[scene][0], "at": 0, "dur": "shot", "gain": LAYER[scene][1]})
+    if sx: s["sfx"] = sx
+    shots.append(s)
+def snd(t, w=None, at=None, gain=None, lead=None):
+    d = {"type": t}
+    if w is not None: d["word"] = w
+    if at is not None: d["at"] = at
+    if gain is not None: d["gain"] = gain
+    if lead is not None: d["lead"] = lead
+    return d
+def nxt(w): return lf(w)                     # alias: local frame of word w in the shot being written
+
+
+# ---------------------------------------------------------------- STYLE KIT (see STYLE.md): reference-short look
+# golden-hour light: low warm sun, long shadows, warm haze, bloom on highlights, saturated grade
+GOLDEN_SKY = {"top": "#5b86c9", "horizon": "#ffc38a", "gradientHeight": 0.42, "haze": "#ffd6a8", "hazeHeight": 0.09, "cloudLight": "#fff0dc",
+              "cloudDark": "#e0a088", "cloudCover": 0.3, "cloudScale": 1.4, "cloudSeed": 4}
+GOLDEN = {"sky": GOLDEN_SKY, "fog": {"color": "#f2c9a0", "density": 0.006},
+          "lights": {"hemi": {"sky": "#ffe2c0", "ground": "#8a6a50", "intensity": 1.1},
+                     "key": {"color": "#ffc68a", "intensity": 3.6, "from": [-0.75, 0.32, -0.55], "shadow": True}},
+          "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.45, "radius": 0.85, "threshold": 0.85}, "ao": {"radius": 1.5, "intensity": 1},
+                   "grade": {"saturation": 1.18, "contrast": 1.06, "lift": [0, 0, 0], "gain": [1.08, 1.0, 0.9], "gamma": 1, "vignette": 0.15}}}
+NOON = {"sky": BLUE_SKY, "fog": {"color": "#cfe0f2", "density": 0.003},
+        "lights": {"hemi": {"sky": "#e6efff", "ground": "#a08c70", "intensity": 1.0}, "key": {"color": "#fff6e8", "intensity": 3.4, "from": [0.35, 0.85, 0.4], "shadow": True}},
+        "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.2, "radius": 0.6, "threshold": 0.95},
+                 "grade": {"saturation": 1.15, "contrast": 1.08, "lift": [0, 0, 0], "gain": [1.02, 1.0, 0.97], "gamma": 1, "vignette": 0.1}}}
+# floating dust / pollen motes in the light (use in most outdoor shots)
+MOTES = lambda c, n=260, box=(30, 14, 30): {"type": "embers", "count": n, "box": list(box), "centre": list(c), "size": 0.07,
+                                            "hot": "#fff6e2", "cool": "#ffdcae", "gain": 0.9, "rise": 0.25, "wind": [0.4, 0.1]}
+WIDE, NORMAL, TELE = 62, 47, 24          # vertical fov: ~24 mm wide, ~35 mm, ~85-135 mm telephoto
+
+def path(points, fov=WIDE, shake=None, ease="easeInOutQuad"):
+    """camera through several (pos, target) points spread over the shot: cranes, dollies, reveals"""
+    n = len(points) - 1
+    keys = [{"u": round(i / n, 4), "pos": list(p), "target": list(t), **({} if i == 0 else {"ease": ease if n == 1 else "linear"})}
+            for i, (p, t) in enumerate(points)]
+    if n > 1: keys[1]["ease"] = "easeInCubic"; keys[-1]["ease"] = "easeOutCubic"
+    c = {"fov": fov, "keys": keys}
+    if shake: c["shake"] = shake
+    return c
+def crane(target, start, end, fov=WIDE, **kw):
+    """rise / sweep: start low and close, end high and further (or the reverse for a crane-down)"""
+    return path([(start, target), (end, target)], fov, **kw)
+def orbit(target, radius, h, a0, a1, fov=NORMAL, steps=4, **kw):
+    """circle round a hero subject from angle a0 to a1 (degrees, 0 = camera at +Z), constant radius and height"""
+    pts = [((target[0] + radius * math.sin(math.radians(a0 + (a1 - a0) * i / steps)), h,
+             target[2] + radius * math.cos(math.radians(a0 + (a1 - a0) * i / steps))), target) for i in range(steps + 1)]
+    return path(pts, fov, ease="linear", **kw)
+def dolly(start, end, look_ahead=12, fov=WIDE, **kw):
+    """low tracking move along a line, looking ahead where it travels (parallax past foreground objects)"""
+    dx, dz = end[0] - start[0], end[2] - start[2]; L = math.hypot(dx, dz) or 1
+    ahead = lambda p: (p[0] + dx / L * look_ahead, p[1] - 0.4, p[2] + dz / L * look_ahead)
+    return path([(start, ahead(start)), (end, ahead(end))], fov, ease="linear", **kw)
+def reveal(target, frm, to, **kw):
+    """telephoto scale reveal: long lens, slow push toward something colossal (tiny characters in front)"""
+    return path([(frm, target), (to, target)], TELE, ease="easeInOutSine", **kw)
+# golden-hour versions of the common sets (reference look); NOON_* for crisp daytime contrast
+SCENES.update({
+    "gplaza": dict(set="tabletPlaza", setParams=PLAZA_P, look="DAY_SUN", lookOverrides=GOLDEN, shadow={"focus": [0, 0, -3], "extent": 40}),
+    "gtown":  dict(set="fireStreet", setParams={"bowls": None, "houses": {"lit": 0.3}}, look="DAY_SUN", lookOverrides=GOLDEN, shadow={"focus": [0, 0, -10], "extent": 55}),
+    "gfield": dict(set="nightField", setParams={"ground": {"dark": "#5a6a2e", "light": "#9aa04a", "straw": "#c8b060", "strawCount": 900, "repeat": 40},
+                                                "houses": {"lit": 0.0, "z": -110, "wall": "#e0c8a0", "roof": "#a04a2a"}},
+                   look="DAY_SUN", lookOverrides=GOLDEN, shadow={"focus": [0, 0, -6], "extent": 60}),
+    "nfield": dict(set="nightField", setParams={"ground": {"dark": "#4a6a2e", "light": "#7a9a4a", "straw": "#9ab060", "strawCount": 900, "repeat": 40},
+                                                "houses": {"lit": 0.0, "z": -110, "wall": "#c8b8a0", "roof": "#8a3a2a"}},
+                   look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 60}),
+})
+DRESS["gplaza"] = PLAZA_DRESS
+def TREE(x, z, s=1.0, c="#4f7a32"):
+    return [P("cyl", [x, 1.4 * s, z], [0.28 * s, 2.8 * s], "#6a4a30"), P("box", [x, 3.6 * s, z], [2.6 * s, 2.2 * s, 2.6 * s], c),
+            P("box", [x + 0.3 * s, 4.9 * s, z - 0.2 * s], [1.7 * s, 1.2 * s, 1.7 * s], c)]
+def FENCE(x0, x1, z, step=1.6):
+    n = int(abs(x1 - x0) / step); it = [P("box", [(x0 + x1) / 2, 0.9, z], [abs(x1 - x0), 0.14, 0.14], "#8a6a48")]
+    return it + [P("box", [x0 + i * step * (1 if x1 > x0 else -1), 0.6, z], [0.2, 1.2, 0.2], "#7a5a3a") for i in range(n + 1)]
+def ROCKS(cx, cz, n=12, spread=(20, 14), seed=1):
+    import random; r = random.Random(seed)
+    return [P("box", [cx + r.uniform(-spread[0], spread[0]) / 2, 0.25, cz + r.uniform(-spread[1], spread[1]) / 2],
+              [r.uniform(0.5, 1.4), r.uniform(0.3, 0.8), r.uniform(0.5, 1.2)], r.choice(["#8a8478", "#9a9488", "#7a7468"]), rotY=r.uniform(0, 90)) for _ in range(n)]
+# ---------------------------------------------------------------- DETAIL KIT (reference look, part 2): textures, clutter, close-ups, depth of field
+# surface textures on any prop: P(..., tex="sand"|"strata"|"wood"|"stone"|"grit"|"bark"|"fabric") or tex={"kind": .., "tile": studs, "color2": "#..", "strength": ..}
+def GROUND(kind="sand", color="#e2c89a", size=180, tile=6, color2=None, cx=0, cz=-30):
+    """a textured ground slab over the set's own ground (sand ripples, grit soil, stone paving)"""
+    return P("box", [cx, 0.01, cz], [size, 0.02, size], color, tex={"kind": kind, "tile": tile, **({"color2": color2} if color2 else {})}, noShadow=True)
+def SCATTER(area, n=600, kinds=("pebble", "shell", "scallop"), size=(0.25, 0.7), seed=1, avoid=(), colors=None, y=0.0):
+    """hundreds of small objects on the ground (one draw call per kind). avoid = [(x, z, r)] spots to keep clear"""
+    d = {"type": "scatter", "area": list(area), "count": n, "kinds": list(kinds), "size": list(size), "seed": seed, "y": y, "avoid": [list(a) for a in avoid]}
+    if colors: d["colors"] = colors
+    return d
+def DOF(camera, aperture=0.025, at=None, maxblur=0.03):
+    """background blur on any camera dict; focus = the camera target (or `at`)"""
+    camera["dof"] = {"aperture": aperture, "maxblur": maxblur, **({"at": list(at)} if at else {})}
+    return camera
+def closeup(x, z, yaw=0, side=1.6, dist=11.0, h=4.9, ty=4.2, push=0.12, aperture=0.03, fov=38):
+    """chest-up shot of a character standing at (x, z) facing `yaw` (0 = +Z), background blurred"""
+    r = math.radians(yaw); fx, fz = math.sin(r), math.cos(r); sx, sz = math.cos(r), -math.sin(r)
+    pos = (x + fx * dist + sx * side, h, z + fz * dist + sz * side); tgt = (x, ty, z)
+    end = (x + fx * dist * (1 - push) + sx * side, h, z + fz * dist * (1 - push) + sz * side)
+    return DOF(path([(pos, tgt), (end, tgt)], fov, ease="easeOutSine"), aperture, maxblur=aperture)
+def HELD(x, z, yaw, items, fwd=1.25, up=3.1):
+    """move prop items (built around 0,0,0) into a character's hands at (x, z) facing yaw"""
+    r = math.radians(yaw); ox, oz = x + math.sin(r) * fwd, z + math.cos(r) * fwd
+    return [dict(i, pos=[i["pos"][0] + ox, i["pos"][1] + up, i["pos"][2] + oz], held=True) for i in items]   # held: the holder's arms may touch it (collide.ts)
+SCENES.update({
+    "nbeach": dict(set="nightField", setParams={"ground": {"dark": "#c8aa78", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                   look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 50}),
+})
+# ---------------------------------------------------------------- OPENING (owner, 2026-12-20: 42.5 % swiped away in the feed)
+def fast_start(camera, ease="easeOutQuart"):
+    """the first shot must already be moving on frame 1: make its first camera move start fast and settle"""
+    if len(camera["keys"]) > 1: camera["keys"][1]["ease"] = ease
+    return camera
+# ---------------------------------------------------------------- REFERENCE LOOK, part 3 (owner, 2026-12-20): colour separation, low hero angles,
+# acting, wet ground with reflections, rough rock faces, readable clutter
+# COLOUR RULE: character, ground and background must differ in brightness or hue (never orange on orange).
+# Beach: dark cool WET sand in front, pale cliff behind, blue sky; reserve saturated colour for the character and hero props.
+BEACH_LOOK = {"sky": {**BLUE_SKY, "cloudCover": 0.45}, "fog": {"color": "#d8e2ec", "density": 0.004},
+              "lights": {"hemi": {"sky": "#e2ecff", "ground": "#8a8070", "intensity": 1.15}, "key": {"color": "#fff4e6", "intensity": 3.0, "from": [0.55, 0.6, 0.55], "shadow": True}},
+              "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.22, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.5, "intensity": 1},
+                       "grade": {"saturation": 1.02, "contrast": 1.06, "lift": [0.01, 0.012, 0.02], "gain": [1.0, 1.0, 1.0], "gamma": 1, "vignette": 0.12}}}
+SCENES["nbeach"] = dict(SCENES["nbeach"], lookOverrides=BEACH_LOOK)
+WET_SAND, DRY_SAND, PALE_CLIFF = "#a69680", "#d6c6a6", "#d9cbb4"
+def WET_GROUND(color=WET_SAND, size=180, tile=5, cx=0, cz=-30):
+    """dark, slightly glossy wet sand with ripples"""
+    g = GROUND("sand", color, size, tile, color2="#8e8270", cx=cx, cz=cz); g["rough"] = 0.45
+    return g
+def PUDDLES(spots, color="#525860"):
+    """mirror puddles on wet ground: spots = [(x, z, radius), ...]; they reflect sky and characters"""
+    return {"type": "puddles", "spots": [list(s) for s in spots], "color": color, "y": 0.035}
+def hero(x, z, yaw=0, angle=35, dist=9.0, h=1.6, ty=3.4, offset=1.3, fov=NORMAL, push=0.12, aperture=0.02, end_angle=None):
+    """LOW three-quarter angle on a character: camera near the ground looking slightly up, character large and off-centre.
+    angle = degrees round from the character's front; offset shifts the aim sideways so the character sits on a third."""
+    def at(a, d):
+        r = math.radians(yaw + a)
+        return (x + math.sin(r) * d, h, z + math.cos(r) * d)
+    ry = math.radians(yaw + angle + 90); tgt = (x + math.sin(ry) * offset, ty, z + math.cos(ry) * offset)
+    a1 = angle if end_angle is None else end_angle
+    return DOF(path([(at(angle, dist), tgt), (at(a1, dist * (1 - push)), tgt)], fov, ease="easeOutSine"), aperture, maxblur=aperture)
+def ROCKFACE(x0, x1, z, h=40, seed=1, color=PALE_CLIFF, color2="#bfae94", depth=10, plants=True):
+    """a rough cliff: overlapping uneven rock slabs stepping back with height, ledges, overhangs and plants on the ledges"""
+    import random; r = random.Random(seed); it = []
+    x = x0
+    while x < x1:
+        w = r.uniform(5, 11); y = 0
+        while y < h:
+            hh = r.uniform(4, 9); jut = r.uniform(-1.2, 1.6) - y * 0.04
+            it.append(P("box", [x + w / 2 + r.uniform(-0.6, 0.6), y + hh / 2, z + jut], [w * r.uniform(1.0, 1.25), hh, depth], color,
+                        tex={"kind": "strata", "tile": 16, "color2": color2, "strength": 1.6}, rotY=r.uniform(-6, 6), rotZ=r.uniform(-3, 3)))
+            if plants and r.random() < 0.35:
+                for k in range(r.randint(1, 3)):
+                    it.append(P("box", [x + r.uniform(0.5, w - 0.5), y + hh + 0.3, z + jut + depth / 2 - 0.3], [r.uniform(0.6, 1.4), r.uniform(0.4, 0.9), 0.8],
+                                r.choice(["#5a7a34", "#6e8a3a", "#4a6a2e"]), rotY=r.uniform(0, 90)))
+            y += hh
+        x += w
+    return it
+def LADDER(x, z, length=24, tilt=14, width=2.2, lamps=True, color="#8a8e94"):
+    """a ladder leaning against a cliff at `tilt` degrees from vertical (foot at x, z; top leans toward -z)"""
+    t = math.radians(tilt); dy, dz = math.cos(t), -math.sin(t); it = []
+    for sx in (-width / 2, width / 2):
+        it.append(P("box", [x + sx, dy * length / 2, z + dz * length / 2], [0.16, length, 0.16], color, rotX=-tilt, metal=0.6, rough=0.4))
+    for k in range(int(length / 0.9)):
+        d = 0.6 + k * 0.9
+        it.append(P("box", [x, dy * d, z + dz * d], [width, 0.1, 0.1], color, metal=0.6, rough=0.4))
+    if lamps:
+        for d in range(6, int(length), 7):
+            it.append(P("box", [x + width / 2 + 0.3, dy * d, z + dz * d], [0.25, 0.4, 0.25], "#ffe2a0", glow=1.4))
+    return it
+def SHELLS(area, n=320, seed=2, avoid=()):
+    """readable beach clutter: fewer, bigger, colourful shells and pebbles spaced out (not a gravel carpet)"""
+    return SCATTER(area, n, ("shell", "scallop", "conch", "pebble"), (0.3, 0.8), seed=seed, avoid=avoid,
+                   colors={"shell": ["#f4e4d4", "#f2b49a", "#ffffff", "#e8a07a"], "scallop": ["#f08a6a", "#f6c8a8", "#e86a5a", "#fff0e0"],
+                           "conch": ["#f6dcc8", "#e8b090"], "pebble": ["#6e6a66", "#8a847c", "#4e4a48", "#a09a92"]})
+
+# ---------------------------------------------------------------- SKY-FALL OPENING (owner, 2026-12-20): EVERY video starts with the
+# main character dropping out of the sky into the scene. Use it on the hook shot:
+#   sf = SKYFALL(0, 0, 10)
+#   S("hook", at(0), "nbeach", [KIT(0, 0, 10, "shocked", [...], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])], sf["camera"],
+#     vfx=BASE() + sf["vfx"] + [props(APPEAR(HELD(...), sf["land"] + 4))], sfx=sf["sfx"])
+# Props the character holds must APPEAR after the landing (they cannot fall with the flailing hands).
+def AT(clip, f): return {"clip": clip, "at": f}
+def APPEAR(items, f):
+    """items pop in at local frame f (e.g. a held prop after the sky-fall landing)"""
+    return [dict(i, pop=f) for i in items]
+def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984",
+            world=None, night=False, keep=45, town=260, seed=3, sea=None, plant=True):
+    """world = a landscape theme ("japan", "desert", "snow", "beach", "city", "farm", "jungle"): the whole world below the dive (a town
+    with streets, lights at night, river, fields, forests, mountains out to ~900 studs), seen only from the sky (gone after the whip).
+    Pick the theme that matches the video's set, and never the same world as the last videos (style/CINEMATIC_KIT.md)."""
+    """~2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down at his back while he falls face down through
+    clouds at terminal speed, flailing; the ground rushes up; at f30-37 he flips upright and the camera whips down to the hero
+    framing; he slams in at f40 (impact shake, dust, boom). Timed to the skyDive clip: land=50, height=480."""
+    if plant: return _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea)
+    land, height = 50, 480
+    base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
+    k0, k1 = base["keys"][0], base["keys"][-1]; p0 = k0["pos"]
+    r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_)          # Kit's front; lying face down, his head points to +front
+    y = lambda f: height * (1 - min(1, f / land))
+    chest = lambda f: [x + fx * 3.2, round(y(f) - 0.9, 2), z + fz * 3.2]
+    over = lambda f: [x - fx * 4.5, round(y(f) + 22, 2), z - fz * 4.5]  # above his back, a bit toward his feet: head at the top of the frame
+    keys = [{"f": 0, "pos": over(0), "target": chest(0)}, {"f": 38, "pos": over(38), "target": chest(38), "ease": "linear"},
+            {"f": 40, "pos": list(p0), "target": [x, ty + 1.5, z], "ease": "easeInOutQuad"},        # 2-frame whip cut down to the ground as he flips
+            {"f": land, "pos": list(p0), "target": [x, ty - 0.4, z], "ease": "easeOutQuad"},
+            {"f": land + 8, "pos": list(p0), "target": list(k0["target"]), "ease": "easeOutCubic"},
+            {"u": 1, "pos": list(k1["pos"]), "target": list(k1["target"]), "ease": "easeOutSine"}]
+    camera = {"fov": 52, "keys": keys, "shake": IMPACT(land) + [{"f0": 0, "f1": 38, "ampDeg": [0.25, 0.25], "mode": "random"}],
+              "dof": dict(base["dof"])}
+    import random; r = random.Random(7); puffs = []
+    for k in range(12):
+        a = k / 12 * math.tau + r.uniform(-0.2, 0.2); d = r.uniform(2.6, 4.4); sz = r.uniform(0.3, 0.5)
+        puffs.append(P("ball", [x + math.cos(a) * 1.4, ground_y + 0.25, z + math.sin(a) * 1.4], [sz, sz * 0.8, sz], dust, opacity=0.5, noShadow=True, detail=1, show=[land, land + 9],
+                       anim={"f0": land, "f1": land + 9, "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+                             "to": {"pos": [math.cos(a) * d, r.uniform(0.3, 1.0), math.sin(a) * d], "scale": [1.3, 1.0, 1.3]}}))
+    ring = P("cyl", [x, ground_y + 0.06, z], [1.0, 0.05, 1.0], "#ffffff", opacity=0.22, noShadow=True, show=[land, land + 9],
+             anim={"f0": land, "f1": land + 9, "from": {"scale": [0.3, 1, 0.3]}, "to": {"scale": [5.0, 1, 5.0]}})
+    v = [props(puffs + [ring])]      # no crater disc: it read as a pale plate under his feet
+    # the world seen from 320 studs up: a huge plain under everything so no edge shows (the sea and the set sit on top)
+    import random as _r; rr = _r.Random(11); land_ = [P("box", [x, -0.04, z], [1800, 0.02, 1800], far, noShadow=True)]
+    # a patchwork seen from altitude (fields, scrub, dunes, a few roads) so height and speed read; kept off the set (>60 studs away)
+    for k in range(90):
+        px, pz = x + rr.uniform(-560, 560), z + rr.uniform(-60, 560)
+        if math.hypot(px - x, pz - z) < 60: continue
+        land_.append(P("box", [px, -0.03 + k * 0.0002, pz], [rr.uniform(25, 80), 0.02, rr.uniform(25, 80)],
+                       rr.choice(["#7f9a52", "#93a95e", "#6d8a48", "#c9b585", "#a8955f", "#b7a06c", "#5f7a44"]), rotY=rr.uniform(0, 90), noShadow=True))
+    for k in range(4):
+        land_.append(P("box", [x + rr.uniform(-200, 200), -0.02, z + 220], [5, 0.02, 520], "#8a8478", rotY=rr.uniform(-40, 40), noShadow=True))
+    if world:   # the real world below (engine "landscape"): replaces the old patchwork, which the set's ground plane hid anyway
+        v.append({"type": "landscape", "centre": [x, z], "keep": keep, "town": town, "theme": world, "night": night, "seed": seed, "show": [0, 40]})
+        if sea is not None: v[-1]["sea"] = sea      # a coast: open sea beyond z + sea (HARBOR: sea=HARBOR_EDGE - z)
+        camera["dof"] = {**camera.get("dof", {}), "maxblur": 0.004}     # the ground 480 studs down must read sharp, not as a smear
+    else:
+        v.append(props(land_))
+    if clouds:
+        cx, cz = x + fx * 3.2, z + fz * 3.2
+        # cloud banks rushing past at the sides (never between camera and ground for long), one he punches through at f~13,
+        # speed specks that smear into streaks
+        for hy, ox, oz, sz in [(440, -60, 25, 44), (380, 56, 40, 36), (300, 0, 2, 16), (240, -62, 60, 46), (180, 60, 80, 40), (120, -56, 100, 36)]:
+            v.append({"type": "cloud", "pos": [cx + ox, hy, cz + oz], "size": sz, "height": sz * 0.22, "dark": 0.0, "rain": 0, "glow": 0.12})   # flat, low glow: glowing lumps read as light bulbs from above
+        v.append({"type": "embers", "count": 700, "box": [34, 460, 34], "centre": [cx, 250, cz], "size": 0.1, "hot": "#ffffff", "cool": "#e8f0ff", "gain": 1.0, "rise": 0.0, "wind": [0, 0]})
+    return {"land": land, "clips": [AT("skyDive", 0)], "camera": camera, "vfx": v,
+            "over": {"lookOverrides": {"fog": {"color": "#d6e4f2", "density": 0.0011}},   # clear air: the ground must read from 320 up
+                     "motionBlur": [[0, land - 14]]},   # blur only the ride down: from f36 the camera brakes while he still falls ~10 studs a frame (8 samples = a ghost column of him)
+            "sfx": [snd("whoosh_air", at=0), snd("whoosh_quick", at=38), snd("thunder", at=land, gain=-9), snd("pop_b", at=land, gain=-4)]}
+
+INTRO = json.load(open(os.path.join(os.path.dirname(HERE), "..", "sfx", "klerk_intro.json"))) if os.path.exists(os.path.join(os.path.dirname(HERE), "..", "sfx", "klerk_intro.json")) else None
+def _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea):
+    """the FACEPLANT hook (owner, 2026-12-21): Klerk (Little Dude voice) screams all the way down, "AAAAHHH! HOLY FU-" + bleep
+    (sfx/klerk_intro.wav, put in front of the narration by scripts/intro.py), slams in FLAT ON HIS FACE at INTRO["land"] (the camera
+    above his back rides down with him and stops over the crater: sand bursts, shake, thud), lies there groaning ("oh SH-" + bleep,
+    "uuugh") while the camera whips to the ground in front of his face, pops his face up on "oh!" (INTRO["lift"]), and gets up
+    stiffly as the narration starts with "Did you know that ..." (INTRO["up"]); the camera cranes up to the hero framing with him.
+    Keep ~6 studs clear in front of (x, z) along yaw: he lies with his head 4.6 studs ahead. Use the returned "face" and "faces" on
+    KIT (word indices below NI = len(INTRO["words"]) are the intro words; body word i is NI + i), "clips" and "camera"; the shot
+    should run >= INTRO["up"] + 40 frames."""
+    sf = SKYFALL(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea, plant=False)
+    land, lift, up_ = INTRO["land"], INTRO["lift"], INTRO["up"]
+    oh_ = round(next(w["t"] for w in INTRO["words"] if w["w"] == "oh") * 30)       # first word after the thud
+    r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_); sx, sz = math.cos(r_), -math.sin(r_)     # front, right
+    y = lambda f: 480 * (1 - min(1, f / land))
+    F = lambda d, yy, side=0.0: [round(x + fx * d + sx * side, 3), yy, round(z + fz * d + sz * side, 3)]
+    over = lambda f, up: F(-4.5, round(y(f) + up, 2)); chest = lambda f: F(3.2, round(y(f) - 0.9, 2))
+    base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
+    k0, k1 = base["keys"][0], base["keys"][-1]
+    keys = [{"f": 0, "pos": over(0, 22), "target": chest(0)}, {"f": land - 6, "pos": over(land - 6, 22), "target": chest(land - 6), "ease": "linear"},
+            {"f": land - 2, "pos": over(land - 2, 16), "target": chest(land - 2), "ease": "linear"},
+            {"f": land, "pos": F(-2.2, 14.0), "target": F(2.6, 0.3), "ease": "easeOutQuad"},              # stops over the crater, looking down at his back
+            {"f": oh_ - 7, "pos": F(-1.6, 11.0), "target": F(2.8, 0.3), "ease": "easeOutSine"},          # holds over him through the stunned beat
+            {"f": oh_ - 2, "pos": F(10.2, 1.3, 1.1), "target": F(4.2, 0.9), "ease": "easeInOutQuad"},     # whip to the ground in front of his face
+            {"f": lift, "pos": F(9.2, 1.4, 1.0), "target": F(4.1, 1.0), "ease": "easeOutSine"},          # slow push in while he groans
+            {"f": up_ + 2, "pos": F(8.6, 1.5, 0.9), "target": F(4.0, 1.7), "ease": "easeOutSine"},        # face up: "oh!"
+            {"f": up_ + 20, "pos": list(k0["pos"]), "target": list(k0["target"]), "ease": "easeInOutSine"},  # cranes up with him as he stands
+            {"u": 1, "pos": list(k1["pos"]), "target": list(k1["target"]), "ease": "easeOutSine"}]
+    cam_ = {"fov": 52, "keys": keys, "shake": IMPACT(land) + [{"f0": 0, "f1": land - 4, "ampDeg": [0.25, 0.25], "mode": "random"}], "dof": dict(sf["camera"]["dof"])}
+    import random; r = random.Random(9); burst = []
+    for k in range(26):                                                                   # the sand he hits: a burst along his whole body
+        u = r.uniform(-0.4, 5.0); a = r.uniform(0, math.tau); d = r.uniform(1.4, 3.4); sz_ = r.uniform(0.18, 0.34)
+        px, pz = x + fx * u, z + fz * u
+        burst.append(P("ball", [px, ground_y + 0.3, pz], [sz_, sz_ * 0.8, sz_], dust, opacity=0.4, noShadow=True, detail=1, show=[land, land + 12],
+                       anim={"f0": land, "f1": land + 12, "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+                             "to": {"pos": [math.cos(a) * d, r.uniform(0.5, 1.4), math.sin(a) * d], "scale": [1.3, 0.9, 1.3]}}))
+    v = [x_ for x_ in sf["vfx"] if not (x_.get("type") == "props" and any(i.get("show") == [land, land + 9] for i in x_["items"]))] + [props(burst)]
+    for x_ in v:
+        if x_.get("type") == "landscape": x_["show"] = [0, land]
+    sfx = [snd("whoosh_air", at=0, gain=-10), snd("thud", at=land, gain=0), snd("boom", at=land, gain=-7), snd("whoosh_short", at=oh_ - 6, gain=-12)]
+    return {"land": land, "clips": [AT("skyDivePlant", 0)], "camera": cam_, "vfx": v, "over": sf["over"], "sfx": sfx,
+            "face": "scream", "faces": [(3, "eyesClosedTalk"), (4, "grittedAngry"), (5, "eyesClosedTalk"), (6, "mouthSmall"),
+                                        (len(INTRO["words"]), "neutralTalk")], "intro": INTRO}
+
+# ================================================================ CINEMATIC KIT (reference 2, owner 2026-12-20: "The best katana?",
+# style/reference_v_34pSNZHxY.md). Keep the Roblox characters; copy the world, light, acting, interactions and camera.
+# Golden hour from BEHIND the characters (rim light), wet stone that reflects, autumn colour, depth of field, low fog, leaves.
+VILLAGE_SKY = {"top": "#4a82d4", "horizon": "#ffd9a8", "gradientHeight": 0.42, "haze": "#ffe2bc", "hazeHeight": 0.07, "cloudLight": "#fff4e4",
+               "cloudDark": "#e8b49a", "cloudCover": 0.32, "cloudScale": 1.3, "cloudSeed": 7}
+VILLAGE_LOOK = {"sky": VILLAGE_SKY, "fog": {"color": "#f2dcc6", "density": 0.0028},
+                "lights": {"hemi": {"sky": "#ffeedc", "ground": "#8a7462", "intensity": 1.75},
+                           "key": {"color": "#ffc480", "intensity": 3.4, "from": [-0.55, 0.42, -0.72], "shadow": True}},
+                "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.24, "radius": 0.7, "threshold": 0.92}, "ao": {"radius": 1.5, "intensity": 1},
+                         "grade": {"saturation": 1.12, "contrast": 1.07, "lift": [0.0, 0.005, 0.02], "gain": [1.03, 1.0, 0.95], "gamma": 1, "vignette": 0.14}}}
+SCENES["village"] = dict(set="nightField", setParams={"ground": {"dark": "#7a746c", "light": "#9a948a", "straw": "#7a746c", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                         look="DAY_SUN", lookOverrides=VILLAGE_LOOK, shadow={"focus": [0, 0, -8], "extent": 44})
+TILE_RED, TILE_GREY, PLASTER, TIMBER, PAGODA_RED, BAMBOO_G = "#b8503a", "#545660", "#efe4cc", "#3e2c22", "#c8382a", "#7aa83a"
+
+def CHAR(name, x, z, yaw=0, face="neutralTalk", faces=(), clips=(), talk=None, **kw):
+    """any cast member (kit, master, elder, smith, strong, ama). Background characters don't talk unless talk=True."""
+    a = KIT(x, z, yaw, face, faces, clips, **kw); a["character"] = name
+    if not talk: a.pop("talk", None)
+    return a
+def ROOF(x, y, z, w, d, yaw=0, color=TILE_GREY, pitch=26, over=1.4, flare=True):
+    """a gabled tile roof (ridge along x before yaw), with flared eaves: two slopes, a ridge cap and a lower, flatter eave strip"""
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r)
+    rot = lambda lx, lz: (x + lx * c + lz * s_, z - lx * s_ + lz * c)
+    half = d / 2 + over; L = half / math.cos(math.radians(pitch)); rise = half * math.tan(math.radians(pitch)) * 0.5
+    t = {"kind": "strata", "tile": 1.6, "color2": "#2e2e36" if color == TILE_GREY else "#7a2e22", "strength": 1.4}
+    it = []
+    for sgn in (-1, 1):
+        px, pz = rot(0, sgn * half / 2)
+        it.append(P("box", [px, y + rise, pz], [w + 2 * over, 0.35, L], color, tex=t, rotY=yaw, rotX=sgn * pitch, order="YXZ"))
+        if flare:
+            ex, ez = rot(0, sgn * (half + 0.6))
+            it.append(P("box", [ex, y - 0.15, ez], [w + 2 * over + 1.0, 0.25, 1.8], color, tex=t, rotY=yaw, rotX=sgn * 10, order="YXZ"))
+    rx, rz = rot(0, 0)
+    it.append(P("box", [rx, y + 2 * rise + 0.1, rz], [w + 2 * over + 0.6, 0.45, 0.6], "#2a2a30", rotY=yaw))
+    for sgn in (-1, 1):   # upturned ridge ends
+        ex, ez = rot(sgn * (w / 2 + over + 0.3), 0)
+        it.append(P("box", [ex, y + 2 * rise + 0.45, ez], [0.6, 0.9, 0.6], "#2a2a30", rotY=yaw, rotZ=-sgn * 25))
+    return it
+def HOUSE(x, z, w=10, d=7, h=6, yaw=0, wall=PLASTER, timber=TIMBER, roof=TILE_GREY, lit=True, seed=1):
+    """a timber-framed shop: stone plinth, plaster walls, dark posts and beams, glowing shoji windows, a dark doorway, tile roof"""
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r)
+    rot = lambda lx, lz: (x + lx * c + lz * s_, z - lx * s_ + lz * c)
+    it = [P("box", [x, 0.4, z], [w + 0.6, 0.8, d + 0.6], "#8a847a", tex={"kind": "stone", "tile": 3}, rotY=yaw),
+          P("box", [x, 0.8 + h / 2, z], [w, h, d], wall, tex={"kind": "fabric", "tile": 6, "strength": 0.6}, rotY=yaw)]
+    for k in range(int(w // 3.3) + 1):                       # posts along the front
+        lx = -w / 2 + k * (w / int(w // 3.3)); px, pz = rot(lx, d / 2 + 0.05)
+        it.append(P("box", [px, 0.8 + h / 2, pz], [0.45, h, 0.3], timber, rotY=yaw))
+    for ly in (0.9, 0.8 + h * 0.62, 0.8 + h - 0.2):          # beams
+        px, pz = rot(0, d / 2 + 0.08); it.append(P("box", [px, ly, pz], [w + 0.2, 0.35, 0.3], timber, rotY=yaw))
+    import random; rr = random.Random(seed)
+    for k in range(2):                                        # shoji windows (warm paper, lit from inside) with a lattice
+        lx = (-w / 4) + k * (w / 2); px, pz = rot(lx, d / 2 + 0.1); wy = 0.8 + h * 0.62 + 1.2
+        it.append(P("box", [px, wy, pz], [2.2, 1.6, 0.12], "#fff2d0", glow=0.55 if lit else 0.0, rotY=yaw))
+        for g in (-0.55, 0.0, 0.55):
+            qx, qz = rot(lx + g, d / 2 + 0.17); it.append(P("box", [qx, wy, qz], [0.08, 1.6, 0.05], timber, rotY=yaw))
+        qx, qz = rot(lx, d / 2 + 0.17); it.append(P("box", [qx, wy, qz], [2.2, 0.08, 0.05], timber, rotY=yaw))
+    px, pz = rot(rr.uniform(-1, 1), d / 2 + 0.1)              # doorway with a short noren curtain
+    it += [P("box", [px, 0.8 + 1.7, pz], [2.0, 3.4, 0.12], "#2a2018", rotY=yaw),
+           P("box", [px, 0.8 + 3.0, pz + 0.02], [2.2, 0.9, 0.1], rr.choice(["#2a3e6a", "#8a2a24", "#3a5a3a"]), rotY=yaw)]
+    return it + ROOF(x, 0.8 + h, z, w, d, yaw, roof)
+def PAGODA(x, z, tiers=5, s=1.0, body=PAGODA_RED, roof=TILE_GREY, trim="#efe6d6"):
+    """a tiered pagoda: stone base, red tiers shrinking upward, wide dark roofs with flared eaves, white trim, a ringed spire"""
+    it = [P("box", [x, 0.8 * s, z], [12 * s, 1.6 * s, 12 * s], "#8e887e", tex={"kind": "stone", "tile": 3})]
+    y = 1.6 * s
+    for k in range(tiers):
+        w = (8.0 - k * 1.0) * s; hh = (4.2 - k * 0.35) * s
+        it += [P("box", [x, y + hh / 2, z], [w, hh, w], body, tex={"kind": "fabric", "tile": 5, "strength": 0.4}),
+               P("box", [x, y + hh * 0.82, z], [w + 0.1, 0.35 * s, w + 0.1], trim)]
+        for dx, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):   # a dark window band on each face
+            it.append(P("box", [x + dx * (w / 2 + 0.02), y + hh * 0.45, z + dz * (w / 2 + 0.02)], [1.8 * s if dz else 0.1, 1.3 * s, 0.1 if dz else 1.8 * s], "#2a1a16"))
+        ry = y + hh
+        rw = w + 4.2 * s
+        it += [P("box", [x, ry + 0.25 * s, z], [rw, 0.5 * s, rw], roof, tex={"kind": "strata", "tile": 1.6, "color2": "#2e2e36", "strength": 1.2}),
+               P("box", [x, ry + 0.75 * s, z], [rw - 1.6 * s, 0.6 * s, rw - 1.6 * s], roof),
+               P("box", [x, ry + 1.2 * s, z], [w - 1.0 * s, 0.4 * s, w - 1.0 * s], "#3a3a44")]
+        for dx in (-1, 1):
+            for dz in (-1, 1):   # upturned corners
+                it.append(P("box", [x + dx * rw / 2, ry + 0.55 * s, z + dz * rw / 2], [0.7 * s, 0.5 * s, 0.7 * s], roof, rotY=45, rotX=dz * 20, rotZ=-dx * 20))
+        y = ry + 1.4 * s
+    it += [P("cyl", [x, y + 3 * s, z], [0.18 * s, 6 * s], "#c8a040", metal=0.6, rough=0.4)] + \
+          [P("cyl", [x, y + (1.2 + k * 0.9) * s, z], [0.5 * s, 0.18 * s], "#c8a040", metal=0.6, rough=0.4) for k in range(5)]
+    return it
+def MAPLE(x, z, s=1.0, seed=1, colors=("#e0662a", "#d8462a", "#f09a30", "#e8b83a", "#c8381e")):
+    """an autumn maple: dark trunk with two branches and a fluffy canopy of overlapping low-poly balls in warm colours"""
+    import random; r = random.Random(seed)
+    it = [P("cyl", [x, 2.6 * s, z], [0.35 * s, 5.2 * s, 0.5 * s], "#4a3426", tex={"kind": "bark", "tile": 2}),
+          P("box", [x + 0.9 * s, 4.8 * s, z], [2.2 * s, 0.3 * s, 0.3 * s], "#4a3426", rotZ=35),
+          P("box", [x - 0.8 * s, 5.2 * s, z + 0.2 * s], [2.0 * s, 0.3 * s, 0.3 * s], "#4a3426", rotZ=-40)]
+    for k in range(16):
+        a = r.uniform(0, math.tau); d = r.uniform(0, 2.6) * s; rad = r.uniform(1.4, 2.4) * s
+        it.append(P("ball", [x + math.cos(a) * d, (6.6 + r.uniform(-1.2, 1.8)) * s, z + math.sin(a) * d * 0.8], [rad, rad * 0.85, rad], r.choice(colors), rough=0.85, detail=1, flat=True))
+    return it
+def BAMBOO(x, z, h=14, r=0.32, lean=0, seed=1, color=BAMBOO_G, leaves=True):
+    """one tall bamboo stalk with node rings and leaf tufts near the top"""
+    import random; rr = random.Random(seed)
+    it = [P("cyl", [x + math.sin(math.radians(lean)) * h / 2, h / 2, z], [r, h, r * 1.08], color, rotZ=-lean, segments=12)]
+    for k in range(1, int(h / 1.6)):
+        yk = k * 1.6; it.append(P("cyl", [x + math.sin(math.radians(lean)) * yk, yk, z], [r * 1.12, 0.14, r * 1.12], "#5e8a2c", rotZ=-lean, segments=12))
+    if leaves:
+        for k in range(7):
+            ty = h * rr.uniform(0.6, 1.0); a = rr.uniform(0, 360)
+            it.append(P("box", [x + math.sin(math.radians(lean)) * ty + math.cos(math.radians(a)) * 0.9, ty, z + math.sin(math.radians(a)) * 0.9],
+                        [1.8, 0.05, 0.38], rr.choice(["#6a9a34", "#7eaa3e", "#5a8a2e"]), rotY=a, rotZ=rr.uniform(-25, 10)))
+    return it
+def BAMBOO_GROVE(x0, x1, z0, z1, n=14, seed=3, h=(11, 17)):
+    import random; r = random.Random(seed); it = []
+    for k in range(n): it += BAMBOO(r.uniform(x0, x1), r.uniform(z0, z1), r.uniform(*h), r.uniform(0.25, 0.38), r.uniform(-6, 6), seed + k)
+    return it
+def LANTERNS(x0, x1, y, z, n=6, color="#ffe2a8", rope="#3a2a20", sag=0.8, glow=0.32):
+    """a string of glowing paper lanterns hung across a street"""
+    it = []; L = x1 - x0
+    for k in range(n * 3):
+        u0, u1 = k / (n * 3), (k + 1) / (n * 3); xa, xb = x0 + L * u0, x0 + L * u1
+        ya, yb = y - sag * 4 * u0 * (1 - u0), y - sag * 4 * u1 * (1 - u1)
+        it.append(P("box", [(xa + xb) / 2, (ya + yb) / 2, z], [math.hypot(xb - xa, yb - ya), 0.06, 0.06], rope, rotZ=math.degrees(math.atan2(yb - ya, xb - xa)), noShadow=True))
+    for k in range(n):
+        u = (k + 0.5) / n; lx = x0 + L * u; ly = y - sag * 4 * u * (1 - u) - 0.9
+        it += [P("ball", [lx, ly, z], [0.55, 0.72, 0.55], color, glow=glow, detail=2, noShadow=True),
+               P("cyl", [lx, ly + 0.72, z], [0.3, 0.14], "#2a1e18", noShadow=True), P("cyl", [lx, ly - 0.72, z], [0.3, 0.14], "#2a1e18", noShadow=True)]
+    return it
+def STONE_LANTERN(x, z, s=1.0, lit=True):
+    c, t = "#9a958c", {"kind": "stone", "tile": 2}
+    return [P("box", [x, 0.3 * s, z], [1.6 * s, 0.6 * s, 1.6 * s], c, tex=t), P("cyl", [x, 1.4 * s, z], [0.32 * s, 1.6 * s], c, tex=t, segments=8),
+            P("box", [x, 2.6 * s, z], [1.4 * s, 1.0 * s, 1.4 * s], c, tex=t), P("box", [x, 2.6 * s, z + 0.72 * s], [0.7 * s, 0.6 * s, 0.05], "#ffd890", glow=1.0 if lit else 0, noShadow=True),
+            P("cyl", [x, 3.5 * s, z], [0.15 * s, 0.8 * s, 1.3 * s], c, segments=4, rotY=45), P("ball", [x, 4.0 * s, z], [0.22 * s], c)]
+def WOOD_FENCE(x0, x1, z, h=2.6, color="#5a4030"):
+    n = int(abs(x1 - x0) / 0.55); it = [P("box", [(x0 + x1) / 2, h * 0.75, z], [abs(x1 - x0), 0.22, 0.18], "#3e2c22"), P("box", [(x0 + x1) / 2, h * 0.3, z], [abs(x1 - x0), 0.22, 0.18], "#3e2c22")]
+    return it + [P("box", [x0 + (x1 - x0) * k / n, h / 2, z + 0.12], [0.42, h + (0.2 if k % 2 else 0), 0.1], color, tex="wood") for k in range(n + 1)]
+def BARREL(x, z, s=1.0, color="#7a5434"):
+    return [P("cyl", [x, 1.0 * s, z], [0.85 * s, 2.0 * s, 0.8 * s], color, tex={"kind": "wood", "tile": 1.5}), P("cyl", [x, 0.5 * s, z], [0.86 * s, 0.14 * s], "#2a2a2a", metal=0.5),
+            P("cyl", [x, 1.55 * s, z], [0.87 * s, 0.14 * s], "#2a2a2a", metal=0.5)]
+def CRATE(x, z, s=1.0, yaw=0): return [P("box", [x, 0.7 * s, z], [1.4 * s, 1.4 * s, 1.4 * s], "#9a7650", tex={"kind": "wood", "tile": 1.5}, rotY=yaw)]
+def SWORD_RACK(x, z, yaw=0, n=4):
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r); rot = lambda lx: (x + lx * c, z - lx * s_)
+    it = [P("box", [*rot(-1.6)[:1], 1.4, rot(-1.6)[1]], [0.3, 2.8, 0.3], TIMBER, rotY=yaw), P("box", [rot(1.6)[0], 1.4, rot(1.6)[1]], [0.3, 2.8, 0.3], TIMBER, rotY=yaw)]
+    for k in range(n):
+        y = 0.8 + k * 0.55
+        it += [P("box", [x, y, z], [3.2, 0.06, 0.18], "#e4eaf0", metal=0.9, rough=0.2, rotY=yaw), P("box", [rot(-1.35)[0], y, rot(-1.35)[1]], [0.9, 0.16, 0.16], "#1c1a1e", rotY=yaw)]
+    return it
+def FORGE(x, z, yaw=0):
+    """a brick furnace with a glowing mouth and a chimney; pair with FLAME + EMBERS vfx at the mouth"""
+    t = {"kind": "stone", "tile": 1.4, "color2": "#7a4a38"}
+    r = math.radians(yaw); fx, fz = math.sin(r), math.cos(r)
+    return [P("box", [x, 2.0, z], [4.5, 4.0, 3.5], "#b0745a", tex=t, rotY=yaw), P("box", [x + fx * 1.76, 1.6, z + fz * 1.76], [1.8, 1.3, 0.1], "#ffb040", glow=2.2, rotY=yaw, noShadow=True),
+            P("box", [x, 6.5, z - fz * 0.6], [1.4, 5.0, 1.4], "#6a4a3a", tex=t, rotY=yaw)]
+def ANVIL(x, z, yaw=0):
+    return [P("cyl", [x, 0.8, z], [0.9, 1.6, 1.0], "#5a4030", tex="bark"), P("box", [x, 1.85, z], [1.8, 0.55, 0.8], "#3a3a42", metal=0.8, rough=0.35, rotY=yaw),
+            P("box", [x, 1.45, z], [0.9, 0.5, 0.6], "#33333a", metal=0.8, rough=0.35, rotY=yaw)]
+def TARGET_STAND(x, z, w=3.0, yaw=0):
+    """the timber stand bamboo targets stand in"""
+    return [P("box", [x, 0.25, z], [w, 0.5, 1.2], "#6a4a32", tex="wood", rotY=yaw), P("box", [x, 0.55, z], [w * 0.8, 0.2, 0.9], "#5a3e2a", rotY=yaw)]
+
+def VILLAGE(seed=1, leaves=True, fog=True, avoid=(), night=False):
+    """the default plaza: wet stone, a pagoda behind, shops both sides, maples, a bamboo grove, lanterns overhead, leaves and fog.
+    Characters stand round (0, 0) facing +Z (the camera). Returns a vfx list."""
+    world = (PAGODA(-5, -50, 5, 1.35) + HOUSE(-20, -14, 12, 8, 6, 90, seed=1) + HOUSE(21, -16, 12, 8, 6, -90, roof=TILE_RED, seed=2) + HOUSE(-24, -32, 10, 7, 5.5, 60, roof=TILE_RED, seed=3)
+             + HOUSE(18, -36, 12, 8, 6, -20, roof=TILE_RED, seed=4) + HOUSE(-2, -30, 9, 6, 5, 0, roof=TILE_RED, seed=5)
+             + MAPLE(-12, -26, 1.2, 1) + MAPLE(10, -24, 1.0, 2) + MAPLE(26, -44, 1.5, 3) + MAPLE(-30, -44, 1.4, 4) + MAPLE(6, -46, 1.1, 5)
+             + BAMBOO_GROVE(-17, -11, -6, 2, 10, seed=7) + LANTERNS(-15, 15, 10.5, -10, 7, glow=0.6 if night else 0.32) + LANTERNS(-15, 15, 11, -20, 6, glow=0.6 if night else 0.32)
+             + STONE_LANTERN(-8, -12) + STONE_LANTERN(8, -12) + WOOD_FENCE(-30, -14, -22) + BARREL(13, -8) + BARREL(14.4, -7) + CRATE(12.5, -5.5, 1, 20)
+             + SWORD_RACK(15, -2, -70))
+    v = [{"type": "wetfloor", "area": [-60, -90, 60, 40], "color": "#b6aea2", "color2": "#8c857a", "tile": 7, "wet": 0.24},
+         props(world), {"type": "scatter", "area": [-24, -30, 24, 14], "count": 130, "kinds": ["maple"], "size": [0.7, 1.1], "seed": seed, "avoid": [list(a) for a in avoid]}]
+    if fog: v.append({"type": "groundfog", "area": [-30, -40, 30, 8], "count": 22, "size": 10, "opacity": 0.1 if night else 0.13, "color": "#8c88b0" if night else "#fff0dc"})
+    if night:   # the lantern strings and stone lanterns really light the wet street
+        v += [{"type": "lamp", "pos": [lx, 9.2, lz], "color": "#ffb45a", "light": 7, "reach": 20} for lx in (-10, 0, 10) for lz in (-10, -20)]
+        v += [{"type": "lamp", "pos": [lx, 2.8, -11.2], "color": "#ffc070", "light": 3, "reach": 9} for lx in (-8, 8)]
+    if leaves: v.append({"type": "leaves", "centre": [0, 8, -6], "box": [36, 16, 40], "count": 70, "size": 0.45})
+    return v
+
+# ---------------------------------------------------------------- interactions
+SLICE_KINDS = {
+    "bamboo": dict(shape="cyl", r=0.3, color=BAMBOO_G, inner="#f0e4b8", nodes=4, ringColor="#5e8a2c", chips=10, chipColor="#e8dca8"),
+    "log": dict(shape="cyl", r=0.8, color="#7a5636", inner="#e0c08a", tex={"kind": "bark", "tile": 2}, chips=14, chipColor="#d8b880"),
+    "carrot": dict(shape="cyl", r=0.35, color="#f08a2a", inner="#ffb860", chips=6, chipColor="#ffb860"),
+    "ice": dict(shape="box", size=[1.6, 1.6], color="#cfe8f4", inner="#ffffff", chips=14, chipColor="#e8f6ff"),
+    "tofu": dict(shape="box", size=[1.4, 1.4], color="#f4f0e2", inner="#ffffff", chips=6),
+    "cheese": dict(shape="box", size=[1.8, 1.4], color="#f4c03a", inner="#ffd860", chips=6),
+}
+def SLICE(x, z, f, kind="bamboo", h=6.0, cut=None, angle=40, dir=90, mode="clean", hover=3, delay=0, ground=0.0, **kw):
+    """a standing object cut at local frame f: the top piece hovers `hover` frames, slides down the cut toward `dir`
+    (degrees, 0 = +Z / toward camera, 90 = +X / screen right), tumbles, bounces and lies still; chips fly; the stump wobbles.
+    mode="stuck": the blade stops halfway (no separation, shudder + splinters). Stagger several with delay=1,2,3."""
+    d = dict(SLICE_KINDS[kind]); d.update(kw)
+    return {"type": "slice", "pos": [x, ground, z], "h": h, "cut": cut if cut is not None else h * 0.58, "angle": angle, "dir": dir, "f": f,
+            "hover": hover, "delay": delay, "mode": mode, "ground": ground, **d}
+def CUT_SOUNDS(f, n=1, land=14, kind="chop"):
+    """Foley for SLICE: a chop per piece on the cut frame (+delay) and a thud when the pieces land: sfx=sw["sfx"] + CUT_SOUNDS(24, 3)"""
+    return [snd(kind, at=max(0, f + k), gain=-2 - 2 * k) for k in range(n)] + [snd("thud", at=max(0, f + land), gain=-3)]
+def HAMMER_SOUNDS(hits): return [snd("clang", at=h, gain=-4) for h in hits]
+def DEBRIS(pos, f, n=10, colors=("#8a6a48",), size=(0.1, 0.3), speed=0.3, up=0.35, dir=0, spread=360, metal=0, shape="box"):
+    return {"type": "debris", "pos": list(pos), "f": f, "n": n, "colors": list(colors), "size": list(size), "speed": speed, "up": up, "dir": dir, "spread": spread, "metal": metal, "shape": shape}
+def SPARKS(pos, f, n=30, life=9):
+    """yellow spark burst (anvil hits, steel on steel): glowing bits that fly, bloom and burn out in about `life` frames"""
+    return {"type": "debris", "pos": list(pos), "f": f, "n": n, "colors": ["#ffd060", "#ffb030", "#fff0a0"], "size": [0.08, 0.16], "speed": 0.5, "up": 0.45,
+            "glow": 3.5, "life": life}
+def SLASH(center, radius, a0, a1, f, ax=(1, 0, 0), ay=(0, 1, 0), width=1.1, sweep=2, fade=5, color="#ffffff"):
+    """the curved white blade ribbon. The arc lies in the plane spanned by ax (angle 0) and ay (angle 90), round `center`."""
+    return {"type": "slash", "center": list(center), "radius": radius, "a0": a0, "a1": a1, "f": f, "ax": list(ax), "ay": list(ay), "width": width, "sweep": sweep, "fade": fade, "color": color}
+HIT = lambda f, amp=0.6: [{"f0": f, "f1": f + 3, "ampDeg": [amp, amp * 0.7], "mode": "alt", "decay": 0.55}]   # 2-3 frame micro-shake on every strike
+def SWING(x, z, yaw, f, kind="down", tilt=18, radius=5.4, width=1.3, side_tilt=22):
+    """a sword strike landing on local frame f by an actor at (x, z) facing yaw, holding prop="katana":
+    returns {"clips", "vfx" (the slash ribbon lined up with the blade), "sfx", "shake", "blur"}. Use: KIT(..., prop="katana", clips=sw["clips"])."""
+    r = math.radians(yaw); fwd = (math.sin(r), 0, math.cos(r)); right = (-math.cos(r), 0, math.sin(r))
+    sh = (x + right[0] * 1.0 + fwd[0] * 1.0, 3.3, z + right[2] * 1.0 + fwd[2] * 1.0)   # the right shoulder mid-lunge
+    if kind == "down":
+        t = math.radians(tilt); ay = (right[0] * math.sin(t), math.cos(t), right[2] * math.sin(t))   # tilted: a diagonal cut
+        slash = SLASH(sh, radius, 175, 25, f - 1, ax=fwd, ay=ay, width=width)
+        clip = "slashDown"
+    else:
+        t = math.radians(side_tilt)   # tilted so the camera sees a crescent, not an edge-on line: high on his right, low on his left
+        ax = (right[0] * math.cos(t), math.sin(t), right[2] * math.cos(t))
+        slash = SLASH((sh[0], sh[1] - 0.3, sh[2]), radius, -20, 200, f - 1, ax=ax, ay=fwd, width=width)
+        clip = "slashSide"
+    return {"clips": [AT(clip, f - 4)], "vfx": [slash], "sfx": [snd("whoosh_quick", at=max(0, f - 3)), snd("shing", at=max(0, f), gain=-3)],
+            "shake": HIT(f), "blur": [[f - 1, f + 2]]}
+def ARROW(p0, p1, color="#e8302a", f=0, w=0.28, head=0.8):
+    """a diagram force arrow in the world (red = what fails, green = what works). Pops in at local frame f."""
+    dx, dy, dz = (p1[i] - p0[i] for i in range(3)); L = math.sqrt(dx * dx + dy * dy + dz * dz)
+    rz = math.degrees(math.asin(dy / L)); ry = math.degrees(math.atan2(-dz, dx)); shaft = L - head
+    mid = [p0[0] + dx / L * shaft / 2, p0[1] + dy / L * shaft / 2, p0[2] + dz / L * shaft / 2]
+    tip = [p0[0] + dx / L * (shaft + head / 2), p0[1] + dy / L * (shaft + head / 2), p0[2] + dz / L * (shaft + head / 2)]
+    return [P("box", mid, [shaft, w, w], color, glow=0.6, rotY=ry, rotZ=rz, pop=f, noShadow=True),
+            P("cyl", tip, [0.0, head, w * 2.4], color, glow=0.6, rotY=ry, rotZ=rz - 90, pop=f + 2, noShadow=True)]
+def SLOWMO(f0, f1, rate=0.3):
+    """slow motion between real local frames f0 and f1 (voice keeps running): S(..., speed=SLOWMO(10, 40))"""
+    return [[f0, rate], [f1, 1.0]]
+def REAL(s, f0, f1, rate=0.3):
+    """the real (sound/caption) frame at which shot-time frame s happens inside SLOWMO(f0, f1, rate): sfx 'at' values are real frames"""
+    if s <= f0: return s
+    e = f0 + (f1 - f0) * rate                      # shot time reached when the slow motion ends
+    return round(f0 + (s - f0) / rate) if s <= e else round(f1 + (s - e))
+def DUTCH(camera, deg=8):
+    camera["roll"] = deg; return camera
+def whip_to(camera, f, frm, to_target, frames=2):
+    """append a whip-pan: hold, then swing to look at to_target in `frames` frames from local frame f"""
+    k = camera["keys"]; last = k[-1]
+    k.append({"f": f, "pos": list(last["pos"]), "target": list(last["target"]), "ease": "linear"})
+    k.append({"f": f + frames, "pos": list(frm), "target": list(to_target), "ease": "easeOutQuad"})
+    return camera
+
+
+# ================================================================ NIGHT + FIREWORKS (2026-12-20, "Every firework color is a burning metal")
+# Blue hour over the village: deep blue sky with the last orange at the horizon, lanterns lighting the wet street, fireworks
+# lighting everything in their colour. VILLAGE(night=True) + scene "villageNight".
+DUSK_SKY = {"top": "#0e1844", "horizon": "#d8724e", "gradientHeight": 0.34, "haze": "#6a4a6e", "hazeHeight": 0.05, "cloudLight": "#9a7090",
+            "cloudDark": "#262044", "cloudCover": 0.2, "cloudScale": 1.3, "cloudSeed": 7}
+VILLAGE_DUSK = {"sky": DUSK_SKY, "fog": {"color": "#2c2a4a", "density": 0.0032},
+                "lights": {"hemi": {"sky": "#7a8ad0", "ground": "#3a2a32", "intensity": 1.3},
+                           "key": {"color": "#ffa888", "intensity": 1.1, "from": [-0.55, 0.22, -0.8], "shadow": True}},
+                "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.45, "radius": 0.8, "threshold": 0.85}, "ao": {"radius": 1.5, "intensity": 1},
+                         "grade": {"saturation": 1.18, "contrast": 1.08, "lift": [0.0, 0.0, 0.025], "gain": [1.02, 1.0, 1.02], "gamma": 1, "vignette": 0.2}}}
+SCENES["villageNight"] = dict(SCENES["village"], lookOverrides=VILLAGE_DUSK)
+METAL = {"red": ["#ff2a1a", "#ff5034"], "green": ["#2aff4a", "#7aff5a"], "blue": ["#2a4cff", "#4a74ff"], "gold": ["#ffc040", "#ffe080"],
+         "white": ["#fff4e0"], "purple": ["#b040ff", "#ff40c0"], "mix": ["#ff2a1a", "#2aff4a", "#2a4cff", "#ffc040"]}
+def FIREWORK(pos, f, color="red", n=110, speed=1.1, drag=0.07, life=42, size=0.32, launch=None, rise=22, white=None, light=120, trail=7, flash=1.0):
+    """one firework: optional launch from `launch` (x, y, z) climbing for `rise` frames, bursting at `pos` on local frame f.
+    color = a METAL key or a list of hex colours; white = frames after the burst when it washes out to white (overheated copper)"""
+    d = {"type": "firework", "pos": list(pos), "f": f, "colors": METAL.get(color, color) if isinstance(color, str) else list(color),
+         "n": n, "speed": speed, "drag": drag, "life": life, "size": size, "light": light, "trail": trail, "flash": flash}
+    if launch: d.update({"from": list(launch), "rise": rise})
+    if white is not None: d["white"] = white
+    return d
+def FIREWORK_SOUNDS(f, launch=False, rise=22, gain=0):
+    """boom on the burst (+ crackle as the stars burn out), and the launch thump/whistle when it was fired from the ground"""
+    out = [snd("boom", at=max(0, f), gain=-3 + gain), snd("crackle", at=max(0, f + 8), gain=-8 + gain)]
+    if launch: out.append(snd("launch", at=max(0, f - rise), gain=-4 + gain))
+    return out
+def PUFF(x, y, z, f, n=8, color="#8a8494", size=0.9, spread=2.2, rise=2.5, frames=18):
+    """a quick smoke puff (mortar mouth, a landing): boxes that grow, drift up and vanish"""
+    import random; r = random.Random(int(x * 7 + z * 13 + f)); it = []
+    for k in range(n):
+        a = k / n * math.tau + r.uniform(-0.3, 0.3); sz = size * r.uniform(0.7, 1.2)
+        it.append(P("ball", [x, y, z], [sz, sz * 0.8, sz], color, opacity=0.5, noShadow=True, show=[f, f + frames], detail=1,
+                    anim={"f0": f, "f1": f + frames, "ease": "easeOutQuad", "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+                          "to": {"pos": [math.cos(a) * spread, rise * r.uniform(0.6, 1.2), math.sin(a) * spread], "scale": [1.6, 1.4, 1.6]}}))
+    return it
+def MORTAR(x, z, tilt=0):
+    """a firework mortar: a dark tube in a wooden crate, mouth at y ~2.3"""
+    return [P("box", [x, 0.6, z], [1.8, 1.2, 1.8], "#7a5434", tex={"kind": "wood", "tile": 1.5}), P("cyl", [x, 1.45, z], [0.55, 1.9, 0.6], "#2a2a30", rough=0.6, rotZ=tilt),
+            P("cyl", [x, 2.38, z], [0.62, 0.12, 0.62], "#45454c")]
+def SHELL_CUTAWAY(x, y, z, f_open, r=1.8, colors=("#ff2a1a", "#2aff4a", "#2a4cff"), paper="#c8a070", seed=4):
+    """a firework shell that splits in two at local frame f_open (halves slide left/right) and shows what's inside:
+    a black gunpowder core surrounded by coloured star pellets. The stars glow a little so they read as 'stars'."""
+    import random; rr = random.Random(seed); it = []
+    mk = lambda rz, dx: P("hemi", [x, y, z], [r, r, r], paper, rotZ=rz, double=True, tex="fabric", rough=0.9,
+                          anim={"f0": f_open, "f1": f_open + 8, "ease": "backOut", "from": {"pos": [0, 0, 0]}, "to": {"pos": [dx, 0, 0]}})
+    it += [mk(-90, r * 1.25), mk(90, -r * 1.25)]
+    it.append(P("ball", [x, y, z], [r * 0.38], "#1a1a1e", rough=0.8, detail=2))          # the gunpowder core
+    for k in range(26):                                                                   # star pellets packed round it
+        u, v = rr.uniform(-1, 1), rr.uniform(0, math.tau); rad = r * rr.uniform(0.6, 0.82); w = math.sqrt(1 - u * u)
+        it.append(P("ball", [x + rad * w * math.cos(v) * 0.55, y + rad * u, z + rad * w * math.sin(v)], [r * 0.15], colors[k % len(colors)], glow=0.5, detail=1))
+    return it
+def ATOM(x, y, z, f_up, f_down, color="#ff2a1a", r1=1.7, r2=2.9):
+    """the light-emission diagram: a nucleus, two orbit rings (facing the camera at +Z), one electron that jumps to the outer
+    ring at f_up (heat) and falls back at f_down, where it throws out a burst of `color` light. Returns (props, vfx)."""
+    it = []
+    for k, (dx, dy, dz) in enumerate([(0, 0, 0), (0.42, 0.1, 0.1), (-0.38, 0.18, 0), (0.05, -0.4, 0.1), (0.1, 0.42, -0.1), (-0.3, -0.3, 0.15), (0.35, -0.25, -0.1)]):
+        it.append(P("ball", [x + dx, y + dy, z + dz], [0.36], "#e8503a" if k % 2 == 0 else "#a8a8b8", detail=2, rough=0.5))
+    for rad in (r1, r2):
+        for k in range(44):
+            a = k / 44 * math.tau
+            it.append(P("box", [x + rad * math.cos(a), y + rad * math.sin(a), z], [rad * math.tau / 44 * 0.7, 0.07, 0.07], "#8ab8ff", glow=0.9, rotZ=math.degrees(a) + 90, noShadow=True))
+    e = dict(glow=2.2, detail=2, noShadow=True)
+    it.append(P("ball", [x, y + r1, z], [0.3], "#7ad8ff", show=[-999, f_down], anim={"f0": f_up, "f1": f_up + 5, "ease": "backOut", "from": {"pos": [0, 0, 0]}, "to": {"pos": [0, r2 - r1, 0]}}, **e))
+    it.append(P("ball", [x, y + r1, z], [0.3], "#7ad8ff", show=[f_down, 9999], anim={"f0": f_down, "f1": f_down + 3, "ease": "easeInQuad", "from": {"pos": [0, r2 - r1, 0]}, "to": {"pos": [0, 0, 0]}}, **e))
+    it += ARROW([x + 0.9, y + r1 + 0.1, z + 0.3], [x + 0.9, y + r2 + 0.1, z + 0.3], "#3ad05a", f=f_up, w=0.16, head=0.5)
+    fx = [FIREWORK([x, y + r1, z], f_down + 2, [color], n=36, speed=0.45, drag=0.09, life=16, size=0.14, light=25, trail=5, flash=0.5)]
+    return it, fx
+
+# ================================================================ WORLDS (owner 2026-12-20: "dont reuse the same background or arena
+# for every video"). Ready-made sets in the cinematic style, each with its own scene (light) and sky-dive landscape theme:
+#   world fn        scene       SKYFALL(world=...)           what it is
+#   VILLAGE()       village     "japan"                      Japanese village plaza (RETIRED: used by katana + fireworks)
+#   HARBOR()        harbor      "beach" + sea=-60            stone quay, boats, pier, lighthouse, colourful houses, golden sea
+#   SNOWTOWN()      snowtown    "snow"                       alpine village: log cabins, snowy pines, mountains, falling snow
+#   DESERT()        desert      "desert"                     oasis market town: adobe houses, palms, spice stalls, dunes
+# Characters stand round (0, 0) facing +Z (camera at +Z); the background is toward -Z. Each fn returns a vfx list; pass
+# avoid=[(x, z, r), ...] to keep the scatter off the actors' feet. night=True lights the lamps (pair with a night look).
+def BACKDROP(items):
+    """props behind the camera (z > 45) for reverse angles; S() hides them while a sky-dive landscape shows (they'd sit on the town)"""
+    for it in items: it["backdrop"] = True
+    return items
+def _rot(x, z, yaw):
+    r = math.radians(yaw); c, s_ = math.cos(r), math.sin(r)
+    return lambda lx, lz: (x + lx * c + lz * s_, z - lx * s_ + lz * c)
+def GABLE(x, y, z, w, d, yaw=0, color=TILE_RED, wall=None, over=1.0, tex=None, fascia="#3e2c22"):
+    """a 45-degree gable roof whose ends are closed (a wall-coloured diamond under it), ridge along local x"""
+    rot = _rot(x, z, yaw); half = d / 2 + over; L = half * math.sqrt(2)
+    t = tex if tex is not None else {"kind": "strata", "tile": 1.4, "color2": "#7a2e22", "strength": 1.3}
+    it = []
+    for sgn in (-1, 1):
+        px, pz = rot(0, sgn * half / 2)
+        it.append(P("box", [px, y + half / 2, pz], [w + 2 * over, 0.4, L], color, tex=t, rotY=yaw, rotX=sgn * 45, order="YXZ"))
+        ex, ez = rot(0, sgn * (half - 0.2))
+        it.append(P("box", [ex, y + 0.12, ez], [w + 2 * over + 0.1, 0.3, 0.3], fascia, rotY=yaw))
+    if wall: it.append(P("box", [x, y, z], [w - 0.05, d / math.sqrt(2), d / math.sqrt(2)], wall, tex={"kind": "grit", "tile": 4}, rotY=yaw, rotX=45, order="YXZ"))
+    rx, rz = rot(0, 0); it.append(P("box", [rx, y + half + 0.15, rz], [w + 2 * over + 0.2, 0.35, 0.5], fascia if color != "#f4f8fc" else "#e8eef4", rotY=yaw))
+    return it
+def LAMP_POST(x, z, lit=False, h=5.5, color="#2a2a30", glass="#ffe2a8"):
+    return [P("cyl", [x, 0.3, z], [0.45, 0.6], color), P("cyl", [x, h / 2, z], [0.13, h, 0.16], color, metal=0.5, rough=0.5),
+            P("box", [x, h + 0.45, z], [0.75, 0.9, 0.75], glass, glow=1.6 if lit else 0.25, noShadow=True), P("cyl", [x, h + 1.05, z], [0.0, 0.45, 0.6], color, segments=4, rotY=45)]
+
+# ---------------------------------------------------------------- HARBOR: a fishing harbour at golden hour
+HARBOR_WALLS = ("#f2d49a", "#e8a68a", "#a8cce0", "#f4ece0", "#c8dca8", "#e8c0c8")
+def TOWNHOUSE(x, z, w=8, d=7, h=7.5, yaw=0, wall="#f2d49a", roof=TILE_RED, shutter="#3a7a9a", lit=False, seed=1, awning=None):
+    """a 2-storey harbour house: stone plinth, plaster walls, white-framed windows with coloured shutters, a door, a tile gable roof"""
+    rot = _rot(x, z, yaw); import random; rr = random.Random(seed)
+    it = [P("box", [x, 0.35, z], [w + 0.4, 0.7, d + 0.4], "#8e8880", tex={"kind": "stone", "tile": 2.5}, rotY=yaw),
+          P("box", [x, 0.7 + h / 2, z], [w, h, d], wall, tex={"kind": "grit", "tile": 4, "strength": 1.2}, rotY=yaw)]
+    n = max(2, int(w / 3.0)); door_k = rr.randrange(n)
+    for fl in range(2):
+        wy = 0.7 + (h / 2) * fl + h * 0.27
+        for k in range(n):
+            lx = -w / 2 + (k + 0.5) * w / n
+            if fl == 0 and k == door_k:                                   # the door (with a step and a lamp over it)
+                px, pz = rot(lx, d / 2 + 0.06)
+                it += [P("box", [px, 0.7 + 1.5, pz], [1.6, 3.0, 0.12], "#5a3a28", tex="wood", rotY=yaw),
+                       P("box", [px, 0.7 + 3.2, pz], [1.9, 0.25, 0.2], "#f4f2ec", rotY=yaw)]
+                sx, sz = rot(lx, d / 2 + 0.5); it.append(P("box", [sx, 0.75, sz], [2.0, 0.3, 0.8], "#9a948a", tex="stone", rotY=yaw))
+                continue
+            px, pz = rot(lx, d / 2 + 0.06); gx, gz = rot(lx, d / 2 + 0.1)
+            it += [P("box", [px, wy, pz], [1.5, 1.9, 0.1], "#f4f2ec", rotY=yaw),
+                   P("box", [gx, wy, gz], [1.15, 1.55, 0.06], "#ffd890" if lit else "#3a4a5a", glow=0.9 if lit else 0.0, rough=0.25, rotY=yaw)]
+            for sg in (-1, 1):
+                qx, qz = rot(lx + sg * 1.05, d / 2 + 0.1); it.append(P("box", [qx, wy, qz], [0.55, 1.9, 0.08], shutter, tex="wood", rotY=yaw))
+            if fl == 1 and rr.random() < 0.5:                             # a flower box under some upper windows
+                qx, qz = rot(lx, d / 2 + 0.35); it += [P("box", [qx, wy - 1.1, qz], [1.6, 0.35, 0.5], "#7a4a30", rotY=yaw),
+                                                       P("ball", [qx, wy - 0.85, qz], [0.75, 0.3, 0.25], rr.choice(["#e84a5a", "#f0a030", "#e85ab0"]), rotY=yaw, flat=True)]
+    if awning:                                                            # a striped shop awning over the ground floor
+        for k in range(6):
+            lx = -w / 2 + 0.6 + (k + 0.5) * (w - 1.2) / 6; px, pz = rot(lx, d / 2 + 0.9)
+            it.append(P("box", [px, 0.7 + h * 0.47, pz], [(w - 1.2) / 6, 0.08, 1.8], awning if k % 2 == 0 else "#f4f2ec", rotY=yaw, rotX=18, order="YXZ"))
+    return it + GABLE(x, 0.7 + h, z, w, d, yaw, roof, wall)
+def BOAT(x, z, yaw=0, hull="#2a5a8a", s=1.0, seed=1, mast=True):
+    """a small fishing boat: pointed hull with a white stripe, a deck, a little wheelhouse, a mast; sits in the water at y 0"""
+    rot = _rot(x, z, yaw); import random; rr = random.Random(seed)
+    L, W_, H = 9 * s, 3.2 * s, 1.5 * s
+    bx, bz = rot(0, L / 2 - W_ / 2 * 0.2)
+    it = [P("box", [x, H / 2 - 0.3 * s, z], [W_, H, L - W_ * 0.7], hull, tex={"kind": "wood", "tile": 1.5}, rotY=yaw),
+          P("box", [bx, H / 2 - 0.3 * s, bz], [W_ / math.sqrt(2), H, W_ / math.sqrt(2)], hull, tex={"kind": "wood", "tile": 1.5}, rotY=yaw + 45),
+          P("box", [x, H - 0.45 * s, z], [W_ + 0.08, 0.25 * s, L - W_ * 0.7 + 0.08], "#f4f2ec", rotY=yaw),
+          P("box", [x, H - 0.3 * s, z], [W_ - 0.4, 0.1, L - W_ * 0.9], "#a87a50", tex="wood", rotY=yaw)]
+    cx_, cz_ = rot(0, -L * 0.18)
+    it += [P("box", [cx_, H + 0.7 * s, cz_], [W_ * 0.7, 1.6 * s, 2.4 * s], "#f4f2ec", rotY=yaw),
+           P("box", [cx_, H + 1.6 * s, cz_], [W_ * 0.8, 0.2 * s, 2.7 * s], rr.choice(["#c8382a", "#2a5a8a", "#3a3a40"]), rotY=yaw)]
+    wx, wz = rot(0, -L * 0.18 + 1.22 * s); it.append(P("box", [wx, H + 1.0 * s, wz], [W_ * 0.55, 0.6 * s, 0.05], "#3a4a5a", rough=0.2, rotY=yaw))
+    if mast:
+        mx, mz = rot(0, L * 0.12)
+        it += [P("cyl", [mx, H + 3.2 * s, mz], [0.1 * s, 6.4 * s], "#e8e4dc"), P("box", [mx, H + 5.6 * s, mz], [0.08, 0.08, 2.6 * s], "#e8e4dc", rotY=yaw)]
+    for k in range(3):                                                    # fenders on the side
+        fx_, fz_ = rot(W_ / 2 + 0.15, -L * 0.25 + k * L * 0.22); it.append(P("cyl", [fx_, H * 0.5, fz_], [0.22 * s, 0.7 * s], "#e8e4dc"))
+    return it
+def PIER(x, z0, z1, w=4.0, y=0.9):
+    """a wooden pier on posts running from the quay (z0) out over the water (z1 < z0), bollards and a rail on one side"""
+    L = z0 - z1; zc = (z0 + z1) / 2
+    it = [P("box", [x, y, zc], [w, 0.3, L], "#9a7650", tex={"kind": "wood", "tile": 1.2}),
+          P("box", [x - w / 2 + 0.1, y + 1.0, zc], [0.15, 0.15, L], "#6a4a32")]
+    for k in range(int(L / 3.0) + 1):
+        pz = z0 - k * 3.0
+        for sx in (-1, 1): it.append(P("cyl", [x + sx * (w / 2 - 0.2), (y + 0.2) / 2 - 0.4, pz], [0.28, y + 1.2], "#4a3a2c", tex="bark"))
+        it.append(P("box", [x - w / 2 + 0.1, y + 0.55, pz], [0.18, 1.0, 0.18], "#6a4a32"))
+    for k in range(3): it += [P("cyl", [x + w / 2 - 0.5, y + 0.5, z0 - 4 - k * L / 3], [0.3, 0.7], "#2a2a30", metal=0.4)]
+    return it
+def LIGHTHOUSE(x, z, s=1.0, lit=False):
+    """a red-and-white striped lighthouse on a heap of rocks, with a glass lantern room"""
+    import random; rr = random.Random(5); it = []
+    for k in range(14):
+        a = rr.uniform(0, math.tau); d = rr.uniform(0, 7) * s; rad = rr.uniform(2.2, 4.4) * s
+        it.append(P("ball", [x + math.cos(a) * d, rad * 0.35, z + math.sin(a) * d], [rad, rad * 0.7, rad], rr.choice(["#6a6862", "#7a7670", "#5a5852"]), flat=True, detail=0))
+    y = 2.0 * s
+    for k in range(6):
+        r0, r1 = (3.0 - k * 0.28) * s, (3.0 - (k + 1) * 0.28) * s
+        it.append(P("cyl", [x, y + 2.0 * s, z], [r1, 4.0 * s, r0], "#c8302a" if k % 2 == 0 else "#f4f2ec", rough=0.6))
+        y += 4.0 * s
+    it += [P("cyl", [x, y + 0.2 * s, z], [2.3 * s, 0.4 * s], "#2a2a30"), P("cyl", [x, y + 1.6 * s, z], [1.4 * s, 2.4 * s], "#ffe8b0", glow=2.0 if lit else 0.5, rough=0.2),
+           P("cyl", [x, y + 3.4 * s, z], [0.0, 1.6 * s, 1.8 * s], "#c8302a", segments=12), P("ball", [x, y + 4.3 * s, z], [0.3 * s], "#2a2a30")]
+    return it
+def NETS(x, z, yaw=0, color="#4a6a5a"):
+    """a heap of fishing net with floats, and a rope coil"""
+    return [P("ball", [x, 0.3, z], [1.4, 0.45, 1.0], color, tex="fabric", rough=1, flat=True, rotY=yaw),
+            P("ball", [x + 0.6, 0.6, z + 0.3], [0.2], "#f0a030"), P("ball", [x - 0.5, 0.55, z - 0.2], [0.2], "#f0a030"), P("ball", [x + 0.1, 0.7, z + 0.5], [0.2], "#e84a3a"),
+            P("cyl", [x + 2.0, 0.15, z + 0.4], [0.7, 0.3], "#c8a878", tex="fabric"), P("cyl", [x + 2.0, 0.32, z + 0.4], [0.3, 0.06], "#8a7050")]
+def FISH_CRATE(x, z, yaw=0, fish="#a8b8c8"):
+    return [P("box", [x, 0.35, z], [1.6, 0.7, 1.0], "#5a8ab0", rotY=yaw), P("box", [x, 0.66, z], [1.45, 0.1, 0.85], "#d8e8f0", rough=0.3, rotY=yaw)] + \
+           [P("ball", [x + (k - 1) * 0.42, 0.74, z], [0.55, 0.13, 0.17], fish, metal=0.4, rough=0.3, rotY=yaw + 15 * (k - 1)) for k in range(3)]
+def BOLLARD(x, z): return [P("cyl", [x, 0.5, z], [0.38, 1.0, 0.45], "#2a2a30", metal=0.4, rough=0.5), P("cyl", [x, 1.05, z], [0.55, 0.18], "#2a2a30", metal=0.4)]
+HARBOR_SKY = {"top": "#4a7ccc", "horizon": "#ffd2a0", "gradientHeight": 0.4, "haze": "#ffdcb4", "hazeHeight": 0.08, "cloudLight": "#fff2e0",
+              "cloudDark": "#e0aa94", "cloudCover": 0.3, "cloudScale": 1.4, "cloudSeed": 11}
+HARBOR_LOOK = {"sky": HARBOR_SKY, "fog": {"color": "#f0d8c0", "density": 0.0024},
+               "lights": {"hemi": {"sky": "#ffeedc", "ground": "#8a7a6a", "intensity": 1.8},
+                          "key": {"color": "#ffc888", "intensity": 3.3, "from": [-0.45, 0.4, -0.8], "shadow": True}},
+               "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.26, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.5, "intensity": 1},
+                        "grade": {"saturation": 1.12, "contrast": 1.06, "lift": [0.0, 0.006, 0.02], "gain": [1.03, 1.0, 0.96], "gamma": 1, "vignette": 0.14}}}
+SCENES["harbor"] = dict(set="nightField", setParams={"ground": {"dark": "#8a847a", "light": "#a49e94", "straw": "#8a847a", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                        look="DAY_SUN", lookOverrides=HARBOR_LOOK, shadow={"focus": [0, 0, -10], "extent": 48})
+HARBOR_EDGE = -18     # the quay edge (z); the sea starts here
+def HARBOR(seed=1, avoid=(), night=False, mist=True):
+    """a fishing harbour: stone quay (the stage) ending at z -18, the sea behind with moored boats, a pier on the right, a lighthouse
+    on rocks far left, colourful houses down both sides, a hilly far shore with a village. Golden sun from over the sea (rim light)."""
+    E = HARBOR_EDGE; rr = __import__("random").Random(seed)
+    world = []
+    for k, (hx, hz, w, yaw) in enumerate([(-22, 6, 8, 90), (-23, -4, 9, 90), (-22, 16, 8, 90), (22, 4, 9, -90), (23, -6, 8, -90), (22, 14, 8, -90)]):
+        world += TOWNHOUSE(hx, hz, w, 7, rr.uniform(6.8, 8.2), yaw, HARBOR_WALLS[k % len(HARBOR_WALLS)], TILE_RED if k % 3 else "#8a4a3a",
+                           rr.choice(["#3a7a9a", "#2a5a3a", "#8a3a2a", "#3a4a7a"]), lit=night, seed=seed + k, awning=["#c8382a", "#2a6a9a", None][k % 3])
+    world += [P("box", [0, 0.3, E + 0.6], [120, 0.6, 1.2], "#9a948a", tex={"kind": "stone", "tile": 2})]          # the quay edge
+    for bx in range(-40, 41, 9): world += BOLLARD(bx + 2.5, E + 1.6)
+    world += PIER(14, E, E - 34) + BOAT(4, E - 9, 80, "#2a5a8a", 1.0, 1) + BOAT(-12, E - 11, 100, "#c8402a", 1.1, 2) + BOAT(21, E - 20, 0, "#2a6a4a", 0.9, 3) + \
+             BOAT(-26, E - 26, 60, "#e8e0d0", 1.0, 4) + BOAT(32, E - 40, 120, "#3a3a44", 1.2, 5, mast=False)
+    world += LIGHTHOUSE(-46, E - 70, 1.3, lit=night)
+    for hx, hz, r_, h_ in [(-120, -260, 90, 34), (-20, -300, 120, 46), (110, -270, 100, 38), (200, -320, 110, 30), (-220, -300, 120, 40)]:   # the far shore
+        world.append(P("hemi", [hx, 0, hz], [r_, h_, r_ * 0.5], rr.choice(["#6a8a48", "#7a9a52", "#5e7e44"]), flat=True))
+    for k in range(18):
+        hx, hz = rr.uniform(-140, 140), -236 - rr.uniform(0, 14)
+        world += [P("box", [hx, 3, hz], [6, 6, 5], rr.choice(HARBOR_WALLS)), P("box", [hx, 6.6, hz], [6.6, 1.2, 5.6], rr.choice([TILE_RED, "#8a4a3a"]))]
+    world += NETS(-9, E + 4, 20) + FISH_CRATE(6, E + 3.6, 10) + FISH_CRATE(7.6, E + 3.2, -12, "#c8a8a0") + CRATE(-15, E + 3, 1, 15) + CRATE(-14.6, E + 3.4, 0.8, 40) + \
+             BARREL(-16.5, E + 5) + BARREL(16.5, E + 5.5) + BARREL(17.8, E + 4.4, 0.9, "#5a7a9a")
+    for lx in (-12, 12): world += LAMP_POST(lx, E + 3, lit=night)
+    back = []                                                                     # the row behind the camera (reverse angles)
+    for k, hx in enumerate((-15, -5, 5, 15)):
+        back += TOWNHOUSE(hx, 54, 9.5, 7, rr.uniform(7, 9), 180, HARBOR_WALLS[(k + 2) % len(HARBOR_WALLS)], TILE_RED, "#3a7a9a", lit=night, seed=seed + 10 + k)
+    back += [P("hemi", [hx, 0, 190], [r_, h_, r_ * 0.5], "#6a8a48", flat=True) for hx, r_, h_ in ((-80, 110, 50), (60, 130, 60))]
+    world += BACKDROP(back)
+    world += [P("ball", [8.5, 0.45, E - 6], [0.45], "#e84a3a"), P("ball", [-5, 0.45, E - 14], [0.45], "#f4f2ec"), P("ball", [-18, 0.45, E - 7], [0.45], "#f0a030")]   # buoys
+    v = [{"type": "wetfloor", "kind": "flag", "area": [-60, E, 60, 40], "color": "#aaa298", "color2": "#857e74", "tile": 6, "wet": 0.18},
+         {**SEA(E), "glint": "#fff0d0", "glintGain": 1.4, "deep": "#2a6a8a", "light": "#5aa0b8", "line": "#e8f4f8", "lineAmount": 0.45},
+         props(world),
+         {"type": "scatter", "area": [-20, E + 2, 20, 16], "count": 90, "kinds": ["pebble", "shell", "plank"], "size": [0.25, 0.6], "seed": seed,
+          "colors": ["#8a847a", "#c8bca8", "#7a6a58"], "avoid": [list(a) for a in avoid]}]
+    if mist: v.append({"type": "groundfog", "area": [-60, E - 80, 60, E - 6], "count": 16, "size": 14, "opacity": 0.09, "color": "#fff0dc", "y": 0.4})
+    if night: v += [{"type": "lamp", "pos": [lx, 5.9, E + 3], "color": "#ffc070", "light": 6, "reach": 18} for lx in (-12, 12)]
+    return v
+
+# ---------------------------------------------------------------- SNOWTOWN: an alpine village on a bright cold morning
+SNOW, SNOW2, LOG = "#f4f8fc", "#d8e2ec", "#8a5a3a"
+def LOG_CABIN(x, z, w=9, d=7, h=4.6, yaw=0, lit=True, seed=1, chimney=True):
+    """a log cabin: stone plinth, log walls (round logs on the front and sides), glowing windows with snowy sills, a door,
+    a steep snow-covered roof with icicles, a stone chimney. Returns (props, chimney_top) - put STEAM at chimney_top."""
+    rot = _rot(x, z, yaw); import random; rr = random.Random(seed)
+    it = [P("box", [x, 0.4, z], [w + 0.5, 0.8, d + 0.5], "#7a7672", tex={"kind": "stone", "tile": 2}, rotY=yaw),
+          P("box", [x, 0.8 + h / 2, z], [w, h, d], LOG, tex={"kind": "wood", "tile": 2}, rotY=yaw)]
+    for k in range(int(h / 0.62)):                                        # logs: front face + both sides
+        y = 1.1 + k * 0.62; c = rr.choice(["#8a5a3a", "#7a4e32", "#94623e"])
+        fx_, fz_ = rot(0, d / 2 + 0.12); it.append(P("cyl", [fx_, y, fz_], [0.32, w + 0.8, 0.32], c, tex="bark", rotZ=90, rotY=yaw, order="YXZ", segments=8))
+        for sg in (-1, 1):
+            sx, sz = rot(sg * (w / 2 + 0.12), 0); it.append(P("cyl", [sx, y + 0.31, sz], [0.32, d + 0.8, 0.32], c, tex="bark", rotX=90, rotY=yaw, order="YXZ", segments=8))
+    for k, lx in enumerate((-w / 4, w / 4)):                              # windows
+        px, pz = rot(lx, d / 2 + 0.3); wy = 0.8 + h * 0.55
+        it += [P("box", [px, wy, pz], [1.8, 1.6, 0.1], "#ffd890" if lit else "#3a4a5a", glow=1.1 if lit else 0, rotY=yaw),
+               P("box", [px, wy, pz + 0.0], [0.12, 1.6, 0.16], "#4a3020", rotY=yaw), P("box", [px, wy, pz], [1.8, 0.12, 0.16], "#4a3020", rotY=yaw)]
+        sx, sz = rot(lx, d / 2 + 0.45); it += [P("box", [sx, wy - 0.9, sz], [2.1, 0.2, 0.5], "#5a3a26", rotY=yaw), P("box", [sx, wy - 0.75, sz], [2.1, 0.14, 0.5], SNOW, rotY=yaw)]
+    px, pz = rot(rr.choice((-0.2, 0.2)) * w / 4 * 0 + 0, d / 2 + 0.3)
+    it.append(P("box", [px, 0.8 + 1.5, pz], [1.7, 3.0, 0.14], "#4a2e1e", tex="wood", rotY=yaw))
+    it += GABLE(x, 0.8 + h, z, w, d, yaw, SNOW, LOG, over=1.2, tex={"kind": "grit", "tile": 4, "strength": 0.8}, fascia="#4a3020")
+    half = d / 2 + 1.2
+    for k in range(9):                                                    # icicles along the front eave
+        lx = -w / 2 - 0.8 + (k + 0.5) * (w + 1.6) / 9; ix, iz = rot(lx, half - 0.25); ln = rr.uniform(0.4, 1.1)
+        it.append(P("cyl", [ix, 0.8 + h - 0.1 - ln / 2, iz], [0.1, ln, 0.0], "#e8f4ff", rough=0.15, segments=6, noShadow=True))
+    top = None
+    if chimney:
+        cx_, cz_ = rot(w / 2 - 1.4, -d / 4); ch = h + half + 1.6
+        it += [P("box", [cx_, 0.8 + ch / 2 + h / 2, cz_], [1.3, ch - h, 1.3], "#8a847e", tex={"kind": "stone", "tile": 1.5}, rotY=yaw),
+               P("box", [cx_, 0.8 + h / 2 + ch + 0.1, cz_], [1.5, 0.25, 1.5], SNOW, rotY=yaw)]
+        top = [cx_, 0.8 + h / 2 + ch + 0.4, cz_]
+    return it, top
+def PINE(x, z, s=1.0, snow=True, seed=1):
+    """a snowy pine: trunk and four stacked dark cones, each with a snow cap"""
+    it = [P("cyl", [x, 1.2 * s, z], [0.28 * s, 2.4 * s, 0.36 * s], "#4a3426", tex="bark")]
+    for k in range(4):
+        r_ = (3.0 - k * 0.62) * s; hh = 2.8 * s; y = (2.2 + k * 1.55) * s + hh / 2
+        it.append(P("cyl", [x, y, z], [0.0, hh, r_], ["#2a4636", "#2e4c3a", "#26402e"][(seed + k) % 3], segments=8, rotY=seed * 17 + k * 22, flat=True))
+        if snow: it.append(P("cyl", [x, y + hh * 0.2, z], [0.0, hh * 0.62, r_ * 0.66], SNOW, segments=8, rotY=seed * 17 + k * 22, flat=True))
+    return it
+def PINES(x0, x1, z0, z1, n=10, seed=4, s=(0.8, 1.4)):
+    import random; r = random.Random(seed); it = []
+    for k in range(n): it += PINE(r.uniform(x0, x1), r.uniform(z0, z1), r.uniform(*s), seed=seed + k)
+    return it
+def MOUNTAIN(x, z, r_, h, color="#8a94a8", cap=SNOW, seg=7, yaw=0):
+    """a low-poly mountain with a snow cap (a similar cone over the top third)"""
+    return [P("cyl", [x, h / 2, z], [0.0, h, r_], color, segments=seg, rotY=yaw, flat=True, rough=1),
+            P("cyl", [x, h - h * 0.19, z], [0.0, h * 0.38 + 0.4, r_ * 0.38 + 0.6], cap, segments=seg, rotY=yaw, flat=True, rough=1)]
+def SNOWMAN(x, z, yaw=0):
+    rot = _rot(x, z, yaw); nx, nz = rot(0, 0.75); ex1, ez1 = rot(-0.25, 0.62); ex2, ez2 = rot(0.25, 0.62)
+    return [P("ball", [x, 1.0, z], [1.1], SNOW, detail=2), P("ball", [x, 2.4, z], [0.8], SNOW, detail=2), P("ball", [x, 3.45, z], [0.58], SNOW, detail=2),
+            P("cyl", [nx, 3.42, nz], [0.0, 0.7, 0.12], "#f07a20", rotX=90, rotY=yaw, order="YXZ"), P("ball", [ex1, 3.62, ez1], [0.08], "#1a1a1e"), P("ball", [ex2, 3.62, ez2], [0.08], "#1a1a1e"),
+            P("cyl", [x, 4.1, z], [0.42, 0.6], "#2a2a30"), P("cyl", [x, 3.82, z], [0.62, 0.08], "#2a2a30"),
+            P("cyl", [x, 2.95, z], [0.62, 0.3, 0.7], "#c8302a")]
+def SLED(x, z, yaw=0):
+    rot = _rot(x, z, yaw); it = [P("box", [x, 0.55, z], [1.3, 0.14, 3.0], "#a8343a", tex="wood", rotY=yaw)]
+    for sg in (-1, 1):
+        rx, rz = rot(sg * 0.55, 0); it.append(P("box", [rx, 0.22, rz], [0.1, 0.12, 3.3], "#3a3a40", metal=0.6, rotY=yaw))
+        for k in (-1, 1): px, pz = rot(sg * 0.55, k * 1.0); it.append(P("box", [px, 0.38, pz], [0.1, 0.34, 0.1], "#3a3a40", rotY=yaw))
+    return it
+def WOODPILE(x, z, yaw=0, n=12):
+    rot = _rot(x, z, yaw); it = []
+    for k in range(n):
+        row = k // 4; px, pz = rot((k % 4 - 1.5) * 0.62 + (row % 2) * 0.3, 0)
+        it.append(P("cyl", [px, 0.3 + row * 0.55, pz], [0.3, 1.8, 0.3], "#9a6a44", tex="bark", rotX=90, rotY=yaw, order="YXZ", segments=8))
+    return it + [P("box", [x, 0.3 + (n // 4) * 0.55 + 0.1, z], [2.6, 0.18, 1.9], SNOW, rotY=yaw)]
+SNOW_SKY = {"top": "#3e78d0", "horizon": "#cfe2f6", "gradientHeight": 0.45, "haze": "#e8f0f8", "hazeHeight": 0.08, "cloudLight": "#ffffff",
+            "cloudDark": "#b8c8dc", "cloudCover": 0.28, "cloudScale": 1.3, "cloudSeed": 13}
+SNOW_LOOK = {"sky": SNOW_SKY, "fog": {"color": "#dce8f4", "density": 0.0022},
+             "lights": {"hemi": {"sky": "#e8f0ff", "ground": "#a8b4c4", "intensity": 1.5},
+                        "key": {"color": "#fff0dc", "intensity": 2.8, "from": [-0.5, 0.5, -0.7], "shadow": True}},
+             "post": {"toneMapping": "none", "exposure": 0.96, "bloom": {"strength": 0.2, "radius": 0.7, "threshold": 0.93}, "ao": {"radius": 1.5, "intensity": 1},
+                      "grade": {"saturation": 1.08, "contrast": 1.08, "lift": [0.0, 0.006, 0.02], "gain": [0.99, 1.0, 1.03], "gamma": 1, "vignette": 0.14}}}
+SCENES["snowtown"] = dict(set="nightField", setParams={"ground": {"dark": "#dce4ec", "light": "#eef2f6", "straw": "#dce4ec", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                          look="DAY_SUN", lookOverrides=SNOW_LOOK, shadow={"focus": [0, 0, -8], "extent": 46})
+def SNOWTOWN(seed=1, avoid=(), night=False, snowfall=True):
+    """an alpine village: a trodden snowy square (the stage), log cabins with smoking chimneys both sides and behind, snowy pines,
+    a snowman, a sled, a woodpile, lamp posts, huge snow-capped mountains behind, falling snow."""
+    world, smoke = [], []
+    for k, (hx, hz, w, yaw) in enumerate([(-20, 2, 9, 90), (-22, -14, 10, 70), (20, -2, 9, -90), (22, -18, 10, -65), (-4, -34, 11, 0), (14, -40, 9, -15)]):
+        it, top = LOG_CABIN(hx, hz, w, 7, 4.6, yaw, lit=True, seed=seed + k, chimney=k % 2 == 0 or k == 4)
+        world += it
+        if top: smoke.append(top)
+    world += PINES(-40, -26, -50, 10, 9, seed=seed + 3) + PINES(26, 40, -50, 10, 9, seed=seed + 5) + PINES(-30, 30, -70, -52, 12, seed=seed + 7, s=(1.1, 1.8))
+    world += PINE(-10, -18, 1.1, seed=2) + PINE(11, -22, 1.0, seed=3)
+    world += BACKDROP(PINES(-34, 34, 52, 72, 9, seed=seed + 9, s=(1.0, 1.6)) + MOUNTAIN(-120, 360, 170, 200, "#8a94a8", seg=7) + MOUNTAIN(140, 400, 200, 240, "#8a94a8", seg=6))
+    for mx, mz, r_, h, seg in [(-150, -420, 170, 230, 7), (40, -480, 220, 300, 8), (230, -430, 170, 220, 6), (-320, -470, 200, 250, 7), (380, -500, 220, 260, 7), (-40, -380, 110, 140, 6)]:
+        world += MOUNTAIN(mx, mz, r_, h, "#8a94a8", seg=seg, yaw=mx % 40)
+    world += SNOWMAN(-9, -7, 25) + SLED(8, -6, -30) + WOODPILE(13.5, -10, -10) + LAMP_POST(-12, 4, lit=night, color="#2a2a30") + LAMP_POST(12, 6, lit=night) + \
+             WOOD_FENCE(-18, -8, -26) + BARREL(-15.5, -9, 0.9)
+    world += [P("box", [0, 0.025, -10], [7, 0.02, 90], "#c4ccd6", tex={"kind": "grit", "tile": 3}, noShadow=True)]      # the trodden path
+    v = [{"type": "wetfloor", "kind": "sand", "area": [-60, -90, 60, 40], "color": SNOW, "color2": SNOW2, "tile": 8, "wet": 0.05, "strength": 0.8},
+         props(world),
+         {"type": "scatter", "area": [-24, -30, 24, 14], "count": 120, "kinds": ["pebble"], "size": [0.4, 1.1], "seed": seed, "colors": [SNOW, "#e4ecf4", SNOW2],
+          "avoid": [list(a) for a in avoid]}]
+    v += [STEAM(t, 8, 1.6, "#e8ecf0", 0.35, 0.8, 6) for t in smoke]
+    if snowfall: v.append({"type": "embers", "count": 900, "box": [60, 26, 60], "centre": [0, 12, -8], "size": 0.13, "hot": "#ffffff", "cool": "#dce8ff",
+                           "gain": 0.75, "rise": -1.6, "wind": [0.7, 0.25]})
+    v.append({"type": "groundfog", "area": [-40, -60, 40, 0], "count": 14, "size": 12, "opacity": 0.08, "color": "#f4f8ff"})
+    if night: v += [{"type": "lamp", "pos": [lx, 5.9, lz], "color": "#ffc070", "light": 6, "reach": 18} for lx, lz in ((-12, 4), (12, 6))]
+    return v
+
+# ---------------------------------------------------------------- DESERT: an oasis market town in the late-afternoon heat
+ADOBE_C = ("#d8b48a", "#e0c098", "#cca47a", "#e8ccaa")
+def ADOBE(x, z, w=9, d=8, h=5.5, yaw=0, color="#d8b48a", seed=1, upper=True, lit=False):
+    """a flat-roofed adobe house: rounded plaster walls, a parapet, wooden beam ends (vigas), a dark arched doorway with a wooden
+    door, small windows with blue shutters, sometimes a smaller upper storey"""
+    rot = _rot(x, z, yaw); import random; rr = random.Random(seed); t = {"kind": "grit", "tile": 4, "strength": 1.6}
+    it = [P("box", [x, h / 2, z], [w, h, d], color, tex=t, rotY=yaw)]
+    for lx, lz, sw, sd in ((0, d / 2 - 0.2, w, 0.4), (0, -d / 2 + 0.2, w, 0.4), (w / 2 - 0.2, 0, 0.4, d), (-w / 2 + 0.2, 0, 0.4, d)):   # parapet
+        px, pz = rot(lx, lz); it.append(P("box", [px, h + 0.35, pz], [sw, 0.7, sd], color, tex=t, rotY=yaw))
+    for k in range(int(w / 1.3)):                                         # vigas
+        lx = -w / 2 + 0.8 + k * 1.3; px, pz = rot(lx, d / 2 + 0.4)
+        it.append(P("cyl", [px, h - 0.7, pz], [0.16, 0.9, 0.16], "#5a3e28", tex="bark", rotX=90, rotY=yaw, order="YXZ", segments=8))
+    dl = rr.uniform(-w / 4, w / 4); px, pz = rot(dl, d / 2 + 0.04)       # door: dark arch + wooden door + a step
+    it += [P("box", [px, 1.4, pz], [1.8, 2.8, 0.1], "#3a2a1e", rotY=yaw), P("cyl", [px, 2.8, pz], [0.9, 0.1], "#3a2a1e", rotX=90, rotY=yaw, order="YXZ"),
+           P("box", [px, 1.3, pz + 0.0], [1.4, 2.5, 0.14], "#7a5034", tex="wood", rotY=yaw)]
+    for lx in (-w / 2 + 1.6, w / 2 - 1.6):
+        if abs(lx - dl) < 2.0: continue
+        px, pz = rot(lx, d / 2 + 0.05); wy = h * 0.55
+        it += [P("box", [px, wy, pz], [1.0, 1.2, 0.08], "#ffd8a0" if lit else "#2a2018", glow=0.9 if lit else 0, rotY=yaw)]
+        for sg in (-1, 1): qx, qz = rot(lx + sg * 0.75, d / 2 + 0.1); it.append(P("box", [qx, wy, qz], [0.5, 1.2, 0.06], "#2a6a9a", tex="wood", rotY=yaw))
+    if upper and rr.random() < 0.6:                                       # a smaller upper storey at the back
+        ux, uz = rot(rr.uniform(-w / 5, w / 5), -d / 5); uw, ud, uh = w * 0.5, d * 0.5, h * 0.55
+        it.append(P("box", [ux, h + uh / 2, uz], [uw, uh, ud], color, tex=t, rotY=yaw))
+        it.append(P("box", [ux, h + uh + 0.3, uz], [uw + 0.1, 0.6, ud + 0.1], color, tex=t, rotY=yaw))
+    if rr.random() < 0.5:                                                 # a cloth shade over the door
+        px, pz = rot(dl, d / 2 + 1.0); it.append(P("box", [px, 3.2, pz], [2.8, 0.06, 2.0], rr.choice(["#c8402a", "#2a6a9a", "#e0a030"]), tex="fabric", rotY=yaw, rotX=14, order="YXZ"))
+    return it
+def PALM(x, z, h=10, lean=8, seed=1, dir_=0):
+    """a date palm: a curved ringed trunk, a crown of drooping fronds, a few dates"""
+    import random; rr = random.Random(seed); it = []
+    a = math.radians(dir_); n = 7; px, py, pz = x, 0.0, z
+    for k in range(n):
+        t = (k + 0.5) / n; dx = math.sin(math.radians(lean * t * 1.6)); seg = h / n
+        cx_, cy_ = x + math.cos(a) * h * 0.18 * t * t * (lean / 8), seg * (k + 0.5)
+        cz_ = z + math.sin(a) * h * 0.18 * t * t * (lean / 8)
+        it.append(P("cyl", [cx_, cy_, cz_], [0.36 - 0.03 * k, seg * 1.04, 0.42 - 0.03 * k], "#8a6a48", tex="bark", rotZ=-math.cos(a) * lean * t, rotX=math.sin(a) * lean * t, segments=9))
+        px, py, pz = cx_, cy_ + seg / 2, cz_
+    for k in range(10):
+        ang = k * 36 + rr.uniform(-10, 10); L = rr.uniform(4.2, 5.4); droop = rr.uniform(-38, -22); ra = math.radians(ang)
+        it.append(P("box", [px + math.cos(ra) * L * 0.45, py - 0.4 + math.sin(math.radians(droop)) * L * 0.42 * 0.5, pz - math.sin(ra) * L * 0.45],
+                    [L, 0.07, 0.95], rr.choice(["#5a8a34", "#6a9a3a", "#4e7a2e"]), rotY=ang, rotZ=droop))
+    it += [P("ball", [px + 0.4 * math.cos(k * 2.1), py - 0.7, pz + 0.4 * math.sin(k * 2.1)], [0.32, 0.45, 0.32], "#a8682a") for k in range(3)]
+    return it
+def STALL(x, z, yaw=0, c1="#c8382a", c2="#f4ead8", seed=1):
+    """a market stall: four posts, a striped awning, a table of spice heaps in bowls, clay pots, a hanging rug"""
+    rot = _rot(x, z, yaw); import random; rr = random.Random(seed); it = []
+    for lx, lz in ((-2.2, 1.5), (2.2, 1.5), (-2.2, -1.5), (2.2, -1.5)):
+        px, pz = rot(lx, lz); it.append(P("cyl", [px, 2.0 if lz < 0 else 1.7, pz], [0.12, 4.0 if lz < 0 else 3.4], "#6a4a30", tex="bark"))
+    for k in range(7):
+        lx = -2.4 + (k + 0.5) * 4.8 / 7; px, pz = rot(lx, 0)
+        it.append(P("box", [px, 3.75, pz], [4.8 / 7, 0.06, 3.6], c1 if k % 2 == 0 else c2, tex="fabric", rotY=yaw, rotX=9, order="YXZ"))
+    tx, tz = rot(0, 0.5); it.append(P("box", [tx, 1.05, tz], [4.4, 0.2, 1.7], "#8a6440", tex="wood", rotY=yaw))
+    it.append(P("box", [tx, 0.5, tz], [4.2, 0.9, 1.5], "#6a4a30", tex="wood", rotY=yaw))
+    for k in range(5):                                                    # spice heaps
+        lx = -1.7 + k * 0.85; px, pz = rot(lx, 0.6); c = ["#c8401e", "#e8a020", "#e0c030", "#7a4a2a", "#6a8a2e"][(k + seed) % 5]
+        it += [P("cyl", [px, 1.25, pz], [0.38, 0.22, 0.3], "#a87a50"), P("cyl", [px, 1.55, pz], [0.0, 0.5, 0.36], c, segments=12, rough=1)]
+    for k in range(3):
+        px, pz = rot(-2.8 + rr.uniform(-0.2, 0.2), 1.2 - k * 0.9); s = rr.uniform(0.7, 1.0)
+        it += [P("ball", [px, 0.6 * s, pz], [0.55 * s, 0.6 * s, 0.55 * s], "#b8603a", rough=0.8), P("cyl", [px, 1.25 * s, pz], [0.25 * s, 0.3 * s], "#a8502e")]
+    rx, rz = rot(0, -1.55); it.append(P("box", [rx, 2.3, rz], [3.4, 2.4, 0.06], rr.choice(["#8a2a3a", "#2a4a7a", "#7a3a8a"]), tex="fabric", rotY=yaw))
+    return it
+def DUNE(x, z, r_, h, color="#e0bc84", yaw=0): return [P("hemi", [x, 0, z], [r_, h, r_ * 0.55], color, tex={"kind": "sand", "tile": 14, "color2": "#c8a06a"}, rotY=yaw)]
+DESERT_SKY = {"top": "#3a76c8", "horizon": "#ffd6a0", "gradientHeight": 0.4, "haze": "#ffe0b0", "hazeHeight": 0.1, "cloudLight": "#fff4e4",
+              "cloudDark": "#e8c0a0", "cloudCover": 0.12, "cloudScale": 1.4, "cloudSeed": 17}
+DESERT_LOOK = {"sky": DESERT_SKY, "fog": {"color": "#f0d4a8", "density": 0.0026},
+               "lights": {"hemi": {"sky": "#ffecd0", "ground": "#a8845a", "intensity": 1.7},
+                          "key": {"color": "#ffc078", "intensity": 3.6, "from": [-0.5, 0.45, -0.72], "shadow": True}},
+               "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.24, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.5, "intensity": 1},
+                        "grade": {"saturation": 1.1, "contrast": 1.08, "lift": [0.01, 0.006, 0.0], "gain": [1.04, 1.0, 0.93], "gamma": 1, "vignette": 0.16}}}
+SCENES["desert"] = dict(set="nightField", setParams={"ground": {"dark": "#c8a470", "light": "#dcbc88", "straw": "#c8a470", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                        look="DAY_SUN", lookOverrides=DESERT_LOOK, shadow={"focus": [0, 0, -8], "extent": 46})
+def DESERT(seed=1, avoid=(), night=False, dust=True):
+    """an oasis market town: a sandy square (the stage), adobe houses both sides and behind, market stalls, palms, an oasis pool
+    back left with reeds, big dunes on the horizon, drifting dust in the low sun."""
+    rr = __import__("random").Random(seed); world = []
+    for k, (hx, hz, w, d, h, yaw) in enumerate([(-20, 2, 9, 8, 5.5, 90), (-21, -12, 10, 8, 6.2, 90), (20, 0, 10, 8, 5.8, -90), (21, -15, 9, 8, 6.5, -90),
+                                                 (4, -36, 12, 9, 6.0, 0), (22, -34, 9, 8, 5.2, -30), (-36, -24, 9, 8, 5.0, 60)]):
+        world += ADOBE(hx, hz, w, d, h, yaw, ADOBE_C[k % len(ADOBE_C)], seed + k, lit=night)
+    world += STALL(-11, -6, 70, "#c8382a", "#f4ead8", 1) + STALL(11, -8, -70, "#2a6a9a", "#f4ead8", 2) + STALL(8, -22, -20, "#e0a030", "#8a3a2a", 3)
+    pool = (-18, -36)
+    world += PALM(pool[0] - 9, pool[1] + 4, 11, 10, 1, 20) + PALM(pool[0] + 10, pool[1] + 5, 9.5, 12, 2, 160) + PALM(pool[0] - 4, pool[1] - 8, 12.5, 6, 3, 80) + \
+             PALM(pool[0] + 5, pool[1] - 9, 10.5, 9, 4, 120) + PALM(14, -16, 10, 8, 5, 200) + PALM(-14, 10, 9, 10, 6, 300)
+    for k in range(16):                                                   # stones round the pool
+        a = k / 16 * math.tau; world.append(P("ball", [pool[0] + math.cos(a) * 13, 0.25, pool[1] + math.sin(a) * 7.5], [rr.uniform(0.7, 1.2), 0.45, 0.8], "#a8906a", flat=True, detail=0))
+    for dx, dz, r_, h, c in [(-160, -320, 140, 34, "#e0bc84"), (20, -360, 180, 46, "#d8b47a"), (200, -330, 150, 38, "#e4c290"), (-330, -380, 170, 40, "#dab680"),
+                             (360, -400, 190, 44, "#d4ae78"), (-60, -250, 80, 16, "#e6c692")]:
+        world += DUNE(dx, dz, r_, h, c, rr.uniform(-20, 20))
+    world += BACKDROP(ADOBE(-9, 54, 10, 8, 5.5, 180, ADOBE_C[1], seed + 20) + ADOBE(9, 55, 11, 8, 6.2, 180, ADOBE_C[2], seed + 21) +
+                      DUNE(-60, 240, 160, 40, "#dab680") + DUNE(120, 280, 180, 46, "#e0bc84"))           # behind the camera
+    world += BARREL(-15, 5, 0.9, "#8a5a3a") + CRATE(15.5, 6, 1, 25) + CRATE(16.2, 7.5, 0.8, 5) + LAMP_POST(-9, 8, lit=night, color="#3a2a20") + LAMP_POST(9, 9, lit=night, color="#3a2a20")
+    world += [P("ball", [-5 + k * 0.9, 0.5, -14 + (k % 2) * 0.6], [0.5, 0.6, 0.5], "#b8603a", rough=0.8) for k in range(3)]   # a row of clay pots
+    v = [{"type": "wetfloor", "kind": "sand", "area": [-60, -90, 60, 40], "color": "#d8ba8a", "color2": "#c4a272", "tile": 9, "wet": 0.04, "strength": 0.9},
+         {"type": "water", "pos": [pool[0], 0.08, pool[1]], "size": [24, 13], "deep": "#1e6a78", "light": "#3aa0a8", "line": "#cfeff0", "lineAmount": 0.4,
+          "glint": "#fff0d0", "glintGain": 1.0, "scale": 0.8},
+         props(world),
+         {"type": "scatter", "area": [pool[0] - 14, pool[1] - 9, pool[0] + 14, pool[1] + 9], "count": 140, "kinds": ["grass"], "size": [1.2, 2.2], "seed": seed + 1,
+          "colors": ["#6a8a3a", "#7a9a42", "#8aa04a"], "avoid": [[pool[0], pool[1], 11]]},
+         {"type": "scatter", "area": [-24, -30, 24, 14], "count": 90, "kinds": ["pebble", "stick"], "size": [0.25, 0.6], "seed": seed,
+          "colors": ["#b89a70", "#a88a60", "#8a6a48"], "avoid": [list(a) for a in avoid]}]
+    if dust: v.append({"type": "embers", "count": 260, "box": [50, 12, 50], "centre": [0, 5, -8], "size": 0.06, "hot": "#fff2d8", "cool": "#e8c890",
+                       "gain": 0.6, "rise": 0.25, "wind": [1.6, 0.3]})
+    v.append({"type": "groundfog", "area": [-50, -80, 50, -20], "count": 14, "size": 14, "opacity": 0.08, "color": "#ffe4c0"})
+    if night: v += [{"type": "lamp", "pos": [lx, 5.9, lz], "color": "#ffc070", "light": 6, "reach": 18} for lx, lz in ((-9, 8), (9, 9))]
+    return v
+
+# which sky-dive landscape goes with which world (SKYFALL(..., **SKY_WORLD["harbor"]))
+SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "night": True}, "harbor": {"world": "beach", "sea": HARBOR_EDGE - 6},
+             "snowtown": {"world": "snow"}, "desert": {"world": "desert"}}
+
+# ---------------------------------------------------------------- on-screen callouts (reference 3, style/reference_xKDHbRca_gk.md)
+# Every key number / material / verdict gets a 2D graphic ON ITS WORD, with its own pop sound: oversized numbers, label cards,
+# slammed stamps, check / cross badges. Put "callouts": CALLOUTS in the story dict. x, y = fractions of the 1080x1920 frame
+# (default centre, 30 % down: clear of the hook at 22 % in the first 2 s and the captions at 66 %). 4-8 per 30 s video.
+CALLOUTS = []
+def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=None, dur=45, sound=None, carry=None):
+    """kind: "number" (huge yellow digits + a sub line), "label" (white card with a colour dot), "stamp" (slammed red frame),
+    "check" / "cross" (green tick / red cross badge + text). word = absolute word index (W) it pops in on.
+    A callout ends at the next cut; carry=True lets it run over the cut (e.g. a number the next shot is about)."""
+    c = {"word": word, "kind": kind, "text": text, "x": x, "y": y, "dur": dur}
+    for k_, v_ in (("sub", sub), ("color", color), ("rot", rot), ("sound", sound), ("carry", carry)):
+        if v_ is not None: c[k_] = v_
+    CALLOUTS.append(c); return c
+
+# ---------------------------------------------------------------- ancient work sites (owner, 2026-12-21: "they are pulling a statue in the middle of
+# nowhere": every place the story goes is a built place). Quarry, river, workers' camp: put them round any big ancient job.
+def ROT_ITEMS(items, cx, cz, yaw):
+    """turn prop items about the point (cx, cz) by yaw degrees (each item's own rotY turns with them)"""
+    rt = _rot(cx, cz, yaw); out = []
+    for i in items:
+        nx, nz = rt(i["pos"][0] - cx, i["pos"][2] - cz)
+        out.append(dict(i, pos=[nx, i["pos"][1], nz], rotY=i.get("rotY", 0) + yaw))
+    return out
+def QUARRY(x, z0, z1, h=28, seed=1):
+    """a limestone quarry wall whose face is at x looking +x, from z0 to z1: stepped cut faces, half-cut blocks in the foot, cut lines"""
+    import random; r = random.Random(seed)
+    rock = ROCKFACE(0, max(4, z1 - z0 - 8), 0, h, seed, color="#d2b688", color2="#a88a5e", depth=10, plants=False)   # -8: the last slab overshoots
+    it = SHIFT(ROT_ITEMS(rock, 0, 0, 90), (x - 6, 0, z1))
+    zz = z0 + 3
+    while zz < z1 - 3:                                                         # blocks half cut out of the foot of the wall
+        if r.random() < 0.6:
+            it += [P("box", [x + 1.4, 1.1, zz], [2.4, 2.2, 2.3], "#ecdcb8", tex={"kind": "grit", "tile": 3, "strength": 1.4}),
+                   P("box", [x + 2.62, 1.1, zz + 1.2], [0.06, 2.2, 0.08], "#8a7454"), P("box", [x + 2.62, 2.22, zz], [0.06, 0.06, 2.3], "#8a7454")]
+        zz += r.uniform(3.2, 5.0)
+    for k in range(3):                                                         # cut terraces stepping up the wall
+        it.append(P("box", [x - 1.0 - k * 2.0, 4.5 + k * 4.5, (z0 + z1) / 2 + r.uniform(-6, 6)], [4, 0.6, (z1 - z0) * r.uniform(0.35, 0.6)], "#dccaa0", tex={"kind": "grit", "tile": 4}))
+    return it
+def SCAFFOLD(x, z, h=9, w=6, yaw=0):
+    """a lashed timber scaffold with two plank decks (against a quarry wall or a statue)"""
+    rt = _rot(x, z, yaw); it = []
+    for lx in (-w / 2, w / 2):
+        for lz in (-0.9, 0.9):
+            px, pz = rt(lx, lz); it.append(P("cyl", [px, h / 2, pz], [0.13, h, 0.15], "#7a5a3a", segments=8))
+    for y in (h * 0.45, h * 0.9):
+        px, pz = rt(0, 0); it.append(P("box", [px, y, pz], [w + 0.6, 0.18, 2.2], "#9a7650", tex={"kind": "wood", "tile": 1.5}, rotY=yaw))
+    return it
+def UNFINISHED_OBELISK(x, z, L=22, yaw=0):
+    """a giant obelisk still lying in its trench in the quarry floor (like the one at Aswan)"""
+    rt = _rot(x, z, yaw); tx, tz = rt(0, L / 2 + 0.9)
+    return [P("box", [x, 0.03, z], [5.0, 0.04, L + 4], "#9a8460", noShadow=True, rotY=yaw),                       # the trench floor
+            P("box", [x, 1.2, z], [2.6, 2.4, L], "#efe2c0", tex={"kind": "grit", "tile": 5, "strength": 1.2}, rotY=yaw),
+            P("cyl", [tx, 1.2, tz], [0.0, 1.8, 1.6], "#efe2c0", segments=4, rotX=90, rotY=yaw, flat=True)]
+def BARGE(x, z, yaw=0, s=2.2):
+    """the big flat stone barge waiting at the bank for the statue: a wide deck, cabin, steering oars, no sail"""
+    rt = _rot(x, z, yaw); it = REED_BOAT(x, z, yaw, s, sail=False)
+    it.append(P("box", [x, 0.78 * s, z], [7.0 * s, 0.16 * s, 2.6 * s], "#8a6a44", tex={"kind": "wood", "tile": 3}, rotY=yaw))
+    cx_, cz_ = rt(-2.6 * s, 0); it.append(P("box", [cx_, 1.3 * s, cz_], [1.4 * s, 0.9 * s, 1.6 * s], "#c8a878", rotY=yaw))
+    for sd in (-1, 1):
+        ox, oz = rt(-4.2 * s, sd * 0.9 * s); it.append(P("box", [ox, 0.9 * s, oz], [3.2 * s, 0.12, 0.2], "#5a3e24", rotY=yaw + sd * 18, rotZ=-25))
+    return it
+def REED_BOAT(x, z, yaw=0, s=1.0, sail=True):
+    """a Nile boat: a long curved hull with tall upturned ends, a mast and a square linen sail"""
+    rt = _rot(x, z, yaw); L = 9 * s; it = [P("box", [x, 0.35 * s, z], [L, 0.7 * s, 2.0 * s], "#6a4a2a", tex={"kind": "wood", "tile": 2}, rotY=yaw)]
+    for sd in (-1, 1):
+        px, pz = rt(sd * (L / 2 + 0.7 * s), 0)
+        it.append(P("box", [px, 1.0 * s, pz], [2.0 * s, 0.5 * s, 1.4 * s], "#6a4a2a", rotY=yaw, rotZ=sd * 32))
+    if sail:
+        it += [P("cyl", [x, 3.6 * s, z], [0.1 * s, 6.4 * s, 0.12 * s], "#5a3e24"),
+               P("box", [x, 4.4 * s, z], [0.06, 3.4 * s, 3.6 * s], "#f2ead6", rotY=yaw + 12)]
+    return it
+def MUD_HUT(x, z, w=5, d=4, h=3, yaw=0, color="#b8946a"):
+    """a workers' mud-brick hut: flat palm-thatch roof, a dark doorway"""
+    rt = _rot(x, z, yaw); dx, dz = rt(0, d / 2 + 0.03)
+    return [P("box", [x, h / 2, z], [w, h, d], color, tex={"kind": "grit", "tile": 3, "strength": 1.5}, rotY=yaw),
+            P("box", [x, h + 0.12, z], [w + 0.6, 0.24, d + 0.6], "#a08a4a", rotY=yaw),
+            P("box", [dx, 0.9, dz], [1.0, 1.8, 0.06], "#2a1e16", rotY=yaw)]
+def BREAD_OVEN(x, z): return [P("hemi", [x, 0, z], [1.1, 1.2, 1.1], "#a87a52", tex={"kind": "grit", "tile": 2}), P("box", [x, 0.4, z + 1.02], [0.5, 0.5, 0.1], "#2a1a12")]
+def JAR_ROW(x, z, n=5, yaw=0, s=0.8):
+    """water jars standing in a row (for the water carriers)"""
+    rt = _rot(x, z, yaw); it = []
+    for k in range(n):
+        px, pz = rt((k - (n - 1) / 2) * 1.15 * s, 0)
+        it += [P("ball", [px, 0.62 * s, pz], [0.5 * s, 0.62 * s, 0.5 * s], "#b8603a", rough=0.8), P("cyl", [px, 1.25 * s, pz], [0.24 * s, 0.36 * s, 0.3 * s], "#a8502e")]
+    return it
+def AWNING(x, z, w=6, d=4, yaw=0, color="#e8dcc0"):
+    """a linen sun shade on four poles (overseers, scribes)"""
+    rt = _rot(x, z, yaw); it = []
+    for lx, lz in ((-w / 2, -d / 2), (w / 2, -d / 2), (-w / 2, d / 2), (w / 2, d / 2)):
+        px, pz = rt(lx, lz); it.append(P("cyl", [px, 1.6, pz], [0.1, 3.2, 0.12], "#6a4a30", segments=6))
+    it.append(P("box", [x, 3.25, z], [w + 0.4, 0.08, d + 0.4], color, rotY=yaw))
+    return it
+def NILE(z, x0, x1, width=30, seed=1, bank=1):
+    """the river along x at z (bank = +1: the near bank is on its +z side): water, palms and reeds on the bank, sailing boats.
+    Returns vfx entries."""
+    import random; r = random.Random(seed); edge = z + bank * width / 2; items = []
+    x = x0 + r.uniform(0, 8)
+    while x < x1:
+        items += PALM(x, edge + bank * r.uniform(2.5, 6), r.uniform(9, 13), r.uniform(4, 12), r.randint(1, 99), r.uniform(0, 360)); x += r.uniform(9, 16)
+    for k in range(3): items += REED_BOAT(x0 + (x1 - x0) * (0.2 + 0.3 * k) + r.uniform(-10, 10), z + r.uniform(-width * 0.25, width * 0.25), r.uniform(-10, 10), r.uniform(0.9, 1.3))
+    lo, hi = sorted((edge - bank * 1.5, edge + bank * 2.0))
+    return [{"type": "water", "pos": [(x0 + x1) / 2, 0.06, z], "size": [x1 - x0, width], "deep": "#1e5a6a", "light": "#3a90a0", "line": "#cfeff0", "lineAmount": 0.3,
+             "glint": "#fff0d0", "glintGain": 0.8, "scale": 0.8},
+            props(items),
+            {"type": "scatter", "area": [x0, lo, x1, hi], "count": int((x1 - x0) * 2.2), "kinds": ["grass"], "size": [1.6, 2.6], "seed": seed + 3,
+             "colors": ["#6a8a3a", "#7a9a42", "#5a7a2e"]}]
+def WORK_CAMP(x0, x1, z, seed=1, side=1):
+    """the workers' village along a haul road: mud huts, bread ovens, cooking fires, jar rows, an overseers' awning (side: +1 = the camp spreads to +z)"""
+    import random; r = random.Random(seed); it = []; x = x0
+    while x < x1:
+        k = r.random()
+        if k < 0.45: it += MUD_HUT(x + 2.5, z + side * r.uniform(3, 6), r.uniform(4.5, 6), r.uniform(3.5, 4.5), r.uniform(2.6, 3.4), r.uniform(-8, 8), r.choice(["#b8946a", "#c4a070", "#a88660"])); x += 8
+        elif k < 0.6: it += BREAD_OVEN(x + 1.2, z + side * 2.5) + BREAD_OVEN(x + 3.6, z + side * 3.2); x += 6
+        elif k < 0.75: it += CAMPFIRE(x + 2, z + side * 3.5); x += 6
+        elif k < 0.88: it += JAR_ROW(x + 2.5, z + side * 1.5, 5); x += 6
+        else: it += AWNING(x + 3, z + side * 4, 6, 4); x += 8
+    return it
+
+# ---------------------------------------------------------------- assets for the no-trespassing check (scripts/collide.ts)
+# Every item a builder returns gets one asset id ("PALM#3"), so the checker can tell two separate things built into each other
+# (a crate inside a wall) from the parts of one thing (a palm's trunk and leaves overlap on purpose). The outermost builder wins.
+def ASSET(fn, name=None, terrain=False):
+    """terrain=True: ground forms (dunes, mountains) that other things may stand in and that may merge with each other"""
+    nm = name or fn.__name__; count = [0]
+    def tagged(*a, **kw):
+        out = fn(*a, **kw)
+        if not (isinstance(out, list) and out and all(isinstance(i, dict) and "shape" in i for i in out)): return out
+        count[0] += 1; tag = f"{nm}#{count[0]}"
+        return [dict(i, asset=tag, **({"terrain": True} if terrain else {})) for i in out]
+    tagged.__name__ = nm; tagged.__doc__ = fn.__doc__
+    return tagged
+for _n in ("PEDESTAL", "CAMPFIRE", "FURNACE", "BENCH", "CRUCIBLE", "TREE", "LADDER", "HOUSE", "PAGODA", "MAPLE", "BAMBOO", "STONE_LANTERN",
+           "BARREL", "CRATE", "SWORD_RACK", "FORGE", "ANVIL", "TARGET_STAND", "LAMP_POST", "TOWNHOUSE", "BOAT", "PIER", "LIGHTHOUSE", "FISH_CRATE",
+           "BOLLARD", "LOG_CABIN", "PINE", "SNOWMAN", "SLED", "WOODPILE", "ADOBE", "PALM", "STALL",
+           "SCAFFOLD", "UNFINISHED_OBELISK", "REED_BOAT", "BARGE", "MUD_HUT", "BREAD_OVEN", "JAR_ROW", "AWNING"):
+    if _n in globals(): globals()[_n] = ASSET(globals()[_n])
+for _n in ("DUNE", "MOUNTAIN", "ROCKFACE", "QUARRY"):
+    if _n in globals(): globals()[_n] = ASSET(globals()[_n], terrain=True)
+

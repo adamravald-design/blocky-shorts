@@ -29,7 +29,7 @@ The formula (every video):
 - [ ] The Great Emu War (farm) — "In 1932, Australia sent soldiers with machine guns to fight birds. The birds won." (Major Meredith, 2 Lewis guns, ~20,000 emus, 9,860 rounds for his own claim of 986 kills, gun jammed after 12; Nov–Dec 1932)
 - [ ] Greek fire (harbour, night) — "This fire burned ON water. And nobody knows the recipe anymore." (Byzantine siphons on ships; recipe lost)
 - [ ] Viking sunstone (snowtown / harbour) — "Vikings found the sun through thick clouds. With a rock." (Iceland spar calcite; label as a theory, a calcite crystal was found in a 1592 shipwreck)
-- [ ] Zhang Heng's earthquake detector (city) — "A bronze dragon dropped a ball and warned China of an earthquake nobody felt." (132 AD; verify the distance claim)
+- [~] Zhang Heng's earthquake detector (in progress 2026-12-21 manual, ep quake) (city) — "A bronze dragon dropped a ball and warned China of an earthquake nobody felt." (132 AD; verify the distance claim)
 - [ ] The Dancing Plague (city) — "In 1518, hundreds of people danced in the street for weeks. They couldn't stop." (Strasbourg; verify numbers)
 - [ ] Inca relay runners (snowtown / mountains) — "The Inca king ate fresh fish in the mountains. Delivered by runners." (chasquis; verify the 2-day claim)
 - [ ] Napoleon vs rabbits (farm) — "Napoleon conquered half of Europe. Then he lost to rabbits." (1807 rabbit hunt; one memoir, say "according to his chief of staff")

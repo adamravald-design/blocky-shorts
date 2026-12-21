@@ -1,26 +1,43 @@
 # Topics
 
+## THE LANE (owner, 2026-12-21: "our current video topics are ass")
+**Ancient Genius: how people did the impossible with no modern tech** (main lane, ~70 %)
++ **Wild True Stories: real events too weird to make up** (second lane, ~30 %).
+
+Why, from our own numbers (lifetime views, 2026-12-18):
+- Ancient genius won: Persia ice in the desert **5,094** (best ever, 2.8× anything else). Polynesians 1,290.
+- Wild true stories formed the steady middle: Toyota 1,834, Bert 1,676, sold ice 1,410, peas 1,371, Roman Empire auction 1,326, Eiffel Tower 1,300.
+- The "what it takes to make X" science/Christmas run sat at the bottom: lightning 925, snowflake/candy cane/mistletoe/fireworks are weaker,
+  and candy cane kept only 55 % in the first seconds.
+- Outside benchmarks in the same shape: "Why Did Soviet Soldiers Boil Their Bullets" 4.1M, "The Secret Behind Medieval Castle Doors" 2.2M.
+
+The formula (every video):
+- **Title = "How/Why + ancient/real people + impossible thing + the catch"** ("How Ancient Persians Made Ice in the Desert").
+  The paradox must sit in the title itself: ice + desert, water + moving stone, fire + water, army + birds.
+- **Kit plays it**: he tries the impossible thing, fails, then learns the trick that solves it (story, not a lecture).
+- One real number or name that makes it feel true (172 men, 1900 BC, 9,860 bullets).
+- Pick a world that fits the place and time (desert, harbour, snowtown, farm, city), never one from the last 5 videos.
+
 ## Backlog (top = next)
-- [ ] Rainbows — "A rainbow is actually a full circle. You only see half."
-- [ ] Diamonds — "You could make a diamond from peanut butter."
-- [ ] Volcanoes / lava — "Lava is just rock that forgot to stay solid."
-- [x] Snowflakes (2026-12-19 12:00) — "Every snowflake starts with a speck of dust."
-- [ ] Salt from the sea
-- [ ] Paper (wood pulp)
-- [ ] Steel / iron from rocks
-- [ ] Chocolate from beans
-- [ ] Clouds
-- [ ] Gold — made when stars crash into each other
-- [ ] Northern lights
-- [ ] Pearls
-- [x] Candy canes (2026-12-19 17:00) — "A candy cane is glass. Made of sugar." (sugar heated to ~150 °C hard-crack stage cools into an amorphous sugar glass; timely for December)
-- [ ] Hail — "A hailstone rides up and down a storm cloud, adding one layer of ice every trip." (updrafts recycle it; cut one open and count the rings)
-- [x] Firework colors (posted 2026-12-20 21:45 as an extra, manual session) (timely: New Year's Eve) — "Every firework color is a burning metal." (strontium = red, barium = green, copper = blue; blue is the hardest: too hot and it washes out to white)
-- [x] Mistletoe (2026-12-20 12:00) (timely: Christmas) — "Mistletoe is a parasite. And birds plant it with their poop." (hemiparasite that taps the host tree for water via a haustorium; sticky viscin seeds spread by birds; dwarf mistletoe shoots seeds up to ~15 m)
-- [~] Reindeer eyes (in progress 2026-12-20 17:00) (timely: Christmas) — "Reindeer eyes turn from gold to blue every winter." (tapetum lucidum: collagen fibres squeezed closer by higher eye pressure in the polar night → reflects blue, more sensitive but blurrier; Stokkan et al. 2013, Proc R Soc B)
-- [ ] Poinsettia red (timely: Christmas) — "A poinsettia's red 'petals' are leaves. And they only turn red in the dark." (bracts; needs ~14 h of unbroken darkness a night for ~8–10 weeks; a small light leak stops it; true flowers are the tiny yellow cyathia)
-- [ ] Wood frogs (timely: winter) — "This frog freezes solid every winter. Its heart stops. Then it thaws and hops away." (liver dumps glucose as antifreeze inside cells; up to ~60–70 % of body water freezes; Alaskan frogs survive for months; NPS Gates of the Arctic, Costanzo/Lee)
-- [ ] Squeaky snow (timely: winter) — "Snow only squeaks below −10 °C." (~14 °F threshold; cold crystals don't melt under your boot, they snap and grind against each other; fresh snow mostly doesn't squeak; Sci Am / Live Science)
+- [~] **Egypt wet sand** (in progress 2026-12-21, manual session) world: desert. "How Ancient Egyptians Moved Giant Stones With Water".
+  Hook: "The Egyptians had a cheat code for moving giant stones. Water." Facts: a sledge drags on dry sand because sand piles up in front of it;
+  the right amount of water (~5 %) makes sand about twice as stiff, so the pulling force roughly halves = half the workers
+  (Fall/Bonn et al., Phys. Rev. Lett. 2014, Univ. of Amsterdam); too wet and it gets worse again; the tomb of Djehutihotep (~1900 BC)
+  shows 172 men hauling a giant statue on a sledge while one man pours water in front of it.
+- [ ] Persian air conditioning (desert, sequel to our best) — "Persians had air conditioning 2,000 years ago. No electricity." (windcatchers / badgir in Yazd + qanat; verify numbers)
+- [ ] Roman sea concrete (harbour) — "This Roman pier has been in the sea for 2,000 years. And it's getting stronger." (seawater + volcanic ash grow Al-tobermorite and phillipsite crystals; modern concrete crumbles in seawater within decades; Jackson et al., American Mineralogist 2013/2017)
+- [ ] The Great Emu War (farm) — "In 1932, Australia sent soldiers with machine guns to fight birds. The birds won." (Major Meredith, 2 Lewis guns, ~20,000 emus, 9,860 rounds for his own claim of 986 kills, gun jammed after 12; Nov–Dec 1932)
+- [ ] Greek fire (harbour, night) — "This fire burned ON water. And nobody knows the recipe anymore." (Byzantine siphons on ships; recipe lost)
+- [ ] Viking sunstone (snowtown / harbour) — "Vikings found the sun through thick clouds. With a rock." (Iceland spar calcite; label as a theory, a calcite crystal was found in a 1592 shipwreck)
+- [ ] Zhang Heng's earthquake detector (city) — "A bronze dragon dropped a ball and warned China of an earthquake nobody felt." (132 AD; verify the distance claim)
+- [ ] The Dancing Plague (city) — "In 1518, hundreds of people danced in the street for weeks. They couldn't stop." (Strasbourg; verify numbers)
+- [ ] Inca relay runners (snowtown / mountains) — "The Inca king ate fresh fish in the mountains. Delivered by runners." (chasquis; verify the 2-day claim)
+- [ ] Napoleon vs rabbits (farm) — "Napoleon conquered half of Europe. Then he lost to rabbits." (1807 rabbit hunt; one memoir, say "according to his chief of staff")
+- [ ] Damascus steel (desert / city) — "The best swords in the world. And we lost the recipe." (wootz steel; lost by the 1700s–1800s)
+
+## Parked (old "what it takes to make X" science lane, underperformed; only use one if it has an ancient-genius or true-story angle)
+- [-] Reindeer eyes (dropped 2026-12-21 by the owner's topic change)
+- Rainbows, diamonds, volcanoes, sea salt, paper, steel, chocolate, clouds, gold, northern lights, pearls, hail, poinsettia, wood frogs, squeaky snow
 
 ## Published
 - 2026-12-14 Why A Campfire Can't Make Glass (glass)

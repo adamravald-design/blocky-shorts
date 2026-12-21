@@ -1,6 +1,6 @@
 # blocky-shorts
 
-Studio for the @klerkxd science shorts (Three.js + Remotion, rendered in code).
+Studio for the @klerkxd history shorts (Ancient Genius + Wild True Stories, since 2026-12-21) (Three.js + Remotion, rendered in code).
 - Daily production: follow **DAILY.md** exactly. Learning loop: **RESEARCH.md** → **learnings.md** (playbook) + **videos.csv** (per-video data). Topics: **topics.md**.
 - Visual style: **style/CINEMATIC_KIT.md** (the house skillset for EVERY video, owner 2026-12-20; reference episode projects/fireworks; a new world per video; helpers in the CINEMATIC KIT section of scripts/story_head.py), then **STYLE.md**.
 - Engine notes: `.claude/skills/blocky-3d-story-video/SKILL.md` and `references/`.

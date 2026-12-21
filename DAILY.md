@@ -3,7 +3,7 @@
 **Two shorts per day** for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`): the **12:00** slot and the **17:00** slot, Europe/Helsinki.
 Each run makes ONE short for the slot named in its task prompt. The two runs share this repo, so always `git pull --rebase` before every push.
 Owner posts manually since 2026-12-21: make the video in the chat, deliver the MP4 + title/description/tags (step 9). No music beyond the current soft bed.
-Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, **9:16 at 1080×1920** (owner 2026-12-20: "at least 1080p"; full-screen Shorts, no bars), **~30 s (27–33 s)**.
+Format: *Ancient Genius ("how people did the impossible with no modern tech") or a Wild True Story* (topics.md → THE LANE), blocky 3D, narrated, captioned, **9:16 at 1080×1920** (owner 2026-12-20: "at least 1080p"; full-screen Shorts, no bars), **~30 s (27–33 s)**.
 Shots are still framed as before: the engine keeps a 3:4 frame's width and opens up the height on 9:16 (`Engine.fitFov`), so framings
 gain headroom and foreground. Keep key action in the middle 75 % of the height; captions sit 66 % down, the hook 22 % down.
 
@@ -127,7 +127,7 @@ Videos are made in the owner's chat session, not by a scheduled run (the schedul
 publish anywhere (no vidIQ upload/draft/publish, no YouTube API). Instead give the owner:
 1. the MP4 (send the file; 1080×1920), and
 2. a copy-paste block: **title** (≤ 60 chars, 1–2 emoji, hook phrasing), **description** (one curiosity line + 3–5 hashtags incl.
-   #shorts #science), **tags** (8–12, comma-separated), category Education.
+   #shorts #history), **tags** (8–12, comma-separated), category Education.
 When the owner says it's posted (or gives the link), log it (step 10). The A/B and B/vidIQ sections below are kept for reference only.
 
 First read `automation.json`.
@@ -145,7 +145,7 @@ First read `automation.json`.
 2. `vidiq_social_post_draft_create`: destination YOUTUBE, platformAccountId `UCg96_yp-0gSZ6wPL_urRg_w`,
    `privacyStatus: "public"` (the owner chose public posting), `publishAt` today at this run's slot time, 12:00 or 17:00 Europe/Helsinki (ISO with offset),
    categoryId 27 (Education), title ≤ 60 chars with 1–2 emoji (hook phrasing, e.g. "Lightning Is Hotter Than The Sun⚡"),
-   description: one curiosity line + 3–5 hashtags incl. #shorts #science, tags 8–12.
+   description: one curiosity line + 3–5 hashtags incl. #shorts #history, tags 8–12.
 3. Send the owner a push notification: title, the release URL to preview, and "reply **post** to schedule it for <slot time>".
    **Stop and wait.** Call `vidiq_social_post_publish` only after the owner replies approving this draft.
    If the slot time has passed when they approve, move publishAt to the next free slot (now + 10 min) and say so.

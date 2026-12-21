@@ -4,7 +4,9 @@ The daily run MUST read this before writing anything and follow the **Rules**. E
 Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. Remove rules the data contradicts.
 
 ## Rules
-1. (H) "How did people make X" history/science topics beat person-stories. Evidence: Persia ice 5,094 (best), glass 1,829.
+1. (H) **Topic lane (owner, 2026-12-21: "our current video topics are ass")**: Ancient Genius ("how people did the impossible with no modern tech", ~70 %)
+   + Wild True Stories (~30 %). The paradox goes in the title (ice + desert). Kit acts it out: tries, fails, learns the trick. See topics.md → THE LANE.
+   Evidence: Persia ice 5,094 (best, 2.8× anything else); true stories 1.3–1.8k; the "what it takes to make X" science run 0.9–1.8k and fading.
 2. (H) Open with a literally-true weird twist in the first 2 s ("Lightning is hotter than the sun. And it starts with ice.").
 3. (H) Titles: a shock claim or a "how/why" question, ≤ 50 chars, 1–2 emoji at the end.
 4. (H) **~30 s** (owner's call, 2026-12-18), ~200 wpm, 16–20 moving shots in the STYLE.md arc (owner's reference look, 2026-12-20). Shorter should raise average view % and loops; glass (59 s) held 62 %.
@@ -34,11 +36,12 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
 - Post time: 12:00 vs 17:00 (read from the hook test data, slots swap weekly)
 - Title: shock-claim vs how-question
 - Ending: callback joke vs "follow for part 2" cliffhanger
-- Topic: pure science (lightning) vs history-science (Persian ice houses)
+- Topic: Ancient Genius vs Wild True Stories (log topic_category = ancient | truestory in videos.csv)
 - VO pace: ~200 wpm vs ~170 wpm (the reference style uses ~160)
 - Length: 25 s vs 33 s (only after 2 weeks of 30 s data)
 
 ## Change log
+- 2026-12-21: owner: "our current video topics are ass". Dropped the "what it takes to make X" science lane (reindeer stopped) for Ancient Genius + Wild True Stories (topics.md). Compare views_d7 of the new lane with the science run (median ~1.4k).
 - 2026-12-20: owner: "keep the Roblox look, everything else like reference 2 (v_34pSNZHxY)". Built the cinematic kit (style/CINEMATIC_KIT.md:
   village world, wet flagstones, slice/slash/debris/sparks physics, action + reaction clips, katana/hammer props, slow motion, Dutch tilt,
   arrows, synthesised Foley) and trained it over 6 still rounds in projects/katanatest. Biggest fixes: glitter/glare floor, blade grip,

@@ -30,9 +30,13 @@ The tools below live in `scripts/story_head.py` (STYLE KIT), so every new episod
 - **Clutter**: `SHELLS(area, n)` = fewer, bigger, colourful pieces (readable); keep gravel carpets for background only.
 - Copy `projects/styletest2/_shots.py`: it rebuilds the reference's beach frames with all of this.
 
-## Kit's look (owner, 2026-12-20)
-Blue open jacket over a white tee, cream satchel on a brown cross-body strap (`scripts/cast.json`, copied into every new episode).
-The saturated blue is what makes Kit pop against sand, rock and sky. Keep backgrounds away from strong blue behind him in close-ups.
+## Klerk, the main character (owner, 2026-12-21)
+The channel mascot. The cast key stays `kit` so old episodes still build, but in scripts, captions and docs he is **Klerk**.
+- Black hoodie (`torso.kind: "hoodie"`) with a clean white **klerk** wordmark on the chest, a 3D hood on the back, white drawstrings, a kangaroo pocket, a ribbed hem and ribbed cuffs.
+- Heather-grey baggy gym joggers (`legs.baggy: true`) with darker knit ankle cuffs and chunky white sneakers. No satchel.
+- The look lives in `scripts/cast.json` and is copied into every new episode. Never restyle him per episode: props (a jug, a hard hat) are fine, outfit swaps are not.
+- The logo is drawn as vector strokes (`wordmark()` in `src/engine/avatar/outfits.ts`), not with a font, so it is identical on every render machine. Keep the chest facing the camera in his hero shots so the logo reads.
+- Black reads well against sand, sky and snow. In dark scenes (tombs, night, caves) put a warm lamp near him or a rim light behind him so the hoodie doesn't sink into the background.
 
 ## Light and world
 - Outdoor shots use the golden-hour scenes: `gfield` (meadow, houses on the horizon), `gplaza`, `gtown`. Use `nfield` (crisp noon) for contrast,

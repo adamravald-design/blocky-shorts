@@ -23,6 +23,8 @@ export const headGeometry = () => {
 const LIMB = new THREE.BoxGeometry(1, 2, 1);
 const LEG = new THREE.BoxGeometry(0.975, 2, 1); // the two legs touch; a hairline gap reads as the seam
 const TORSO = new THREE.BoxGeometry(2, 2, 1);
+const BAGGY = new THREE.BoxGeometry(0.99, 1.62, 1.18), CUFF = new THREE.BoxGeometry(0.86, 0.22, 0.92);
+const SHOE = new THREE.BoxGeometry(0.98, 0.3, 1.34), SOLE = new THREE.BoxGeometry(1.02, 0.1, 1.38), LACE = new THREE.BoxGeometry(0.5, 0.06, 0.4);
 const ROUGH = 0.85; // avatars are matte: no visible specular in the reference
 const mat = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: ROUGH, metalness: 0, ...o });
 const d2r = Math.PI / 180;
@@ -60,6 +62,19 @@ export class Avatar {
       flap.position.set(-0.55, 2.36, 0.69); this.lean.add(flap);
     }
 
+    if (outfit.torso.kind === "hoodie") {
+      // the hood lying on the back of the neck with its rim along both shoulders, and a ribbed hem band over the hips
+      const hc = mat({ color: outfit.torso.color }), shade = new THREE.Color(outfit.torso.color).multiplyScalar(0.78);
+      // hood down: a soft bunch below the back of the head (head spans y 3.96-5.16), so the hair still reads from behind
+      const hood = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.46, 0.42), hc));
+      hood.position.set(0, 3.98, -0.68); this.lean.add(hood);
+      for (const sx of [-1, 1]) {
+        const rim = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.92), hc));
+        rim.position.set(sx * 0.72, 4.08, -0.14); this.lean.add(rim);
+      }
+      const hemBand = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.28, 1.08), mat({ color: "#" + shade.getHexString() })));
+      hemBand.position.set(0, 2.1, 0); this.lean.add(hemBand);
+    }
     if (outfit.sash) {
       // belt: a band just wider than the torso at the waist, with a knot on the front-left
       const sm = mat({ color: outfit.sash.color });
@@ -91,9 +106,24 @@ export class Avatar {
       this.shoulder[s].add(arm);
       this.lean.add(this.shoulder[s]);
       this.hip[s].position.set(sx * 0.5, 2, 0);
-      const leg = shadow(new THREE.Mesh(LEG, [legM, legM, legTop, sole, legM, legM]));
-      leg.position.y = -1;
-      this.hip[s].add(leg);
+      if (outfit.legs.baggy) {
+        // loose joggers (deeper than a plain leg, folds painted on), a tight knit cuff at the ankle, a chunky sneaker with a pale sole
+        const pants = shadow(new THREE.Mesh(BAGGY, [legM, legM, legTop, legTop, legM, legM]));
+        pants.position.y = -0.81;
+        const cuff = shadow(new THREE.Mesh(CUFF, mat({ color: outfit.legs.cuff ?? outfit.legs.color })));
+        cuff.position.y = -1.71;
+        const shoe = shadow(new THREE.Mesh(SHOE, mat({ color: outfit.legs.shoes ?? "#f2f2f2" })));
+        shoe.position.set(0, -1.83, 0.1);
+        const sl = shadow(new THREE.Mesh(SOLE, mat({ color: outfit.legs.sole ?? "#c8c8cc" })));
+        sl.position.set(0, -1.95, 0.1);
+        const lace = shadow(new THREE.Mesh(LACE, mat({ color: outfit.legs.sole ?? "#c8c8cc" })));
+        lace.position.set(0, -1.66, 0.55);
+        this.hip[s].add(pants, cuff, shoe, sl, lace);
+      } else {
+        const leg = shadow(new THREE.Mesh(LEG, [legM, legM, legTop, sole, legM, legM]));
+        leg.position.y = -1;
+        this.hip[s].add(leg);
+      }
       this.lean.add(this.hip[s]);
     }
 

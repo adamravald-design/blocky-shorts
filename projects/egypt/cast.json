@@ -1,0 +1,159 @@
+{
+ "kit": {
+  "skin": "#c98e68",
+  "hair": {
+   "style": "curly",
+   "color": "#2a1c16"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "hoodie",
+    "color": "#1c1c22",
+    "logo": "klerk",
+    "logoColor": "#f6f6f6",
+    "trim": "#f0f0f0"
+   },
+   "sleeves": {
+    "color": "#1c1c22",
+    "rib": "#121216"
+   },
+   "legs": {
+    "color": "#8e9098",
+    "baggy": true,
+    "cuff": "#6e7078",
+    "shoes": "#f4f4f4",
+    "sole": "#c8c8cc"
+   }
+  }
+ },
+ "master": {
+  "skin": "#e2bc9a",
+  "hair": {
+   "style": "sidePart",
+   "color": "#5a3a22"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#f6f6f4",
+    "trim": "#c8d4e0"
+   },
+   "sleeves": {
+    "color": "#f6f6f4",
+    "cuff": "#c8d4e0"
+   },
+   "legs": {
+    "color": "#34405a",
+    "shoes": "#2a2a2e"
+   }
+  }
+ },
+ "elder": {
+  "skin": "#c98f66",
+  "hair": {
+   "style": "tufts",
+   "color": "#ece8e0"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#f4efe2",
+    "trim": "#d8b040"
+   },
+   "sleeves": {
+    "color": "#f4efe2"
+   },
+   "legs": {
+    "color": "#f4efe2",
+    "shoes": "#a8784a"
+   },
+   "sash": {
+    "color": "#d8b040"
+   },
+   "headband": {
+    "color": "#d8b040"
+   }
+  }
+ },
+ "smith": {
+  "skin": "#b97a52",
+  "hair": {
+   "style": "spikyTop",
+   "color": "#17120f"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#b97a52"
+   },
+   "sleeves": {
+    "color": "#b97a52",
+    "length": 0
+   },
+   "legs": {
+    "color": "#f2ead8",
+    "shoes": "#9a6440"
+   },
+   "sash": {
+    "color": "#e8dcc4"
+   },
+   "headband": {
+    "color": "#f2ead8"
+   }
+  }
+ },
+ "strong": {
+  "skin": "#8a5a3a",
+  "hair": {
+   "style": "bald",
+   "color": "#17120f"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#8a5a3a"
+   },
+   "sleeves": {
+    "color": "#8a5a3a",
+    "length": 0
+   },
+   "legs": {
+    "color": "#f2ead8",
+    "shoes": "#6a4028"
+   },
+   "sash": {
+    "color": "#2a6aa8"
+   },
+   "headband": {
+    "color": "#2a6aa8"
+   }
+  }
+ },
+ "ama": {
+  "skin": "#d9a878",
+  "hair": {
+   "style": "long",
+   "color": "#17120f"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f2ead8"
+   },
+   "sleeves": {
+    "color": "#d9a878",
+    "length": 0
+   },
+   "legs": {
+    "color": "#f2ead8",
+    "shoes": "#a8784a"
+   },
+   "sash": {
+    "color": "#3a8ac8"
+   },
+   "headband": {
+    "color": "#3a8ac8"
+   }
+  }
+ }
+}

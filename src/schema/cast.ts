@@ -10,6 +10,8 @@ const torso = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("stripes"), color: hex, color2: hex, bands: z.number().int().min(2).max(12).optional() }).strict(),
   z.object({ kind: z.literal("plaid"), color: hex, color2: hex }).strict(),
   z.object({ kind: z.literal("coat"), color: hex, trim: hex }).strict(),
+  /** pullover hoodie: hood on the back, drawstrings, kangaroo pocket, ribbed hem; logo = lowercase wordmark on the chest */
+  z.object({ kind: z.literal("hoodie"), color: hex, logo: z.string().max(8).optional(), logoColor: hex.optional(), trim: hex.optional() }).strict(),
 ]);
 
 export const characterDef = z.object({
@@ -17,8 +19,9 @@ export const characterDef = z.object({
   hair: z.object({ style: z.enum(HAIR_STYLES), color: hex }).strict(),
   outfit: z.object({
     torso,
-    sleeves: z.object({ color: hex, length: z.number().min(0).max(1).optional(), cuff: hex.optional() }).strict().optional(),
-    legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional() }).strict(),
+    sleeves: z.object({ color: hex, length: z.number().min(0).max(1).optional(), cuff: hex.optional(), rib: hex.optional() }).strict().optional(),
+    /** baggy: loose gym joggers (deeper legs, creases, tight ankle cuffs) over chunky sneakers (shoes = upper, sole) */
+    legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional(), baggy: z.boolean().optional(), cuff: hex.optional(), sole: hex.optional() }).strict(),
     /** a satchel on a strap across the chest (left shoulder to right hip) */
     bag: z.object({ color: hex, strap: hex.optional() }).strict().optional(),
     /** work apron over the front of the lower torso and thighs (smiths, cooks) */

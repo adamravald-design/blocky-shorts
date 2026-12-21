@@ -1,0 +1,172 @@
+[
+ {
+  "n": 1,
+  "id": "01_hook",
+  "t": 0,
+  "dur": 3.27,
+  "line": "Egyptians moved giant stones... with water. Drag a",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 69 %, pan/whip, shake"
+ },
+ {
+  "n": 2,
+  "id": "02_block",
+  "t": 3.27,
+  "dur": 1.33,
+  "line": "sled with a 2-ton block over",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 18 %"
+ },
+ {
+  "n": 3,
+  "id": "03_dry",
+  "t": 4.6,
+  "dur": 1.7,
+  "line": "dry sand, and it digs in.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 8 %, shake"
+ },
+ {
+  "n": 4,
+  "id": "04_berm",
+  "t": 6.3,
+  "dur": 2.1,
+  "line": "The sand piles up in front, like a wall.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 17 %"
+ },
+ {
+  "n": 5,
+  "id": "05_pour",
+  "t": 8.4,
+  "dur": 1.87,
+  "line": "Now pour water on the sand first.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 13 %"
+ },
+ {
+  "n": 6,
+  "id": "06_grains",
+  "t": 10.27,
+  "dur": 1.8,
+  "line": "The water glues the grains together.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 14 %"
+ },
+ {
+  "n": 7,
+  "id": "07_knock",
+  "t": 12.07,
+  "dur": 1.47,
+  "line": "The sand gets twice as stiff,",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 11 %"
+ },
+ {
+  "n": 8,
+  "id": "08_slide",
+  "t": 13.53,
+  "dur": 1.53,
+  "line": "and the sled just slides.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide"
+ },
+ {
+  "n": 9,
+  "id": "09_lab",
+  "t": 15.07,
+  "dur": 2.17,
+  "line": "In 2014, scientists tested it.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 12 %"
+ },
+ {
+  "n": 10,
+  "id": "10_half",
+  "t": 17.23,
+  "dur": 2.2,
+  "line": "The right amount of water cuts the pull in half.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 12 %"
+ },
+ {
+  "n": 11,
+  "id": "11_workers",
+  "t": 19.43,
+  "dur": 1.1,
+  "line": "That's half the workers.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium"
+ },
+ {
+  "n": 12,
+  "id": "12_mud",
+  "t": 20.53,
+  "dur": 1.6,
+  "line": "Too much water? Stuck again.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 9 %, shake"
+ },
+ {
+  "n": 13,
+  "id": "13_tomb",
+  "t": 22.13,
+  "dur": 1.33,
+  "line": "And the proof is painted in a tomb",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 13 %"
+ },
+ {
+  "n": 14,
+  "id": "14_painting",
+  "t": 23.47,
+  "dur": 2.57,
+  "line": "almost 4,000 years old.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 15,
+  "id": "15_statue",
+  "t": 26.03,
+  "dur": 2.17,
+  "line": "172 men pulling a giant statue.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, rising"
+ },
+ {
+  "n": 16,
+  "id": "16_water_guy",
+  "t": 28.2,
+  "dur": 1.2,
+  "line": "And one guy pouring water.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 14 %"
+ },
+ {
+  "n": 17,
+  "id": "17_easiest",
+  "t": 29.4,
+  "dur": 2.13,
+  "line": "Easiest job on the crew.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 21 %"
+ }
+]

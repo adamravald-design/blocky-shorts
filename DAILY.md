@@ -38,7 +38,7 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 3. **Hook title on screen for the first 2 s**: `story["hook"] = {"text": "HOTTER THAN THE SUN?", "highlight": "SUN"}` (2–5 words, one yellow word).
    It must say what the video is about to someone with the sound off. `make_story.sh` warns if it is missing.
 4. **A sound hit on frame 1**: `snd("thunder"|"whoosh_air"|"pop_c", at=0)` on the first shot.
-5. **SKYDIVE OPENING (owner, 2026-12-20): every video starts with Kit falling from high in the sky into the scene: a ~2.4 s hook.**
+5. **SKYDIVE OPENING (owner, 2026-12-20): every video starts with Klerk (cast key `kit`) falling from high in the sky into the scene: a ~2.4 s hook.**
    `sf = SKYFALL(x, z, yaw)`: camera rides ABOVE him filming his BACK while he falls FACE DOWN from 480 studs (camera ~22 studs above him, owner: further up) at terminal speed,
    flailing (arms spread and flapping, legs kicking), clouds sliding past at the sides, fields far below; a punch-through cloud at ~0.7 s; at f46 he flips
    upright and the camera whips down to the ground in 2 frames; he slams in at f58 (1.93 s) with shake, dust and boom, holds the prop by f62.

@@ -75,9 +75,9 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   (one sentence per line; `[excited]` before the single "Zap!"-type word only). Poll `creative_get_flow_run_status`.
 - `scripts/voice.sh <ep> <urlA> <urlB>`; pick the take with lower noise / no problems (`PICK=B` to switch).
   Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
-  Pause tightening: `TIGHT=<s>` sets the typical pause kept between sentences (default 0.36; 0.20 = ~1 s shorter body, silence cuts only,
+  Pause tightening: `TIGHT=<s>` sets the typical pause kept between sentences (default 0.20 since 2026-12-21, owner picked it by ear; 0.36 = the old looser pace, silence cuts only,
   no time-stretch: a phase-vocoder stretch made the freshstack voice robotic). Only the body after "Did you know" is tightened: the intro is added after.
-  TIGHT=0.20 is waiting on the owner's listen (2026-12-21); until approved, keep the default.
+  Pulse targets: talk share >= 0.90, <= 3 pauses over 0.25 s.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
 **A NEW WORLD EVERY VIDEO (owner, 2026-12-20: "don't reuse the same background or arena for every video").** Before writing shots, read the

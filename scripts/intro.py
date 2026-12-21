@@ -12,6 +12,7 @@ gap = np.zeros(int(meta["seconds"] * SR) - len(intro), np.float32) if len(intro)
 out = np.concatenate([intro, gap, body])
 subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", os.path.join(A, "narration.wav")], input=out.tobytes(), check=True)
 wb = json.load(open(os.path.join(D, "words_body.json"))); T = meta["seconds"]
+wb["words"] = [w for w in wb["words"] if not (w["w"].startswith("[") and w["w"].endswith("]"))]  # audio tags like [excited] are acted, never captioned
 words = [dict(w, intro=True) for w in meta["words"]] + [dict(w, t=round(w["t"] + T, 3), end=round(w["end"] + T, 3)) for w in wb["words"]]
 json.dump({"speech_end": round(wb["speech_end"] + T, 3), "intro": T, "words": words}, open(os.path.join(D, "words.json"), "w", encoding="utf-8"), indent=1)
 print(f"intro {T:.2f} s in front of the narration: {len(words)} words, speech ends at {wb['speech_end'] + T:.2f} s")

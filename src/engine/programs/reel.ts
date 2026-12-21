@@ -113,7 +113,8 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     built.object.userData.collide ??= { kind: "vfx", type: v.type, index: k };
     scene.add(built.object);
     const q = v as Record<string, any>;   // "follow": index of the actor this effect travels with, "lag": frames it trails behind
-    return { ...built, follow: typeof q.follow === "number" ? (q.follow as number) : -1, lag: (q.lag as number) ?? 0 };
+    // "on": [f0, f1] shows any effect only during those local frames (fire that catches mid-shot); its light goes with it
+    return { ...built, follow: typeof q.follow === "number" ? (q.follow as number) : -1, lag: (q.lag as number) ?? 0, on: q.on as [number, number] | undefined };
   });
   const crowds = (spec.crowds ?? []).map((c, k) => {
     const built = buildCrowd({ ...c, seed: c.seed ?? seed + k });
@@ -151,6 +152,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
         v.object.position.set(x - who.a.pos[0], 0, z - who.a.pos[1]);
       }
       v.update(local, camera);
+      if (v.on) v.object.visible = local >= v.on[0] && local < v.on[1];
     }
     for (const v of setFx) v.update(local, camera);
   };

@@ -3,8 +3,8 @@
 // hills and mountains, out to ~900 studs. Everything is instanced (a handful of draw calls for thousands of pieces) so the sky-dive
 // shot renders about as fast as before. Themes give every video its own world (THEMES below). Static: a pure function of nothing.
 // { type: "landscape", centre: [x, z] (landing spot), keep: 45 (radius left free for the real set), town: 260 (town radius),
-//   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle" | "han", night: false, seed, show: [f0, f1],
-//   sea: dz (optional: everything beyond centre z + dz, toward -z, is open sea with boats; a sand strip along the coast) }
+//   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle" | "han" | "byz", night: false, seed, show: [f0, f1],
+//   sea: dz (optional: everything beyond centre z + dz, toward -z, is open sea with boats; a sand strip along the coast; seaY: its height, default 0.07) }
 import * as THREE from "three";
 import { vfx } from "./index";
 import { rng } from "../core/rng";
@@ -27,6 +27,9 @@ const THEMES: Record<string, Theme> = {
             street: "#3a3c42", trees: ["#4a6a3a", "#3e5e32"], hills: ["#5a7448", "#4e6a3e"], water: "#3a5a7a", light: "#ffe0a0", treeShape: "ball", block: 34, houseH: [10, 40] },
   farm:   { ground: "#6e8a48", fields: ["#d8c070", "#8aa852", "#a8b85a", "#c8a85a", "#6a8a40", "#e0d088"], roofs: ["#a83a2a", "#8a5a3a", "#5a5a5a"], walls: "#e8dcc8",
             street: "#a8906a", trees: ["#3e6a2e", "#4a7a34"], hills: ["#5a7a40", "#6a8a48"], water: "#4a7a9a", light: "#ffc070", treeShape: "ball", block: 40, houseH: [4, 7] },
+  byz:    { ground: "#8a8468", fields: ["#8a9a52", "#a8a464", "#6e8446", "#b8a870", "#7a8a4a"], roofs: ["#b8603a", "#a8502e", "#c87048", "#8a4a2e", "#9aa0a8"],
+            walls: "#e0d4bc", street: "#9a907a", trees: ["#2e4a30", "#34523a", "#4a6438"], hills: ["#6a7a4a", "#7a8452", "#5e6e44"], water: "#14284a",
+            light: "#ffb860", treeShape: "cone", block: 24, houseH: [5, 9] },   // Byzantine Constantinople: pale stone, terracotta roofs, cypress, a dark sea at night
   han:    { ground: "#a8905e", fields: ["#c8b06a", "#b89a58", "#8a9a4e", "#d4bc78", "#7a8a44", "#c4a464"], roofs: ["#4a4c54", "#3e4048", "#5a5c64", "#8a3a2a"],
             walls: "#c8a878", street: "#9a8460", trees: ["#3e5a34", "#4a6438", "#56703e"], hills: ["#8a7a52", "#9a865a", "#7a6e4a"], water: "#8a7a4e",
             light: "#ffc070", treeShape: "ball", block: 28, houseH: [4, 6] },   // Han-dynasty loess country: millet, rammed earth, grey tile, a yellow river
@@ -63,10 +66,13 @@ vfx.add("landscape", (p, seed) => {
   // ground: a huge plain + a patchwork of fields (outside the town), slightly stacked so they never z-fight
   // (the set's own 900x900 ground sits at y 0: the whole landscape lies just above it, with a square hole over the real set)
   const W = far * 2.4, hole = keep;
+  if (p.seaY !== undefined && p.sea !== undefined) put("flat", cx, 0.01, (seaZ + cz + W / 2) / 2, W, 0.02, cz + W / 2 - seaZ, col(th.ground));   // a low sea: land only behind the coast
+  else {
   put("flat", cx, 0.01, cz - (W / 4 + hole / 2), W, 0.02, W / 2 - hole, col(th.ground));
   put("flat", cx, 0.01, cz + (W / 4 + hole / 2), W, 0.02, W / 2 - hole, col(th.ground));
   put("flat", cx - (W / 4 + hole / 2), 0.01, cz, W / 2 - hole, 0.02, hole * 2, col(th.ground));
   put("flat", cx + (W / 4 + hole / 2), 0.01, cz, W / 2 - hole, 0.02, hole * 2, col(th.ground));
+  }
   let layer = 0;
   for (let i = 0; i < 420; i++) {
     const a = r() * Math.PI * 2, d = town * 0.9 + Math.pow(r(), 0.8) * (far - town * 0.9), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
@@ -134,13 +140,14 @@ vfx.add("landscape", (p, seed) => {
   // the open sea: one plane over everything beyond the coast (above the fields), a sand strip along the shore (not over the set),
   // and boats with white wakes so the water reads as sea from 480 studs up
   if (p.sea !== undefined) {
-    put("flat", cx, 0.07, seaZ - W / 4, W, 0.02, W / 2, col(th.water));
-    for (const sgn of [-1, 1]) put("flat", cx + sgn * (W / 4 + keep / 2 + 2), 0.072, seaZ + 4, W / 2 - keep - 4, 0.02, 9, col("#e8d6a6"));
+    const sy = p.seaY ?? 0.07;                                      // sea level: a set with decks at y 0 puts its water lower (BYZ_HARBOUR: -1.25)
+    put("flat", cx, sy, seaZ - W / 4, W, 0.02, W / 2, col(th.water));
+    if (p.seaY === undefined) for (const sgn of [-1, 1]) put("flat", cx + sgn * (W / 4 + keep / 2 + 2), 0.072, seaZ + 4, W / 2 - keep - 4, 0.02, 9, col("#e8d6a6"));
     for (let k = 0; k < 16; k++) {
       const x = cx + (r() - 0.5) * far * 1.2, z = seaZ - 50 - r() * far * 0.6, yaw = r() * Math.PI, L = 6 + r() * 8;
       if (Math.hypot(x - cx, z - cz) < keep + 40) continue;
-      put("box", x, 0.07, z, L * 0.35, 1.2, L, col(pick(["#f4f4f0", "#e8e0d0", "#d8503a", "#3a6ab8"])), yaw);
-      put("flat", x + Math.sin(yaw) * L * 1.6, 0.075, z + Math.cos(yaw) * L * 1.6, L * 0.25, 0.01, L * 2.4, col("#ffffff", 0.9), yaw);
+      put("box", x, sy, z, L * 0.35, 1.2, L, col(pick(["#f4f4f0", "#e8e0d0", "#d8503a", "#3a6ab8"])), yaw);
+      put("flat", x + Math.sin(yaw) * L * 1.6, sy + 0.005, z + Math.cos(yaw) * L * 1.6, L * 0.25, 0.01, L * 2.4, col("#ffffff", 0.9), yaw);
     }
   }
   for (const [name, b] of Object.entries(batches)) {

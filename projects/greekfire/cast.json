@@ -1,31 +1,176 @@
 {
-  "kit": {"skin": "#c98e68", "hair": {"style": "curly", "color": "#2a1c16"}, "outfit": {"torso": {"kind": "hoodie", "color": "#1c1c22", "logo": "klerk", "logoStyle": "brand", "logoColor": "#ececf2", "accent": "#9d5cff", "trim": "#f0f0f0"}, "sleeves": {"color": "#1c1c22", "rib": "#121216"}, "legs": {"color": "#8e9098", "baggy": true, "cuff": "#6e7078", "shoes": "#f4f4f4", "sole": "#c8c8cc"}}},
-  "master": { "skin": "#d9b08c", "hair": { "style": "bun", "color": "#141012" },
-              "outfit": { "torso": { "kind": "coat", "color": "#2c2c34", "trim": "#d8b040" },
-                          "sleeves": { "color": "#2c2c34", "cuff": "#d8b040" },
-                          "legs": { "color": "#45454f", "shoes": "#e8e0d0" },
-                          "sash": { "color": "#a8302a" } } },
-  "elder": { "skin": "#e2bc9a", "hair": { "style": "tufts", "color": "#ece8e0" },
-             "outfit": { "torso": { "kind": "coat", "color": "#6e4c32", "trim": "#3e2c1e" },
-                         "sleeves": { "color": "#6e4c32" },
-                         "legs": { "color": "#4a4038", "shoes": "#d8cfc0" },
-                         "apron": { "color": "#5a4636", "strap": "#2e2218" },
-                         "headband": { "color": "#f2eee4" } } },
-  "smith": { "skin": "#c98f66", "hair": { "style": "spikyTop", "color": "#2a1c14" },
-             "outfit": { "torso": { "kind": "plain", "color": "#62803c" },
-                         "sleeves": { "color": "#62803c" },
-                         "legs": { "color": "#3a3530", "shoes": "#d8cfc0" },
-                         "apron": { "color": "#7a5c44", "strap": "#3a2a1e" },
-                         "headband": { "color": "#f2eee4" } } },
-  "strong": { "skin": "#b97a52", "hair": { "style": "bald", "color": "#1a1410" },
-              "outfit": { "torso": { "kind": "plain", "color": "#3a5c8e" },
-                          "sleeves": { "color": "#3a5c8e", "length": 0 },
-                          "legs": { "color": "#2e2a30", "shoes": "#d8cfc0" },
-                          "sash": { "color": "#1e1e24" },
-                          "headband": { "color": "#f2eee4" } } },
-  "ama": { "skin": "#f0d2b4", "hair": { "style": "bob", "color": "#1c1414" },
-           "outfit": { "torso": { "kind": "coat", "color": "#a84a3a", "trim": "#f0d8a8" },
-                       "sleeves": { "color": "#a84a3a" },
-                       "legs": { "color": "#5a3a3a", "shoes": "#e8e0d0" },
-                       "sash": { "color": "#e8c060" } } }
+ "kit": {
+  "skin": "#c98e68",
+  "hair": {
+   "style": "curly",
+   "color": "#2a1c16"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "hoodie",
+    "color": "#1c1c22",
+    "logo": "klerk",
+    "logoStyle": "brand",
+    "logoColor": "#ececf2",
+    "accent": "#9d5cff",
+    "trim": "#f0f0f0"
+   },
+   "sleeves": {
+    "color": "#1c1c22",
+    "rib": "#121216"
+   },
+   "legs": {
+    "color": "#8e9098",
+    "baggy": true,
+    "cuff": "#6e7078",
+    "shoes": "#f4f4f4",
+    "sole": "#c8c8cc"
+   }
+  }
+ },
+ "emperor": {
+  "skin": "#d9b08c",
+  "hair": {
+   "style": "crown",
+   "color": "#e8b830"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#5a1a6a",
+    "trim": "#e8b830"
+   },
+   "sleeves": {
+    "color": "#5a1a6a",
+    "cuff": "#e8b830"
+   },
+   "legs": {
+    "color": "#3a1240",
+    "shoes": "#a8201c"
+   },
+   "sash": {
+    "color": "#e8b830"
+   }
+  }
+ },
+ "crew1": {
+  "skin": "#c98f66",
+  "hair": {
+   "style": "helmet",
+   "color": "#b8904a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#a8302a"
+   },
+   "sleeves": {
+    "color": "#a8302a",
+    "length": 0
+   },
+   "legs": {
+    "color": "#4a3a2a",
+    "shoes": "#6a4a30"
+   },
+   "apron": {
+    "color": "#6a5440",
+    "strap": "#3a2a1e"
+   }
+  }
+ },
+ "crew2": {
+  "skin": "#e2bc9a",
+  "hair": {
+   "style": "helmet",
+   "color": "#a8844a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#2a4a7a"
+   },
+   "sleeves": {
+    "color": "#2a4a7a",
+    "length": 0
+   },
+   "legs": {
+    "color": "#3a3530",
+    "shoes": "#6a4a30"
+   },
+   "sash": {
+    "color": "#a8302a"
+   }
+  }
+ },
+ "foe1": {
+  "skin": "#b97a52",
+  "hair": {
+   "style": "turban",
+   "color": "#f2eee4"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#2e6a4a",
+    "trim": "#f2eee4"
+   },
+   "sleeves": {
+    "color": "#2e6a4a"
+   },
+   "legs": {
+    "color": "#e8e0d0",
+    "shoes": "#6a4a30"
+   },
+   "sash": {
+    "color": "#c8a040"
+   }
+  }
+ },
+ "foe2": {
+  "skin": "#c98f66",
+  "hair": {
+   "style": "turban",
+   "color": "#3a3a44"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#e8e0d0"
+   },
+   "sleeves": {
+    "color": "#e8e0d0"
+   },
+   "legs": {
+    "color": "#5a4a3a",
+    "shoes": "#6a4a30"
+   },
+   "sash": {
+    "color": "#2e6a4a"
+   }
+  }
+ },
+ "foe3": {
+  "skin": "#a86e48",
+  "hair": {
+   "style": "turban",
+   "color": "#c8a040"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#8a3a2a"
+   },
+   "sleeves": {
+    "color": "#8a3a2a",
+    "length": 0
+   },
+   "legs": {
+    "color": "#e8e0d0",
+    "shoes": "#6a4a30"
+   },
+   "sash": {
+    "color": "#f2eee4"
+   }
+  }
+ }
 }

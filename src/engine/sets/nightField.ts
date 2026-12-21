@@ -10,6 +10,8 @@ export type NightFieldParams = {
   ground: { dark: string; light: string; straw: string; strawCount: number; repeat: number };
   houses: { z: number; count: number; spanX: number; wall: string; roof: string; window: string; windowGain: number; lit: number; seed: number; height: [number, number] };
   canal?: { x: number; width: number };
+  /** sink the ground plane (studs, negative = down): sea worlds put the water at y < 0 and build decks / quays up to y 0, where actors stand */
+  groundY?: number;
 };
 export const NIGHT_FIELD_DEFAULTS: NightFieldParams = {
   ground: { dark: "#1c0c08", light: "#5a3020", straw: "#8a5a3a", strawCount: 900, repeat: 40 },
@@ -21,6 +23,7 @@ export const buildNightField = (scene: THREE.Scene, p: NightFieldParams) => {
   scatterStrokes(c, makeRng(9), p.ground.strawCount, p.ground.straw, [30, 110], [1, 2.4], [0.3, 0.8]);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), groundRelief(c, 22, { repeat: [p.ground.repeat, p.ground.repeat], strength: 2.2, roughness: 0.95, cells: 64 }));
   ground.rotation.x = -Math.PI / 2;
+  ground.position.y = p.groundY ?? 0;
   ground.receiveShadow = true;
   scene.add(ground);
 

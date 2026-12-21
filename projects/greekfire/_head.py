@@ -1,5 +1,5 @@
 """Shared story helpers (looks, scenes, props, cameras, S()). new_episode.sh copies this to projects/greekfire/_head.py;
-make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/greekfire/make_story.py"""
+make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/<ep>/make_story.py"""
 import json, os, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1403,9 +1403,280 @@ def HAN_PALACE(seed=1, avoid=(), smoke=True, dust=True):
     v.append({"type": "groundfog", "area": [-50, -80, 50, -24], "count": 12, "size": 14, "opacity": 0.08, "color": "#ffe4c0"})
     return v
 
+# ---------------------------------------------------------------- BYZ_HARBOUR: Constantinople's sea walls at night, the 670s AD (greekfire, 2026-12-21)
+# The sea is LOW: the water is at y = BYZ_SEA (-1.2) and the set's ground plane at -6 under it, so ship decks and the land are at
+# y 0 and actors (who always stand at y 0) can stand on a warship. Ships point their bow to local -z. The city is behind (+z):
+# the sea walls rise out of the water at z = BYZ_QUAY, land (y 0) behind them with houses, domed churches and the palace terrace.
+BYZ_SEA, BYZ_QUAY = -1.2, 40
+BYZ_STONE, BYZ_BRICK, BYZ_TERRA, BYZ_PURPLE, BYZ_GOLD, BYZ_BRONZE, BYZ_HULL = "#d8ccb0", "#a8503a", "#b8603a", "#5a1a6a", "#e8b830", "#c89850", "#4a3022"
+BYZ_SKY = {"top": "#0a1232", "horizon": "#b8583a", "gradientHeight": 0.32, "haze": "#4a2a40", "hazeHeight": 0.05, "cloudLight": "#8a6080",
+           "cloudDark": "#1a1830", "cloudCover": 0.25, "cloudScale": 1.3, "cloudSeed": 31}
+BYZ_LOOK = {"sky": BYZ_SKY, "fog": {"color": "#241e36", "density": 0.0028},
+            "lights": {"hemi": {"sky": "#8a98d8", "ground": "#4a2a24", "intensity": 1.5},
+                       "key": {"color": "#c0ccff", "intensity": 1.1, "from": [0.45, 0.5, 0.75], "shadow": True}},
+            "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.45, "radius": 0.8, "threshold": 0.85}, "ao": {"radius": 1.5, "intensity": 1},
+                     "grade": {"saturation": 1.15, "contrast": 1.08, "lift": [0.0, 0.0, 0.02], "gain": [1.03, 1.0, 1.0], "gamma": 1, "vignette": 0.2}}}
+SCENES["byz"] = dict(set="nightField", setParams={"ground": {"dark": "#1a2030", "light": "#222838", "straw": "#1a2030", "strawCount": 0, "repeat": 40},
+                                                  "houses": {"count": 0}, "groundY": -6},
+                     look="DAY_SUN", lookOverrides=BYZ_LOOK, shadow={"focus": [0, 0, -6], "extent": 50})
+def SPAR(p0, p1, w=0.35, color="#5a3a26", **kw):
+    """a straight beam (box) from world point p0 to p1 (oars, yards, levers, curling posts)"""
+    dx, dy, dz = (p1[i] - p0[i] for i in range(3)); L = math.sqrt(dx * dx + dy * dy + dz * dz)
+    return P("box", [round((p0[i] + p1[i]) / 2, 3) for i in range(3)], [L + w * 0.5, w, w], color,
+             rotY=math.degrees(math.atan2(-dz, dx)), rotZ=math.degrees(math.asin(max(-1, min(1, dy / L)))), **kw)
+def _loc(x, z, yaw):
+    rot = _rot(x, z, yaw)
+    def Q(lx, y, lz, size, color, shape="box", ry=0, **kw):
+        wx, wz = rot(lx, lz); return P(shape, [round(wx, 3), y, round(wz, 3)], size, color, rotY=yaw + ry, **kw)
+    W3 = lambda lx, y, lz: (lambda a: [round(a[0], 3), y, round(a[1], 3)])(rot(lx, lz))
+    return Q, W3
+SIPHON_TIP = 19.0                                   # local z of the lion's mouth ahead of the bow tip is -(L/2 + 1.8)
+def SIPHON_MOUTH(x, z, yaw=0, L=38):
+    _, W3 = _loc(x, z, yaw); return W3(0, 1.68, -(L / 2 + 1.8))
+def DROMON(x, z, yaw=0, L=38, W=12, hull=BYZ_HULL, stripe="#a8302a", sail="#e8dcc0", sail2="#a8302a", shields=("#a8302a", "#2a4a7a"),
+           siphon=True, oars=12, lamps=True, sail_turn=32, burnt=False, pump=None, seed=1):
+    """a Byzantine dromon (or, with siphon=False and other colours, an Arab warship): a long low galley, deck at y 0 (the sea is at
+    BYZ_SEA), the bow toward local -z with a bronze ram, a curling sternpost, a rail hung with round shields, a bank of oars each side
+    dipping into the sea, one mast (local z -8) with a lateen sail (stepped triangle) on a long slanting yard, sheeted sail_turn degrees
+    off the hull so it reads from ahead. siphon: the Greek-fire siphon on the bow - a bronze tank over a glowing brazier (local z -13),
+    a pump on its right with a lever pointing aft (the pumper stands at local (1.9, -9.9)), a bronze tube on trestles to a lion's head over the bow; the fire leaves SIPHON_MOUTH(x, z, yaw, L).
+    pump = local frames where the lever flips (down, up, down, ...). burnt: a charred, holed sail and a scorched deck."""
+    Q, W3 = _loc(x, z, yaw); import random; rr = random.Random(seed)
+    mid, R2 = L - W, math.sqrt(2); dk = "#6a4a30" if not burnt else "#3a2a20"
+    it = [Q(0, -1.65, 0, [W, 3.3, mid], hull, tex={"kind": "wood", "tile": 1.5}),
+          Q(0, -0.08, 0, [W - 0.5, 0.2, mid], dk, tex={"kind": "wood", "tile": 1.0}),
+          Q(0, -0.55, 0, [W + 0.06, 0.35, mid], stripe)]
+    for sg in (-1, 1):                                                    # pointed bow and stern: a square turned 45 degrees
+        it += [Q(0, -1.65, sg * mid / 2, [W / R2, 3.3, W / R2], hull, ry=45, tex={"kind": "wood", "tile": 1.5}),
+               Q(0, -0.08, sg * mid / 2, [(W - 0.5) / R2, 0.2, (W - 0.5) / R2], dk, ry=45, tex={"kind": "wood", "tile": 1.0}),
+               Q(0, -0.55, sg * mid / 2, [W / R2 + 0.05, 0.35, W / R2 + 0.05], stripe, ry=45)]
+        for sx in (-1, 1):
+            it.append(Q(sx * (W / 4 - 0.08), 0.5, sg * (mid / 2 + W / 4 - 0.08), [0.24, 1.0, W / R2], hull, ry=(sx * 45 if sg < 0 else -sx * 45)))
+    for sx in (-1, 1):
+        it.append(Q(sx * (W / 2 - 0.12), 0.5, 0, [0.24, 1.0, mid], hull))
+        it.append(Q(sx * (W / 2 - 0.12), 1.04, 0, [0.34, 0.1, mid], "#8a6a48"))
+        n = int(mid / 2.1)
+        for k in range(n):                                                # shields hung on the rail, a boss on each
+            lz = -mid / 2 + 1.0 + k * (mid - 2.0) / max(1, n - 1)
+            it += [Q(sx * (W / 2 + 0.06), 0.45, lz, [0.72, 0.12, 0.72], shields[k % 2], shape="cyl", rotZ=90, segments=12),
+                   Q(sx * (W / 2 + 0.14), 0.45, lz, [0.18], BYZ_GOLD, shape="ball", metal=0.3)]
+        for k in range(oars):                                             # the oar bank: shafts out of oar ports into the sea
+            lz = -mid / 2 + 1.6 + k * (mid - 3.2) / max(1, oars - 1)
+            it += [Q(sx * (W / 2 + 0.02), -1.05, lz, [0.06, 0.34, 0.34], "#1a120c"),
+                   SPAR(W3(sx * (W / 2 - 0.4), -0.95, lz), W3(sx * (W / 2 + 6.2), BYZ_SEA - 0.15, lz + 0.6), 0.15, "#8a6a48"),
+                   Q(sx * (W / 2 + 6.3), BYZ_SEA - 0.05, lz + 0.62, [1.3, 0.1, 0.42], "#7a5a3c")]
+    it.append(Q(0, -0.95, -(L / 2 + 1.4), [0.7, 0.7, 3.4], BYZ_BRONZE, metal=0.35, rough=0.4))          # the ram at the waterline
+    stern = [(0, 0.3, L / 2 - 0.4), (0, 2.4, L / 2 + 0.5), (0, 4.4, L / 2 + 0.3), (0, 5.7, L / 2 - 0.6), (0, 6.0, L / 2 - 1.5)]
+    for a, b in zip(stern, stern[1:]): it.append(SPAR(W3(*a), W3(*b), 0.5, hull))
+    it.append(P("ball", W3(0, 5.95, L / 2 - 1.7), [0.38], BYZ_GOLD, metal=0.3))
+    if not siphon:
+        bow = [(0, 0.3, -(L / 2 - 0.4)), (0, 2.0, -(L / 2 + 0.3)), (0, 3.2, -(L / 2 + 0.2))]
+        for a, b in zip(bow, bow[1:]): it.append(SPAR(W3(*a), W3(*b), 0.45, hull))
+    # mast and lateen sail
+    MZ = -8.0; it.append(Q(0, 8.6, MZ, [0.26, 17.2, 0.36], "#5a3a26", shape="cyl", tex="bark"))
+    mx, mz = _rot(x, z, yaw)(0, MZ); S2 = _rot(mx, mz, yaw + sail_turn)
+    sw = lambda u, y: [round(S2(0.45, u)[0], 3), y, round(S2(0.45, u)[1], 3)]
+    T, F, B = (6.5, 19.5), (-12.5, 10.0), (3.6, 4.2)                       # (u along the sail, y): aft-high yard end, fore-low yard end, clew
+    it.append(SPAR(sw(F[0] - 0.6, F[1] - 0.3), sw(T[0] + 0.6, T[1] + 0.3), 0.3, "#5a3a26"))
+    def span(y):
+        us = []
+        for (u0, y0), (u1, y1) in ((T, F), (F, B), (B, T)):
+            if min(y0, y1) <= y <= max(y0, y1) and y0 != y1: us.append(u0 + (u1 - u0) * (y - y0) / (y1 - y0))
+        return (min(us), max(us)) if len(us) >= 2 else None
+    y = B[1] + 0.45
+    while y < T[1] - 0.3:
+        s_ = span(y)
+        if s_ and s_[1] - s_[0] > 0.4:
+            c = sail2 if 10.0 < y < 11.8 else sail
+            if burnt: c = rr.choice(["#3a2a22", "#4a3a2e", "#2a2018"]) if rr.random() < 0.6 else "#6a5a48"
+            if not (burnt and rr.random() < 0.25):
+                cx_ = sw((s_[0] + s_[1]) / 2, y); it.append(P("box", cx_, [0.1, 0.95, s_[1] - s_[0]], c, rotY=yaw + sail_turn, tex="fabric", double=True))
+        y += 0.9
+    if siphon:
+        it += [Q(0, 0.4, -13, [2.2, 0.8, 2.2], "#3a2a22", tex={"kind": "stone", "tile": 2}),
+               Q(0, 0.82, -13, [1.9, 0.08, 1.9], "#ff6a2a", glow=1.6, flicker=0.3),
+               Q(0, 2.0, -13, [1.05, 2.4, 1.1], BYZ_BRONZE, shape="cyl", metal=0.35, rough=0.4, segments=16),
+               Q(0, 3.2, -13, [1.05, 0.7, 1.05], BYZ_BRONZE, shape="hemi", metal=0.35, rough=0.4),
+               Q(0, 3.95, -13, [0.22], "#e0b860", shape="ball", metal=0.35),
+               Q(0, 1.2, -13, [1.12, 0.16, 1.12], "#e0b860", shape="cyl", metal=0.35, segments=16),
+               Q(0, 2.8, -13, [1.12, 0.16, 1.12], "#e0b860", shape="cyl", metal=0.35, segments=16),
+               Q(0, 1.9, -16.4, [0.32, 6.8, 0.32], BYZ_BRONZE, shape="cyl", rotX=90, order="YXZ", metal=0.35, rough=0.4, segments=12)]
+        for lz in (-15.0, -17.0, -19.0): it.append(Q(0, 1.9, lz, [0.42, 0.18, 0.42], "#e0b860", shape="cyl", rotX=90, order="YXZ", metal=0.35, segments=12))
+        for lz, w_ in ((-15.6, 1.6), (-17.8, 1.0)): it += [Q(0, 0.78, lz, [w_, 1.56, 0.28], "#5a3a26", tex="wood"), Q(0, 1.55, lz, [0.7, 0.12, 0.5], "#3a2a1e")]
+        hz = -(L / 2 + 1.0)                                               # the lion's head over the bow
+        it += [Q(0, 1.95, hz + 0.45, [0.95, 0.5, 0.95], "#b8843a", shape="cyl", rotX=90, order="YXZ", metal=0.3, segments=10),     # mane
+               Q(0, 1.95, hz, [1.05, 1.0, 1.0], BYZ_BRONZE, metal=0.35, rough=0.4),
+               Q(0, 1.72, hz - 0.62, [0.62, 0.42, 0.5], BYZ_BRONZE, metal=0.35, rough=0.4),
+               Q(0, 1.38, hz - 0.55, [0.58, 0.14, 0.56], "#a87a3a", metal=0.35),
+               Q(0, 1.58, hz - 0.84, [0.4, 0.2, 0.12], "#1a0c06"),
+               Q(0, 1.86, hz - 0.88, [0.2, 0.1, 0.06], "#2a1a12")]
+        for sx in (-1, 1):
+            it += [Q(sx * 0.26, 2.2, hz - 0.51, [0.17, 0.12, 0.06], "#ffcc40", glow=0.9),
+                   Q(sx * 0.36, 2.55, hz + 0.05, [0.24, 0.3, 0.2], "#b8843a", metal=0.3),
+                   Q(sx * 0.2, 1.5, hz - 0.86, [0.08, 0.16, 0.08], "#f4ecd8")]                               # fangs
+        it += [Q(1.75, 1.15, -13, [0.3, 2.3, 0.32], BYZ_BRONZE, shape="cyl", metal=0.35, rough=0.4, segments=10),
+               Q(0.95, 1.35, -13, [0.14, 1.2, 0.14], "#a87a3a", shape="cyl", rotZ=90, metal=0.35),
+               Q(1.75, 2.55, -13, [0.2, 0.5, 0.2], "#5a3a26")]
+        flips = sorted(pump or []); edges = [-10 ** 6] + flips + [10 ** 6]
+        for k in range(len(edges) - 1):
+            down = k % 2 == 1
+            show = None if not flips else [edges[k], edges[k + 1]]
+            if not flips and k > 0: break
+            kw = {"show": show} if show else {}
+            it.append(SPAR(W3(1.75, 2.75, -13), W3(1.75, 2.75 + (-0.55 if down else 0.65), -11.4), 0.16, "#5a3a26", **kw))   # the lever points aft: the pumper stands behind it
+    if lamps:
+        for sx in (-1, 1):
+            it += [Q(sx * 4.4, 1.7, 10.5, [0.12, 3.4, 0.12], "#3a2a1e"), Q(sx * 4.4, 3.55, 10.5, [0.5, 0.6, 0.5], "#ffd890", glow=1.4, flicker=0.15),
+                   Q(sx * 4.4, 3.95, 10.5, [0.62, 0.14, 0.62], "#2a1a12")]
+    for k, (lx, lz) in enumerate(((-3.9, -5.2), (-3.3, -4.0), (-4.1, -3.0), (3.9, 4.2))):   # amphorae and a coil of rope
+        it += [Q(lx, 0.75, lz, [0.42, 1.2, 0.3], "#b8704a", shape="cyl", segments=10), Q(lx, 1.45, lz, [0.16, 0.3, 0.22], "#a8603e", shape="cyl")]
+    it += [Q(3.6, 0.15, 6.5, [0.85, 0.3, 0.85], "#c8a878", shape="cyl", tex="fabric")]
+    return it
+def ENEMY_SHIP(x, z, yaw=180, burnt=False, seed=2, sail="#efe6d0"):
+    """an Arab (Umayyad) war galley: smaller, lighter hull, green-and-white shields, a cream sail with a green band, no siphon"""
+    return DROMON(x, z, yaw, L=30, W=10, hull="#6a4a2e", stripe="#2e6a4a", sail=sail, sail2="#2e6a4a", shields=("#2e6a4a", "#e8e0d0"),
+                  siphon=False, oars=10, lamps=False, burnt=burnt, seed=seed)
+def BYZ_TOWER(x, z, w=7, h=17, d=7, lit=True):
+    it = [P("box", [x, (h + 2) / 2 - 2, z], [w, h + 2, d], BYZ_STONE, tex={"kind": "stone", "tile": 3})]
+    for yy in (3.5, 8.0, 12.5): it.append(P("box", [x, yy, z], [w + 0.12, 0.7, d + 0.12], BYZ_BRICK, tex={"kind": "grit", "tile": 2}))
+    for k in range(4):
+        for sx in (-1, 1): it.append(P("box", [x + sx * (w / 2 - 0.5), h + 0.6, z - d / 2 + 0.5 + k * (d - 1) / 3], [1.0, 1.2, 1.0], BYZ_STONE))
+        it.append(P("box", [x - w / 2 + 0.5 + k * (w - 1) / 3, h + 0.6, z - d / 2 + 0.5], [1.0, 1.2, 1.0], BYZ_STONE))
+    for yy in (6.0, 10.5, 14.8): it.append(P("box", [x, yy, z - d / 2 - 0.03], [0.6, 1.4, 0.1], "#ffb860" if lit else "#2a2220", glow=1.2 if lit else 0))
+    return it
+def SEA_WALL(x0, x1, z=BYZ_QUAY, h=11, lit=True, step=26):
+    """the sea walls rising straight out of the water: pale stone with red brick bands, merlons, square towers every `step`"""
+    L = x1 - x0; it = [P("box", [(x0 + x1) / 2, (h + 2) / 2 - 2, z + 2], [L, h + 2, 4], BYZ_STONE, tex={"kind": "stone", "tile": 3})]
+    for yy in (2.5, 6.5): it.append(P("box", [(x0 + x1) / 2, yy, z - 0.02], [L, 0.6, 0.1], BYZ_BRICK))
+    n = int(L / 2.2)
+    for k in range(n): it.append(P("box", [x0 + 1.1 + k * 2.2, h + 0.5, z + 0.5], [1.1, 1.0, 1.0], BYZ_STONE))
+    t = x0 + step / 2
+    while t < x1: it += BYZ_TOWER(t, z + 1.5, lit=lit); t += step
+    return it
+def DOMED_CHURCH(x, z, s=1.0, dome="#8a929a", lit=True, half=True):
+    """a Byzantine church: a pale cube, a windowed drum, a lead-grey dome with a gold cross, half-domes, lit arched windows"""
+    it = [P("box", [x, 4.5 * s, z], [14 * s, 9 * s, 14 * s], BYZ_STONE, tex={"kind": "stone", "tile": 3}),
+          P("box", [x, 2.2 * s, z], [14.15 * s, 0.6 * s, 14.15 * s], BYZ_BRICK),
+          P("cyl", [x, 10.5 * s, z], [5.2 * s, 3 * s, 5.4 * s], BYZ_STONE, segments=16),
+          P("hemi", [x, 12 * s, z], [5.4 * s, 4.6 * s, 5.4 * s], dome, metal=0.2, rough=0.5),
+          P("box", [x, 17.4 * s, z], [0.3 * s, 1.8 * s, 0.3 * s], BYZ_GOLD, metal=0.3), P("box", [x, 17.8 * s, z], [1.1 * s, 0.3 * s, 0.3 * s], BYZ_GOLD, metal=0.3)]
+    if half:
+        for sx in (-1, 1): it.append(P("hemi", [x + sx * 7 * s, 9 * s, z], [3.6 * s, 3.2 * s, 5 * s], dome, metal=0.2, rough=0.5))
+    for k in range(8):
+        a = k / 8 * math.tau
+        it.append(P("box", [x + math.sin(a) * 5.3 * s, 10.6 * s, z + math.cos(a) * 5.3 * s], [0.6 * s, 1.4 * s, 0.6 * s], "#ffc070" if lit else "#2a2220", glow=1.0 if lit else 0, rotY=math.degrees(a)))
+    for k in range(3):
+        for sz_ in (-1,):
+            it.append(P("box", [x - 4 * s + k * 4 * s, 5 * s, z + sz_ * 7.05 * s], [1.2 * s, 2.6 * s, 0.1], "#ffc070" if lit else "#2a2220", glow=1.0 if lit else 0))
+    return it
+def BYZ_HOUSE(x, z, w=9, d=7, h=7, yaw=0, lit=True, seed=1):
+    import random; rr = random.Random(seed)
+    wall = rr.choice(["#e0d4bc", "#d8c8a8", "#e8dcc4", "#c8b490"])
+    it = [P("box", [x, h / 2, z], [w, h, d], wall, tex={"kind": "grit", "tile": 4}, rotY=yaw)]
+    rot = _rot(x, z, yaw)
+    for k in range(int(w / 2.6)):
+        for fl in range(int(h / 3.2)):
+            if rr.random() < 0.55:
+                wx, wz = rot(-w / 2 + 1.4 + k * 2.6, -d / 2 - 0.03)
+                it.append(P("box", [wx, 2.0 + fl * 3.2, wz], [0.9, 1.3, 0.1], "#ffc070" if (lit and rr.random() < 0.7) else "#2a2220", glow=1.0 if lit else 0, rotY=yaw))
+    return it + GABLE(x, h, z, w, d, yaw, BYZ_TERRA, wall, over=0.6)
+def BYZ_CYPRESS(x, z, s=1.0, seed=1):
+    import random; r = random.Random(seed)
+    return [P("cyl", [x, 1.0 * s, z], [0.3 * s, 2 * s, 0.35 * s], "#3a2a1e", tex="bark"),
+            P("cyl", [x + r.uniform(-0.2, 0.2), 6.5 * s, z], [0.2 * s, 10 * s, 1.5 * s], r.choice(["#24402a", "#2a462e", "#203a26"]), segments=8, flat=True)]
+EX, EZ = -30.0, 58.0                               # the emperor's terrace behind the sea wall (the desk; the colonnade behind at EZ + 7)
+def COLUMN(x, z, h=8, r=0.55):
+    return [P("cyl", [x, 0.25, z], [r + 0.35, 0.5, r + 0.4], "#e8e2d6", segments=10), P("cyl", [x, h / 2 + 0.5, z], [r, h, r], "#ece6da", segments=12, rough=0.35),
+            P("box", [x, h + 0.75, z], [1.6 * r + 0.6, 0.5, 1.6 * r + 0.6], BYZ_GOLD, metal=0.3)]
+def DESK(x=EX, z=EZ, scroll=True, scroll_show=None, f_write=None):
+    """the emperor's writing desk: dark wood with gold trim, an unrolled scroll held by two rolls, an inkpot, a quill, an oil lamp"""
+    it = [P("box", [x, 2.1, z], [4.4, 0.24, 2.2], "#3a1e14", rough=0.4), P("box", [x, 2.0, z], [4.5, 0.1, 2.3], BYZ_GOLD, metal=0.3)]
+    for lx in (-1.9, 1.9):
+        for lz in (-0.85, 0.85): it.append(P("box", [x + lx, 1.0, z + lz], [0.3, 2.0, 0.3], "#2a140e"))
+    kw = {"show": scroll_show} if scroll_show else {}
+    if scroll:
+        it += [P("box", [x, 2.25, z - 0.1], [2.2, 0.03, 1.5], "#efe2c0", tex={"kind": "fabric", "tile": 2, "strength": 0.3}, **kw),
+               P("cyl", [x - 1.15, 2.3, z - 0.1], [0.12, 1.6, 0.12], "#d8c8a0", rotX=90, **kw), P("cyl", [x + 1.15, 2.3, z - 0.1], [0.12, 1.6, 0.12], "#d8c8a0", rotX=90, **kw)]
+        for k in range(5): it.append(P("box", [x - 0.1 + (k % 2) * 0.15, 2.275, z - 0.6 + k * 0.24], [1.5 - (k % 3) * 0.3, 0.01, 0.07], "#3a2a40", **kw))
+    it += [P("cyl", [x + 1.7, 2.4, z + 0.5], [0.2, 0.36, 0.22], "#1a1a22"), SPAR([x + 1.7, 2.45, z + 0.5], [x + 1.4, 3.25, z + 0.75], 0.05, "#f4f0e6"),
+           P("cyl", [x - 1.7, 2.3, z + 0.55], [0.28, 0.16, 0.2], "#c89850", metal=0.3), P("ball", [x - 1.7, 2.55, z + 0.55], [0.12, 0.2, 0.12], "#ffd070", glow=2.0, flicker=0.2)]
+    return it
+def TERRACE(x=EX, z=EZ):
+    """the palace terrace: a marble floor, a colonnade with purple hangings behind the desk, a gold-and-purple banner, lamp stands"""
+    it = [P("box", [x, 0.05, z + 1], [22, 0.1, 16], "#d8d0c4", tex={"kind": "stone", "tile": 4})]
+    for k in range(6):
+        cx = x - 10 + k * 4; it += COLUMN(cx, z + 7)
+        if k < 5: it.append(P("box", [cx + 2, 5.2, z + 7.3], [3.0, 7.6, 0.15], BYZ_PURPLE if k % 2 == 0 else "#7a2a7a", tex="fabric", double=True))
+    it.append(P("box", [x, 9.6, z + 7], [24, 1.0, 1.6], "#e8e2d6"))
+    for sx in (-1, 1):
+        it += [P("cyl", [x + sx * 6.5, 1.8, z - 1.5], [0.1, 3.6, 0.1], "#8a6a3a", metal=0.3), P("cyl", [x + sx * 6.5, 3.7, z - 1.5], [0.45, 0.25, 0.3], BYZ_BRONZE, metal=0.3),
+               P("ball", [x + sx * 6.5, 4.1, z - 1.5], [0.22, 0.4, 0.22], "#ffd070", glow=2.2, flicker=0.2)]
+    return it
+def FIRE_PATCH(x, z, r=1.6, pop=None, seed=1):
+    """burning liquid floating on the sea: two glowing discs just above the water (pop = local frame it catches)"""
+    kw = {"pop": pop} if pop is not None else {}
+    return [P("cyl", [x, BYZ_SEA + 0.04, z], [r, 0.04, r], "#e8561a", glow=0.6, opacity=0.8, flicker=0.35, noShadow=True, soft=True, segments=10, **kw),
+            P("cyl", [x, BYZ_SEA + 0.07, z], [r * 0.5, 0.04, r * 0.5], "#ffb850", glow=1.0, opacity=0.85, flicker=0.4, noShadow=True, soft=True, segments=8, **kw)]
+def SEA_FLAMES(points, size=(1.8, 3.4), lights=3, seed=1, on=None, y=BYZ_SEA):
+    """flames standing on the water at each (x, z); only the first `lights` carry a light (render cost)"""
+    import random; r = random.Random(seed); out = []
+    for k, (fx, fz) in enumerate(points):
+        v = FLAME(fx, y, fz, round(r.uniform(*size), 2), 14 if k < lights else 0)
+        if on: v["on"] = list(on)
+        out.append(v)
+    return out
+SKY_SEA = lambda sf: [dict(v, seaY=BYZ_SEA - 0.05) if v.get("type") == "landscape" else v for v in sf]   # SKY_SEA(sf["vfx"]) for the BYZ sky-dive
+BYZ_E = [(4, -62, 172), (-28, -84, 196), (30, -96, 152), (-6, -124, 186), (54, -132, 164), (-52, -140, 194)]   # the Arab fleet (x, z, yaw)
+def BYZ_HARBOUR(seed=1, avoid=(), burning=0, flagship=True, pump=None, mist=True, lights=True):
+    """Constantinople's sea front at night: the flagship dromon (centre (0, -4), bow at z -23, deck at y 0) with its siphon, two more
+    dromons beside it, the Arab fleet out to sea (BYZ_E), the sea walls and towers at z = 40 with the city behind (houses, cypresses,
+    domed churches, a great dome), the Asian shore's hills far out. burning: 0 = the battle far off (two distant ships ablaze),
+    1 = also the nearest enemy (BYZ_E[0]) and the sea around it on fire, 2 = most of the Arab fleet burning."""
+    rr = __import__("random").Random(seed); world = []
+    if flagship: world += DROMON(0, -4, 0, pump=pump, seed=1)
+    world += DROMON(-32, 8, -8, siphon=True, seed=2, sail_turn=-28) + DROMON(34, 12, 10, siphon=True, seed=3)
+    for k, (ex, ez, ey) in enumerate(BYZ_E): world += ENEMY_SHIP(ex, ez, ey, burnt=(k == 0 and burning >= 2) or (k > 0 and burning >= 2 and k % 2 == 1) or (k >= 4), seed=10 + k)
+    world += SEA_WALL(-170, 170)
+    world += [P("box", [0, -1.5, BYZ_QUAY + 160], [700, 3, 320], "#6a6258")]                       # the land behind the wall (top at y 0)
+    taken = [(-41, 49, -19, 68), (-102, 69, -78, 87), (58, 63, 82, 87), (-19, 100, 39, 140)]     # terrace, churches: no houses there
+    free = lambda hx, hz, w, d: not any(hx + w / 2 > a and hx - w / 2 < c and hz + d / 2 > b and hz - d / 2 < e for a, b, c, e in taken)
+    for k in range(26):
+        hx = -150 + k * 12 + rr.uniform(-2, 2); hz = BYZ_QUAY + 16 + rr.uniform(0, 14); w = rr.uniform(8, 10.5)
+        if free(hx, hz, w + 2, 9): world += BYZ_HOUSE(hx, hz, w, 7, rr.uniform(6, 12), 180, lit=True, seed=seed + k); taken.append((hx - w / 2 - 1, hz - 4.5, hx + w / 2 + 1, hz + 4.5))
+    for k in range(14):
+        cx = -140 + k * 21 + rr.uniform(-4, 4)
+        if abs(cx - EX) > 14: world += BYZ_CYPRESS(cx, BYZ_QUAY + 8.5 + rr.uniform(0, 1.5), rr.uniform(0.9, 1.2), k)
+    world += DOMED_CHURCH(-90, 78, 1.1) + DOMED_CHURCH(70, 75, 1.0) + DOMED_CHURCH(10, 120, 2.6, dome="#9aa0a8")
+    for k in range(18):
+        hx = -180 + k * 21 + rr.uniform(-3, 3); hz = BYZ_QUAY + 54 + rr.uniform(0, 30); w = rr.uniform(9, 12.5)
+        if free(hx, hz, w + 2, 10): world += BYZ_HOUSE(hx, hz, w, 8, rr.uniform(8, 14), 180, lit=True, seed=seed + 40 + k); taken.append((hx - w / 2 - 1, hz - 5, hx + w / 2 + 1, hz + 5))
+    world += TERRACE()
+    for hx, hz, r_, h_ in [(-220, -340, 140, 40), (-40, -380, 170, 52), (160, -350, 150, 44), (330, -400, 160, 40)]:
+        world.append(P("hemi", [hx, BYZ_SEA - 1, hz], [r_, h_, r_ * 0.45], rr.choice(["#2a3428", "#26302a", "#2e3a2c"]), flat=True))
+    for k in range(14):
+        world.append(P("box", [rr.uniform(-260, 300), 0.6 + rr.uniform(0, 0.3), -306 - rr.uniform(0, 12)], [0.9, 0.9, 0.3], "#ffb860", glow=1.6))   # far-shore lights
+    v = [{"type": "water", "pos": [0, BYZ_SEA, -150], "size": [900, 500], "deep": "#0c1e38", "light": "#1e3a62", "line": "#7a9ac8", "lineAmount": 0.28,
+          "glint": "#ffb070", "glintGain": 1.2, "scale": 0.36},
+         props(world)]
+    far = [(-6, -124), (54, -132)] if burning < 2 else []
+    if burning >= 2: far = [(ex, ez) for ex, ez, _ in BYZ_E[1:]]
+    for k, (fx, fz) in enumerate(far):
+        v += SEA_FLAMES([(fx + dx, fz + dz) for dx, dz in ((0, 0), (2.5, 4), (-2, -5), (3, -9), (-3.5, 7))], (2.6, 4.6), 1, seed + k, y=0.2)
+        v += SEA_FLAMES([(fx + dx, fz + dz) for dx, dz in ((7, 2), (-8, -3), (5, 11))], (1.6, 2.8), 0, seed + 7 + k)
+        v.append(STEAM([fx, 6, fz], 6, 5.0, "#2a2226", 0.35, 3.0, 26))
+    if burning >= 1:
+        ex, ez, _ = BYZ_E[0]
+        v += SEA_FLAMES([(ex + dx, ez + dz) for dx, dz in ((-1, 12), (2, 8), (-2, 3))], (2.4, 3.6), 2, seed + 30, y=0.2)
+        v += SEA_FLAMES([(ex + dx, ez + dz) for dx, dz in ((-7, 14), (6, 13), (-8, 6), (8, 4), (-3, 19), (5, 21), (10, -2), (-9, -4))], (1.4, 2.6), 1, seed + 31)
+        v.append(STEAM([ex, 4, ez + 6], 8, 4.0, "#2a2226", 0.35, 3.0, 22))
+    if mist: v.append({"type": "groundfog", "area": [-90, -200, 90, -30], "count": 12, "size": 18, "opacity": 0.06, "color": "#6a5a7a", "y": BYZ_SEA + 0.6})
+    if lights: v += [{"type": "lamp", "pos": [sx * 4.4, 3.6, 6.5], "color": "#ffc070", "light": 5, "reach": 12} for sx in (-1, 1)] if flagship else []
+    return v
+
 # which sky-dive landscape goes with which world (SKYFALL(..., **SKY_WORLD["harbor"]))
 SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "night": True}, "harbor": {"world": "beach", "sea": HARBOR_EDGE - 6},
-             "snowtown": {"world": "snow"}, "desert": {"world": "desert"}, "han": {"world": "han"}}
+             "snowtown": {"world": "snow"}, "desert": {"world": "desert"}, "han": {"world": "han"},
+             "byz": {"world": "byz", "night": True, "sea": 34}}   # BYZ: also set the landscape's "seaY" to BYZ_SEA - 0.05 (see SKY_SEA)
 
 # ---------------------------------------------------------------- on-screen callouts (reference 3, style/reference_xKDHbRca_gk.md)
 # Every key number / material / verdict gets a 2D graphic ON ITS WORD, with its own pop sound: oversized numbers, label cards,
@@ -1541,7 +1812,8 @@ for _n in ("PEDESTAL", "CAMPFIRE", "FURNACE", "BENCH", "CRUCIBLE", "TREE", "LADD
            "BARREL", "CRATE", "SWORD_RACK", "FORGE", "ANVIL", "TARGET_STAND", "LAMP_POST", "TOWNHOUSE", "BOAT", "PIER", "LIGHTHOUSE", "FISH_CRATE",
            "BOLLARD", "LOG_CABIN", "PINE", "SNOWMAN", "SLED", "WOODPILE", "ADOBE", "PALM", "STALL",
            "SCAFFOLD", "UNFINISHED_OBELISK", "REED_BOAT", "BARGE", "MUD_HUT", "BREAD_OVEN", "JAR_ROW", "AWNING",
-           "HAN_HALL", "HAN_GALLERY", "HAN_WALL", "QUE", "LOU", "DING", "BANNER", "CYPRESS", "WAR_DRUM", "HAN_HOUSE"):
+           "HAN_HALL", "HAN_GALLERY", "HAN_WALL", "QUE", "LOU", "DING", "BANNER", "CYPRESS", "WAR_DRUM", "HAN_HOUSE",
+           "DROMON", "ENEMY_SHIP", "BYZ_TOWER", "DOMED_CHURCH", "BYZ_HOUSE", "BYZ_CYPRESS", "COLUMN", "DESK"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n])
 for _n in ("DUNE", "MOUNTAIN", "ROCKFACE", "QUARRY"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n], terrain=True)

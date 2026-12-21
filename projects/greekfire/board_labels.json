@@ -1,0 +1,132 @@
+[
+ {
+  "n": 1,
+  "id": "01_hook",
+  "t": 0,
+  "dur": 8.23,
+  "line": "AAAAAHHH! HOLY FU- oh SH- uuugh… oh! Did you know that the Byzantines had a fire that burned on water?",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 69 %, pan/whip, shake"
+ },
+ {
+  "n": 2,
+  "id": "02_fleet",
+  "t": 8.23,
+  "dur": 1.83,
+  "line": "Around the year 672, they put",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, pan/whip"
+ },
+ {
+  "n": 3,
+  "id": "03_tubes",
+  "t": 10.07,
+  "dur": 1.67,
+  "line": "bronze tubes on their warships.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 26 %, pan/whip"
+ },
+ {
+  "n": 4,
+  "id": "04_pump",
+  "t": 11.73,
+  "dur": 1.43,
+  "line": "Pump. Whoosh!",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, pan/whip, shake"
+ },
+ {
+  "n": 5,
+  "id": "05_spray",
+  "t": 13.17,
+  "dur": 2.13,
+  "line": "Liquid fire sprayed across the sea.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide"
+ },
+ {
+  "n": 6,
+  "id": "06_buckets",
+  "t": 15.3,
+  "dur": 1.73,
+  "line": "Enemy sailors threw water on it.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 7 %, shake"
+ },
+ {
+  "n": 7,
+  "id": "07_mistake",
+  "t": 17.03,
+  "dur": 0.87,
+  "line": "Big mistake.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 8 %"
+ },
+ {
+  "n": 8,
+  "id": "08_waves",
+  "t": 17.9,
+  "dur": 1.97,
+  "line": "It kept burning, right on the waves.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 24 %, pan/whip"
+ },
+ {
+  "n": 9,
+  "id": "09_smash",
+  "t": 19.87,
+  "dur": 2.43,
+  "line": "It helped smash the Arab fleet at Constantinople.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, pull-back x2.5, pan/whip, rising"
+ },
+ {
+  "n": 10,
+  "id": "10_secret",
+  "t": 22.3,
+  "dur": 3.57,
+  "line": "The recipe was so secret, the emperor wrote: never share it.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 13 %"
+ },
+ {
+  "n": 11,
+  "id": "11_lost",
+  "t": 25.87,
+  "dur": 1.8,
+  "line": "Then the empire lost it.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 12 %"
+ },
+ {
+  "n": 12,
+  "id": "12_chemists",
+  "t": 27.67,
+  "dur": 2.4,
+  "line": "Today, chemists guess crude oil and pine resin.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 13 %"
+ },
+ {
+  "n": 13,
+  "id": "13_outro",
+  "t": 30.07,
+  "dur": 2.7,
+  "line": "Nobody has made the real thing since.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, pull-back x3.5, pan/whip, rising"
+ }
+]

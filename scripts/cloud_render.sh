@@ -16,7 +16,8 @@ have=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "public/audio/
 if python3 -c "import sys; sys.exit(0 if float('$have') + 0.05 >= float('$need') else 1)"; then :; else
   echo "public/audio/$P.wav is $have s but the narration runs to $need s: run scripts/mix.sh $P and commit it first"; exit 1
 fi
-if ! git diff --quiet origin/main -- "projects/$P" "public/audio/$P.wav" src scripts sfx 2>/dev/null || [ -n "$(git status --porcelain -- projects/$P public/audio/$P.wav src sfx)" ]; then
+X=":(exclude)projects/$P/collisions.json"     # rewritten (timestamp) by the check above
+if ! git diff --quiet origin/main -- "projects/$P" "public/audio/$P.wav" src scripts sfx "$X" 2>/dev/null || [ -n "$(git status --porcelain -- projects/$P public/audio/$P.wav src sfx "$X")" ]; then
   echo "commit and push first: the cloud renders main as it is on GitHub"; exit 1
 fi
 before=$(gh api "repos/$REPO/actions/runs?per_page=1" --jq '.workflow_runs[0].id // 0')

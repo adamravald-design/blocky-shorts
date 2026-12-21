@@ -38,17 +38,19 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 3. **Hook title on screen for the first 2 s**: `story["hook"] = {"text": "HOTTER THAN THE SUN?", "highlight": "SUN"}` (2–5 words, one yellow word).
    It must say what the video is about to someone with the sound off. `make_story.sh` warns if it is missing.
 4. **A sound hit on frame 1**: `snd("thunder"|"whoosh_air"|"pop_c", at=0)` on the first shot.
-5. **SKYDIVE OPENING (owner, 2026-12-20): every video starts with Klerk (cast key `kit`) falling from high in the sky into the scene: a ~2.4 s hook.**
-   `sf = SKYFALL(x, z, yaw)`: camera rides ABOVE him filming his BACK while he falls FACE DOWN from 480 studs (camera ~22 studs above him, owner: further up) at terminal speed,
-   flailing (arms spread and flapping, legs kicking), clouds sliding past at the sides, fields far below; a punch-through cloud at ~0.7 s; at f46 he flips
-   upright and the camera whips down to the ground in 2 frames; he slams in at f58 (1.93 s) with shake, dust and boom, holds the prop by f62.
-   Hook shot: `KIT(x, z, yaw, "scream", [(2, "bigHappy")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])`, camera `sf["camera"]`,
-   `vfx=... + sf["vfx"]`, `sfx=sf["sfx"]`, and `**sf["over"]` (clear air so the ground reads). Held props: `props(APPEAR(HELD(...), sf["land"] + 4))`.
-   **Always pass `world=` (owner, 2026-12-20: "the arena is too small, it must look like he falls into an actual world")**:
-   `SKYFALL(x, z, yaw, world="japan"|"desert"|"snow"|"beach"|"city"|"farm"|"jungle", night=...)` lays a whole landscape under the dive
-   (a town with streets, houses, lights at night, a river with bridges, fields, forests, mountains out to ~900 studs). Match the theme to the video's set.
-   `far=` (old) only colours the plain when no world is given. The hook shot must be ≥ 2.4 s (72 frames): it covers the first line and runs into the second; the 2nd shot starts 1–2 words into line 2. Example: projects/fireworks/_shots.py (hook).
-- Line 1 = a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
+5. **SKYDIVE FACEPLANT OPENING (owner, 2026-12-20/21): every video starts with Klerk (cast key `kit`) falling from high in the sky into the
+   video's world and faceplanting: the least-AI-feeling opening we have.** `sf = SKYFALL(x, z, yaw, **SKY_WORLD["<scene>"])` (plant=True is the default):
+   the camera rides ABOVE him filming his BACK while he falls face down from 480 studs, flailing, screaming "AAAAHHH! HOLY FU-" + bleep; he slams in
+   FLAT ON HIS FACE (f66: thud, boom, sand burst, shake), the camera whips to the ground in front of his face while he groans "oh SH-" + bleep,
+   "uuugh"; on "oh!" his face pops up (f126) and he gets up as the narration starts with **"Did you know that ..."** (f137).
+   The intro voice is built once (`scripts/make_intro_voice.py` -> sfx/klerk_intro.wav/.json) and `scripts/voice.sh` puts it in front of every
+   narration (`scripts/intro.py`); the body animation and camera read their frames from that json. Intro words are caption indices 0-6;
+   body word i is `7 + i` (`len(INTRO["words"]) + i`).
+   Hook shot: `KIT(x, z, yaw, sf["face"], sf["faces"] + [...], clips=sf["clips"])`, camera `sf["camera"]`, `vfx=WORLD + sf["vfx"]`,
+   `sfx=sf["sfx"]`, `dress=False`, `**sf["over"]`; keep ~6 studs clear in front of (x, z) (his head lands 4.6 studs ahead). The hook shot
+   runs >= INTRO["up"] + 40 frames (~6 s). Example: projects/_planttest/_shots.py. Old upright landing: `SKYFALL(..., plant=False)`.
+   **Always match `world=` to the video's set** (owner, 2026-12-20: "it must look like he falls into an actual world").
+- Line 1 starts with **"Did you know that"** (it follows his "oh!" in the intro) and is a **weird twist hook** that is literally true ("Lightning is hotter than the sun. And it starts with ice.").
 - Then fast: "You need 3 things." → thing 1/2/3, one short sentence each with a visual → the payoff number →
   one-line twist or callback ending. Cut the long home example; at most one quick relatable line.
 - Short sentences, one idea each, numbers written as digits. Verify every fact (web search); no "core of the sun"-type errors.
@@ -59,7 +61,8 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
 - `.venv/bin/python scripts/script_check.py projects/<ep>/script.txt` (structure CHECKs about story format can be ignored).
 
 ## 3. Voice (ElevenLabs connector)
-- `creative_generate_speech` with voice_id `TX3LPaxmHKxFdv7VOQHJ` (Liam), model `eleven_v4`, 2 takes, the script as prompt
+- `creative_generate_speech` with voice_id `fBD19tfE58bkETeiwUoC` (Little Dude II, cartoon; owner pick 2026-12-21, the same voice as the
+  faceplant intro), model `eleven_v4`, 2 takes, the script as prompt
   (one sentence per line; `[excited]` before the single "Zap!"-type word only). Poll `creative_get_flow_run_status`.
 - `scripts/voice.sh <ep> <urlA> <urlB>`; pick the take with lower noise / no problems (`PICK=B` to switch).
   Target after processing: **27–33 s**, ~200 wpm (too long → trim words and regenerate, don't speed up more), voice_check all ok. Note the printed `index:word@sec` list.
@@ -82,7 +85,7 @@ Copy patterns from **`projects/fireworks/_shots.py`** (the reference episode for
 - Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
   `pop` (frame), `anim {f0,f1,from,to,ease}` (pos is an offset), `show [f0,f1]`, `flicker`, `spin`, `anchor:"bottom"`.
 - `KIT(...)` is the narrator (talk on by default). Use `talk=None` when facing away / background.
-- Voice: `scripts/voice.sh` pitches the narration up 25 % (high, owner 2026-12-21) at the same overall pace as before (x1.265); `PITCH=1.3 scripts/voice.sh ...` to go higher. No music bed: `mix.sh` mixes voice + sound effects only.
+- Voice: `scripts/voice.sh` speeds the narration to x1.265 with no pitch shift (Little Dude is already high); `PITCH=1.1 scripts/voice.sh ...` to go higher. No music bed: `mix.sh` mixes voice + sound effects only.
 - `scripts/make_story.sh <ep>` (writes story/final/storyboard json) and then runs the **no-trespassing check** (`scripts/collide.ts`, ~15 s):
   every frame of every shot, real 3D shapes. Nobody may walk or reach through anybody, stand inside a prop, or have a rope through
   the torso. A moving prop may not drive into another prop, two separate assets may not be built into each other, and the camera

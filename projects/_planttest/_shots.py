@@ -131,7 +131,7 @@ def BERM(x, z, f0, f1):
 
 # ---------------------------------------------------------------- 1. HOOK: Kit skydives into Egypt and slams down beside the block (0 - 3.3 s)
 sf = SKYFALL(KX, KZ, 0, **SKY_WORLD["desert"])           # plant=True (default): scream, faceplant, "oh, sh-" + bleep
-S("hook", at(0), D, [KIT(KX, KZ, 0, sf["face"], sf["faces"] + [(5, "bigHappy")], clips=sf["clips"])], sf["camera"],
+S("hook", at(0), D, [KIT(KX, KZ, 0, sf["face"], sf["faces"] + [(len(INTRO["words"]) + 9, "bigHappy")], clips=sf["clips"])], sf["camera"],
   vfx=WORLD(1) + sf["vfx"] + [props(SLEDGE(SX))], sfx=sf["sfx"], dress=False, **sf["over"])
 story = {"audio": "audio/_planttest.wav", "hook": {"text": "Their secret: WATER", "highlight": "WATER"}, "callouts": CALLOUTS,
          "names": [], "sfx": [], "endHoldFrames": 12, "shots": shots}

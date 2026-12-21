@@ -70,3 +70,11 @@ Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
 - 2026-12-20 v3: owner: fall FACE DOWN, film his back. Looking down toward the land side needs a patchwork of fields below (a flat plain shows no height); cloud banks must sit ≥ 40 studs to the sides or they fill the frame.
 - 2026-12-20 v4: owner: camera further above and a longer fall: 480 studs, camera 22 above, lands f58; hook shot 2.47 s (rain shot moved from 'Rain' to 'slightly').
 - 2026-12-20 fireworks (first night video, VILLAGE(night=True) + "villageNight", FIREWORK/ATOM/SHELL_CUTAWAY/MORTAR helpers): **any `lf()` computed on its own line before `S(...)` must come after `at(<cue>)`** (lf is relative to the last cue set: 5 shots fired their events in the wrong place until `at(43); lt = lf(45)`). Night lanterns: glow ≤ 0.6 with bloom 0.45 / thr 0.85 (1.1 = white blobs). Bursts in the skydive need flash ≤ 0.35 and ≥ 90 studs below Kit or they become a blown-out glow. A tilt following a launched shell into an empty sky reads as nothing: crane back as you tilt so the pagoda/roofs stay at the bottom of the frame. Keep the end of the last shot full (add bursts through the crane, not only at the start).
+
+## 2026-12-21 · faceplant intro, new voice
+- Owner picked **Little Dude II** (fBD19tfE58bkETeiwUoC) over Liam/Lukas/Marshal/Valf for Klerk: a cartoon voice fits a blocky character.
+  Narration and intro are the same voice now; x1.265 pace, no pitch shift.
+- The intro is a scripted gag, not a voice line: scream, "HOLY FU-" + bleep, thud, "oh SH-" + bleep, "uuugh", "oh!" -> "Did you know that ...".
+  Swears stay bleeped (ad-safe in the first seconds); the bleep reads as the joke.
+- Timing lives in ONE place: sfx/klerk_intro.json (land/lift/up frames). clips.ts imports it and _SKYPLANT reads it, so a new intro take
+  re-times body and camera automatically. Cut the takes from loudness + zero-crossing envelopes (an "sh" is the high-ZCR run).

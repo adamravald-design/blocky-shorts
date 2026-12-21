@@ -11,7 +11,7 @@ i=0; for u in "$@"; do t=$(printf "\\x$(printf %x $((65+i)))"); curl -sSL -o $A/
   i=$((i+1)); done
 T=${PICK:-A}; echo "using take $T (set PICK=B to choose the other)"
 .venv/bin/python scripts/tighten_pauses.py $A/take$T.wav $D/words_$T.json $A/take_tight.wav > $A/tighten.log; head -1 $A/tighten.log
-ffmpeg -y -loglevel error -i $A/take_tight.wav -af "atempo=$(python3 -c "print(round(1.265/${PITCH:-1.25},4))"),asetrate=48000*${PITCH:-1.25},aresample=48000" -ac 1 $A/narration.wav
+ffmpeg -y -loglevel error -i $A/take_tight.wav -af "atempo=$(python3 -c "print(round(1.265/${PITCH:-1.0},4))"),asetrate=48000*${PITCH:-1.0},aresample=48000" -ac 1 $A/narration.wav
 .venv/bin/python scripts/align.py $A/narration.wav $D/script.txt $D/words.json | tail -1
 .venv/bin/python scripts/voice_check.py $A/narration.wav $D/words.json | tail -6
 if [ "${INTRO:-1}" != "0" ]; then   # the faceplant intro (scream, thud, "oh, sh-" + bleep) goes in front: SKYFALL(..., plant=True)

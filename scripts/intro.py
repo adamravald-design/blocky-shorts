@@ -1,7 +1,7 @@
-"""Puts Klerk's faceplant intro (sfx/klerk_intro.wav: scream, groan, "oh, sh-" + bleep) in front of an episode's narration.
+"""Puts Klerk's faceplant intro (sfx/klerk_intro.wav, Little Dude: "AAAAHHH! HOLY FU-" + bleep, "oh SH-" + bleep, "uuugh", "oh!") in front of an episode's narration.
 usage: python scripts/intro.py projects/<ep>   (voice.sh runs it; INTRO=0 scripts/voice.sh ... skips it)
-Reads audio/narration_body.wav + words_body.json, writes audio/narration.wav + words.json: the intro's 4 caption words first
-(word indices 0-3: scream, groan, "oh,", "SH*T"), then the narration shifted by the intro length (~3.5 s), so the voice-over starts
+Reads audio/narration_body.wav + words_body.json, writes audio/narration.wav + words.json: the intro's 7 caption words first
+(word indices 0-6: scream, "HOLY", "FU-", "oh", "SH-", "uuugh", "oh!"), then the narration shifted by the intro length (~4.6 s), so the voice-over starts
 the moment he is back on his feet. Pair it with SKYFALL(..., plant=True) in the hook shot."""
 import json, os, subprocess, sys, numpy as np, imageio_ffmpeg
 D = sys.argv[1]; A = os.path.join(D, "audio"); FF = imageio_ffmpeg.get_ffmpeg_exe(); SR = 48000

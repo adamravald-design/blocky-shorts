@@ -10,6 +10,7 @@ Re-run after changing a cut, then re-run make_story.sh for any episode in progre
 import json, os, subprocess, numpy as np, imageio_ffmpeg
 SR = 48000; FPS = 30; PITCH = float(os.environ.get("PITCH", 1.0)); FF = imageio_ffmpeg.get_ffmpeg_exe()
 TEMPO = 1.265                                    # the narration's pace (scripts/voice.sh)
+PAUSE = float(os.environ.get("PAUSE", 0.75))     # silence between the thud and "oh SH-"
 def load(p, t0, t1):
     raw = subprocess.run([FF, "-v", "error", "-ss", str(t0), "-to", str(t1), "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
@@ -36,7 +37,7 @@ e = say(holy, e + 0.10, "HOLY")
 e = say(fu, e + 0.06, "FU-", 0.005, 0.004); e = put(beep(0.28), e); words[-1]["end"] = round(e, 3)
 land = int(np.ceil((e + 0.02) * FPS))            # he hits the sand right as the bleep ends
 L = land / FPS
-e = say(oh, L + 0.14, "oh")
+e = say(oh, L + PAUSE, "oh")                     # a stunned beat after the thud (owner: 0.5-1.0 s)
 e = say(sh, e, "SH-", 0.004, 0.004); e = put(beep(0.26), e); words[-1]["end"] = round(e, 3)
 e = say(ugh, e + 0.16, "uuugh…", 0.02, 0.12)
 t_oh = e + 0.14; lift = int(round(t_oh * FPS)) - 1

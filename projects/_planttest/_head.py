@@ -537,6 +537,7 @@ def _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground
     should run >= INTRO["up"] + 40 frames."""
     sf = SKYFALL(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea, plant=False)
     land, lift, up_ = INTRO["land"], INTRO["lift"], INTRO["up"]
+    oh_ = round(next(w["t"] for w in INTRO["words"] if w["w"] == "oh") * 30)       # first word after the thud
     r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_); sx, sz = math.cos(r_), -math.sin(r_)     # front, right
     y = lambda f: 480 * (1 - min(1, f / land))
     F = lambda d, yy, side=0.0: [round(x + fx * d + sx * side, 3), yy, round(z + fz * d + sz * side, 3)]
@@ -546,8 +547,8 @@ def _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground
     keys = [{"f": 0, "pos": over(0, 22), "target": chest(0)}, {"f": land - 6, "pos": over(land - 6, 22), "target": chest(land - 6), "ease": "linear"},
             {"f": land - 2, "pos": over(land - 2, 16), "target": chest(land - 2), "ease": "linear"},
             {"f": land, "pos": F(-2.2, 14.0), "target": F(2.6, 0.3), "ease": "easeOutQuad"},              # stops over the crater, looking down at his back
-            {"f": land + 10, "pos": F(-1.6, 11.0), "target": F(2.8, 0.3), "ease": "easeOutSine"},
-            {"f": land + 14, "pos": F(10.2, 1.3, 1.1), "target": F(4.2, 0.9), "ease": "easeInOutQuad"},   # whip to the ground in front of his face
+            {"f": oh_ - 7, "pos": F(-1.6, 11.0), "target": F(2.8, 0.3), "ease": "easeOutSine"},          # holds over him through the stunned beat
+            {"f": oh_ - 2, "pos": F(10.2, 1.3, 1.1), "target": F(4.2, 0.9), "ease": "easeInOutQuad"},     # whip to the ground in front of his face
             {"f": lift, "pos": F(9.2, 1.4, 1.0), "target": F(4.1, 1.0), "ease": "easeOutSine"},          # slow push in while he groans
             {"f": up_ + 2, "pos": F(8.6, 1.5, 0.9), "target": F(4.0, 1.7), "ease": "easeOutSine"},        # face up: "oh!"
             {"f": up_ + 20, "pos": list(k0["pos"]), "target": list(k0["target"]), "ease": "easeInOutSine"},  # cranes up with him as he stands
@@ -563,7 +564,7 @@ def _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground
     v = [x_ for x_ in sf["vfx"] if not (x_.get("type") == "props" and any(i.get("show") == [land, land + 9] for i in x_["items"]))] + [props(burst)]
     for x_ in v:
         if x_.get("type") == "landscape": x_["show"] = [0, land]
-    sfx = [snd("whoosh_air", at=0, gain=-10), snd("thud", at=land, gain=0), snd("boom", at=land, gain=-7), snd("whoosh_short", at=land + 13, gain=-12)]
+    sfx = [snd("whoosh_air", at=0, gain=-10), snd("thud", at=land, gain=0), snd("boom", at=land, gain=-7), snd("whoosh_short", at=oh_ - 6, gain=-12)]
     return {"land": land, "clips": [AT("skyDivePlant", 0)], "camera": cam_, "vfx": v, "over": sf["over"], "sfx": sfx,
             "face": "scream", "faces": [(3, "eyesClosedTalk"), (4, "grittedAngry"), (5, "eyesClosedTalk"), (6, "mouthSmall"),
                                         (len(INTRO["words"]), "neutralTalk")], "intro": INTRO}

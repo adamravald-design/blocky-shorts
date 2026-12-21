@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # usage: scripts/voice.sh <ep> <takeA_url> [takeB_url]
-# downloads ElevenLabs takes, aligns, picks the cleaner, tightens pauses, pitches +25% (high, owner 2026-12-21) at the same pace as before (x1.265 overall),
+# downloads ElevenLabs takes, aligns, picks the cleaner, tightens pauses, speeds to x1.265 (PITCH=1.0: Little Dude is already high),
 # writes projects/<ep>/audio/narration.wav + words.json
 set -euo pipefail
 E=$1; D=projects/$E; A=$D/audio; mkdir -p $A; shift

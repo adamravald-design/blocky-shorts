@@ -3,7 +3,7 @@
 // hills and mountains, out to ~900 studs. Everything is instanced (a handful of draw calls for thousands of pieces) so the sky-dive
 // shot renders about as fast as before. Themes give every video its own world (THEMES below). Static: a pure function of nothing.
 // { type: "landscape", centre: [x, z] (landing spot), keep: 45 (radius left free for the real set), town: 260 (town radius),
-//   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle", night: false, seed, show: [f0, f1],
+//   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle" | "han", night: false, seed, show: [f0, f1],
 //   sea: dz (optional: everything beyond centre z + dz, toward -z, is open sea with boats; a sand strip along the coast) }
 import * as THREE from "three";
 import { vfx } from "./index";
@@ -27,6 +27,9 @@ const THEMES: Record<string, Theme> = {
             street: "#3a3c42", trees: ["#4a6a3a", "#3e5e32"], hills: ["#5a7448", "#4e6a3e"], water: "#3a5a7a", light: "#ffe0a0", treeShape: "ball", block: 34, houseH: [10, 40] },
   farm:   { ground: "#6e8a48", fields: ["#d8c070", "#8aa852", "#a8b85a", "#c8a85a", "#6a8a40", "#e0d088"], roofs: ["#a83a2a", "#8a5a3a", "#5a5a5a"], walls: "#e8dcc8",
             street: "#a8906a", trees: ["#3e6a2e", "#4a7a34"], hills: ["#5a7a40", "#6a8a48"], water: "#4a7a9a", light: "#ffc070", treeShape: "ball", block: 40, houseH: [4, 7] },
+  han:    { ground: "#a8905e", fields: ["#c8b06a", "#b89a58", "#8a9a4e", "#d4bc78", "#7a8a44", "#c4a464"], roofs: ["#4a4c54", "#3e4048", "#5a5c64", "#8a3a2a"],
+            walls: "#c8a878", street: "#9a8460", trees: ["#3e5a34", "#4a6438", "#56703e"], hills: ["#8a7a52", "#9a865a", "#7a6e4a"], water: "#8a7a4e",
+            light: "#ffc070", treeShape: "ball", block: 28, houseH: [4, 6] },   // Han-dynasty loess country: millet, rammed earth, grey tile, a yellow river
   jungle: { ground: "#3e6a2e", fields: ["#4a7a34", "#3a6a2a", "#5a8a3a", "#2e5a26"], roofs: ["#8a6a3a", "#a8844a", "#6a5a3a"], walls: "#a8845a",
             street: "#8a6a48", trees: ["#2e6a2a", "#3a7a30", "#26582a", "#4a8a3a"], hills: ["#2e5a28", "#3a6a30"], water: "#3a7a6a", light: "#ffc070", treeShape: "ball", block: 22, houseH: [3, 5] },
 };

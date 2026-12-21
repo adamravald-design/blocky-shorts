@@ -1,5 +1,5 @@
 """Shared story helpers (looks, scenes, props, cameras, S()). new_episode.sh copies this to projects/quake/_head.py;
-make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/quake/make_story.py"""
+make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/<ep>/make_story.py"""
 import json, os, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -467,7 +467,7 @@ def APPEAR(items, f):
     return [dict(i, pop=f) for i in items]
 def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984",
             world=None, night=False, keep=45, town=260, seed=3, sea=None, plant=True):
-    """world = a landscape theme ("japan", "desert", "snow", "beach", "city", "farm", "jungle"): the whole world below the dive (a town
+    """world = a landscape theme ("japan", "desert", "snow", "beach", "city", "farm", "jungle", "han"): the whole world below the dive (a town
     with streets, lights at night, river, fields, forests, mountains out to ~900 studs), seen only from the sky (gone after the whip).
     Pick the theme that matches the video's set, and never the same world as the last videos (style/CINEMATIC_KIT.md)."""
     """~2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down at his back while he falls face down through
@@ -886,6 +886,7 @@ def ATOM(x, y, z, f_up, f_down, color="#ff2a1a", r1=1.7, r2=2.9):
 #   HARBOR()        harbor      "beach" + sea=-60            stone quay, boats, pier, lighthouse, colourful houses, golden sea
 #   SNOWTOWN()      snowtown    "snow"                       alpine village: log cabins, snowy pines, mountains, falling snow
 #   DESERT()        desert      "desert"                     oasis market town: adobe houses, palms, spice stalls, dunes
+#   HAN_PALACE()    han         "han"                        Han-dynasty palace court: great hall, galleries, bronze tripods, banners
 # Characters stand round (0, 0) facing +Z (camera at +Z); the background is toward -Z. Each fn returns a vfx list; pass
 # avoid=[(x, z, r), ...] to keep the scatter off the actors' feet. night=True lights the lamps (pair with a night look).
 def BACKDROP(items):
@@ -1249,9 +1250,162 @@ def DESERT(seed=1, avoid=(), night=False, dust=True):
     if night: v += [{"type": "lamp", "pos": [lx, 5.9, lz], "color": "#ffc070", "light": 6, "reach": 18} for lx, lz in ((-9, 8), (9, 9))]
     return v
 
+# ---------------------------------------------------------------- HAN PALACE (2026-12-21, "quake"): a Han-dynasty palace courtyard in
+# loess country, 2nd century AD. Stone-paved court, a great hall on a rammed-earth terrace (red pillars, painted brackets, grey tile
+# roof), roofed galleries both sides, bronze tripods with incense, red banners, cypresses, a gate between two que towers behind the
+# camera, a three-storey watchtower and ochre hills beyond. Characters stand round (0, 0) facing +Z.
+HAN_RED, HAN_WOOD, HAN_EARTH, HAN_TEAL, BRONZE = "#a8281e", "#4a2a1e", "#c4a272", "#2e7a6a", "#8c7440"
+HAN_SKY = {"top": "#4a7ec8", "horizon": "#f6d6a8", "gradientHeight": 0.42, "haze": "#f2dcb8", "hazeHeight": 0.08, "cloudLight": "#fff4e2",
+           "cloudDark": "#e0bc9c", "cloudCover": 0.26, "cloudScale": 1.3, "cloudSeed": 23}
+HAN_LOOK = {"sky": HAN_SKY, "fog": {"color": "#ecd4b0", "density": 0.0026},
+            "lights": {"hemi": {"sky": "#ffeedc", "ground": "#8a7458", "intensity": 1.7},
+                       "key": {"color": "#ffc888", "intensity": 3.4, "from": [-0.5, 0.48, -0.72], "shadow": True}},
+            "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.24, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.5, "intensity": 1},
+                     "grade": {"saturation": 1.1, "contrast": 1.08, "lift": [0.0, 0.004, 0.012], "gain": [1.04, 1.0, 0.94], "gamma": 1, "vignette": 0.15}}}
+SCENES["han"] = dict(set="nightField", setParams={"ground": {"dark": "#9a8a70", "light": "#b0a084", "straw": "#9a8a70", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
+                     look="DAY_SUN", lookOverrides=HAN_LOOK, shadow={"focus": [0, 0, -8], "extent": 46})
+def HAN_HALL(x, z, w=34, d=12, h=8, terrace=3.0, roof=TILE_GREY, yaw=0, steps=True):
+    """a palace hall: rammed-earth terrace with a stone edge and a central stair, red pillars, lattice screens, a painted bracket
+    band (teal and red), a wide grey tile roof with flared eaves and a raised ridge"""
+    rot = _rot(x, z, yaw); it = []; t = {"kind": "grit", "tile": 5, "strength": 1.3}
+    it += [P("box", [x, terrace / 2, z], [w + 8, terrace, d + 8], HAN_EARTH, tex=t, rotY=yaw),
+           P("box", [*(lambda q: [q[0], terrace + 0.12, q[1]])(rot(0, 0))], [w + 8.4, 0.25, d + 8.4], "#9a958a", tex={"kind": "stone", "tile": 3}, rotY=yaw)]
+    if steps:
+        for k in range(6):                                                   # the central stair down to the court
+            px, pz = rot(0, (d + 8) / 2 + 0.45 + k * 0.9)
+            it.append(P("box", [px, terrace - (k + 0.5) * terrace / 6, pz], [9, terrace / 6, 0.9], "#a8a296", tex={"kind": "stone", "tile": 2}, rotY=yaw))
+        for sx_ in (-4.9, 4.9):                                              # balustrade cheeks
+            px, pz = rot(sx_, (d + 8) / 2 + 2.7); it.append(P("box", [px, terrace / 2 + 0.3, pz], [0.6, terrace * 0.7, 5.6], "#8a857a", rotY=yaw, rotX=-28, order="YXZ"))
+    y0 = terrace + 0.25
+    n = int(w // 4.2)
+    for k in range(n + 1):                                                   # front and back pillars
+        lx = -w / 2 + k * w / n
+        for lz in (d / 2, -d / 2):
+            px, pz = rot(lx, lz); it += [P("cyl", [px, y0 + h / 2, pz], [0.42, h, 0.46], HAN_RED, segments=12, rough=0.55),
+                                         P("cyl", [px, y0 + 0.2, pz], [0.62, 0.4, 0.7], "#8a857a", segments=10)]
+    px, pz = rot(0, -d / 2 + 0.3); it.append(P("box", [px, y0 + h / 2, pz], [w, h, 0.4], HAN_WOOD, tex={"kind": "wood", "tile": 3}, rotY=yaw))   # back wall
+    for sgn in (-1, 1):
+        px, pz = rot(sgn * (w / 2 - 0.2), 0); it.append(P("box", [px, y0 + h / 2, pz], [0.4, h, d - 0.4], HAN_WOOD, tex={"kind": "wood", "tile": 3}, rotY=yaw))
+    for k in range(n):                                                       # lattice screens set back between the front pillars
+        lx = -w / 2 + (k + 0.5) * w / n; px, pz = rot(lx, d / 2 - 1.2)
+        open_ = abs(lx) < w / n * 0.6
+        it.append(P("box", [px, y0 + h * 0.42, pz], [w / n - 0.9, h * 0.84, 0.2], "#1e140e" if open_ else "#7a3a26", tex=None if open_ else {"kind": "wood", "tile": 1.5}, rotY=yaw))
+        if not open_:
+            for g in (-0.3, 0.0, 0.3):
+                qx, qz = rot(lx + g * (w / n - 0.9), d / 2 - 1.05); it.append(P("box", [qx, y0 + h * 0.48, qz], [0.08, h * 0.6, 0.06], "#e8d6a8", glow=0.15, rotY=yaw))
+            qx, qz = rot(lx, d / 2 - 1.05); it.append(P("box", [qx, y0 + h * 0.48, qz], [w / n - 1.1, 0.08, 0.06], "#e8d6a8", glow=0.15, rotY=yaw))
+    px, pz = rot(0, 0)
+    it += [P("box", [px, y0 + h + 0.35, pz], [w + 1.0, 0.7, d + 1.0], HAN_WOOD, rotY=yaw),                       # architrave
+           P("box", [px, y0 + h + 0.95, pz], [w + 1.6, 0.5, d + 1.6], HAN_TEAL, rotY=yaw)]                        # painted bracket band
+    for k in range(n * 2 + 1):                                               # bracket blocks (dougong) under the eaves
+        lx = -w / 2 - 0.4 + k * (w + 0.8) / (n * 2)
+        for lz in (d / 2 + 0.85, -d / 2 - 0.85):
+            qx, qz = rot(lx, lz); it.append(P("box", [qx, y0 + h + 0.95, qz], [0.5, 0.55, 0.5], HAN_RED if k % 2 else "#d8b040", rotY=yaw))
+    return it + ROOF(x, y0 + h + 1.3, z, w + 1.6, d + 1.6, yaw, roof, pitch=24, over=3.0)
+def HAN_GALLERY(x, z0, z1, side=1, roof=TILE_GREY):
+    """a roofed gallery along a court side (z0 -> z1 at x): stone plinth, two rows of red pillars, a rammed-earth back wall"""
+    L = z1 - z0; zc = (z0 + z1) / 2; it = []; n = max(2, int(L // 4))
+    it.append(P("box", [x, 0.3, zc], [5.4, 0.6, L + 1.2], "#a8a296", tex={"kind": "stone", "tile": 3}))
+    it.append(P("box", [x + side * 2.6, 3.2, zc], [0.6, 5.2, L], HAN_EARTH, tex={"kind": "grit", "tile": 4, "strength": 1.3}))
+    for k in range(n + 1):
+        pz = z0 + k * L / n
+        it += [P("cyl", [x - side * 2.0, 2.95, pz], [0.28, 4.7, 0.3], HAN_RED, segments=10, rough=0.55)]
+    it += [P("box", [x, 5.4, zc], [5.0, 0.4, L + 0.6], HAN_WOOD), P("box", [x, 5.75, zc], [5.4, 0.3, L + 1.0], HAN_TEAL)]
+    return it + ROOF(x, 6.0, zc, L + 0.6, 5.2, 90, roof, pitch=22, over=1.2)
+def HAN_WALL(x0, z0, x1, z1, h=5.5, th=1.4):
+    """a rammed-earth wall with tamping lines and a small grey tile coping"""
+    L = math.hypot(x1 - x0, z1 - z0); ry = math.degrees(math.atan2(-(z1 - z0), x1 - x0)); mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+    it = [P("box", [mx, h / 2, mz], [L, h, th], HAN_EARTH, tex={"kind": "strata", "tile": 2.2, "color2": "#a8865a", "strength": 1.2}, rotY=ry),
+          P("box", [mx, h + 0.25, mz], [L + 0.4, 0.5, th + 1.0], TILE_GREY, rotY=ry), P("box", [mx, h + 0.6, mz], [L + 0.4, 0.3, 0.5], "#2a2a30", rotY=ry)]
+    return it
+def QUE(x, z, s=1.0):
+    """a que gate tower: stacked rammed-earth blocks, a timber gallery, two small tile roofs"""
+    it = [P("box", [x, 4.5 * s, z], [5.5 * s, 9 * s, 5.5 * s], HAN_EARTH, tex={"kind": "strata", "tile": 2.2, "color2": "#a8865a", "strength": 1.2}),
+          P("box", [x, 9.6 * s, z], [6.4 * s, 1.2 * s, 6.4 * s], HAN_WOOD), P("box", [x, 11.2 * s, z], [4.8 * s, 2.0 * s, 4.8 * s], HAN_RED),
+          P("box", [x, 12.4 * s, z], [5.6 * s, 0.5 * s, 5.6 * s], HAN_TEAL)]
+    it += ROOF(x, 12.7 * s, z, 5.6 * s, 5.6 * s, 0, TILE_GREY, pitch=26, over=1.4 * s)
+    return it
+def LOU(x, z, s=1.0, floors=3):
+    """a Han watchtower (lou): stacked storeys, each with a balcony band and a flared tile eave"""
+    it = [P("box", [x, 1.2 * s, z], [9 * s, 2.4 * s, 9 * s], HAN_EARTH, tex={"kind": "grit", "tile": 3})]; y = 2.4 * s
+    for k in range(floors):
+        w = (7.0 - k * 1.3) * s; hh = 4.2 * s
+        it += [P("box", [x, y + hh / 2, z], [w, hh, w], HAN_RED if k % 2 == 0 else "#efe2c8", tex={"kind": "fabric", "tile": 4, "strength": 0.4}),
+               P("box", [x, y + hh * 0.45, z + w / 2 + 0.02], [w * 0.4, hh * 0.45, 0.1], "#1e140e")]
+        it += ROOF(x, y + hh + 0.2, z, w, w, 0, TILE_GREY, pitch=26, over=1.6 * s); y += hh + 1.6 * s
+    return it
+def DING(x, z, s=1.0, yaw=0):
+    """a bronze ding tripod cauldron: deep round bowl on three legs, two upright loop handles, a cast band"""
+    it = [P("cyl", [x, 2.0 * s, z], [1.25 * s, 1.3 * s, 1.0 * s], BRONZE, metal=0.7, rough=0.42, segments=18),
+          P("cyl", [x, 2.62 * s, z], [1.32 * s, 0.14 * s, 1.32 * s], "#a8904a", metal=0.7, rough=0.4, segments=18),
+          P("cyl", [x, 2.3 * s, z], [1.28 * s, 0.22 * s, 1.28 * s], "#4e7a62", metal=0.3, rough=0.6, segments=18),
+          P("hemi", [x, 1.38 * s, z], [1.0 * s, 0.5 * s, 1.0 * s], BRONZE, metal=0.7, rough=0.42, rotX=180)]
+    for k in range(3):
+        a = math.radians(yaw + k * 120); it.append(P("cyl", [x + math.cos(a) * 0.7 * s, 0.7 * s, z + math.sin(a) * 0.7 * s], [0.16 * s, 1.4 * s, 0.22 * s], BRONZE, metal=0.7, rough=0.45))
+    for sg in (-1, 1):
+        a = math.radians(yaw); hx, hz = x + math.cos(a) * sg * 1.0 * s, z + math.sin(a) * sg * 1.0 * s
+        it += [P("box", [hx, 3.05 * s, hz], [0.14 * s, 0.8 * s, 0.6 * s], BRONZE, metal=0.7, rough=0.45, rotY=-yaw)]
+    return it
+def BANNER(x, z, h=10, color=HAN_RED, yaw=0, seed=1):
+    """a tall pole with a long hanging banner (black border, a gold disc)"""
+    rot = _rot(x, z, yaw)
+    it = [P("cyl", [x, h / 2, z], [0.14, h, 0.18], "#2a1e16"), P("ball", [x, h + 0.2, z], [0.28], "#d8b040", metal=0.6, rough=0.4),
+          P("box", [x, h - 0.3, z], [0.12, 0.12, 1.8], "#2a1e16", rotY=yaw)]
+    bx, bz = rot(0, 0.85)
+    it += [P("box", [bx, h - 3.2, bz], [0.06, 5.6, 1.5], color, tex={"kind": "fabric", "tile": 2, "strength": 0.6}, rotY=yaw),
+           P("box", [bx, h - 3.2, bz], [0.05, 5.8, 1.7], "#1a1414", rotY=yaw),
+           P("cyl", [bx, h - 1.9, bz], [0.42, 0.08, 0.42], "#d8b040", rotZ=90, rotY=yaw, glow=0.1)]
+    return it
+def CYPRESS(x, z, s=1.0, seed=1):
+    """a Chinese cypress: a short trunk and a tall dark-green cone of stacked tufts"""
+    import random; r = random.Random(seed)
+    it = [P("cyl", [x, 1.0 * s, z], [0.3 * s, 2.0 * s, 0.4 * s], "#4a3426", tex="bark")]
+    for k in range(4):
+        rr = (2.2 - k * 0.45) * s; hh = 3.0 * s
+        it.append(P("cyl", [x + r.uniform(-0.15, 0.15), (1.6 + k * 2.1) * s + hh / 2, z + r.uniform(-0.15, 0.15)], [0.0, hh, rr], r.choice(["#2e4a30", "#34523a", "#2a442c"]),
+                    segments=9, flat=True, rough=0.9))
+    return it
+def WAR_DRUM(x, z, yaw=0):
+    """a big drum on a timber frame (the court's alarm drum)"""
+    rot = _rot(x, z, yaw)
+    it = [P("cyl", [x, 3.0, z], [1.6, 2.0, 1.6], HAN_RED, rotZ=90, rotY=yaw, segments=20), P("cyl", [x, 3.0, z], [1.5, 2.08, 1.5], "#e8d8b0", rotZ=90, rotY=yaw, segments=20)]
+    for lx in (-1.3, 1.3):
+        px, pz = rot(lx, 0); it += [P("box", [px, 2.4, pz], [0.3, 4.8, 0.3], HAN_WOOD)]
+    px, pz = rot(0, 0); it += [P("box", [px, 4.85, pz], [3.2, 0.3, 0.4], HAN_WOOD, rotY=yaw)]
+    return it
+def HAN_HOUSE(x, z, w=12, d=8, h=5.2):
+    """a plain rammed-earth house with a grey tile roof (the town beyond the palace walls)"""
+    return [P("box", [x, h / 2, z], [w, h, d], HAN_EARTH, tex={"kind": "grit", "tile": 4})] + ROOF(x, h, z, w, d, 0, TILE_GREY, pitch=24, over=1.2)
+def HAN_PALACE(seed=1, avoid=(), smoke=True, dust=True):
+    """the palace court (see the block comment above). The hall's stair foot is at z = -16.6; galleries at x = +-27 from z = -16 to +18
+    (inner pillars at x = +-25); the gate (between two que towers) at z = +46, behind the camera."""
+    world = HAN_HALL(0, -32, 34, 12, 8) + HAN_GALLERY(-27, -16, 18, -1) + HAN_GALLERY(27, -16, 18, 1)
+    world += HAN_WALL(-32.7, -46, 32.7, -46) + HAN_WALL(-32, -44.5, -32, -19.6) + HAN_WALL(32, -44.5, 32, -19.6)
+    world += DING(-11, -11, 1.0, 20) + DING(11, -11, 1.0, -20)
+    for bx in (-21, -15, 15, 21): world += BANNER(bx, -15.5, 10, HAN_RED if abs(bx) > 18 else "#1e1e24", 0, int(abs(bx)))
+    world += CYPRESS(-18, -19.6, 1.0, 1) + CYPRESS(18, -19.6, 1.0, 2) + CYPRESS(-19.5, 14, 0.9, 3) + CYPRESS(19.5, 14.5, 1.0, 4)
+    world += WAR_DRUM(-21, 4, 90)
+    world += LOU(36, -64, 1.2) + LOU(-44, -70, 1.0)
+    for hx, hz, w, d in [(-60, -64, 12, 8), (-12, -66, 14, 8), (14, -70, 12, 8), (60, -60, 12, 8), (-36, -92, 16, 9), (30, -96, 14, 9)]:
+        world += HAN_HOUSE(hx, hz, w, d)
+    world += BACKDROP(QUE(-10, 46) + QUE(10, 46) + HAN_WALL(-32.7, 46, -13, 46) + HAN_WALL(13, 46, 32.7, 46) +
+                      [P("box", [0, 7.4, 46], [14.6, 1.0, 2.0], HAN_WOOD)] + ROOF(0, 8.1, 46, 14.6, 3.0, 0, TILE_GREY, pitch=24, over=1.0) +
+                      HAN_WALL(-32, 19.8, -32, 45.3) + HAN_WALL(32, 19.8, 32, 45.3) + CYPRESS(-17, 40, 1.0, 9) + CYPRESS(17, 40, 1.0, 10))
+    for dx, dz, r_, h in [(-200, -330, 150, 60), (40, -380, 190, 80), (260, -340, 160, 64), (-380, -400, 180, 70), (420, -420, 200, 76)]:
+        world += MOUNTAIN(dx, dz, r_, h, "#a89068", cap="#b8a078", seg=9)
+    v = [{"type": "wetfloor", "kind": "stone", "area": [-60, -90, 60, 50], "color": "#b0a892", "color2": "#8e8674", "tile": 8, "wet": 0.06},
+         props(world),
+         {"type": "scatter", "area": [-24, -14, 24, 16], "count": 70, "kinds": ["pebble", "stick"], "size": [0.2, 0.5], "seed": seed,
+          "colors": ["#8a7a60", "#9a8a6a", "#6a5a44"], "avoid": [list(a) for a in avoid]}]
+    if smoke: v += [STEAM([-11, 2.9, -11], 6, 0.9, "#e8e0d4", 0.3, 0.5, 6), STEAM([11, 2.9, -11], 6, 0.9, "#e8e0d4", 0.3, 0.5, 6)]
+    if dust: v.append({"type": "embers", "count": 220, "box": [50, 12, 50], "centre": [0, 5, -8], "size": 0.06, "hot": "#fff2d8", "cool": "#e8c890",
+                       "gain": 0.55, "rise": 0.2, "wind": [1.2, 0.3]})
+    v.append({"type": "groundfog", "area": [-50, -80, 50, -24], "count": 12, "size": 14, "opacity": 0.08, "color": "#ffe4c0"})
+    return v
+
 # which sky-dive landscape goes with which world (SKYFALL(..., **SKY_WORLD["harbor"]))
 SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "night": True}, "harbor": {"world": "beach", "sea": HARBOR_EDGE - 6},
-             "snowtown": {"world": "snow"}, "desert": {"world": "desert"}}
+             "snowtown": {"world": "snow"}, "desert": {"world": "desert"}, "han": {"world": "han"}}
 
 # ---------------------------------------------------------------- on-screen callouts (reference 3, style/reference_xKDHbRca_gk.md)
 # Every key number / material / verdict gets a 2D graphic ON ITS WORD, with its own pop sound: oversized numbers, label cards,
@@ -1386,7 +1540,8 @@ def ASSET(fn, name=None, terrain=False):
 for _n in ("PEDESTAL", "CAMPFIRE", "FURNACE", "BENCH", "CRUCIBLE", "TREE", "LADDER", "HOUSE", "PAGODA", "MAPLE", "BAMBOO", "STONE_LANTERN",
            "BARREL", "CRATE", "SWORD_RACK", "FORGE", "ANVIL", "TARGET_STAND", "LAMP_POST", "TOWNHOUSE", "BOAT", "PIER", "LIGHTHOUSE", "FISH_CRATE",
            "BOLLARD", "LOG_CABIN", "PINE", "SNOWMAN", "SLED", "WOODPILE", "ADOBE", "PALM", "STALL",
-           "SCAFFOLD", "UNFINISHED_OBELISK", "REED_BOAT", "BARGE", "MUD_HUT", "BREAD_OVEN", "JAR_ROW", "AWNING"):
+           "SCAFFOLD", "UNFINISHED_OBELISK", "REED_BOAT", "BARGE", "MUD_HUT", "BREAD_OVEN", "JAR_ROW", "AWNING",
+           "HAN_HALL", "HAN_GALLERY", "HAN_WALL", "QUE", "LOU", "DING", "BANNER", "CYPRESS", "WAR_DRUM", "HAN_HOUSE"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n])
 for _n in ("DUNE", "MOUNTAIN", "ROCKFACE", "QUARRY"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n], terrain=True)

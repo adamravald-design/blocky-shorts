@@ -466,13 +466,14 @@ def APPEAR(items, f):
     """items pop in at local frame f (e.g. a held prop after the sky-fall landing)"""
     return [dict(i, pop=f) for i in items]
 def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, aperture=0.018, dust="#cbbd9f", ground_y=0.0, clouds=True, far="#bba984",
-            world=None, night=False, keep=45, town=260, seed=3, sea=None):
+            world=None, night=False, keep=45, town=260, seed=3, sea=None, plant=True):
     """world = a landscape theme ("japan", "desert", "snow", "beach", "city", "farm", "jungle"): the whole world below the dive (a town
     with streets, lights at night, river, fields, forests, mountains out to ~900 studs), seen only from the sky (gone after the whip).
     Pick the theme that matches the video's set, and never the same world as the last videos (style/CINEMATIC_KIT.md)."""
     """~2 s SKYDIVE hook (owner, 2026-12-20 v2): the camera rides ABOVE Kit looking down at his back while he falls face down through
     clouds at terminal speed, flailing; the ground rushes up; at f30-37 he flips upright and the camera whips down to the hero
     framing; he slams in at f40 (impact shake, dust, boom). Timed to the skyDive clip: land=50, height=480."""
+    if plant: return _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea)
     land, height = 50, 480
     base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
     k0, k1 = base["keys"][0], base["keys"][-1]; p0 = k0["pos"]
@@ -523,6 +524,45 @@ def SKYFALL(x, z, yaw=0, angle=6, dist=8.5, h=3.0, ty=3.6, offset=0.6, fov=44, a
             "over": {"lookOverrides": {"fog": {"color": "#d6e4f2", "density": 0.0011}},   # clear air: the ground must read from 320 up
                      "motionBlur": [[0, land - 14]]},   # blur only the ride down: from f36 the camera brakes while he still falls ~10 studs a frame (8 samples = a ghost column of him)
             "sfx": [snd("whoosh_air", at=0), snd("whoosh_quick", at=38), snd("thunder", at=land, gain=-9), snd("pop_b", at=land, gain=-4)]}
+
+INTRO = json.load(open(os.path.join(os.path.dirname(HERE), "..", "sfx", "klerk_intro.json"))) if os.path.exists(os.path.join(os.path.dirname(HERE), "..", "sfx", "klerk_intro.json")) else None
+def _SKYPLANT(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea):
+    """the FACEPLANT hook (owner, 2026-12-21): Klerk screams all the way down (sfx/klerk_intro.wav, put in front of the narration by
+    scripts/intro.py), slams in FLAT ON HIS FACE at f50 (the camera above his back rides down with him and stops 14 studs over the
+    crater: sand bursts, shake, thud), lies there, groans, then the camera whips to the ground in front of his face as he lifts it
+    out of the sand ("oh, sh-" + bleep), and cranes up to the hero framing while he gets up stiffly (f100-116); the voice-over starts
+    ~f105. Keep ~6 studs clear in front of (x, z) along yaw: he lies with his head 4.6 studs ahead. Use the returned "face" and
+    "faces" on KIT (word indices 0-3 are the intro words), "clips" and "camera"; the shot should run >= 130 frames."""
+    sf = SKYFALL(x, z, yaw, angle, dist, h, ty, offset, fov, aperture, dust, ground_y, clouds, far, world, night, keep, town, seed, sea, plant=False)
+    land = 50
+    r_ = math.radians(yaw); fx, fz = math.sin(r_), math.cos(r_); sx, sz = math.cos(r_), -math.sin(r_)     # front, right
+    y = lambda f: 480 * (1 - min(1, f / land))
+    F = lambda d, yy, side=0.0: [round(x + fx * d + sx * side, 3), yy, round(z + fz * d + sz * side, 3)]
+    over = lambda f, up: F(-4.5, round(y(f) + up, 2)); chest = lambda f: F(3.2, round(y(f) - 0.9, 2))
+    base = hero(x, z, yaw, angle=angle, dist=dist, h=h, ty=ty, offset=offset, fov=fov, aperture=aperture)
+    k0, k1 = base["keys"][0], base["keys"][-1]
+    keys = [{"f": 0, "pos": over(0, 22), "target": chest(0)}, {"f": 44, "pos": over(44, 22), "target": chest(44), "ease": "linear"},
+            {"f": 48, "pos": over(48, 16), "target": chest(48), "ease": "linear"},
+            {"f": land, "pos": F(-2.2, 14.0), "target": F(2.6, 0.3), "ease": "easeOutQuad"},              # stops over the crater, looking down at his back
+            {"f": 62, "pos": F(-1.6, 11.0), "target": F(2.8, 0.3), "ease": "easeOutSine"},
+            {"f": 65, "pos": F(10.2, 1.3, 1.1), "target": F(4.2, 0.9), "ease": "easeInOutQuad"},          # whip to the ground in front of his face
+            {"f": 98, "pos": F(8.6, 1.5, 0.9), "target": F(4.0, 1.7), "ease": "easeOutSine"},
+            {"f": 118, "pos": list(k0["pos"]), "target": list(k0["target"]), "ease": "easeInOutSine"},  # cranes up with him as he stands
+            {"u": 1, "pos": list(k1["pos"]), "target": list(k1["target"]), "ease": "easeOutSine"}]
+    cam_ = {"fov": 52, "keys": keys, "shake": IMPACT(land) + [{"f0": 0, "f1": 46, "ampDeg": [0.25, 0.25], "mode": "random"}], "dof": dict(sf["camera"]["dof"])}
+    import random; r = random.Random(9); burst = []
+    for k in range(26):                                                                   # the sand he hits: a burst along his whole body
+        u = r.uniform(-0.4, 5.0); a = r.uniform(0, math.tau); d = r.uniform(1.4, 3.4); sz_ = r.uniform(0.18, 0.34)
+        px, pz = x + fx * u, z + fz * u
+        burst.append(P("ball", [px, ground_y + 0.3, pz], [sz_, sz_ * 0.8, sz_], dust, opacity=0.4, noShadow=True, detail=1, show=[land, land + 12],
+                       anim={"f0": land, "f1": land + 12, "from": {"pos": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+                             "to": {"pos": [math.cos(a) * d, r.uniform(0.5, 1.4), math.sin(a) * d], "scale": [1.3, 0.9, 1.3]}}))
+    v = [x_ for x_ in sf["vfx"] if not (x_.get("type") == "props" and any(i.get("show") == [land, land + 9] for i in x_["items"]))] + [props(burst)]
+    for x_ in v:
+        if x_.get("type") == "landscape": x_["show"] = [0, land]
+    sfx = [snd("whoosh_air", at=0, gain=-10), snd("thud", at=land, gain=0), snd("boom", at=land, gain=-7), snd("whoosh_short", at=63, gain=-12)]
+    return {"land": land, "clips": [AT("skyDivePlant", 0)], "camera": cam_, "vfx": v, "over": sf["over"], "sfx": sfx,
+            "face": "scream", "faces": [(1, "eyesClosedTalk"), (2, "grittedAngry"), (4, "neutralTalk")], "intro": INTRO}
 
 # ================================================================ CINEMATIC KIT (reference 2, owner 2026-12-20: "The best katana?",
 # style/reference_v_34pSNZHxY.md). Keep the Roblox characters; copy the world, light, acting, interactions and camera.

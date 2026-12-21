@@ -75,6 +75,39 @@ clips.add("skyFall", {
     },
   });
 }
+// SKYDIVE FACEPLANT (owner, 2026-12-21: "make the character faceplant ... like an actual character falling and hitting the ground"):
+// the same face-down flailing fall, but no flip: he slams in FLAT on his face at f50 (body sinks, bounces, heels flick up, arms
+// splay), lies still (a leg twitch) while he groans, lifts his chest and face out of the sand for "oh, sh-", then stiffly gets up
+// (f100-116) as the narration starts. Lying: torsoPitch 90 about his feet, so his head lands ~4.6 studs in front of the spot.
+// Timed to sfx/klerk_intro.json: land 50, groan f58-78, "oh" f79-90, "sh-"+beep f91-102, voice-over from f105.
+{
+  const LAND = 50, H = 480, LIE = 0.55;
+  const osc = (f0: number, f1: number, period: number, a: number, b: number, phase = 0, tail?: Key[]) => {
+    const k: Key[] = [];
+    for (let f = f0, i = 0; f <= f1; f += period / 2, i++) k.push({ f, v: (i + phase) % 2 ? b : a, ...(i ? { ease: "sine" } : {}) });
+    return tail ? [...k, ...tail] : k;
+  };
+  const up = (keys: Key[], f0 = 100, f1 = 116): Key[] => [...keys, { f: f0, v: keys[keys.length - 1].v }, { f: f1, v: 0, ease: "easeInOutQuad" }];
+  clips.add("skyDivePlant", {
+    tracks: {
+      rootY: up([{ f: 0, v: H }, { f: LAND, v: LIE, ease: "linear" }, { f: LAND + 2, v: 0.36, ease: "easeOutQuad" }, { f: LAND + 5, v: 0.78, ease: "easeOutQuad" },
+        { f: LAND + 9, v: LIE, ease: "easeInQuad" }, { f: 80, v: LIE }, { f: 86, v: 0.5, ease: "smooth" }]),
+      torsoPitch: [...osc(0, 46, 9, 86, 74), { f: LAND, v: 90, ease: "easeInQuad" }, { f: LAND + 2, v: 94, ease: "easeOutQuad" }, { f: LAND + 5, v: 87, ease: "easeOutQuad" },
+        { f: LAND + 9, v: 90, ease: "settle" }, { f: 79, v: 90 }, { f: 86, v: 70, ease: "backOut" }, { f: 100, v: 72 },
+        { f: 114, v: -6, ease: "easeInOutQuad" }, { f: 122, v: 0, ease: "settle" }],
+      headPitch: up([...osc(0, 46, 11, -28, -12), { f: LAND, v: 0, ease: "easeOutQuad" }, { f: 60, v: 4, ease: "smooth" }, { f: 64, v: -3, ease: "smooth" },
+        { f: 68, v: 4, ease: "smooth" }, { f: 72, v: 0, ease: "smooth" }, { f: 79, v: 0 }, { f: 86, v: -38, ease: "backOut" }, { f: 96, v: -34, ease: "smooth" }], 100, 114),
+      headRoll: up([...osc(0, 46, 7, -9, 9), { f: LAND, v: 0, ease: "smooth" }, { f: 86, v: 0 }, { f: 90, v: 8, ease: "smooth" }, { f: 97, v: -5, ease: "smooth" }], 100, 112),
+      "L.shoulderPitch": up(osc(0, 46, 8, 95, 165, 0, [{ f: LAND, v: 10, ease: "easeInQuad" }, { f: 79, v: 10 }, { f: 86, v: 66, ease: "backOut" }])),
+      "R.shoulderPitch": up(osc(0, 46, 8, 95, 165, 1, [{ f: LAND, v: 10, ease: "easeInQuad" }, { f: 79, v: 10 }, { f: 86, v: 66, ease: "backOut" }])),
+      "L.shoulderRoll": up(osc(0, 46, 6, 55, 100, 1, [{ f: LAND, v: 42, ease: "easeInQuad" }, { f: LAND + 5, v: 55, ease: "easeOutQuad" }, { f: LAND + 10, v: 40, ease: "settle" }, { f: 79, v: 40 }, { f: 86, v: 14, ease: "smooth" }])),
+      "R.shoulderRoll": up(osc(0, 46, 6, 55, 100, 0, [{ f: LAND, v: 42, ease: "easeInQuad" }, { f: LAND + 5, v: 55, ease: "easeOutQuad" }, { f: LAND + 10, v: 40, ease: "settle" }, { f: 79, v: 40 }, { f: 86, v: 14, ease: "smooth" }])),
+      "L.hipPitch": up(osc(0, 46, 7, -35, 20, 0, [{ f: LAND, v: -34, ease: "easeOutQuad" }, { f: LAND + 6, v: -8, ease: "easeInQuad" }, { f: LAND + 10, v: 0, ease: "settle" }])),
+      "R.hipPitch": up(osc(0, 46, 7, -35, 20, 1, [{ f: LAND, v: -26, ease: "easeOutQuad" }, { f: LAND + 6, v: -6, ease: "easeInQuad" }, { f: LAND + 10, v: 0, ease: "settle" },
+        { f: 66, v: 0 }, { f: 68, v: -20, ease: "easeOutQuad" }, { f: 71, v: 0, ease: "easeInQuad" }])),
+    },
+  });
+}
 // ---------------------------------------------------------------- ACTION KIT (reference 2, "The best katana?")
 // Anime keyframing: 2-4 frames of anticipation, a 1-frame strike (motion blur smears it), a small overshoot, then a HELD
 // exaggerated follow-through pose with a strong line of action. Strike frame = f4 for slashDown/slashSide/hammerHit.

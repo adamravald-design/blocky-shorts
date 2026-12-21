@@ -335,7 +335,7 @@ WET_ROAD = lambda: [P("box", [CX + 40, 0.045, CZ], [70, 0.03, 26], WET_C, rough=
 SHADOW_C = {"focus": [CX + 16, 0, CZ], "extent": 48}
 at(89); L15 = fr(95) - fr(89); kx, kz = CX + 12.0, CZ + 0.0          # Kit = the water guy, on the track just in front of the sledge's tip
 S("statue", at(89), D, [KIT(kx + 2.0, kz, 90, "neutralTalk", clips=[AT("holdOut", 0)], talk=None)],
-  DOF(path([((CX + 92, 5.0, CZ + 14), (CX + 18, 9.0, CZ)), ((CX + 96, 15.0, CZ + 18), (CX + 18, 9.0, CZ))], 30, ease="easeInOutSine"), 0.003, maxblur=0.003),
+  DOF(path([((CX + 102, 11.0, CZ + 19), (CX + 18, 9.0, CZ)), ((CX + 106, 19.0, CZ + 23), (CX + 18, 9.0, CZ))], 32, ease="easeInOutSine"), 0.003, maxblur=0.003),   # back far enough that no puller's head looms (collide.ts)
   vfx=WORLD(15) + [props(MOVE(STATUE_ITEMS(), 0, L15, (V_PULL * L15, 0, 0)) + WET_ROAD()),
                    props(HELD(kx + 2.0, kz, 90, JUG(0.8, tilt=-55), fwd=1.1, up=2.7) + POUR(kx + 3.5, kz, 0, 999, top=2.5))],
   crowds=GANG("worried", 3), sfx=[snd("crowd_panic", at=0, gain=-16), snd("thud", at=lf(91), gain=-8)], dress=False, shadow=SHADOW_C)

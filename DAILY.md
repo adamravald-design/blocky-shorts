@@ -85,7 +85,7 @@ Copy patterns from **`projects/fireworks/_shots.py`** (the reference episode for
 - `scripts/make_story.sh <ep>` (writes story/final/storyboard json) and then runs the **no-trespassing check** (`scripts/collide.ts`, ~15 s):
   every frame of every shot, real 3D shapes. Nobody may walk or reach through anybody, stand inside a prop, or have a rope through
   the torso. A moving prop may not drive into another prop, two separate assets may not be built into each other, and the camera
-  may not enter anything or have something solid within 0.9 of the lens. No callout may cover the captions, the hook title, another
+  may not enter anything or have something solid within 0.9 of the lens, and no crowd extra's head may fill ≥ 12 % of the frame height (measured on screen, so telephoto counts). No callout may cover the captions, the hook title, another
   callout or a face. **The build stops on any error and `cloud_render.sh` refuses to render**: fix the placement, never silence it.
   Read the report as "shot, what, who x what, frames, depth [parts]".
   - Held things: build them with `HELD(...)` (tagged `held`: only the holder's arms may touch them). Sand piles, puddles, mud and

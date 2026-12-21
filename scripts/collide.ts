@@ -29,6 +29,7 @@ type V3 = THREE.Vector3;
 const TOUCH = 0.08;        // overlaps shallower than this are brushing contact, not trespassing
 const LENS_ERR = 0.9;      // something solid closer than this to the lens (in view) = error
 const LENS_WARN = 1.6;     // closer than this = warning
+const LOOM_ERR = 0.12, LOOM_WARN = 0.08;   // a crowd member's head this big on screen (fraction of the frame height) looms in the lens
 const NEAR = 0.3;          // the camera's near plane: a camera this close to a surface cuts into it
 const DECAL_TOP = 0.22;    // props whose top is below this lie on the ground (wet patches, tracks): feet walk over them
 
@@ -272,6 +273,18 @@ for (const [si, spec] of file.shots.entries()) {
       add({ level: d < LENS_ERR ? "error" : "warn", shot: spec.id, what: "right in front of the lens", a: "camera", b: name, depth: +(LENS_WARN - d).toFixed(2), f: F });
     };
     for (const p of P) { if (centre(p).distanceTo(eye) < 8) for (const A of p.boxes) lens(`${p.who}:${A.q.part}`, A.b); }
+    // extras looming in the lens: a crowd member whose head fills a big part of the frame is a blurred blob in a corner
+    // (measured on screen, so a telephoto lens counts too; actors may be close: they are the subject)
+    const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    for (const p of P) if (p.actor === undefined) {
+      const head = p.boxes.find((x) => x.q.part === "head");
+      if (!head) continue;
+      const v = head.b.c.clone().sub(eye), d = v.dot(fwd);
+      if (d <= NEAR || !frustum.containsPoint(head.b.c) || allowed("camera", p.who)) continue;
+      const frac = (2 * Math.max(...head.b.e)) / (2 * d * tanV);     // the head's size as a fraction of the frame height
+      if (frac < LOOM_WARN) continue;
+      add({ level: frac >= LOOM_ERR ? "error" : "warn", shot: spec.id, what: "extra looming in the lens", a: "camera", b: p.who, depth: +frac.toFixed(2), f: F });   // depth = the head's share of the frame height
+    }
     for (const x of live) if (!x.decal && !x.ghost && x.b.c.distanceTo(eye) < x.r + LENS_WARN) {
       if (x.p.kind === "prop" && x.p.it.shape !== "box") {
         // round things: test the true surface (ellipsoid / dome / tapered post) rather than the box around it

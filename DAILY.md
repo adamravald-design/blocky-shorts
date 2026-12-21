@@ -2,6 +2,7 @@
 
 **Two shorts per day** for **@klerkxd** (channel `UCg96_yp-0gSZ6wPL_urRg_w`): the **12:00** slot and the **17:00** slot, Europe/Helsinki.
 Each run makes ONE short for the slot named in its task prompt. The two runs share this repo, so always `git pull --rebase` before every push.
+Owner posts manually since 2026-12-21: make the video in the chat, deliver the MP4 + title/description/tags (step 9). No music beyond the current soft bed.
 Format: *science / history "what it takes to make X"* explainer, blocky 3D, narrated, captioned, **9:16 at 1080×1920** (owner 2026-12-20: "at least 1080p"; full-screen Shorts, no bars), **~30 s (27–33 s)**.
 Shots are still framed as before: the engine keeps a 3:4 frame's width and opens up the height on 9:16 (`Engine.fitFov`), so framings
 gain headroom and foreground. Keep key action in the middle 75 % of the height; captions sit 66 % down, the hook 22 % down.
@@ -121,6 +122,14 @@ In 9B, add it with `vidiq_upload_image` (free) and pass its id as `thumbnailImag
 YouTube only shows custom Shorts thumbnails for Partner Program channels; others ignore it without failing the upload.
 
 ## 9. Upload
+**MANUAL POSTING (owner, 2026-12-21: "you just create the videos inside here and I post them manually from now on").**
+Videos are made in the owner's chat session, not by a scheduled run (the scheduled task is disabled). Do NOT upload, draft or
+publish anywhere (no vidIQ upload/draft/publish, no YouTube API). Instead give the owner:
+1. the MP4 (send the file; 1080×1920), and
+2. a copy-paste block: **title** (≤ 60 chars, 1–2 emoji, hook phrasing), **description** (one curiosity line + 3–5 hashtags incl.
+   #shorts #science), **tags** (8–12, comma-separated), category Education.
+When the owner says it's posted (or gives the link), log it (step 10). The A/B and B/vidIQ sections below are kept for reference only.
+
 First read `automation.json`.
 
 ### A) `"youtube_api_upload": true` — fully automatic (the owner pre-approved every upload)

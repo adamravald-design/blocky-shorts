@@ -5,5 +5,5 @@ Studio for the @klerkxd science shorts (Three.js + Remotion, rendered in code).
 - Visual style: **style/CINEMATIC_KIT.md** (the house skillset for EVERY video, owner 2026-12-20; reference episode projects/fireworks; a new world per video; helpers in the CINEMATIC KIT section of scripts/story_head.py), then **STYLE.md**.
 - Engine notes: `.claude/skills/blocky-3d-story-video/SKILL.md` and `references/`.
 - Renders run on GitHub Actions (`.github/workflows/render.yml`, 20 parallel machines). Local renders need `--gl=swangle` (no GPU).
-- YouTube publishing: if `automation.json` has `"youtube_api_upload": true`, the owner pre-approved automatic uploads via `upload.yml`; otherwise post through vidIQ only after the owner approves the specific draft.
+- YouTube publishing: **the owner posts manually (2026-12-21)**. Make the video, send the MP4 and a copy-paste title/description/tags block; never upload, draft or publish (vidIQ or API). The scheduled daily run is disabled.
 - Never commit secrets. Commit straight to `main` (the workflow runs from it).

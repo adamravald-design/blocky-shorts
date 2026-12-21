@@ -1,4 +1,5 @@
 {
   "youtube_api_upload": false,
-  "_note": "Set to true only after Google approves the YouTube API audit (see YOUTUBE_API_SETUP.md). While false, shorts are posted through vidIQ with the owner's 'post' reply."
+  "manual_posting": true,
+  "_note": "Owner posts manually since 2026-12-21 (DAILY step 9). Set to true only after Google approves the YouTube API audit (see YOUTUBE_API_SETUP.md). While false, shorts are posted through vidIQ with the owner's 'post' reply."
 }

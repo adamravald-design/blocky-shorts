@@ -27,6 +27,8 @@ export interface PostParams {
     gain: [number, number, number];
     gamma: number;
     vignette: number;
+    /** film highlight roll-off: brightness above this level bends softly toward white instead of clipping (0..1; omit = off) */
+    shoulder?: number;
   };
 }
 
@@ -48,13 +50,14 @@ const GradeShader = {
     uGain: { value: new THREE.Vector3(1, 1, 1) },
     uGamma: { value: 1 },
     uVignette: { value: 0 },
+    uShoulder: { value: 1 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
-    uniform float uSaturation, uContrast, uGamma, uVignette;
+    uniform float uSaturation, uContrast, uGamma, uVignette, uShoulder;
     uniform vec3 uLift, uGain;
     varying vec2 vUv;
     void main() {
@@ -64,6 +67,10 @@ const GradeShader = {
       c = (c - 0.5) * uContrast + 0.5;
       float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(y), c, uSaturation);
+      if (uShoulder < 1.0) {                                       // hue-keeping: scale the whole colour by how far its brightest channel bends
+        float m = max(c.r, max(c.g, c.b)), k = 1.0 - uShoulder;
+        if (m > uShoulder) { float n = uShoulder + k * (1.0 - exp(-(m - uShoulder) / k)); c *= n / m; c = mix(c, vec3(n), 0.35 * (1.0 - exp(-(m - uShoulder) * 1.2))); }
+      }
       vec2 d = vUv - 0.5;
       c *= 1.0 - uVignette * dot(d, d) * 2.0;
       gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
@@ -163,6 +170,7 @@ export function makePipeline(
   grade.uniforms.uGain.value.set(...post.grade.gain);
   grade.uniforms.uGamma.value = post.grade.gamma;
   grade.uniforms.uVignette.value = post.grade.vignette;
+  grade.uniforms.uShoulder.value = post.grade.shoulder ?? 1;
   composer.addPass(grade);
   return composer;
 }

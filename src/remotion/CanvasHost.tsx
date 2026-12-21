@@ -4,7 +4,8 @@
 // Motion blur: the engine is drawn at N sub-frame times and the 2D canvas keeps their running average, which gives
 // the stepped multi-sample smear measured on the reference. Supersampling: the 2D copy downsamples the GL canvas.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { loadImages } from "../engine/looks/finish";
 import { Engine } from "../engine/Engine";
 import "../engine/programs";
 
@@ -15,8 +16,17 @@ export const CanvasHost: React.FC<{ program: string; props?: Record<string, unkn
   const out = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
   const [info, setInfo] = useState("");
+  // the engine draws synchronously, so images it uses (the baked clouds) are loaded before it starts, and only if a look asks for them
+  const [ready, setReady] = useState(() => !JSON.stringify(props ?? {}).includes('"baked"'));
+  const held = useRef<number | null>(null);
+  useEffect(() => {
+    if (ready) return;
+    held.current = delayRender("engine images");
+    loadImages({ cumulus: staticFile("skies/cumulus.webp") }).then(() => setReady(true));
+  }, []);
 
   useEffect(() => {
+    if (!ready) return;
     const c = document.createElement("canvas");
     glCanvas.current = c;
     const e = new Engine(c, width, height, program, props ?? {}, scale);
@@ -26,7 +36,7 @@ export const CanvasHost: React.FC<{ program: string; props?: Record<string, unkn
     if (/swiftshader|llvmpipe|software/i.test(e.info.renderer)) console.error("[engine] SOFTWARE RENDERER in use");
     setInfo(s);
     return () => { e.dispose(); engine.current = null; };
-  }, [width, height, program, scale]);
+  }, [width, height, program, scale, ready]);
 
   useLayoutEffect(() => {
     const e = engine.current, g = out.current?.getContext("2d");
@@ -43,6 +53,7 @@ export const CanvasHost: React.FC<{ program: string; props?: Record<string, unkn
     }
     g.globalAlpha = 1;
     continueRender(h);
+    if (held.current !== null) { continueRender(held.current); held.current = null; }   // the first real frame is on the canvas now
   }, [frame, info]);
 
   return (

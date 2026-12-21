@@ -4,13 +4,19 @@
 // Everything is a function of (frame, seed).
 import * as THREE from "three";
 import { hash01, rng } from "../core/rng";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { finish } from "../looks/finish";
+import { foldMap } from "./outfits";
 import { headGeometry } from "./build";
+import { curlGeometry, helmetGeometry } from "./hair";
 import { headTexture } from "./outfits";
 
-export const PALETTES: Record<string, { shirts: string[]; legs: string[]; flag: string }> = {
+export const PALETTES: Record<string, { shirts: string[]; legs: string[]; flag: string; hair?: string[]; skins?: number[] }> = {
   fire: { shirts: ["#b3262a", "#f2d31c", "#1c1a1a", "#7a1218", "#8e1622", "#efe9e2", "#c0502a"], legs: ["#2b2726", "#5a3a22", "#3a3d44", "#7a3d22"], flag: "#c8201c" },
   egypt: { shirts: ["#b97a52", "#8a5a3a", "#c98f66", "#a86a44", "#f2ead8", "#9a6440", "#b97a52"], legs: ["#f2ead8", "#e8dcc4", "#f4efe2", "#ece2cc"], flag: "#2a6aa8" },
   han: { shirts: ["#7a1e1e", "#1e1e24", "#24345a", "#3a5a3e", "#8a6a40", "#5a1a2a", "#2a2a30"], legs: ["#1c1c22", "#2a2420", "#3a2a24", "#24242c"], flag: "#a8201c" },   // Han court robes
+  byz: { shirts: ["#c0241c", "#1f4a8c", "#a81f1a", "#2a5aa0", "#8a1a1a"], legs: ["#4a3a2a", "#3a3530", "#5a4636"], flag: "#c0241c", hair: ["#c8963e", "#b8863a", "#d8a648"], skins: [0, 1, 2, 4] },   // Byzantine marines: bronze caps
+  arab: { shirts: ["#2e6a4a", "#efe6d0", "#1f7a50", "#d8c8a0", "#3a5a44", "#f4eee0"], legs: ["#efe6d0", "#5a4a3a", "#d8ccb0"], flag: "#2e6a4a", hair: ["#f6f2e8", "#efe6d0", "#2e6a4a", "#e0b040"], skins: [1, 2, 3] },   // Umayyad sailors: turbans
   water: { shirts: ["#35b890", "#178a86", "#7ad0e0", "#f2f2f2", "#6a3f9c", "#a8c9a8", "#2a6aa8"], legs: ["#2b2726", "#0a359c", "#577586", "#6c6768"], flag: "#1f7a70" },
 };
 const SKINS = ["#e8c6a2", "#d7a07c", "#c98f66", "#8a5a3a", "#f0d2b4", "#4a2c22"];
@@ -24,8 +30,18 @@ export const MOODS: Record<string, string[]> = {
   stunned: ["blank", "hollowShock", "blank", "worried"],
 };
 
+/** premium headwear: per palette a few real shapes in place of one cap for everybody (the member's number picks one) */
+const headwear = (palette: string, big: boolean): { geos: THREE.BufferGeometry[]; metal?: boolean } => {
+  const dome = (h = 0.75, r = 0.68) => new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, h, 1), strip = (g: THREE.BufferGeometry) => { g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; };
+  if (palette === "byz") return { metal: true, geos: [helmetGeometry()] };
+  if (palette === "arab") return { geos: [mergeGeometries([dome(0.7), new THREE.TorusGeometry(0.62, 0.15, 10, 28).rotateX(Math.PI / 2 + 0.14).translate(0, 0.06, 0), new THREE.TorusGeometry(0.55, 0.15, 10, 28).rotateX(Math.PI / 2 - 0.16).translate(0, 0.22, 0), new THREE.TorusGeometry(0.4, 0.14, 10, 24).rotateX(Math.PI / 2 + 0.1).translate(0, 0.38, 0), new THREE.BoxGeometry(0.3, 0.75, 0.08).rotateX(0.15).translate(0.1, -0.2, -0.68)].map(strip))] };
+  if (big) return { geos: [dome()] };
+  const curls = curlGeometry(64, 1, 9).translate(0, -0.76, 0);
+  return { geos: [mergeGeometries([dome(0.72, 0.69), new THREE.SphereGeometry(0.3, 14, 8).scale(1.35, 0.5, 1).translate(0.2, 0.22, 0.36)].map(strip)), curls, mergeGeometries([dome(0.74, 0.7), new THREE.BoxGeometry(1.36, 0.95, 0.5).translate(0, -0.3, -0.42)].map(strip))] };
+};
+
 export type CrowdSpec = {
-  palette: "fire" | "water" | "egypt" | "han";
+  palette: "fire" | "water" | "egypt" | "han" | "byz" | "arab";
   count: number;
   /** ground rectangle [x0, z0, x1, z1] */
   area: [number, number, number, number];
@@ -55,6 +71,8 @@ export type CrowdSpec = {
   lean?: number;
   /** spacing between marchers along the walk direction (default 2.0) */
   gap?: number;
+  /** standers in tidy ranks this many across, spread evenly over the area */
+  ranks?: number;
 };
 
 export const buildCrowd = (spec: CrowdSpec) => {
@@ -70,8 +88,12 @@ export const buildCrowd = (spec: CrowdSpec) => {
   const leg = () => new THREE.BoxGeometry(0.975, 2, 1).translate(0, -1, 0); // pivot at the hip
   const legL = mk(leg()), legR = mk(leg()), torso = mk(new THREE.BoxGeometry(2, 2, 1));
   const armL = mk(new THREE.BoxGeometry(1, 2, 1).translate(0.5, -1, 0)), armR = mk(new THREE.BoxGeometry(1, 2, 1).translate(-0.5, -1, 0));
-  const hair = mk(new THREE.SphereGeometry(0.68, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1));
+  const wear = finish.premium ? headwear(spec.palette, n > 60) : { geos: [new THREE.SphereGeometry(0.68, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1)] as THREE.BufferGeometry[], metal: false };
+  const hairs = wear.geos.map((q) => mk(q)), styleOf = (i: number) => Math.floor(hash01(i * 11 + 4, seed) * hairs.length), none = new THREE.Matrix4().makeScale(0, 0, 0);
+  if (wear.metal) for (const h of hairs) Object.assign(h.material as THREE.MeshStandardMaterial, { metalness: 0.92, roughness: 0.3 });
+  hairs.forEach((h, k) => { for (let i = 0; i < n; i++) if (styleOf(i) !== k) h.setMatrixAt(i, none); });
   // collision checker tags: which body part each instanced mesh draws (instance i = member i unless "members" maps it)
+  if (finish.premium) for (const [x, part] of [[legL, "leg"], [legR, "leg"], [torso, "front"], [armL, "arm"], [armR, "arm"]] as const) (x.material as THREE.MeshStandardMaterial).map = foldMap(part);
   legL.userData.part = legR.userData.part = "leg"; torso.userData.part = "torso"; armL.userData.part = armR.userData.part = "arm";
   const [x0, z0, x1, z1] = spec.area, W = Math.max(0.01, x1 - x0), D = Math.max(0.01, z1 - z0);
   const faces = MOODS[spec.mood ?? ((spec.cheer ?? 0) > 0.4 ? "cheer" : "calm")] ?? MOODS.calm;
@@ -82,7 +104,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
     return {
       x: x0 + r() * W, z: z0 + r() * D, yaw: baseYaw + (r() - 0.5) * 0.5, walking, travel: walkYaw + (back ? Math.PI : 0),
       cheer: false, spear: r() < (spec.spears ?? 0), phase: r() * 12, rate: spec.march ? 1 : 0.8 + r() * 0.45, i,
-      skin: Math.floor(r() * SKINS.length), face: Math.floor(r() * faces.length), slot: 0,
+      skin: (pal.skins ?? SKINS.map((_, k) => k))[Math.floor(r() * (pal.skins ?? SKINS).length)], face: Math.floor(r() * faces.length), slot: 0,
     };
   });
   // ---- placement: nobody stands inside anybody (a member is 4 wide across the arms and ~1.3 deep)
@@ -113,7 +135,11 @@ export const buildCrowd = (spec: CrowdSpec) => {
   for (const w of who) w.cheer = !w.walking && r() < (spec.cheer ?? 0.15);   // decided first: a cheerer's raised arms tilt ~0.85 ahead / behind him
   const placed: { x: number; z: number; yaw: number; cheer: boolean }[] = [];
   const tries = n > 400 ? 6 : n > 100 ? 24 : 96;          // small crowds can afford a thorough search: nobody stands in anybody
-  for (const w of who) {
+  if (spec.ranks) who.forEach((w, k) => {                           // ranks: cell centres with a little sway, so a small deck never packs people into each other
+    const c = Math.min(spec.ranks!, n), rows = Math.ceil(n / c), col = k % c, row = Math.floor(k / c);
+    w.x = x0 + (c > 1 ? (col / (c - 1)) * W : W / 2) + (r() - 0.5) * 0.1; w.z = z0 + (rows > 1 ? (row / (rows - 1)) * D : D / 2) + (r() - 0.5) * 0.2; w.yaw = baseYaw + (r() - 0.5) * 0.12;
+  });
+  else for (const w of who) {
     if (w.walking) continue;
     let best = { x: w.x, z: w.z, score: -1 };
     for (let t = 0; t < tries; t++) {
@@ -140,7 +166,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
     const shirt = pal.shirts[Math.floor(r() * pal.shirts.length)], legc = pal.legs[Math.floor(r() * pal.legs.length)];
     torso.setColorAt(i, c.set(shirt)); armL.setColorAt(i, c.set(shirt)); armR.setColorAt(i, c.set(shirt));
     legL.setColorAt(i, c.set(legc)); legR.setColorAt(i, c.set(legc));
-    hair.setColorAt(i, c.set(HAIRS[Math.floor(r() * HAIRS.length)]));
+    hairs[styleOf(i)].setColorAt(i, c.set((pal.hair ?? HAIRS)[Math.floor(r() * (pal.hair ?? HAIRS).length)]));
   });
   // heads: one instanced mesh per (skin, face), so every member has a drawn face and the group can blink
   const groups = new Map<string, { im: THREE.InstancedMesh; mat: THREE.MeshStandardMaterial; skin: string; face: string; k: number }>();
@@ -205,12 +231,12 @@ export const buildCrowd = (spec: CrowdSpec) => {
       if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
       else if (w.walking && spec.lean) base.multiply(tilt.makeRotationX((spec.lean * Math.PI) / 180));
       put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
-      put(torso, w.i, 0, 3, 0); put(hair, w.i, 0, 4.72, 0);
+      put(torso, w.i, 0, 3, 0); put(hairs[styleOf(w.i)], w.i, 0, 4.72, 0);
       put(armL, w.i, 1, 4, 0, -up); put(armR, w.i, -1, 4, 0, -upR);
       const grp = groups.get(w.skin + ":" + w.face)!;
       put(grp.im, w.slot, 0, 3.96, 0);
     }
-    for (const im of [legL, legR, torso, armL, armR, hair]) im.instanceMatrix.needsUpdate = true;
+    for (const im of [legL, legR, torso, armL, armR, ...hairs]) im.instanceMatrix.needsUpdate = true;
     const k = Math.ceil(f);
     for (const grp of groups.values()) {
       grp.im.instanceMatrix.needsUpdate = true;

@@ -1,11 +1,16 @@
 // Hair and hats: separate faceted low-poly meshes sitting on the head (head: radius 0.6, height 1.2, origin at the chin).
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { hash01 } from "../core/rng";
+import { finish } from "../looks/finish";
+import { bevelBox } from "../looks/premium";
+import { turned } from "../vfx/turned";
 
 export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "crown" | "helmet" | "turban";
 
 const cap = (r: number, h: number, seg = 9) => {
-  // faceted dome covering the top of the head
-  const g = new THREE.SphereGeometry(r, seg, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+  // faceted dome covering the top of the head (smooth with the premium finish)
+  const g = new THREE.SphereGeometry(r, finish.premium ? 36 : seg, finish.premium ? 14 : 4, 0, Math.PI * 2, 0, Math.PI / 2);
   g.scale(1, h / r, 1);
   return g;
 };
@@ -17,10 +22,47 @@ const add = (grp: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, p
   return m;
 };
 
+/** premium curls: a dense heap of soft lumps of different sizes over the skull, higher over the forehead, down to the ears and the neck */
+export const curlGeometry = (n = 120, detail = 2, seed = 5, fringe = 0.34) => {
+  const parts: THREE.BufferGeometry[] = [], q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.IcosahedronGeometry(1, detail);
+  const size = Math.sqrt(120 / n);
+  parts.push(new THREE.SphereGeometry(0.66, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.46).scale(1, 0.86, 1).translate(0, 0.76, -0.04).toNonIndexed());   // no skin between the curls
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + 0.5) / n * 1.42, a = i * 2.39996, rr = Math.sqrt(Math.max(0, 1 - y * y)), x = Math.cos(a) * rr, z = Math.sin(a) * rr, h = (k: number) => hash01(i * 7 + k, seed);
+    if (y < -0.32 + 0.66 * THREE.MathUtils.smoothstep(z, -0.15, 0.5) + (fringe - 0.34)) continue;   // the hairline: low at the back, over the brows in front
+    const s = size * (0.135 + 0.075 * h(1)), out = 0.655 + 0.07 * h(2) + 0.05 * Math.max(0, y);
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x * out, 0.72 + y * (0.6 + 0.08 * h(3)), z * out - 0.03), q.setFromEuler(e.set(h(4) * 6, h(5) * 6, h(6) * 6)), new THREE.Vector3(s * 1.25, s * 0.95, s));
+    parts.push(one.clone().applyMatrix4(m));
+  }
+  return mergeGeometries(parts.map((g) => { g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; }));
+};
+/** premium bronze helmet: a ridged dome with a rolled brim, a nose guard, cheek plates and a knob (origin at the head's hair line) */
+export const helmetGeometry = () => mergeGeometries([turned([[0.0, 0.86], [0.06, 0.84], [0.06, 0.72], [0.13, 0.66], [0.4, 0.55], [0.62, 0.32], [0.7, 0.06], [0.8, 0.02], [0.8, -0.08], [0.7, -0.1]], 0.05, 36),
+  new THREE.BoxGeometry(0.1, 0.26, 0.05).translate(0, -0.18, 0.7), ...[1, -1].map((s) => bevelBox(0.08, 0.44, 0.36, 0.03).translate(s * 0.67, -0.27, 0.05))].map((g) => { g.deleteAttribute("uv"); g.clearGroups(); return g.index ? g.toNonIndexed() : g; }));
+/** premium locks: tapered strands swept back from the hairline */
+const lockGeometry = (n = 46, seed = 3, lift = 0.5) => {
+  const parts: THREE.BufferGeometry[] = [cap(0.67, 0.42).translate(0, 0.86, -0.03).toNonIndexed()], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + 0.5) / n * 0.95, a = i * 2.39996, rr = Math.sqrt(1 - y * y), x = Math.cos(a) * rr, z = Math.sin(a) * rr, h = (k: number) => hash01(i * 5 + k, seed);
+    if (z > 0.35 && y < 0.36) continue;
+    const g = new THREE.SphereGeometry(1, 10, 10); const P = g.attributes.position;
+    for (let k = 0; k < P.count; k++) { const v = P.getY(k), w = 1 - 0.62 * Math.max(0, v); P.setX(k, P.getX(k) * w + 0.0); P.setZ(k, P.getZ(k) * w); }
+    g.computeVertexNormals();
+    const dir = new THREE.Vector3(x * 0.7 + (h(1) - 0.5) * 0.5, lift * (0.4 + y), z * 0.6 - 0.35 + (h(2) - 0.5) * 0.4).normalize();
+    parts.push(g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x * 0.6, 0.82 + y * 0.4, z * 0.6 - 0.03).addScaledVector(dir, 0.1), q.setFromUnitVectors(up, dir), new THREE.Vector3(0.13, 0.27 + 0.1 * h(3), 0.11))).toNonIndexed());
+  }
+  return mergeGeometries(parts.map((g) => { g.deleteAttribute("uv"); return g; }));
+};
+
 export const buildHair = (style: HairStyle, color: string) => {
   const grp = new THREE.Group();
   if (style === "bald") return grp;
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: !finish.premium });
+  if (finish.premium && (style === "curly" || style === "spikyTop" || style === "tufts")) {
+    mat.roughness = 0.62;
+    add(grp, style === "curly" ? curlGeometry() : lockGeometry(style === "tufts" ? 34 : 46, style.length, style === "tufts" ? 0.25 : 0.6), mat, [0, 0, 0]);
+    return grp;
+  }
   const R = 0.66;
   const spike = new THREE.ConeGeometry(0.16, 0.42, 4);
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -93,7 +135,9 @@ export const buildHair = (style: HairStyle, color: string) => {
       }
       break;
     }
-    case "helmet": { // a sailor-soldier's bronze dome helmet with a rim and a small crest knob
+    case "helmet": { // a
+      if (finish.premium) { add(grp, helmetGeometry(), new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.92 }), [0, 0.8, 0]); break; }
+      // sailor-soldier's bronze dome helmet with a rim and a small crest knob
       const metal = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.35 });
       add(grp, cap(R + 0.05, 0.62, 14), metal, [0, 0.82, 0]);
       add(grp, new THREE.CylinderGeometry(R + 0.1, R + 0.12, 0.12, 16), metal, [0, 0.84, 0]);

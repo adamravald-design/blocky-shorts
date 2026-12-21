@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import cast from "../../../data/cast.json";
 import { premiumMeshes } from "../looks/premium";
+import { finish } from "../looks/finish";
 import { castFile } from "../../schema/cast";
 import { shotsFile, type ShotSpec } from "../../schema/shots";
 import { evalClip, clips, type Pose } from "../anim/clips";
@@ -33,6 +34,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
   const scene = new THREE.Scene();
   const camera = e.makeCamera(spec.camera.fov ?? 47);
   const look = { ...looks.get(spec.look), ...(spec.lookOverrides as object | undefined) } as ReturnType<typeof looks.get>;
+  finish.premium = !!look.bevel;
   const focus = spec.actors[0] ? new THREE.Vector3(spec.actors[0].pos[0], 2, spec.actors[0].pos[1]) : new THREE.Vector3(0, 2, 0);
   applyLook(scene, look, spec.shadow ? new THREE.Vector3(...spec.shadow.focus) : focus, spec.shadow?.extent ?? 14);
   const before = scene.children.length;
@@ -123,7 +125,11 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     scene.add(built.object);
     return built;
   });
-  if (look.bevel) premiumMeshes(scene);
+  if (look.bevel) {
+    const ks = spec.camera.keys, eyes: THREE.Vector3[] = [];
+    ks.forEach((k, i) => { const a = new THREE.Vector3(...k.pos), b = ks[i + 1] ? new THREE.Vector3(...ks[i + 1].pos) : a, n = Math.min(24, Math.max(1, Math.ceil(a.distanceTo(b) / 4))); for (let j = 0; j < n; j++) eyes.push(a.clone().lerp(b, j / n)); });
+    premiumMeshes(scene, eyes, 960 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  }
   const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
   const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {

@@ -2,11 +2,14 @@
 // can be rendered in any order and sub-frame samples (motion blur) just work. Sizes are studs, times are frames at 30 fps.
 // Looks and timings follow the measurements in reconstruction report D, section 5, and were tuned by eye against
 // reference frames on the effects sheet (data/fx_tests.json, scripts/fxsheet.sh).
+import { finish } from "../looks/finish";
 import * as THREE from "three";
 import { Registry } from "../core/registry";
 import { hash01, rng } from "../core/rng";
 import { softDiscTexture } from "../tex/textures";
 import { applySurface } from "../tex/surface";
+import { CLOTH } from "./cloth";
+import { KIT, type Built as KitBuilt } from "./kit";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -123,7 +126,7 @@ vfx.add("flame", (p, seed) => {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
     uniforms: { uT: { value: 0 }, uSeed: { value: (seed % 97) * 0.37 }, uCore: { value: hdr(p.colors?.[0] ?? "#fefea2", gain / Math.sqrt(Math.max(1, size / 1.6))) }, uMid: { value: hdr(p.colors?.[1] ?? "#f08a3c", gain * 0.8) }, uTip: { value: hdr(p.colors?.[2] ?? "#c04848", gain * 0.5) } },
-    vertexShader: QUAD_VERT, fragmentShader: FLAME_FRAG,
+    vertexShader: QUAD_VERT, fragmentShader: finish.premium ? FLAME_FRAG.replace("smoothstep(0.0, 0.08, y)", "smoothstep(0.03, 0.3, y)") : FLAME_FRAG,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(size, size * 1.7), mat);
   quad.position.y = size * 0.8;
@@ -132,6 +135,13 @@ vfx.add("flame", (p, seed) => {
   burst.scale.setScalar((size * 1.5) / Math.sqrt(big));
   burst.position.y = size * 0.45;
   const halo = new THREE.Sprite(additive(disc(), hdr("#ff9a3c", 0.16 / big)));
+  const tongues: THREE.Mesh[] = [];
+  if (finish.premium) {                                              // premium: a body of three tongues instead of a drawn starburst
+    burst.visible = false;
+    for (const [k, dx, s] of [[1, -0.3, 0.7], [2, 0.32, 0.58]] as const) {
+      const mt = mat.clone(); mt.uniforms.uSeed.value = (seed % 97) * 0.37 + k * 5.3; const q = new THREE.Mesh(new THREE.PlaneGeometry(size * s, size * 1.7 * s).translate(size * dx, 0, 0), mt); q.position.y = size * 0.8 * s; g.add(q); tongues.push(q);
+    }
+  }
   halo.scale.setScalar(size * 3);
   halo.position.y = size * 0.6;
   const light = new THREE.PointLight(p.colors?.[1] ?? "#ff9a3c", p.light ?? 9, p.reach ?? 14, 2);   // colors: [core, mid, tip] tints the flame (metal-salt flames)
@@ -143,6 +153,7 @@ vfx.add("flame", (p, seed) => {
     update: (f, cam) => {
       mat.uniforms.uT.value = f / 30;
       quad.quaternion.copy(cam.quaternion);
+      for (const q of tongues) { q.quaternion.copy(cam.quaternion); (q.material as THREE.ShaderMaterial).uniforms.uT.value = f / 30; }
       const k = 0.85 + 0.15 * Math.sin((f / 8) * Math.PI * 2 + seed) * Math.sin(f * 0.37 + seed * 1.7); // ~8-frame flicker
       light.intensity = base * k;
       burst.material.rotation = Math.floor(f / 2) * 1.3 + seed; // the rays re-arrange every other frame
@@ -284,11 +295,26 @@ vfx.add("rain", (p, seed) => {
 });
 
 // ---------------------------------------------------------------- steam / smoke puffs
+// premium finish: a puff is a painted billow (many small lit lumps with a ragged edge), not a soft ball
+const BILLOW: THREE.Texture[] = [];
+const billow = (k: number) => {
+  if (!BILLOW.length) for (let v = 0; v < 4; v++) {
+    const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d")!, r = rng(500 + v * 31);
+    const lumps = Array.from({ length: 70 }, () => { const a = r() * 6.283, q = Math.pow(r(), 0.6) * 78; return { x: 128 + Math.cos(a) * q, y: 134 + Math.sin(a) * q * 0.85, R: 14 + r() * 26 * (1.15 - q / 110) }; }).sort((a, b) => b.y - a.y);
+    for (const { x, y, R } of lumps) {                                // lit from above, shaded below, back lumps first
+      const l = Math.round(150 + 90 * (1 - y / 256) + r() * 15), q = g.createRadialGradient(x + R * 0.25, y - R * 0.35, R * 0.1, x, y, R);
+      q.addColorStop(0, `rgba(${l + 10},${l + 10},${l + 10},0.6)`); q.addColorStop(0.55, `rgba(${l - 22},${l - 22},${l - 20},0.42)`); q.addColorStop(1, `rgba(${l - 60},${l - 60},${l - 56},0)`);
+      g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; BILLOW.push(t);
+  }
+  return BILLOW[k % 4];
+};
 vfx.add("steam", (p, seed) => {
   const n = p.count ?? 12, at: [number, number, number] = p.pos ?? [0, 0, 0], spread = p.spread ?? 4, rise = p.rise ?? 6, size = p.size ?? 6, period = p.period ?? 120;
-  const g = new THREE.Group(), r = rng(seed);
-  const puffs = Array.from({ length: n }, () => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: disc(), color: p.color ?? "#e6e2de", transparent: true, depthWrite: false, opacity: 0 }));
+  const g = new THREE.Group(), r = rng(seed), fine = finish.premium;
+  const puffs = Array.from({ length: fine ? Math.round(n * 1.6) : n }, (_, k) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fine ? billow(k) : disc(), color: p.color ?? "#e6e2de", transparent: true, depthWrite: false, opacity: 0, rotation: fine ? k * 2.4 : 0 }));
     g.add(s);
     return { s, x: (r() - 0.5) * spread, z: (r() - 0.5) * spread, ph: r(), k: 0.7 + r() * 0.6 };
   });
@@ -298,8 +324,9 @@ vfx.add("steam", (p, seed) => {
       for (const q of puffs) {
         const u = (((f / period) * q.k + q.ph) % 1 + 1) % 1;
         q.s.position.set(at[0] + q.x * (1 + u), at[1] + u * rise, at[2] + q.z * (1 + u));
-        q.s.scale.setScalar(size * (0.5 + u));
-        q.s.material.opacity = (p.opacity ?? 0.3) * Math.sin(Math.PI * u);
+        q.s.scale.setScalar(size * (fine ? 0.6 + 1.5 * u : 0.5 + u));
+        if (fine) q.s.material.rotation = (q.ph - 0.5) * 1.6 + (q.k - 1) * u * 1.8;
+        q.s.material.opacity = (p.opacity ?? 0.3) * (fine ? 1.35 * Math.min(1, u * 5) * (1 - u) : Math.sin(Math.PI * u));
       }
     },
   };
@@ -318,6 +345,7 @@ vfx.add("water", (p) => {
       uLine: { value: new THREE.Color(p.line ?? "#eafcff") }, uLineAmt: { value: p.lineAmount ?? 0.75 },
       uFoam: { value: new THREE.Color(p.foam ?? "#f2fbfc") }, uFoamAmt: { value: p.foamAmount ?? 0.12 },
       uGlint: { value: hdr(p.glint ?? "#ffffff", p.glintGain ?? 0) }, uScale: { value: p.scale ?? 0.42 }, uFlow: { value: p.flow ?? 0.5 },
+      uSky: { value: new THREE.Color(p.sky ?? "#ffffff") }, uReflect: { value: p.reflect ?? 0 }, uSunDir: { value: new THREE.Vector3(...((p.sunFrom ?? [0.6, 0.35, 0.7]) as [number, number, number])).normalize() }, uSunCol: { value: hdr(p.sunColor ?? "#ffd9a0", 2.2) },
     }]),
     vertexShader: /* glsl */ `
       #include <fog_pars_vertex>
@@ -327,7 +355,7 @@ vfx.add("water", (p) => {
       }`,
     fragmentShader: /* glsl */ `
       #include <fog_pars_fragment>
-      uniform float uT, uScale, uFlow, uLineAmt, uFoamAmt; uniform vec3 uDeep, uLight, uLine, uFoam, uGlint; varying vec3 vW;
+      uniform float uT, uScale, uFlow, uLineAmt, uFoamAmt; uniform vec3 uDeep, uLight, uLine, uFoam, uGlint, uSky, uSunDir, uSunCol; uniform float uReflect; varying vec3 vW;
       vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
       float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -357,7 +385,19 @@ vfx.add("water", (p) => {
         float foam = smoothstep(1.0 - uFoamAmt, 1.0, n(q * 1.3 + vec2(-uT * 0.15, uT * uFlow)) * 0.6 + lines * 0.5);
         col = mix(col, uFoam, foam);
         float g = smoothstep(0.985, 1.0, n(q * 7.0 + vec2(uT * 1.3, -uT * 2.1))) * lines;
-        gl_FragColor = vec4(col + uGlint * g, 1.0);
+        col += uGlint * g;
+        if (uReflect > 0.0) {                                        // the sky mirrored in the waves, stronger toward the horizon, and the sun's glitter path
+          vec3 V = normalize(cameraPosition - vW); float far = length(cameraPosition - vW);
+          vec2 s = vW.xz * 0.55, e = vec2(0.12, 0.0); float k = 0.55 / (1.0 + far * 0.012);
+          #define WAVE(p) (n(mat2(0.8, 0.6, -0.6, 0.8) * (p) + vec2(uT * 0.5, uT * 0.3)) * 0.44 + n(mat2(0.33, 0.94, -0.94, 0.33) * (p) * 2.3 - vec2(uT * 0.7, uT * 0.2)) * 0.3 + n(mat2(0.92, -0.39, 0.39, 0.92) * (p) * 5.3 + uT) * 0.17 + n(mat2(0.6, -0.8, 0.8, 0.6) * (p) * 11.7 - uT * 1.4) * 0.09)
+          float w0 = WAVE(s); vec3 N = normalize(vec3((w0 - WAVE(s + e.xy)) * k / 0.12, 1.0, (w0 - WAVE(s + e.yx)) * k / 0.12));
+          float broad = n(vW.xz * 0.031 + uT * 0.03) * 0.6 + n(vW.xz * 0.083 - uT * 0.05) * 0.4;   // depth tone in long soft patches, wave faces lit by the sun
+          col = mix(uDeep, uLight, clamp(0.15 + broad * 0.6 + (w0 - 0.5) * 0.5, 0.0, 1.0)) * (0.86 + 0.5 * max(dot(N, uSunDir), 0.0));
+          float fr = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
+          col = mix(col, uSky, clamp(fr * uReflect, 0.0, 0.85));
+          col += uSunCol * pow(max(dot(reflect(-uSunDir, N), V), 0.0), 220.0) * uReflect;
+        }
+        gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -427,11 +467,13 @@ vfx.add("cloud", (p, seed) => {
 
 // ---------------------------------------------------------------- props (simple matte primitives)
 // items: [{ shape: "box" | "cyl", pos: [x, y, z] (centre), size: [w, h, d] or [radius, height], color, rotY, rotZ, glow }]
+const latheSize = (p: [number, number][]) => { const R = Math.max(...p.map((q) => q[0])), y = p.map((q) => q[1]); return [2 * R, Math.max(...y) - Math.min(...y), 2 * R]; };
 vfx.add("props", (p) => {
   // item extras: segments (cylinder sides), anchor "bottom" (scale grows from the base) / "left" (from the -x end), pop (local frame: springs in),
   // anim {f0, f1, from: {scale, pos, glow}, to: {...}, ease}, show [f0, f1] (visible only then), flicker (glow wobble), spin (deg/frame)
   const g = new THREE.Group();
   const live: { m: THREE.Mesh; it: any; base: THREE.Vector3; mat: THREE.MeshStandardMaterial; h: number }[] = [];
+  const waving: ((f: number) => void)[] = [];
   const easeF = (e: string | undefined, t: number) => {
     if (e === "in") return t * t;
     if (e === "linear") return t;
@@ -441,19 +483,22 @@ vfx.add("props", (p) => {
   for (const it of (p.items ?? []) as any[]) {
     const s = it.size ?? [1, 1, 1];
     // shapes: "box" [w, h, d]; "cyl" [rTop, h, rBottom] (rTop 0 = cone); "ball" [rx, ry, rz] (low-poly sphere: foliage, lanterns, bushes, clouds)
-    const geo = it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], it.segments ?? 20)
+    const soft: KitBuilt | undefined = (CLOTH[it.shape] ?? KIT[it.shape])?.(it);   // "sail" | "flag" | "gull" (cloth.ts), "lathe" | "tree" | "books" | "wing" (kit.ts)
+    if (soft?.update) waving.push(soft.update);
+    const geo = soft ? soft.geo : it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], it.segments ?? 20)
       : it.shape === "ball" ? new THREE.IcosahedronGeometry(1, it.detail ?? 1).scale(s[0], s[1] ?? s[0], s[2] ?? s[0])
       : it.shape === "hemi" ? new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(s[0], s[1] ?? s[0], s[2] ?? s[0])   // dome, open side down
       : new THREE.BoxGeometry(s[0], s[1], s[2]);
     const h = it.shape === "cyl" ? s[1] : s[1];
     if (it.anchor === "bottom") geo.translate(0, h / 2, 0);
     if (it.anchor === "left") geo.translate(s[0] / 2, 0, 0);   // box grows along +x from pos (light rays)
-    const mat = new THREE.MeshStandardMaterial({ color: it.color ?? "#8a7a6a", roughness: it.rough ?? 0.9, metalness: it.metal ?? 0, transparent: it.opacity !== undefined, opacity: it.opacity ?? 1,
+    const mat = soft ? soft.mat : new THREE.MeshStandardMaterial({ color: it.color ?? "#8a7a6a", roughness: it.rough ?? 0.9, metalness: it.metal ?? 0, transparent: it.opacity !== undefined, opacity: it.opacity ?? 1,
       emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0, flatShading: !!it.flat,
       side: it.double ? THREE.DoubleSide : THREE.FrontSide });   // double: the inside of an open shell / dome shows
-    if (it.tex) applySurface(mat, it.tex, it.color ?? "#8a7a6a", it.shape === "cyl" ? [2 * s[0], s[1], 2 * s[0]] : s);
+    if (it.tex) applySurface(mat, it.tex, it.color ?? "#8a7a6a", it.shape === "cyl" ? [2 * s[0], s[1], 2 * s[0]] : it.shape === "lathe" ? latheSize(it.profile) : s);
     if (it.tex && it.rough !== undefined) mat.roughness = it.rough;
     const m = new THREE.Mesh(geo, mat);
+    if (soft?.extra) m.add(...soft.extra);
     const pos = (it.pos ?? [0, 0, 0]) as [number, number, number];
     m.position.set(pos[0], pos[1], pos[2]);   // with anchor "bottom", pos is the base
     // order "YXZ" = turn (rotY) first, then tilt about the item's OWN x axis (roofs on a turned house); default XYZ tilts about world x
@@ -465,6 +510,7 @@ vfx.add("props", (p) => {
   }
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   return { object: g, update: (f: number) => {
+    for (const w of waving) w(f);
     for (const { m, it, base, mat } of live) {
       let sc = [1, 1, 1], off = [0, 0, 0], glow = it.glow ?? 0;
       if (it.pop !== undefined) {

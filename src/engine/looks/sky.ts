@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { images } from "./finish";
 
 export interface SkyParams {
   top: string;
@@ -16,12 +17,20 @@ export interface SkyParams {
   cloudSeed: number;
   /** 0..1: big billowing sunlit clouds standing on the horizon, on top of the flat layer */
   cumulus?: number;
+  /** 0..1: the baked photo-like cumulus strip (public/skies/cumulus.webp, scripts/bake_sky.py) at this opacity, lit from sunFrom's side */
+  baked?: number;
+  /** degrees to slide the baked clouds sideways (pick which ones stand behind the scene; the sun side slides along) */
+  bakedTurn?: number;
   /** direction the sun comes from (lights the cumulus) */
   sunFrom?: [number, number, number];
 }
 
 /** Procedural sky dome: vertical gradient + horizon haze + fBm clouds projected on a flat cloud layer. */
 export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
+  let strip: THREE.Texture | null = null;
+  if (p.baked && images.cumulus) {
+    strip = new THREE.Texture(images.cumulus); strip.wrapS = THREE.RepeatWrapping; strip.minFilter = strip.magFilter = THREE.LinearFilter; strip.generateMipmaps = false; strip.needsUpdate = true;
+  }
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -38,6 +47,9 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
       uScale: { value: p.cloudScale },
       uSeed: { value: p.cloudSeed },
       uCumulus: { value: p.cumulus ?? 0 },
+      uStrip: { value: strip },
+      uBaked: { value: strip ? p.baked : 0 },
+      uTurn: { value: Math.atan2(p.sunFrom?.[2] ?? 0.6, p.sunFrom?.[0] ?? 0.5) / (Math.PI * 2) + (p.bakedTurn ?? 0) / 360 },
       uSun: { value: new THREE.Vector3(...(p.sunFrom ?? [0.5, 0.8, 0.6])).normalize() },
     },
     vertexShader: /* glsl */ `
@@ -52,7 +64,7 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
       varying vec3 vDir;
       uniform vec3 uTop, uHorizon, uHaze, uCloudLight, uCloudDark;
       uniform float uGradientHeight, uHazeHeight, uCover, uScale, uSeed, uCumulus;
-      uniform vec3 uSun;
+      uniform vec3 uSun; uniform sampler2D uStrip; uniform float uBaked, uTurn;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p) {
         vec2 i = floor(p), f = fract(p);
@@ -94,6 +106,14 @@ export function buildSky(p: SkyParams, radius = 9000): THREE.Mesh {
           float a = heap(d), body = smoothstep(0.0, 0.16, a);
           float lit = clamp(0.62 + (a - heap(normalize(d + uSun * 0.035 + vec3(0.0, 0.03, 0.0)))) * 4.5, 0.0, 1.0);   // the side facing the sun is bright
           col = mix(col, mix(uCloudDark, uCloudLight, lit), body * smoothstep(0.0, 0.04, d.y));
+        }
+        if (uBaked > 0.0 && d.y > -0.01) {
+          float el = asin(clamp(d.y, 0.0, 1.0)) * 57.29578 / 64.0;                      // the strip covers 0..64 degrees
+          if (el < 1.0) {
+            vec3 k = texture2D(uStrip, vec2(atan(d.z, d.x) / 6.2831853 - uTurn, el)).rgb;   // R sunlight, G sky light, B opacity
+            vec3 c = mix(uCloudDark, mix(uCloudDark, uCloudLight, 0.45), k.g);
+            col = mix(col, mix(c, uCloudLight, k.r), smoothstep(0.05, 0.95, k.b) * uBaked * smoothstep(1.0, 0.85, el));
+          }
         }
         col = mix(uHaze, col, smoothstep(0.0, uHazeHeight, h));
         gl_FragColor = vec4(col, 1.0);

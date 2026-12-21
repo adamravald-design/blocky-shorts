@@ -3,7 +3,7 @@
 # the siphon - a bronze tank over a brazier, a pump, a bronze tube ending in a lion's head. Pump - whoosh - liquid fire sprays over the
 # sea onto an Arab galley; its sailors throw water on it and it flares; it burns on the waves; the Arab fleet burns. The emperor writes
 # the recipe down as a state secret ("never share it"); the recipe is lost; chemists guess crude oil and pine resin; nobody has made it since.
-D = "byz"
+D = "byzsun"                                 # v3 (2026-12-21): sunset + premium finish, see REVISIONS.md
 FX, FZ = 0.0, -4.0                          # the flagship (bow at z -23, siphon tank at z -17, pump lever at x 1.75..3.7, z -17)
 KX, KZ = 0.0, -6.0                          # where Klerk lands (head toward +z, the stern)
 MOUTH = SIPHON_MOUTH(FX, FZ, 0)             # (0, 1.68, -24.8)
@@ -31,12 +31,12 @@ def ALONG(n, f0, f1, z0=-30.0, z1=None, wob=2.4, seed=5):
         u = k / max(1, n - 1); zz = z0 + (z1 - z0) * u; xx = MOUTH[0] + (TGT[0] - MOUTH[0]) * ((zz - MOUTH[2]) / (TGT[1] - MOUTH[2]))
         out.append((round(xx + r.uniform(-wob, wob), 2), round(zz + r.uniform(-1.5, 1.5), 2), round(f0 + (f1 - f0) * u)))
     return out
-WORLD = lambda seed, burning=0, avoid=AV, **kw: BYZ_HARBOUR(seed, avoid=avoid, burning=burning, **kw)
+WORLD = lambda seed, burning=0, avoid=AV, **kw: BYZ_HARBOUR(seed, avoid=avoid, burning=burning, time="sunset", **kw)
 FIRE_FIELD = lambda: [(x_, z_) for x_, z_, _ in ALONG(9, 0, 0, -32, TGT[1] + 2, 3.0, 9)]
 SEA_FIRE = lambda seed=13: SEA_FLAMES(FIRE_FIELD(), (1.6, 2.8), 1, seed) + [props(sum((FIRE_PATCH(x_, z_, 1.8) for x_, z_ in FIRE_FIELD()), []))]
 
 # 1. hook: the faceplant onto the warship's deck (the battle burning far off)
-sf = SKYFALL(KX, KZ, 0, dust="#a8845a", **SKY_WORLD["byz"])
+sf = SKYFALL(KX, KZ, 0, dust="#a8845a", **SKY_WORLD["byzsun"])
 S("hook", at(0), D, [KIT(KX, KZ, 0, sf["face"], sf["faces"] + [(15, "hollowShock"), (19, "bigHappy")], clips=sf["clips"]),
                      CHAR("crew1", 2.1, -14.3, 180, "neutralTalk"), CHAR("crew2", -2.7, -15.2, 170, "neutralTalk")],
   sf["camera"], vfx=WORLD(1) + SKY_SEA(sf["vfx"]) + [FILL([1.5, 4.5, 0.5], 6, 12)], sfx=sf["sfx"] + [FIRE_SFX(-20)], dress=False, **sf["over"])
@@ -66,7 +66,7 @@ CALLOUT(32, "WHOOSH!", "stamp", y=0.24, rot=-6)
 
 # 5. liquid fire across the sea: the spray reaches the galley, the water catches behind it
 at(33); L5 = fr(39) - fr(33); pts = ALONG(9, 2, L5 - 18, -34)
-S("spray", at(33), D, [KIT(-4.3, -12.4, 170, "hollowShock", talk=None), CHAR("crew2", -2.7, -15.2, 170, "grittedAngry")],
+S("spray", at(33), D, [KIT(-3.5, -11.9, 170, "hollowShock", talk=None), CHAR("crew2", -2.7, -15.2, 170, "grittedAngry")],
   DOF(path([((8.0, 6.0, -14.0), (3.0, 0.8, -46)), ((7.0, 5.4, -17.0), (3.0, 0.8, -50))], WIDE, ease="easeOutSine"), 0.002, maxblur=0.002),
   vfx=WORLD(5) + [JET(-20)] + [props(sum((FIRE_PATCH(x_, z_, 1.8, pop=f_) for x_, z_, f_ in pts), []))] +
       [dict(v, on=[f_ + 2, 10 ** 6]) for (x_, z_, f_), v in zip(pts, SEA_FLAMES([(x_, z_) for x_, z_, _ in pts], (1.6, 3.0), 3, 7))] +
@@ -83,7 +83,7 @@ for k, ((lx, lz), who) in enumerate(foes):
     acts.append(CHAR(who, wx, wz, E1_FACE, "worried", [(42, "hollowShock"), (44, "scream")], [AT("castForward", th + k * 2)]))
     held += [dict(i, show=[0, th + k * 2 + 4]) for i in HELD(wx, wz, E1_FACE, bucket, fwd=1.2, up=2.6)]
 fire_at = [E1W(dx, -11 + dz) for dx, dz in ((-1.2, 0), (1.0, -1), (0, 1.5))]
-splash = sum((PUFF(fx_, 1.2, fz_, sp, 8, "#cfe6f4", 0.9, 2.2, 2.0, 14) for fx_, fz_ in fire_at), [])
+splash = sum((SPRAY(fx_, 1.2, fz_, sp) for fx_, fz_ in fire_at), [])
 c6a, c6b, c6t = E1W(-15.0, -5.0), E1W(-14.0, -6.0), E1W(0.5, -6.5)
 S("buckets", at(39), D, acts,
   DOF(path([((c6a[0], 7.0, c6a[1]), (c6t[0], 1.8, c6t[1])), ((c6b[0], 6.6, c6b[1]), (c6t[0], 1.8, c6t[1]))], WIDE, shake=HIT(sp, 0.5), ease="easeOutSine"), 0.006, maxblur=0.006),
@@ -132,7 +132,7 @@ CALLOUT(66, "TOP SECRET", "stamp", y=0.24, rot=-7)
 at(73); lo = lf(76)
 S("lost", at(73), D, [KIT(EX + 3.9, EZ - 0.8, 230, "neutralTalk", [(76, "hollowShock"), (77, "deadpan")], clips=[AT("shrugOut", lo + 4)], talk=None)],
   DOF(path([((EX + 1.4, 4.8, EZ - 9.5), (EX + 2.2, 3.2, EZ - 0.4)), ((EX + 1.4, 4.6, EZ - 8.4), (EX + 2.2, 3.2, EZ - 0.4))], WIDE, ease="easeOutSine"), 0.012, maxblur=0.012),
-  vfx=WORLD(11, burning=1) + [props(DESK(scroll_show=[0, lo]) + PUFF(EX, 2.4, EZ - 0.1, lo, 6, "#e8dcc0", 0.35, 1.0, 1.0, 12))] + TERR_L(),
+  vfx=WORLD(11, burning=1) + [props(DESK(scroll_show=[0, lo]) + SCRAPS(EX, 2.4, EZ - 0.1, lo))] + TERR_L(),
   sfx=[snd("pop_b", at=lo, gain=-6), snd("whoosh_short", at=lo, gain=-10)], dress=False)
 CALLOUT(76, "RECIPE LOST", "cross", sub="nobody wrote it down again", y=0.25)
 
@@ -148,14 +148,21 @@ S("chemists", at(78), D, [KIT(-1.4, 3.6, 160, "neutralTalk", [(81, "smug"), (85,
   DOF(path([((-0.6, 3.9, -8.0), (0.0, 3.6, 3.0)), ((-0.4, 3.8, -6.6), (0.0, 3.6, 3.0))], NORMAL, ease="easeOutSine"), 0.014, maxblur=0.014),
   vfx=WORLD(12, burning=2) + [props(JARS), FILL([0.0, 5.0, -2.0], 7, 12), FILL([1.0, 3.4, 0.6], 5, 6)],
   sfx=[snd("pop_c", at=lf(81), gain=-8), snd("pop_c", at=lf(84), gain=-8), FIRE_SFX(-18)], dress=False)
-CALLOUT(81, "CRUDE OIL + PINE RESIN?", "label", sub="the best modern guess", color="#ff8a2a", y=0.19)
+CALLOUT(81, "OIL + PINE RESIN?", "label", sub="the best modern guess", color="#ff8a2a", y=0.19)
 
 # 13. nobody has made the real thing since: crane up over the burning sea
 at(86)
-S("outro", at(86), D, [KIT(-1.8, -10.8, 180, "neutralTalk", talk=None), CHAR("crew1", 2.1, -14.3, 180), CHAR("crew2", -2.7, -15.2, 170)],
-  DOF(path([((4.0, 4.6, -5.5), (2.0, 3.2, -30)), ((14, 26, 10), (0, 0, -70))], WIDE, ease="easeInOutSine"), 0.002, maxblur=0.002),
+S("outro", at(86), D, [KIT(2.0, -8.6, 12, "neutralTalk", [(90, "smug")], clips=[AT("shrugOut", 20)]), CHAR("crew1", 3.6, -15.3, 200), CHAR("crew2", -2.6, -15.4, 165)],
+  DOF(path([((3.6, 4.6, 0.6), (1.6, 3.6, -12)), ((5.6, 8.4, 4.6), (1.4, 2.4, -20))], WIDE, ease="easeInOutSine"), 0.004, maxblur=0.004),
   vfx=WORLD(13, burning=2) + SEA_FIRE(),
   sfx=[snd("riser", at=0, gain=-14), FIRE_SFX(-12)], dress=False)
+
+# deck cargo and crews on every shot, kept clear of that shot's people and camera
+for k, s_ in enumerate(shots):
+    burning = {"hook": 0, "fleet": 0, "tubes": 0, "pump": 0, "spray": 0, "buckets": 0, "mistake": 1, "waves": 1, "secret": 1, "lost": 1}.get(s_["id"][3:], 2)
+    spots = [a["pos"] for a in s_["actors"]] + [[q["pos"][0], q["pos"][2]] for q in s_["camera"]["keys"] if q["pos"][1] < 12]
+    s_["vfx"].append(props(BYZ_DECK(spots, bow_banner=s_["id"][3:] not in ("tubes", "pump", "spray"))))
+    s_["crowds"] = BYZ_CREWS(burning, seed=k + 1)
 
 story = {"audio": "audio/greekfire.wav", "hook": {"text": "FIRE THAT BURNS ON WATER", "highlight": "WATER"}, "callouts": CALLOUTS,
          "names": [], "sfx": [], "endHoldFrames": 32, "shots": shots}

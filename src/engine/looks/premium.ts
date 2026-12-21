@@ -3,6 +3,7 @@
 //   bevel = every hard box edge becomes a small rounded one that catches the light
 import * as THREE from "three";
 import type { SkyParams } from "./sky";
+import { turned } from "../vfx/turned";
 
 export interface EnvParams {
   intensity: number;
@@ -24,7 +25,7 @@ export function skyEnvironment(sky: SkyParams, env: EnvParams, from: [number, nu
       c.copy(hor).lerp(top, THREE.MathUtils.smoothstep(d.y, 0, sky.gradientHeight)).lerp(haze, 1 - THREE.MathUtils.smoothstep(d.y, 0, 0.08));
       const puff = Math.sin(az * 3 + 1) * Math.sin(az * 5 + el * 6) * 0.5 + 0.5;                      // broad cloud patches: metal needs something to reflect
       c.lerp(cloud, sky.cloudCover * puff * THREE.MathUtils.smoothstep(d.y, 0.05, 0.3) * 0.9);
-    } else c.copy(haze).lerp(gnd, THREE.MathUtils.smoothstep(-d.y, 0, 0.15));
+    } else c.copy(haze).lerp(gnd, THREE.MathUtils.smoothstep(-d.y, 0, 0.1)).multiplyScalar(1 - 0.62 * THREE.MathUtils.smoothstep(-d.y, 0.02, 0.16) * (1 - 0.6 * THREE.MathUtils.smoothstep(-d.y, 0.45, 0.8)));   // a dark band below the horizon: polished metal needs something dark to mirror next to the bright sky
     const s = Math.max(0, d.dot(dir)), g = (env.sun?.gain ?? 6) * (Math.pow(s, 220) + 0.06 * Math.pow(s, 12)), i = (y * W + x) * 4;
     data[i] = half(c.r + sun.r * g); data[i + 1] = half(c.g + sun.g * g); data[i + 2] = half(c.b + sun.b * g); data[i + 3] = half(1);
   }
@@ -33,9 +34,17 @@ export function skyEnvironment(sky: SkyParams, env: EnvParams, from: [number, nu
   return t;
 }
 
-const STEPS = 3;
+/** a turned post, cone or disc with soft rims in place of a coarse cylinder; pieces with an image on them only get more sides */
+function smoothCylinder(g: THREE.CylinderGeometry, plain: boolean, turnedFn: typeof turned): THREE.BufferGeometry | null {
+  const { radiusTop: a, radiusBottom: b, height: h, radialSegments: n, openEnded, thetaLength } = g.parameters, R = Math.max(a, b);
+  if (n < 8 || thetaLength < 6.28) return null;                      // four to seven sides are meant to be corners (roofs, bolts)
+  const sides = R < 0.12 ? 14 : R < 0.5 ? 28 : 48;
+  if (openEnded || !plain) return n >= sides ? null : new THREE.CylinderGeometry(a, b, h, sides, 1, openEnded);
+  return turnedFn([[0, -h / 2], [b, -h / 2], [a, h / 2], [0, h / 2]], Math.min(0.09, 0.3 * Math.min(h, R)), sides);
+}
+
 /** a box with rounded edges: same size, same six material groups, same flat texture mapping as BoxGeometry */
-export function bevelBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
+export function bevelBox(w: number, h: number, d: number, r: number, STEPS = 3): THREE.BufferGeometry {
   const n = STEPS * 2 + 1, g = new THREE.BoxGeometry(w, h, d, n, n, n), pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
   const half = [w / 2, h / 2, d / 2], size = [w, h, d], p = [0, 0, 0], q = new THREE.Vector3(), core = new THREE.Vector3();
   // u and v axes (index, sign) of each face, in BoxGeometry's order +x -x +y -y +z -z
@@ -55,14 +64,44 @@ export function bevelBox(w: number, h: number, d: number, r: number): THREE.Buff
 }
 
 /** swap every plain box in the scene for a rounded one, and let real metal be metal now that it has a sky to reflect */
-export function premiumMeshes(root: THREE.Object3D) {
+// Detail follows the distance: `eyes` = where the camera is during the shot, pixels = how many pixels one stud covers one stud away. A piece
+// gets only the edges and sides that can show (error under about a third of a pixel), which cuts the triangles several times over.
+export function premiumMeshes(root: THREE.Object3D, eyes: THREE.Vector3[] = [], pixels = 1700) {
+  const at = new THREE.Vector3(), scl = new THREE.Vector3();
+  const near = (m: THREE.Mesh) => {                                    // pixels per stud where this piece comes closest to the camera
+    if (!eyes.length || m.userData.part) return pixels;
+    const it = m.userData.item; m.updateWorldMatrix(true, false); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    at.copy(m.geometry.boundingSphere!.center).applyMatrix4(m.matrixWorld); scl.setFromMatrixScale(m.matrixWorld);
+    let R = m.geometry.boundingSphere!.radius * Math.max(scl.x, scl.y, scl.z);
+    for (const q of [it?.anim?.from?.pos, it?.anim?.to?.pos]) if (q) R = Math.max(R, m.geometry.boundingSphere!.radius + Math.hypot(q[0], q[1], q[2]));   // it travels
+    return pixels / Math.max(1, Math.min(...eyes.map((e) => e.distanceTo(at))) - R);
+  };
+  const sidesFor = (R: number, px: number, max: number) => Math.min(max, Math.max(8, Math.ceil(Math.PI * Math.sqrt((R * px) / 0.6))));
   const done = new Map<THREE.BufferGeometry, THREE.BufferGeometry>(), size = new THREE.Vector3(), mid = new THREE.Vector3();
   root.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh) return;
+    if (!m.isMesh || ((m as unknown as THREE.InstancedMesh).isInstancedMesh && !m.userData.part)) return;   // of the instanced things only the crowd
     for (const x of Array.isArray(m.material) ? m.material : [m.material]) {
       const s = x as THREE.MeshStandardMaterial;
-      if (s.isMeshStandardMaterial && s.metalness >= 0.3) { s.metalness = Math.max(s.metalness, 0.9); s.roughness = Math.min(s.roughness, 0.34); }
+      if (s.isMeshStandardMaterial && s.metalness >= 0.3) { s.metalness = Math.max(s.metalness, 0.9); s.roughness = Math.min(s.roughness, 0.34) * 0.8; }
+    }
+    const turn = m.geometry.userData.turned as { profile: [number, number][]; round: number; sides: number } | undefined;
+    if (turn && !(m as unknown as THREE.InstancedMesh).isInstancedMesh) {
+      const px = near(m), R = Math.max(...turn.profile.map((q) => q[0])), n = sidesFor(R, px, turn.sides), rd = turn.round * px < 1 ? 0 : turn.round;
+      if (n < turn.sides || rd !== turn.round) { const old = m.geometry; m.geometry = turned(turn.profile, rd, n); old.dispose(); }
+      return;
+    }
+    const one = (Array.isArray(m.material) ? null : m.material) as THREE.MeshStandardMaterial | null, any = m.geometry;
+    if (any.type === "CylinderGeometry" || any.type === "IcosahedronGeometry") {
+      if (!one?.isMeshStandardMaterial || one.flatShading || m.userData.part) return;
+      let b = done.get(any);
+      if (!b) {
+        any.computeBoundingBox(); any.boundingBox!.getSize(size); any.boundingBox!.getCenter(mid);
+        if (any.type === "CylinderGeometry") b = smoothCylinder(any as THREE.CylinderGeometry, !one.map, (p, r, s) => { const px = near(m); return turned(p, r! * px < 1 ? 0 : r, sidesFor(Math.max(...p.map((q) => q[0])), px, s!)); })?.translate(mid.x, mid.y, mid.z) ?? any;
+        else { const d = (any as THREE.IcosahedronGeometry).parameters.detail; const n = sidesFor(Math.max(size.x, size.z) / 2, near(m), 32); b = d >= 1 && d < 3 ? new THREE.SphereGeometry(0.5, n, Math.max(6, Math.round(n * 0.62))).scale(size.x, size.y, size.z).translate(mid.x, mid.y, mid.z) : any; }
+        done.set(any, b);
+      }
+      m.geometry = b; return;
     }
     const g = m.geometry as THREE.BoxGeometry;
     if (g.type !== "BoxGeometry" || g.parameters.widthSegments !== 1) return;
@@ -70,7 +109,8 @@ export function premiumMeshes(root: THREE.Object3D) {
     if (!b) {
       g.computeBoundingBox(); g.boundingBox!.getSize(size); g.boundingBox!.getCenter(mid);
       const r = Math.min(0.09, Math.min(size.x, size.y, size.z) * 0.3);
-      b = r < 0.012 ? g : bevelBox(size.x, size.y, size.z, r).translate(mid.x, mid.y, mid.z);
+      const rp = r * near(m);                                        // the rounding in pixels
+      b = r < 0.012 || rp < 0.8 ? g : bevelBox(size.x, size.y, size.z, r, rp < 4 ? 1 : rp < 12 ? 2 : 3).translate(mid.x, mid.y, mid.z);
       done.set(g, b);
     }
     m.geometry = b;

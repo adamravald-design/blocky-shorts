@@ -44,6 +44,11 @@ if (!dir) { console.error("usage: npx tsx scripts/collide.ts projects/<ep> [--wa
 const warnOnly = args.includes("--warn-only");
 const debugShot = args.includes("--debug") ? args[args.indexOf("--debug") + 1] : "";
 const step = Number(args[args.indexOf("--step") + 1]) > 0 && args.includes("--step") ? Number(args[args.indexOf("--step") + 1]) : 1;
+// --part i/n checks every n-th shot only and leaves its findings in collisions.part<i>.json; --merge n reads those
+// parts back instead of building the shots again, then runs the 2D checks and the report (scripts/collide.sh does both)
+const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : "");
+const [part, parts] = (opt("--part") || "0/1").split("/").map(Number), merge = Number(opt("--merge")) || 0;
+const partFile = (i: number) => path.join(dir, `collisions.part${i}.json`);
 const final = JSON.parse(fs.readFileSync(path.join(dir, "final.json"), "utf8"));
 const file = shotsFile.parse(final.shots);
 const CAST = castFile.parse(file.cast ?? castDefault);
@@ -128,6 +133,7 @@ let start = 0;
 const t0 = Date.now();
 const bareLog: string[] = [];
 for (const [si, spec] of file.shots.entries()) {
+  if (merge || si % parts !== part) { start += spec.frames; continue; }
   const built = buildShot(fake, spec, start, si, CAST);
   const scene = built.stage.scene, cam = built.stage.camera;
   const allow = ((spec as Record<string, unknown>).allowTouch as [string, string][] | undefined) ?? [];
@@ -360,6 +366,13 @@ for (const [si, spec] of file.shots.entries()) {
   process.stdout.write(`\r  checked ${si + 1}/${file.shots.length} shots`);
 }
 process.stdout.write("\n");
+if (parts > 1) { fs.writeFileSync(partFile(part), JSON.stringify({ findings, bareLog })); process.exit(0); }
+for (let i = 0; i < merge; i++) {
+  const p = JSON.parse(fs.readFileSync(partFile(i), "utf8")) as { findings: Finding[]; bareLog: string[] };
+  findings.push(...p.findings); bareLog.push(...p.bareLog);
+  fs.unlinkSync(partFile(i));
+}
+if (merge && bareLog.length !== file.shots.length) { console.error(`collide: ${bareLog.length} of ${file.shots.length} shots came back from the parts`); process.exit(2); }
 
 // ---- 2D: callouts vs each other, the hook title, the captions and the characters' faces
 type Rect = { x0: number; y0: number; x1: number; y1: number };

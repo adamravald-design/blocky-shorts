@@ -4,6 +4,7 @@
 // flat tops so wet stone gives a smooth sheen instead of glitter, recessed grout, every slab its own tint).
 // Canvases are cached per (kind, colour, seed); every material gets its own Texture objects (stages dispose theirs).
 import * as THREE from "three";
+import { finish } from "../looks/finish";
 import { noiseField, normalCanvas, stoneCells, type Field } from "./relief";
 
 export type SurfaceSpec = { kind: string; tile?: number; strength?: number; color2?: string; seed?: number; scale?: number };
@@ -23,12 +24,28 @@ function flagCell(u: number, v: number, k: number) {
 
 function heightOf(kind: string, seed: number, scale: number): Field {
   const n = noiseField(S, seed, 4, 4), fine = noiseField(S, seed + 7, 32, 2), data = new Float32Array(S * S);
-  const k = Math.max(1, Math.round(scale));
-  if (kind === "flag") {
+  const k = Math.max(1, Math.round(scale)), cracked = kind === "slab";   // "slab" = "flag" with cracks
+  if (kind === "wood" && finish.premium) {                         // premium: real planks. Four boards per repeat, each its own cut, long fine streaks, a crisp gap, nails
+    const streak = noiseField(S, seed + 19, 24, 3);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const v = (y / S) * 4 * k, b = Math.floor(v), lv = fract(v), u = x / S, off = Math.floor(hash2(b % (4 * k), 5) * S);
+      const sx = ((Math.round(22 * Math.sin(u * Math.PI * 2 + b * 2.1)) + off) % S + S) % S, sy = (y + Math.round((n.data[y * S + x] - 0.5) * 7) + S) % S;   // stretched along the board, a slight wander
+      const gap = smooth(0.0, 0.055, Math.min(lv, 1 - lv)), end = Math.min(...[0, 1].map((q) => Math.abs(u - fract(hash2(b % (4 * k), 9) + q * 0.5)))), butt = smooth(0.001, 0.007, end);
+      const nail = Math.hypot((end - 0.022) * 4, Math.abs(lv - 0.5) - 0.26) < 0.034 ? 0.35 : 0;
+      data[y * S + x] = Math.max(0, gap * butt * (0.62 + 0.38 * streak.data[sy * S + sx]) - nail);
+    }
+    return { data, size: S };
+  }
+  if (kind === "flag" || cracked) {
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const i = y * S + x, { r, c, e } = flagCell(x / S, y / S, k);
       const tilt = (hash2(r, c) - 0.5) * 0.06;                     // slabs sit very slightly uneven
-      data[i] = Math.min(1, Math.max(0, smooth(0.003, 0.014, e) * (0.86 + tilt) + n.data[i] * 0.05 + fine.data[i] * 0.012));
+      let crack = 0;
+      if (cracked && hash2(r + 11, c + 3) < 0.8) {                  // a hairline crack wandering across some slabs
+        const a = hash2(r + 1, c + 9) * Math.PI, d = Math.abs((x / S) * Math.cos(a) + (y / S) * Math.sin(a) - (hash2(c + 2, r + 5) * 0.8) + (n.data[i] - 0.5) * 0.24 + (fine.data[i] - 0.5) * 0.02);
+        crack = 1 - smooth(0.0012, 0.0052, d);
+      }
+      data[i] = Math.min(1, Math.max(0, (cracked ? 0.3 + 0.7 * smooth(0.0008, 0.005, e) - crack * 0.55 : smooth(0.003, 0.014, e)) * (0.86 + tilt) + n.data[i] * 0.05 + fine.data[i] * (cracked ? 0.03 + 0.16 * smooth(0.5, 0.72, n.data[i]) : 0.012)));   // slabs: worn, pitted patches
     }
     return { data, size: S };
   }
@@ -64,7 +81,7 @@ function heightOf(kind: string, seed: number, scale: number): Field {
 }
 
 function build(spec: SurfaceSpec, color: string): Maps {
-  const seed = spec.seed ?? 3, kind = spec.kind, key = `${kind}|${color}|${spec.color2 ?? ""}|${seed}|${spec.strength ?? ""}|${spec.scale ?? 1}`;
+  const seed = spec.seed ?? 3, kind = spec.kind, key = `${finish.premium}|${kind}|${color}|${spec.color2 ?? ""}|${seed}|${spec.strength ?? ""}|${spec.scale ?? 1}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const h = heightOf(kind, seed, spec.scale ?? 1);
@@ -75,21 +92,24 @@ function build(spec: SurfaceSpec, color: string): Maps {
   const ga = albedo.getContext("2d")!, ia = ga.createImageData(S, S), gr = rough.getContext("2d")!, ir = gr.createImageData(S, S);
   const tmp = new THREE.Color();
   for (let i = 0; i < S * S; i++) {
-    const hv = h.data[i], fc = kind === "flag" ? flagCell((i % S) / S, Math.floor(i / S) / S, Math.max(1, Math.round(spec.scale ?? 1))) : null;
-    const band = fc ? hash2(fc.r + 3, fc.c + 5) * 0.75 + tint.data[i] * 0.25 : kind === "strata" ? (0.5 * fract(Math.floor((i / S / S) * 7 * (spec.scale ?? 1) * 2 + tint.data[i] * 1.5) * 0.37) + 0.5 * tint.data[i]) : tint.data[i];
-    tmp.copy(c1).lerp(c2, Math.min(1, band * 0.9)).multiplyScalar(0.84 + 0.24 * hv);
+    const hv = h.data[i], fc = kind === "flag" || kind === "slab" ? flagCell((i % S) / S, Math.floor(i / S) / S, Math.max(1, Math.round(spec.scale ?? 1))) : null;
+    const board = kind === "wood" && finish.premium ? Math.floor((Math.floor(i / S) / S) * 4 * Math.max(1, Math.round(spec.scale ?? 1))) : -1;
+    const band = board >= 0 ? hash2(board, 21) * 0.55 + tint.data[i] * 0.2 : fc ? hash2(fc.r + 3, fc.c + 5) * 0.75 + tint.data[i] * 0.25 : kind === "strata" ? (0.5 * fract(Math.floor((i / S / S) * 7 * (spec.scale ?? 1) * 2 + tint.data[i] * 1.5) * 0.37) + 0.5 * tint.data[i]) : tint.data[i];
+    tmp.copy(c1).lerp(c2, Math.min(1, band * 0.9)).multiplyScalar(board >= 0 ? 0.42 + 0.72 * hv : kind === "slab" ? (0.6 + 0.42 * hv) * (0.84 + 0.32 * tint.data[i]) : 0.84 + 0.24 * hv);
     ia.data[i * 4] = Math.min(255, tmp.r * 255); ia.data[i * 4 + 1] = Math.min(255, tmp.g * 255); ia.data[i * 4 + 2] = Math.min(255, tmp.b * 255); ia.data[i * 4 + 3] = 255;
     ir.data[i * 4] = 255; ir.data[i * 4 + 1] = (0.95 - 0.25 * hv) * 255; ir.data[i * 4 + 2] = 0; ir.data[i * 4 + 3] = 255;
   }
   ga.putImageData(ia, 0, 0); gr.putImageData(ir, 0, 0);
-  const strength = spec.strength ?? ({ sand: 2.5, strata: 2.6, wood: 2, stone: 4, grit: 2, bark: 3, fabric: 1.5, flag: 1.6 } as Record<string, number>)[kind] ?? 2;
+  const strength = spec.strength ?? ({ sand: 2.5, strata: 2.6, wood: 2, stone: 4, grit: 2, bark: 3, fabric: 1.5, flag: 1.6, slab: 1.0 } as Record<string, number>)[kind] ?? 2;
   const m = { albedo, normal: normalCanvas(h, strength), rough };
   cache.set(key, m);
   return m;
 }
 
+const bases = new WeakMap<HTMLCanvasElement, THREE.Texture>();
 const tex = (c: HTMLCanvasElement, rep: [number, number], srgb: boolean) => {
-  const t = new THREE.CanvasTexture(c);
+  let base = bases.get(c); if (!base) bases.set(c, (base = new THREE.CanvasTexture(c)));
+  const t = base.clone();                                          // clones share one upload to the graphics card; each keeps its own repeat
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rep[0], rep[1]);
   t.anisotropy = 8;

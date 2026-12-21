@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# usage: scripts/collide.sh projects/<ep> [--warn-only]   the collision check, shots spread over the cores (JOBS=4)
+set -euo pipefail
+N=${JOBS:-4}; pids=()
+for ((i = 0; i < N; i++)); do npx tsx scripts/collide.ts "$1" --part "$i/$N" >/dev/null 2>"/tmp/collide.$$.$i" & pids+=($!); done
+for i in "${!pids[@]}"; do wait "${pids[$i]}" || { echo "collide: part $i failed"; tail -5 "/tmp/collide.$$.$i"; exit 2; }; rm -f "/tmp/collide.$$.$i"; done
+npx tsx scripts/collide.ts "$@" --merge "$N" 2>&1 | grep -v "DEPRECAT\|require(\"three\")\|trace-deprecation"

@@ -6,6 +6,7 @@
 //   theme: "japan" | "desert" | "snow" | "beach" | "city" | "farm" | "jungle" | "han" | "byz", night: false, seed, show: [f0, f1],
 //   sea: dz (optional: everything beyond centre z + dz, toward -z, is open sea with boats; a sand strip along the coast; seaY: its height, default 0.07) }
 import * as THREE from "three";
+import { finish } from "../looks/finish";
 import { vfx } from "./index";
 import { rng } from "../core/rng";
 
@@ -44,6 +45,7 @@ vfx.add("landscape", (p, seed) => {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   const dim = night ? 0.8 : 1;
   const col = (hex: string, k = 1) => new THREE.Color(hex).multiplyScalar(k * dim);
+  const pick2 = <T,>(a: T[], q: () => number) => a[Math.floor(q() * a.length)];
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const seaZ = p.sea === undefined ? -Infinity : cz + p.sea;
   const wet = (z: number, pad = 0) => z < seaZ + pad;             // in the sea (or too close to the shore to build)
@@ -102,6 +104,11 @@ vfx.add("landscape", (p, seed) => {
         if (!kept(lx, lz, 4)) put("lamp", lx, 1.2, lz, 0.9, 0.9, 0.9, new THREE.Color(th.light).multiplyScalar(2.2 + r()));
       }
       if (kept(bx, bz, B * 0.8) || nearRiver(bx, bz)) continue;
+      if (finish.premium) {                                          // premium: no bare ground. A garden plot behind the houses, trees along the streets
+        const t0 = rng(gx * 977 + gz * 131 + 9);
+        put("flat", bx + (t0() - 0.5) * 3, 0.055, bz + (t0() - 0.5) * 3, (B - ST) * (0.7 + 0.25 * t0()), 0.03, (B - ST) * (0.6 + 0.3 * t0()), col(pick2(th.fields, t0), 0.75 + t0() * 0.2));
+        for (let k = 0; k < 7; k++) { const t = 1.0 + t0() * 1.5, side = t0() < 0.5, o = (t0() - 0.5) * (B - ST - 2), e = (t0() < 0.5 ? -1 : 1) * (B / 2 - ST / 2 - 1.2); put("ball", bx + (side ? o : e), t * 1.1, bz + (side ? e : o), t, t * (0.9 + 0.9 * t0()), t, col(pick2(th.trees, t0), 0.95 + t0() * 0.35)); }
+      }
       // 2-4 houses per block, or a little park (trees) now and then
       const park = r() < 0.12;
       const n = park ? 5 : 2 + Math.floor(r() * 3);

@@ -11,7 +11,7 @@ const torso = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("plaid"), color: hex, color2: hex }).strict(),
   z.object({ kind: z.literal("coat"), color: hex, trim: hex }).strict(),
   /** pullover hoodie: hood on the back, drawstrings, kangaroo pocket, ribbed hem; logo = lowercase wordmark on the chest */
-  z.object({ kind: z.literal("hoodie"), color: hex, logo: z.string().max(8).optional(), logoColor: hex.optional(), trim: hex.optional() }).strict(),
+  z.object({ kind: z.literal("hoodie"), color: hex, logo: z.string().max(8).optional(), logoColor: hex.optional(), trim: hex.optional(), logoStyle: z.enum(["clean", "brand"]).optional(), accent: hex.optional() }).strict(),
 ]);
 
 export const characterDef = z.object({

@@ -1,5 +1,5 @@
 {
-  "kit": {"skin": "#c98e68", "hair": {"style": "curly", "color": "#2a1c16"}, "outfit": {"torso": {"kind": "hoodie", "color": "#1c1c22", "logo": "klerk", "logoColor": "#f6f6f6", "trim": "#f0f0f0"}, "sleeves": {"color": "#1c1c22", "rib": "#121216"}, "legs": {"color": "#8e9098", "baggy": true, "cuff": "#6e7078", "shoes": "#f4f4f4", "sole": "#c8c8cc"}}},
+  "kit": {"skin": "#c98e68", "hair": {"style": "curly", "color": "#2a1c16"}, "outfit": {"torso": {"kind": "hoodie", "color": "#1c1c22", "logo": "klerk", "logoStyle": "brand", "logoColor": "#ececf2", "accent": "#9d5cff", "trim": "#f0f0f0"}, "sleeves": {"color": "#1c1c22", "rib": "#121216"}, "legs": {"color": "#8e9098", "baggy": true, "cuff": "#6e7078", "shoes": "#f4f4f4", "sole": "#c8c8cc"}}},
   "master": { "skin": "#d9b08c", "hair": { "style": "bun", "color": "#141012" },
               "outfit": { "torso": { "kind": "coat", "color": "#2c2c34", "trim": "#d8b040" },
                           "sleeves": { "color": "#2c2c34", "cuff": "#d8b040" },

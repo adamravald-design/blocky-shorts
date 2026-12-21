@@ -8,7 +8,7 @@ export type TorsoPrint =
   | { kind: "stripes"; color: string; color2: string; bands?: number }
   | { kind: "plaid"; color: string; color2: string }
   | { kind: "coat"; color: string; trim: string } // buttoned, belted coat with a collar and pockets: trim = buttons, belt, seams
-  | { kind: "hoodie"; color: string; logo?: string; logoColor?: string; trim?: string }; // trim = drawstrings
+  | { kind: "hoodie"; color: string; logo?: string; logoColor?: string; trim?: string; logoStyle?: "clean" | "brand"; accent?: string }; // trim = drawstrings
 
 export type Outfit = {
   torso: TorsoPrint;
@@ -74,6 +74,63 @@ const wordmark = (g: CanvasRenderingContext2D, text: string, cx: number, base: n
   g.restore();
 };
 
+/** the KLERK brand mark (owner, 2026-12-21, from the channel banner): slanted uppercase brush letters in silver-white with dry-brush
+ *  streaks, a purple outline crown tilted over the last letters and a purple brush swoosh underneath. Hand-drawn strokes, no font file.
+ *  (cx, base) = centre and baseline, H = cap height in px. */
+const brandmark = (g: CanvasRenderingContext2D, text: string, cx: number, base: number, H: number, color: string, accent: string) => {
+  const S = g.canvas.width, lw = H * 0.2, gap = H * 0.13, slant = -0.24;
+  type St = [number, number][];
+  const glyph: Record<string, { adv: number; strokes: St[]; bowl?: boolean }> = {
+    K: { adv: 0.66, strokes: [[[0, 0], [0, 1]], [[0.64, 0], [0.06, 0.58]], [[0.24, 0.42], [0.68, 1]]] },
+    L: { adv: 0.5, strokes: [[[0, 0], [0, 1]], [[0, 1], [0.52, 0.97]]] },
+    E: { adv: 0.54, strokes: [[[0, 0], [0, 1]], [[0, 0], [0.56, -0.02]], [[0, 0.49], [0.44, 0.48]], [[0, 1], [0.58, 0.98]]] },
+    R: { adv: 0.6, strokes: [[[0, 0], [0, 1]], [[0.24, 0.52], [0.64, 1]]], bowl: true },
+  };
+  const word = text.toUpperCase(), width = [...word].reduce((a, ch, i) => a + (glyph[ch]?.adv ?? 0.6) * H + (i ? gap : 0), 0);
+  const x0 = cx - width / 2;
+  // letters on their own canvas, so the brush streaks cut only the letters
+  const c = document.createElement("canvas"); c.width = S; c.height = S; const t = c.getContext("2d")!;
+  t.setTransform(1, 0, slant, 1, -slant * base, 0);                                    // italic slant about the baseline
+  const grad = t.createLinearGradient(0, base - H, 0, base); grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.55, color); grad.addColorStop(1, "#a9a9b6");
+  t.strokeStyle = grad; t.lineCap = "round"; t.lineJoin = "round";
+  let x = x0, k = 0;
+  for (const ch of word) {
+    const gl = glyph[ch]; const X = (u: number) => x + u * H, Y = (v: number) => base - H + v * H;
+    if (!gl) { t.fillStyle = grad; t.font = `900 ${H * 1.3}px sans-serif`; t.fillText(ch, x, base); x += 0.6 * H + gap; continue; }
+    for (const st of gl.strokes) {
+      t.lineWidth = lw * (1 + 0.12 * Math.sin(++k * 2.3));                            // brush pressure varies stroke to stroke
+      t.beginPath(); t.moveTo(X(st[0][0]), Y(st[0][1])); for (const q of st.slice(1)) t.lineTo(X(q[0]), Y(q[1])); t.stroke();
+    }
+    if (gl.bowl) { t.lineWidth = lw; t.beginPath(); t.moveTo(X(0), Y(0)); t.lineTo(X(0.3), Y(0)); t.bezierCurveTo(X(0.72), Y(0), X(0.72), Y(0.52), X(0.3), Y(0.52)); t.lineTo(X(0), Y(0.52)); t.stroke(); }
+    x += gl.adv * H + gap;
+  }
+  t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = "destination-out";   // dry-brush streaks across the letters
+  for (let i = 0; i < 4; i++) {
+    const y = base - H * (0.16 + 0.2 * i) + Math.sin(i * 7.1) * H * 0.03;
+    t.lineWidth = H * (0.012 + 0.01 * ((i * 5) % 3)); t.beginPath();
+    t.moveTo(x0 - H * 0.4 + ((i * 37) % 5) * H * 0.3, y); t.lineTo(x0 + width * (0.35 + ((i * 3) % 4) * 0.14), y - H * 0.02); t.stroke();
+  }
+  // swoosh: a tapered purple brush stroke under the word, rising to the right, with a glow
+  g.save(); g.shadowColor = accent; g.shadowBlur = H * 0.35;
+  const sx0 = x0 - H * 0.42, sx1 = x0 + width + H * 0.5, sy = base + H * 0.3;
+  const sg = g.createLinearGradient(sx0, 0, sx1, 0); sg.addColorStop(0, accent); sg.addColorStop(0.55, "#d4b0ff"); sg.addColorStop(1, "#7a3df0");
+  g.fillStyle = sg; g.beginPath(); g.moveTo(sx0, sy + H * 0.02);
+  g.quadraticCurveTo(cx, sy - H * 0.14, sx1, sy - H * 0.24);                           // top edge
+  g.quadraticCurveTo(cx + width * 0.1, sy + H * 0.12, sx0 + H * 0.5, sy + H * 0.24);   // bottom edge back, thick in the middle
+  g.closePath(); g.fill(); g.restore();
+  // drop shadow, then the letters
+  g.save(); g.globalAlpha = 0.55; g.filter = "brightness(0)"; g.drawImage(c, H * 0.05, H * 0.06); g.restore();
+  g.drawImage(c, 0, 0);
+  // crown: purple outline, three points with dots, tilted, over the last two letters
+  const kx = x0 + width - H * 0.62, ky = base - H * 1.3, cw = H * 0.74, ch = H * 0.42;
+  g.save(); g.translate(kx, ky); g.rotate(-0.12); g.strokeStyle = accent; g.fillStyle = accent; g.lineWidth = H * 0.065; g.lineJoin = "round";
+  g.shadowColor = accent; g.shadowBlur = H * 0.2;
+  g.beginPath(); g.moveTo(-cw / 2, ch / 2); g.lineTo(-cw / 2, -ch / 2); g.lineTo(-cw / 4, 0); g.lineTo(0, -ch / 2 - H * 0.04); g.lineTo(cw / 4, 0);
+  g.lineTo(cw / 2, -ch / 2); g.lineTo(cw / 2, ch / 2); g.closePath(); g.stroke();
+  for (const [u, v] of [[-cw / 2, -ch / 2], [0, -ch / 2 - H * 0.04], [cw / 2, -ch / 2]]) { g.beginPath(); g.arc(u, v - H * 0.07, H * 0.05, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+};
+
 /** torso front (2x2 studs). Varsity layout measured on the reference hero (report B 1.6). */
 export const torsoFront = (p: TorsoPrint) =>
   tex("tf" + JSON.stringify(p), 512, 512, (g) => {
@@ -111,7 +168,8 @@ export const torsoFront = (p: TorsoPrint) =>
         g.beginPath(); g.moveTo(u * S, 0.06 * S); g.quadraticCurveTo((u + (u < 0.5 ? -0.01 : 0.012)) * S, (d * 0.6) * S, (u + (u < 0.5 ? -0.006 : 0.008)) * S, d * S); g.stroke();
         g.fillStyle = cord; g.fillRect((u - 0.012 + (u < 0.5 ? -0.006 : 0.008)) * S, d * S, 0.024 * S, 0.04 * S);
       }
-      if (p.logo) wordmark(g, p.logo, 0.5 * S, 0.49 * S, 0.105 * S, p.logoColor ?? "#f6f6f6");                                                     // the chest logo
+      if (p.logo && p.logoStyle === "brand") brandmark(g, p.logo, 0.515 * S, 0.5 * S, 0.135 * S, p.logoColor ?? "#ececf2", p.accent ?? "#9d5cff");
+      else if (p.logo) wordmark(g, p.logo, 0.5 * S, 0.49 * S, 0.105 * S, p.logoColor ?? "#f6f6f6");                                                     // the chest logo
       g.fillStyle = "rgba(0,0,0,0.16)"; g.beginPath(); g.moveTo(0.26 * S, 0.64 * S); g.lineTo(0.74 * S, 0.64 * S); g.lineTo(0.8 * S, 0.9 * S); g.lineTo(0.2 * S, 0.9 * S); g.closePath(); g.fill();   // kangaroo pocket
       g.strokeStyle = dark; g.lineWidth = 0.012 * S;
       g.beginPath(); g.moveTo(0.26 * S, 0.64 * S); g.lineTo(0.74 * S, 0.64 * S); g.stroke();

@@ -27490,8 +27490,10 @@
       "kind": "hoodie",
       "color": "#1c1c22",
       "logo": "klerk",
-      "logoColor": "#f6f6f6",
-      "trim": "#f0f0f0"
+      "logoColor": "#ececf2",
+      "trim": "#f0f0f0",
+      "logoStyle": "brand",
+      "accent": "#9d5cff"
      },
      "sleeves": {
       "color": "#1c1c22",

@@ -123,6 +123,9 @@ S("slash", at(6), "village",
 - [ ] Every shot plays inside the built world: where the action moves (a work site, a road, a river), that place is built with what
       really stood there; no "middle of nowhere" finding from collide.ts.
 - [ ] A new world for this video (not in the last 5 videos' `world:` notes), and the sky-dive lands in that whole world (`SKYFALL(world=)`).
+- [ ] The locked opening (owner approved 2026-12-21: "that's good, really good"): `SKYFALL(...)` faceplant with the Little Dude intro
+      (scream, "HOLY FU-" + bleep, thud, 0.75 s stunned silence, "oh SH-" + bleep, "uuugh", "oh!"), narration opens "Did you know that ...",
+      Klerk wears the KLERK brand logo (`logoStyle: "brand"`: brush letters, purple crown and swoosh). Don't change it without asking.
 - [ ] Every face that talks or reacts is visible (no arm over it, no head cut by the frame); nobody freezes in an end pose.
 - [ ] Key props are lit (a `lamp` near them at night); no shot is > 1 s of empty sky; flashes ≤ 0.35 so the effect shows.
 - [ ] Every number and key material has a `CALLOUT` on its word (4-8 per video), none covering a face or the action.

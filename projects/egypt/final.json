@@ -144236,7 +144236,7 @@
    "y": 0.27,
    "sub": "one stone block",
    "f": 112,
-   "until": 157
+   "until": 138
   },
   {
    "kind": "cross",
@@ -144254,7 +144254,7 @@
    "sub": "hold the grains",
    "color": "#3a9ae8",
    "f": 319,
-   "until": 364
+   "until": 362
   },
   {
    "kind": "number",
@@ -144263,7 +144263,7 @@
    "y": 0.17,
    "sub": "stiffer sand",
    "f": 376,
-   "until": 421
+   "until": 406
   },
   {
    "kind": "check",
@@ -144271,7 +144271,7 @@
    "x": 0.5,
    "y": 0.27,
    "f": 425,
-   "until": 470
+   "until": 452
   },
   {
    "kind": "stamp",
@@ -144296,7 +144296,7 @@
    "x": 0.5,
    "y": 0.27,
    "f": 637,
-   "until": 682
+   "until": 664
   },
   {
    "kind": "number",

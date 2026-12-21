@@ -58,7 +58,7 @@ const soundFrames: number[] = (story.soundWords ?? []).map((s: { afterWord: numb
 });
 captions.sort((a, b) => a.f - b.f);
 
-// on-screen callouts (reference 3): { word, kind, text, sub?, color?, x?, y?, rot?, dur? (frames, default 45), sound? }
+// on-screen callouts (reference 3): { word, kind, text, sub?, color?, x?, y?, rot?, dur? (frames, default 45, cut short at the next shot), sound?, carry? (true = may run over the cut) }
 // pop in on the word's first frame; each gets its own sound (number: pop_b, label: pop, stamp: thud, check: bell_pop, cross: thud)
 const CALLOUT_SOUND: Record<string, string> = { number: "pop_b", label: "pop", stamp: "thud", check: "bell_pop", cross: "thud" };
 const callouts = (story.callouts ?? []).map((c: any, k: number) => {
@@ -76,6 +76,12 @@ const starts: number[] = story.shots.map((s: { id: string; cue?: number; cueSoun
   if (s.cue === undefined) throw new Error(`shot ${s.id}: needs "cue" (a word index) or "cueSound"`);
   return frameOf(s.cue);
 });
+// a callout ends at the next cut (it belongs to its shot) unless it says carry: true
+for (const c of callouts as any[]) {
+  const carry = c.carry; delete c.carry;
+  const next = starts.find((s) => s > c.f);
+  if (!carry && next !== undefined) c.until = Math.min(c.until, next);
+}
 starts.forEach((f, i) => { if (i && f <= starts[i - 1]) throw new Error(`shot ${story.shots[i].id}: starts at frame ${f}, not after the previous shot (frame ${starts[i - 1]}). Cues must increase.`); });
 
 const shots = story.shots.map((s: any, i: number) => {

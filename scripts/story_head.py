@@ -1212,10 +1212,11 @@ SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "
 # slammed stamps, check / cross badges. Put "callouts": CALLOUTS in the story dict. x, y = fractions of the 1080x1920 frame
 # (default centre, 30 % down: clear of the hook at 22 % in the first 2 s and the captions at 66 %). 4-8 per 30 s video.
 CALLOUTS = []
-def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=None, dur=45, sound=None):
+def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=None, dur=45, sound=None, carry=None):
     """kind: "number" (huge yellow digits + a sub line), "label" (white card with a colour dot), "stamp" (slammed red frame),
-    "check" / "cross" (green tick / red cross badge + text). word = absolute word index (W) it pops in on."""
+    "check" / "cross" (green tick / red cross badge + text). word = absolute word index (W) it pops in on.
+    A callout ends at the next cut; carry=True lets it run over the cut (e.g. a number the next shot is about)."""
     c = {"word": word, "kind": kind, "text": text, "x": x, "y": y, "dur": dur}
-    for k_, v_ in (("sub", sub), ("color", color), ("rot", rot), ("sound", sound)):
+    for k_, v_ in (("sub", sub), ("color", color), ("rot", rot), ("sound", sound), ("carry", carry)):
         if v_ is not None: c[k_] = v_
     CALLOUTS.append(c); return c

@@ -1,5 +1,5 @@
 """Shared story helpers (looks, scenes, props, cameras, S()). new_episode.sh copies this to projects/egypt/_head.py;
-make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/egypt/make_story.py"""
+make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/<ep>/make_story.py"""
 import json, os, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1212,11 +1212,12 @@ SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "
 # slammed stamps, check / cross badges. Put "callouts": CALLOUTS in the story dict. x, y = fractions of the 1080x1920 frame
 # (default centre, 30 % down: clear of the hook at 22 % in the first 2 s and the captions at 66 %). 4-8 per 30 s video.
 CALLOUTS = []
-def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=None, dur=45, sound=None):
+def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=None, dur=45, sound=None, carry=None):
     """kind: "number" (huge yellow digits + a sub line), "label" (white card with a colour dot), "stamp" (slammed red frame),
-    "check" / "cross" (green tick / red cross badge + text). word = absolute word index (W) it pops in on."""
+    "check" / "cross" (green tick / red cross badge + text). word = absolute word index (W) it pops in on.
+    A callout ends at the next cut; carry=True lets it run over the cut (e.g. a number the next shot is about)."""
     c = {"word": word, "kind": kind, "text": text, "x": x, "y": y, "dur": dur}
-    for k_, v_ in (("sub", sub), ("color", color), ("rot", rot), ("sound", sound)):
+    for k_, v_ in (("sub", sub), ("color", color), ("rot", rot), ("sound", sound), ("carry", carry)):
         if v_ is not None: c[k_] = v_
     CALLOUTS.append(c); return c
 
@@ -1420,7 +1421,7 @@ S("half", at(58), D, [CHAR("master", LX - 0.6, LZ - 2.2, 0, "neutralTalk", [(67,
   DOF(path([((LX + 2.0, 5.4, LZ + 10.0), (LX + 1.6, 3.4, LZ - 0.3)), ((LX + 2.1, 5.2, LZ + 8.8), (LX + 1.8, 3.4, LZ - 0.3))], 42, ease="easeOutSine"), 0.018, maxblur=0.018),
   vfx=WORLD(10) + [props(LAB(f_wet=lf(61), f_half=hf)), SPLASH(LX - 1.0, LZ, lf(61), 10, 0.5)],
   sfx=[snd("drip", at=lf(61), gain=-6), snd("riser", at=hf - 14, gain=-12), snd("pop_b", at=hf, gain=-4)], dress=False)
-CALLOUT(67, "½", "number", sub="the pulling force", y=0.25)
+CALLOUT(67, "½", "number", sub="the pulling force", y=0.25, carry=True)   # "half the workers" is about this number
 
 # ---------------------------------------------------------------- 11. "That's half the workers.": three let go and stroll off; the sledge keeps going
 at(68); L11 = fr(72) - fr(68); D0 = 4.0; D11 = 2.2; lg = 6

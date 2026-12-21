@@ -64,7 +64,8 @@
    "x": 0.5,
    "y": 0.25,
    "dur": 45,
-   "sub": "the pulling force"
+   "sub": "the pulling force",
+   "carry": true
   },
   {
    "word": 75,

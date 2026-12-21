@@ -384,7 +384,7 @@ def closeup(x, z, yaw=0, side=1.6, dist=11.0, h=4.9, ty=4.2, push=0.12, aperture
 def HELD(x, z, yaw, items, fwd=1.25, up=3.1):
     """move prop items (built around 0,0,0) into a character's hands at (x, z) facing yaw"""
     r = math.radians(yaw); ox, oz = x + math.sin(r) * fwd, z + math.cos(r) * fwd
-    return [dict(i, pos=[i["pos"][0] + ox, i["pos"][1] + up, i["pos"][2] + oz]) for i in items]
+    return [dict(i, pos=[i["pos"][0] + ox, i["pos"][1] + up, i["pos"][2] + oz], held=True) for i in items]   # held: the holder's arms may touch it (collide.ts)
 SCENES.update({
     "nbeach": dict(set="nightField", setParams={"ground": {"dark": "#c8aa78", "light": "#ead6a6", "straw": "#c8aa78", "strawCount": 0, "repeat": 40}, "houses": {"count": 0}},
                    look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -6], "extent": 50}),
@@ -1175,7 +1175,7 @@ def DESERT(seed=1, avoid=(), night=False, dust=True):
     back left with reeds, big dunes on the horizon, drifting dust in the low sun."""
     rr = __import__("random").Random(seed); world = []
     for k, (hx, hz, w, d, h, yaw) in enumerate([(-20, 2, 9, 8, 5.5, 90), (-21, -12, 10, 8, 6.2, 90), (20, 0, 10, 8, 5.8, -90), (21, -15, 9, 8, 6.5, -90),
-                                                 (4, -36, 12, 9, 6.0, 0), (22, -34, 9, 8, 5.2, -30), (-30, -30, 9, 8, 5.0, 60)]):
+                                                 (4, -36, 12, 9, 6.0, 0), (22, -34, 9, 8, 5.2, -30), (-36, -24, 9, 8, 5.0, 60)]):
         world += ADOBE(hx, hz, w, d, h, yaw, ADOBE_C[k % len(ADOBE_C)], seed + k, lit=night)
     world += STALL(-11, -6, 70, "#c8382a", "#f4ead8", 1) + STALL(11, -8, -70, "#2a6a9a", "#f4ead8", 2) + STALL(8, -22, -20, "#e0a030", "#8a3a2a", 3)
     pool = (-18, -36)
@@ -1221,3 +1221,24 @@ def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=No
     for k_, v_ in (("sub", sub), ("color", color), ("rot", rot), ("sound", sound), ("carry", carry)):
         if v_ is not None: c[k_] = v_
     CALLOUTS.append(c); return c
+
+# ---------------------------------------------------------------- assets for the no-trespassing check (scripts/collide.ts)
+# Every item a builder returns gets one asset id ("PALM#3"), so the checker can tell two separate things built into each other
+# (a crate inside a wall) from the parts of one thing (a palm's trunk and leaves overlap on purpose). The outermost builder wins.
+def ASSET(fn, name=None, terrain=False):
+    """terrain=True: ground forms (dunes, mountains) that other things may stand in and that may merge with each other"""
+    nm = name or fn.__name__; count = [0]
+    def tagged(*a, **kw):
+        out = fn(*a, **kw)
+        if not (isinstance(out, list) and out and all(isinstance(i, dict) and "shape" in i for i in out)): return out
+        count[0] += 1; tag = f"{nm}#{count[0]}"
+        return [dict(i, asset=tag, **({"terrain": True} if terrain else {})) for i in out]
+    tagged.__name__ = nm; tagged.__doc__ = fn.__doc__
+    return tagged
+for _n in ("PEDESTAL", "CAMPFIRE", "FURNACE", "BENCH", "CRUCIBLE", "TREE", "LADDER", "HOUSE", "PAGODA", "MAPLE", "BAMBOO", "STONE_LANTERN",
+           "BARREL", "CRATE", "SWORD_RACK", "FORGE", "ANVIL", "TARGET_STAND", "LAMP_POST", "TOWNHOUSE", "BOAT", "PIER", "LIGHTHOUSE", "FISH_CRATE",
+           "BOLLARD", "LOG_CABIN", "PINE", "SNOWMAN", "SLED", "WOODPILE", "ADOBE", "PALM", "STALL"):
+    if _n in globals(): globals()[_n] = ASSET(globals()[_n])
+for _n in ("DUNE", "MOUNTAIN", "ROCKFACE"):
+    if _n in globals(): globals()[_n] = ASSET(globals()[_n], terrain=True)
+

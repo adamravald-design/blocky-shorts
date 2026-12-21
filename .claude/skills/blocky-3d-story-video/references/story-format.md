@@ -93,6 +93,15 @@ A team that moves together (rope pullers, a parade): `"march": true` with `"walk
 ```
 Types and parameters are in the catalogue.
 
+## No trespassing (scripts/collide.ts, run by make_story.sh and cloud_render.sh)
+Every frame is checked with the real shapes: body parts (torso, head, arms, legs) of actors and crowd members, prop items, set meshes
+and the camera. Item flags it reads: `held` (set by HELD: only the holder's arms may touch it), `soft` (sand, water, mud: bodies and
+props may sink in), `noCollide` (decoration that may pass through anything, use rarely), `name` (shown in the report), `asset` (set by
+`ASSET(builder)`; two different assets may not overlap; `terrain` ones may). Thin items (< 0.25: ropes, poles, lashing) only count against
+torso, head and legs. Items whose top is below 0.22 are ground decals. Shot key `allowTouch: [["a", "b"], ...]` lets two named
+things touch in that shot. Spacing that passes: a person is 4 wide across the arms and 1 deep; side by side ≥ 4.2 apart, one behind
+the other ≥ 2.5 with arms held forward; two rope rows z ±2.1 with the rope through the inner hands at ±0.6.
+
 ## Long stories
 A 2-minute story is about 100 shots, too many to write by hand as JSON. Write `projects/<name>/make_story.py` that builds `story.json`:
 - a dictionary of **scenes** (set, setParams, look, lookOverrides, shadow) so each place is defined once;

@@ -63,6 +63,9 @@ export const shotSpec = z.object({
   speed: z.array(z.tuple([z.number(), z.number().min(0).max(4)])).optional(),
   /** "auto" (default) blurs frames where the camera turns or travels fast; "off"; or explicit local frame ranges */
   motionBlur: z.union([z.literal("auto"), z.literal("off"), z.array(z.tuple([z.number(), z.number()]))]).optional(),
+  /** touches that are the point of the shot, for the no-trespassing check (scripts/collide.ts): pairs of name substrings
+   *  as the report prints them, e.g. [["kit", "JUG"]]. Prefer fixing the placement; use this only for a deliberate contact */
+  allowTouch: z.array(z.tuple([z.string(), z.string()])).optional(),
   /** local frame shown on the shot's first frame (default 0). Storyboards use it to show one chosen frame per shot */
   startAt: z.number().optional(),
 }).strict();

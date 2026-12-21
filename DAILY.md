@@ -82,7 +82,17 @@ Copy patterns from **`projects/fireworks/_shots.py`** (the reference episode for
 - Build new props from `P("box"/"cyl", pos, size, color, glow=, opacity=, rotX/Y/Z=, segments=, flat=)` plus animation fields:
   `pop` (frame), `anim {f0,f1,from,to,ease}` (pos is an offset), `show [f0,f1]`, `flicker`, `spin`, `anchor:"bottom"`.
 - `KIT(...)` is the narrator (talk on by default). Use `talk=None` when facing away / background.
-- `scripts/make_story.sh <ep>` (writes story/final/storyboard json).
+- `scripts/make_story.sh <ep>` (writes story/final/storyboard json) and then runs the **no-trespassing check** (`scripts/collide.ts`, ~15 s):
+  every frame of every shot, real 3D shapes. Nobody may walk or reach through anybody, stand inside a prop, or have a rope through
+  the torso. A moving prop may not drive into another prop, two separate assets may not be built into each other, and the camera
+  may not enter anything or have something solid within 0.9 of the lens. No callout may cover the captions, the hook title, another
+  callout or a face. **The build stops on any error and `cloud_render.sh` refuses to render**: fix the placement, never silence it.
+  Read the report as "shot, what, who x what, frames, depth [parts]".
+  - Held things: build them with `HELD(...)` (tagged `held`: only the holder's arms may touch them). Sand piles, puddles, mud and
+    wet coats are `soft=True`; give an item `name="..."` so the report names it.
+  - New world builders: wrap them `X = ASSET(X)` (`ASSET(X, terrain=True)` for dunes, mountains) so asset-inside-asset is caught.
+  - A deliberate contact (a hand on a shoulder, a hug): `S(..., allowTouch=[["kit", "ama"]])` in that shot only.
+  - `COLLIDE=warn scripts/make_story.sh <ep>` builds a draft anyway; never render with errors.
 
 ## 5. Review & fix (do at least 2 passes; tick the checklist at the end of style/CINEMATIC_KIT.md)
 First look at frame 1 alone (`npx remotion still ... --frame=1`) at phone size: would you stop scrolling? Is the subject obvious in under a second, and is the hook title readable? If not, fix that before anything else.

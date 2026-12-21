@@ -70,6 +70,8 @@ export const buildCrowd = (spec: CrowdSpec) => {
   const legL = mk(leg()), legR = mk(leg()), torso = mk(new THREE.BoxGeometry(2, 2, 1));
   const armL = mk(new THREE.BoxGeometry(1, 2, 1).translate(0.5, -1, 0)), armR = mk(new THREE.BoxGeometry(1, 2, 1).translate(-0.5, -1, 0));
   const hair = mk(new THREE.SphereGeometry(0.68, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1));
+  // collision checker tags: which body part each instanced mesh draws (instance i = member i unless "members" maps it)
+  legL.userData.part = legR.userData.part = "leg"; torso.userData.part = "torso"; armL.userData.part = armR.userData.part = "arm";
   const [x0, z0, x1, z1] = spec.area, W = Math.max(0.01, x1 - x0), D = Math.max(0.01, z1 - z0);
   const faces = MOODS[spec.mood ?? ((spec.cheer ?? 0) > 0.4 ? "cheer" : "calm")] ?? MOODS.calm;
   const baseYaw = ((spec.facing ?? 0) * Math.PI) / 180, walkYaw = ((spec.walkDir ?? spec.facing ?? 0) * Math.PI) / 180;
@@ -94,7 +96,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
     const gap = spec.gap ?? 2.0, cols = Math.max(1, Math.min(walkers.length, Math.floor(L / gap) || 1)), rows = Math.ceil(walkers.length / cols);
     walkers.forEach((w, k) => {
       const col = k % cols, row = Math.floor(k / cols), cell = L / cols;
-      setAP(w, (col + 0.5) * cell + (r() - 0.5) * cell * 0.12, rows > 1 ? ((row + 0.5) * Pw) / rows : r() * Pw);
+      setAP(w, (col + 0.5) * cell + (r() - 0.5) * cell * 0.04, rows > 1 ? ((row + 0.5) * Pw) / rows : r() * Pw);   // tiny jitter: arms on the rope reach the man in front
       lanes.push(rows > 1 ? ((row + 0.5) * Pw) / rows : (walkAlongX ? w.z - z0 : w.x - x0));
     });
   } else if (walkers.length) {
@@ -145,6 +147,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
     const [s, f] = key.split(":").map(Number), mat = new THREE.MeshStandardMaterial({ roughness: 0.7, map: headTexture(SKINS[s], faces[f]) });
     const im = new THREE.InstancedMesh(headGeometry(), mat, count);
     im.castShadow = true; im.frustumCulled = false; g.add(im);
+    im.userData.part = "head"; im.userData.members = who.filter((w) => w.skin + ":" + w.face === key).sort((p, q) => p.slot - q.slot).map((w) => w.i);
     groups.set(key, { im, mat, skin: SKINS[s], face: faces[f], k: gi++ });
   }
   // spears: pole + square flag, standing beside the carrier
@@ -158,7 +161,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
       M.makeRotationY(w.yaw).setPosition(w.x + Math.cos(w.yaw) * 1.6, 0, w.z - Math.sin(w.yaw) * 1.6);
       poles.setMatrixAt(k, M); flags.setMatrixAt(k, M); tips.setMatrixAt(k, M);
     });
-    for (const im of [poles, flags, tips]) { im.castShadow = true; im.frustumCulled = false; g.add(im); }
+    for (const im of [poles, flags, tips]) { im.castShadow = true; im.frustumCulled = false; im.userData.part = "spear"; im.userData.members = carriers.map((w) => w.i); g.add(im); }
   }
 
   const base = new THREE.Matrix4(), local = new THREE.Matrix4(), rot = new THREE.Matrix4(), out = new THREE.Matrix4(), tilt = new THREE.Matrix4();

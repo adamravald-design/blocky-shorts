@@ -119,6 +119,7 @@ S("slash", at(6), "village",
 - [ ] Background characters react on the same beat; nobody stands idle in a reaction shot.
 - [ ] Diagram shots: one big readable object, ≤ 2 arrows, red = what fails, green = what works.
 - [ ] Medium shots show feet and floor; no camera behind an arm or inside a prop.
+- [ ] `scripts/collide.ts` passes with 0 errors (make_story runs it; cloud_render refuses otherwise): nobody through anybody, nothing inside anything.
 - [ ] A new world for this video (not in the last 5 videos' `world:` notes), and the sky-dive lands in that whole world (`SKYFALL(world=)`).
 - [ ] Every face that talks or reacts is visible (no arm over it, no head cut by the frame); nobody freezes in an end pose.
 - [ ] Key props are lit (a `lamp` near them at night); no shot is > 1 s of empty sky; flashes ≤ 0.35 so the effect shows.

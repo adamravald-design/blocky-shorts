@@ -4,6 +4,12 @@
 set -euo pipefail
 P=$1; N=${2:-20}; S=${3:-1}; OUT=${4:-out}
 REPO=${REPO:-adamravald-design/blocky-shorts}
+# no render while anything trespasses (scripts/collide.ts): the committed final.json must pass
+if ! npx tsx scripts/collide.ts "projects/$P" > "/tmp/collide_$P.log" 2>&1; then
+  grep -v "DEPRECAT\|require(\"three\")\|trace-deprecation" "/tmp/collide_$P.log" | tail -25
+  echo "collisions found: fix them before rendering (projects/$P/collisions.json)"; exit 1
+fi
+tail -1 "/tmp/collide_$P.log"
 before=$(gh api "repos/$REPO/actions/runs?per_page=1" --jq '.workflow_runs[0].id // 0')
 gh api -X POST "repos/$REPO/actions/workflows/render.yml/dispatches" -f ref=main \
   -f "inputs[project]=$P" -f "inputs[chunks]=$N" -f "inputs[scale]=$S"

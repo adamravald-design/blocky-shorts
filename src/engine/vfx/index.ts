@@ -459,6 +459,7 @@ vfx.add("props", (p) => {
     // order "YXZ" = turn (rotY) first, then tilt about the item's OWN x axis (roofs on a turned house); default XYZ tilts about world x
     m.rotation.set(THREE.MathUtils.degToRad(it.rotX ?? 0), THREE.MathUtils.degToRad(it.rotY ?? 0), THREE.MathUtils.degToRad(it.rotZ ?? 0), it.order ?? "XYZ");
     m.castShadow = !it.noShadow; m.receiveShadow = true;
+    m.userData.item = it;   // the collision checker reads the item's flags (held, soft, asset, ...)
     g.add(m);
     if (it.pop !== undefined || it.anim || it.show || it.flicker || it.spin) live.push({ m, it, base: m.position.clone(), mat, h });
   }

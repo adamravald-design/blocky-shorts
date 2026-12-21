@@ -19,6 +19,8 @@ clips.add("wave", {
     "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 3, v: 72, ease: "snap" }, { f: 8.75, v: 24, ease: "sine" }, { f: 14.5, v: 72, ease: "sine" }, { f: 20.25, v: 24, ease: "sine" }, { f: 26, v: 72, ease: "sine" }, { f: 28, v: 0, ease: "snap" }],
   },
 });
+// the same wave with the left hand (wave with the arm away from a neighbour: collide.ts flags a raised arm reaching into someone)
+clips.add("waveL", { tracks: Object.fromEntries(Object.entries(clips.get("wave").tracks).map(([k, v]) => [k.replace(/^R\./, "L."), v])) });
 clips.add("handUpQuick", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 2, v: 120, ease: "snap" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 2, v: 15, ease: "snap" }] } });
 clips.add("pointUp", {
   tracks: {

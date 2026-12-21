@@ -45,8 +45,9 @@ def BLOCK_PILE(x, z, seed=1):
     for k, (dx, dy, dz) in enumerate([(0, 0, 0), (2.4, 0, 0.3), (1.1, 1, 0.1), (-0.6, 0, 2.5)]):
         it.append(P("box", [x + dx, 1.0 + dy * 2.0, z + dz], [2.2, 2.0, 2.2], r.choice([STONE, "#d8c8a0", "#e8dcbc"]), tex={"kind": "grit", "tile": 3, "strength": 1.4}, rotY=r.uniform(-8, 8)))
     return it
+PYRAMID, STEP_PYRAMID, OBELISK, BLOCK_PILE = ASSET(PYRAMID), ASSET(STEP_PYRAMID), ASSET(OBELISK), ASSET(BLOCK_PILE)
 EGYPT_BG = PYRAMID(-45, 200, 140, 90) + PYRAMID(-70, -235, 150, 96) + PYRAMID(85, -300, 130, 84, "#dcc08a") + PYRAMID(-180, -330, 90, 58, "#d8bc86") + \
-           STEP_PYRAMID(18, -150, 58, 26) + OBELISK(15, -26) + BLOCK_PILE(-15, -1, 2) + BLOCK_PILE(13.5, 9, 3)
+           STEP_PYRAMID(18, -150, 58, 26) + OBELISK(15, -26) + BLOCK_PILE(-12.6, -1.6, 2) + BLOCK_PILE(13.5, 9, 3)
 WORLD = lambda seed: DESERT(seed, avoid=AV) + [props(EGYPT_BG)]
 
 def SLEDGE(x, z=0.0, block=True, s=1.0):
@@ -63,19 +64,21 @@ def SLEDGE(x, z=0.0, block=True, s=1.0):
             it += [P("box", [x + lx * s, by + 1.17 * s, z], [0.16 * s, 0.08 * s, 2.36 * s], ROPE_C),
                    P("box", [x + lx * s, by, z + 1.17 * s], [0.16 * s, 2.36 * s, 0.08 * s], ROPE_C), P("box", [x + lx * s, by, z - 1.17 * s], [0.16 * s, 2.36 * s, 0.08 * s], ROPE_C)]
     return it
+SLEDGE = ASSET(SLEDGE)
 PULL_X = (5.0, 8.4, 11.8)                  # pullers' distance ahead of the sledge centre (3.4 apart: leaning runners reach ~2.8 ahead)
-def ROPES(x, sides=(-0.95, 0.95), y=3.25, n=3):
-    """a rope from each runner tip up over the pullers' inner shoulders"""
+ROW_Z, ROPE_Z_CREW = 2.1, 0.6              # the two rows stand at z = +-2.1 (inner arms 0.2 apart); each rope runs through the inner hands
+def ROPES(x, sides=(-1, 1), y=3.25, n=3):
+    """a rope from each runner tip up into the pullers' inner hands (collide.ts: clear of every torso)"""
     it = []
-    for rz in sides:
-        x0 = x + PULL_X[0]; x1 = x + PULL_X[n - 1] + 0.8
-        it += [SEG((x + 2.9, 0.6, rz), (x0, y, rz)), SEG((x0, y, rz), (x1, y, rz))]
+    for sd in sides:
+        rz = ROPE_Z_CREW * sd; x0 = x + PULL_X[0]; x1 = x + PULL_X[n - 1] + 0.8
+        it += [SEG((x + 2.9, 0.6, 0.95 * sd), (x0, y, rz)), SEG((x0, y, rz), (x1, y, rz))]
     return it
 def CREW(x, face="neutralTalk", faces=(), clips=(), path=None, yaw=90, skip=()):
     """six pullers on two ropes, facing the way the sledge goes (+x)"""
     out = []
     for i, px in enumerate(PULL_X):
-        for j, pz in enumerate((-1.55, 1.55)):
+        for j, pz in enumerate((-ROW_Z, ROW_Z)):
             if (i, j) in skip: continue
             a = CHAR(["smith", "strong"][(i + j) % 2], x + px, pz, yaw, face, faces, clips)
             if path: a["path"] = [{"f": f, "pos": [x + px + dx, pz]} for f, dx in path]
@@ -84,6 +87,7 @@ def CREW(x, face="neutralTalk", faces=(), clips=(), path=None, yaw=90, skip=()):
 def JUG(s=1.0, tilt=0):
     return [P("ball", [0, 0, 0], [0.5 * s, 0.62 * s, 0.5 * s], "#b8603a", rough=0.8, rotZ=tilt), P("cyl", [0.0, 0.62 * s, 0], [0.24 * s, 0.36 * s, 0.3 * s], "#a8502e", rotZ=tilt),
             P("box", [0, 0.1 * s, 0], [1.02 * s, 0.12 * s, 1.02 * s], "#e8d8b0", rotZ=tilt)]
+JUG = ASSET(JUG)
 def POUR(x, z, f0, f1, top=2.6, thick=0.1):
     """a stream of water from a jug lip at height `top` to the ground at (x, z)"""
     return [P("cyl", [x, top / 2, z], [thick, top, thick * 0.7], WATER_C, glow=0.35, opacity=0.85, noShadow=True, show=[f0, f1],
@@ -92,16 +96,16 @@ def SPLASH(x, z, f, n=14, big=1.0):
     return dict(life=14) | DEBRIS([x, 0.15, z], f, n, colors=(WATER_C, "#9ad8ff", "#e8f6ff"), size=(0.08 * big, 0.18 * big), speed=0.22 * big, up=0.42 * big, shape="ball")
 def PATCH(x, z, f0, f1, r=1.6, color=WET_C, w=1.4, y=0.05):
     """a dark wet patch spreading on the sand"""
-    return P("cyl", [x, y, z], [r, 0.03, r * w], color, rough=0.62, noShadow=True, anim={"f0": f0, "f1": f1, "from": {"scale": [0.08, 1, 0.08]}, "to": {"scale": [1, 1, 1]}})
+    return P("cyl", [x, y, z], [r, 0.03, r * w], color, rough=0.62, noShadow=True, soft=True, anim={"f0": f0, "f1": f1, "from": {"scale": [0.08, 1, 0.08]}, "to": {"scale": [1, 1, 1]}})
 def BERM(x, z, f0, f1):
     """the sand pushed up in front of the runners: grows into a wall"""
-    return [P("hemi", [x, 0.0, z], [1.0, 0.9, 1.75], SAND_C, tex={"kind": "sand", "tile": 3, "color2": "#c4a06a"}, rough=1,
+    return [P("hemi", [x, 0.0, z], [1.0, 0.9, 1.75], SAND_C, tex={"kind": "sand", "tile": 3, "color2": "#c4a06a"}, rough=1, soft=True, name="berm",
               anim={"f0": f0, "f1": f1, "from": {"scale": [0.3, 0.15, 0.55]}, "to": {"scale": [1, 1, 1]}})]
 
 # ---------------------------------------------------------------- 1. HOOK: Kit skydives into Egypt and slams down beside the block (0 - 3.3 s)
 sf = SKYFALL(KX, KZ, 0, **SKY_WORLD["desert"])
 S("hook", at(0), D, [KIT(KX, KZ, 0, "scream", [(4, "bigHappy")], clips=sf["clips"] + [AT("holdOut", sf["land"] + 4)])], sf["camera"],
-  vfx=WORLD(1) + sf["vfx"] + [props(SLEDGE(SX) + APPEAR(HELD(KX, KZ, 0, JUG(0.8), fwd=1.2, up=2.7), sf["land"] + 4))],
+  vfx=WORLD(1) + sf["vfx"] + [props(SLEDGE(SX) + APPEAR(HELD(KX, KZ, 0, JUG(0.8), fwd=1.4, up=2.7), sf["land"] + 4))],
   sfx=sf["sfx"] + [snd("pop_soft", at=sf["land"] + 4, gain=-6)], dress=False, **sf["over"])
 
 # ---------------------------------------------------------------- 2. "...sled with a 2-ton block": low hero push on the block, the crew taking the ropes
@@ -123,7 +127,7 @@ CALLOUT(14, "DRY SAND", "cross", y=0.27)
 at(20); wall = lf(28)
 S("berm", at(20), D, CREW(SX + 0.4, "grittedAngry", clips=[AT("runLeaning", 0)], skip=[(0, 1), (1, 1), (2, 1)]),
   DOF(path([((SX + 5.4, 0.9, 4.6), (SX + 3.2, 0.6, 0.0)), ((SX + 4.9, 0.8, 3.9), (SX + 3.2, 0.6, 0.0))], 44, ease="easeOutSine"), 0.02, maxblur=0.02),
-  vfx=WORLD(4) + [props(SHIFT(SLEDGE(SX) + ROPES(SX, sides=(-0.95,)), (0.4, -0.12, 0)) + BERM(SX + 3.9, 0, 0, wall)
+  vfx=WORLD(4) + [props(SHIFT(SLEDGE(SX) + ROPES(SX, sides=(-1,)), (0.4, -0.12, 0)) + BERM(SX + 3.9, 0, 0, wall)
                         + ARROW([SX + 3.9, 3.4, 1.2], [SX + 3.9, 1.3, 0.6], "#e8302a", f=wall - 2, w=0.16, head=0.55)),
                   DEBRIS([SX + 3.6, 0.5, 0], 8, 10, colors=(SAND_C,), size=(0.08, 0.18), speed=0.12, up=0.25),
                   DEBRIS([SX + 3.6, 0.6, 0], wall - 4, 12, colors=(SAND_C,), size=(0.08, 0.2), speed=0.16, up=0.3)],
@@ -183,7 +187,7 @@ def LAB(f_wet=None, f_half=None):
           for sx in (-3.0, 3.0) for sz in (-1.1, 1.1)]
     it += [P("box", [LX - 1.0, 2.42, LZ], [3.8, 0.26, 1.5], "#9a9aa0", rough=0.5), P("box", [LX - 1.0, 2.5, LZ], [3.6, 0.14, 1.3], SAND_C, tex={"kind": "sand", "tile": 2})]
     if f_wet is not None:
-        it.append(P("box", [LX - 1.0, 2.52, LZ], [3.6, 0.14, 1.3], WET_C, rough=0.3, show=[f_wet, 10 ** 6], anim={"f0": f_wet, "f1": f_wet + 8, "from": {"scale": [0.1, 1, 1]}, "to": {"scale": [1, 1, 1]}}))
+        it.append(P("box", [LX - 1.0, 2.52, LZ], [3.6, 0.14, 1.3], WET_C, rough=0.3, soft=True, name="wet tray", show=[f_wet, 10 ** 6], anim={"f0": f_wet, "f1": f_wet + 8, "from": {"scale": [0.1, 1, 1]}, "to": {"scale": [1, 1, 1]}}))
     it += SHIFT(SLEDGE(0, 0, True, 0.22), (LX - 2.0, 2.58, LZ))                               # the mini sledge
     it += [SEG((LX - 1.35, 2.78, LZ), (LX + 1.0, 2.9, LZ), w=0.04, color="#f4f4f4"),            # string -> force gauge
            P("cyl", [LX + 1.3, 2.9, LZ], [0.2, 0.7, 0.2], "#e8b020", rotZ=90, metal=0.3, rough=0.4), P("box", [LX + 1.9, 2.9, LZ], [0.5, 0.16, 0.16], "#3a3a40")]
@@ -195,43 +199,46 @@ def LAB(f_wet=None, f_half=None):
                  **({"anim": {"f0": f_half - 10, "f1": f_half + 4, "ease": "out", "from": {"scale": [1, 1, 1]}, "to": {"scale": [1, 0.5, 1]}}} if (k == 1 and f_half is not None) else {}))]
         it.append(P("ball", [bx, 6.3, LZ - 0.3], [0.28, 0.34, 0.28], ["#d8b480", WATER_C][k], glow=0.3 * k))
     return it
+LAB = ASSET(LAB)
 at(53)
-S("lab", at(53), D, [CHAR("master", LX - 0.6, LZ - 2.2, 0, "neutralTalk", [(56, "smug")], clips=[AT("inspect", 2)]),
+S("lab", at(53), D, [CHAR("master", LX - 0.6, LZ - 2.9, 0, "neutralTalk", [(56, "smug")], clips=[AT("inspect", 2)]),
                      ],
   DOF(path([((LX - 0.4, 4.6, LZ + 10.5), (LX - 0.6, 3.2, LZ - 0.5)), ((LX - 0.3, 4.4, LZ + 9.2), (LX - 0.6, 3.2, LZ - 0.5))], NORMAL, ease="easeOutSine"), 0.012, maxblur=0.012),
   vfx=WORLD(9) + [props(LAB())], sfx=[snd("camera_shutter", at=lf(56), gain=-6)], dress=False)
 CALLOUT(54, "TESTED IN 2014", "stamp", y=0.28)
 at(58); hf = lf(67)
-S("half", at(58), D, [CHAR("master", LX - 0.6, LZ - 2.2, 0, "neutralTalk", [(67, "bigHappy")], clips=[AT("point", hf - 4)])],
+S("half", at(58), D, [CHAR("master", LX - 0.6, LZ - 2.9, 0, "neutralTalk", [(67, "bigHappy")], clips=[AT("point", hf - 4)])],
   DOF(path([((LX + 2.0, 5.4, LZ + 10.0), (LX + 1.6, 3.4, LZ - 0.3)), ((LX + 2.1, 5.2, LZ + 8.8), (LX + 1.8, 3.4, LZ - 0.3))], 42, ease="easeOutSine"), 0.018, maxblur=0.018),
   vfx=WORLD(10) + [props(LAB(f_wet=lf(61), f_half=hf)), SPLASH(LX - 1.0, LZ, lf(61), 10, 0.5)],
   sfx=[snd("drip", at=lf(61), gain=-6), snd("riser", at=hf - 14, gain=-12), snd("pop_b", at=hf, gain=-4)], dress=False)
-CALLOUT(67, "½", "number", sub="the pulling force", y=0.25, carry=True)   # "half the workers" is about this number
+CALLOUT(67, "½", "number", sub="the pulling force", y=0.2, carry=True)   # "half the workers" is about this number
 
 # ---------------------------------------------------------------- 11. "That's half the workers.": three let go and stroll off; the sledge keeps going
 at(68); L11 = fr(72) - fr(68); D0 = 4.0; D11 = 2.2; lg = 6
-leavers = [(0, 1), (1, 1), (2, 1)]          # the near (+z) row lets go and walks off toward the camera
+leavers = [(0, 1), (1, 1), (2, 1)]          # the near (+z) row lets go, turns and strolls back in single file, waving with the outer hand (side by side they would clash)
 S("workers", at(68), D, CREW(SX + D0, "bigHappy", clips=[AT("walk", 0)], path=[(0, 0), (L11, D11)], skip=leavers)
-                        + [CHAR(["smith", "strong"][(i + j) % 2], SX + D0 + PULL_X[i], 1.55, None, "smug", clips=[AT("walk", 0), AT("wave", lg + 2)],
-                                path=[{"f": 0, "pos": [SX + D0 + PULL_X[i], 1.55]}, {"f": lg, "pos": [SX + D0 + PULL_X[i] + 0.4, 1.7]}, {"f": L11 + 30, "pos": [SX + D0 + PULL_X[i] - 5.0, 8.0]}])
+                        + [CHAR(["smith", "strong"][(i + j) % 2], SX + D0 + PULL_X[i], ROW_Z, None, "smug", clips=[AT("walk", 0), AT("waveL", lg + 2)],
+                                path=[{"f": 0, "pos": [SX + D0 + PULL_X[i], ROW_Z]}, {"f": lg, "pos": [SX + D0 + PULL_X[i] - (0.9 if i == 0 else 1.4), ROW_Z + (1.3 if i == 0 else 0.5)]},
+                                      {"f": L11 + 30, "pos": [SX + D0 + PULL_X[i] - 9.0, ROW_Z + (3.2 if i == 0 else 2.6)]}])   # the first one passes the sledge: wider
                            for i, j in leavers],
   DOF(path([((SX + D0 + 21.0, 15.0, 13.0), (SX + D0 + 8.0, 0.6, 2.6)), ((SX + D0 + 21.4, 14.4, 12.2), (SX + D0 + 8.6, 0.6, 2.8))], NORMAL, ease="linear"), 0.004, maxblur=0.004),
-  vfx=CLEAR(WORLD(11), [(9, 9, 1.6), (15.8, 6.8, 2.4), (13.5, 9, 3.6)]) + [props(WET_TRACK + MOVE(SLEDGE(SX + D0) + ROPES(SX + D0, sides=(-0.95,)), 0, L11, (D11, 0, 0))
-                        + [dict(i, show=[0, lg]) for i in MOVE(ROPES(SX + D0, sides=(0.95,)), 0, L11, (D11, 0, 0))]
-                        + MOVE([SEG((SX + D0 + 2.9, 0.6, 0.95), (SX + D0 + PULL_X[-1] + 0.8, 0.08, 1.3), show=[lg, 10 ** 6])], 0, L11, (D11, 0, 0)))],
+  vfx=CLEAR(WORLD(11), [(9, 9, 1.6), (15.8, 6.8, 2.4), (13.5, 9, 3.6)]) + [props(WET_TRACK + MOVE(SLEDGE(SX + D0) + ROPES(SX + D0, sides=(-1,)), 0, L11, (D11, 0, 0))
+                        + [dict(i, show=[0, lg]) for i in MOVE(ROPES(SX + D0, sides=(1,)), 0, L11, (D11, 0, 0))]
+                        + MOVE([SEG((SX + D0 + 2.9, 0.6, 0.95), (SX + D0 + PULL_X[-1] + 0.8, 0.08, 0.7), show=[lg, 10 ** 6], name="dropped rope")], 0, L11, (D11, 0, 0)))],
   sfx=[snd("pop_c", at=lf(69), gain=-6), snd("whoosh_short", at=lg, gain=-8)], dress=False)
 
 # ---------------------------------------------------------------- 12. "Too much water? Stuck again.": Ama dumps a whole jar, mud, the sledge sinks
 at(72); dump, stuck = lf(73), lf(75); MX = SX + 8.6; AZ = -3.0
 S("mud", at(72), D, CREW(SX + 6.2, "grittedAngry", [(75, "scream")], clips=[AT("runLeaning", 0)])
                     + [CHAR("ama", MX, AZ, 0, "laugh", [(75, "hollowShock")], clips=[AT("holdOut", 0), AT("headGrab", stuck + 2)]),
-                       KIT(SX + 5.0, 3.0, 25, "worried", [(75, "disgust")], clips=[AT("headGrab", stuck + 3)], talk=None)],
+                       KIT(SX + 6.6, 3.6, 25, "worried", [(75, "disgust")], clips=[AT("headGrab", stuck + 3)], talk=None)],
   DOF(path([((MX + 2.6, 3.8, 10.5), (MX - 1.8, 1.6, -1.0)), ((MX + 2.3, 3.6, 9.4), (MX - 1.8, 1.5, -1.0))], WIDE, shake=HIT(stuck, 0.5), ease="easeOutSine"), 0.008, maxblur=0.008),
   vfx=WORLD(12) + [props(WET_TRACK + MOVE(SLEDGE(SX + 6.2) + ROPES(SX + 6.2), stuck - 2, stuck + 6, (0, -0.38, 0), "out")
-                         + HELD(MX, AZ, 0, JUG(1.25, tilt=-80), fwd=1.2, up=2.9) + POUR(MX + 0.6, AZ + 1.2, dump, 999, top=2.8, thick=0.3)
+                         + MOVE(HELD(MX, AZ, 0, JUG(1.25, tilt=-80), fwd=1.65, up=2.9), stuck - 1, stuck + 4, (0.3, -2.25, 0.5), "in")   # she lets go to grab her head: the jug drops
+                         + POUR(MX + 0.6, AZ + 1.65, dump, stuck - 1, top=2.8, thick=0.3)
                          + [PATCH(MX - 1.0, -0.6, dump + 2, stuck + 4, r=4.4, w=0.85, color=MUD_C, y=0.06)]),
-                  SPLASH(MX + 0.6, AZ + 1.2, dump + 2, 22, 1.5), DEBRIS([SX + 9.1, 0.3, 0], stuck, 16, colors=(MUD_C, "#6a4a30"), size=(0.1, 0.24), speed=0.2, up=0.4, shape="ball")],
-  sfx=[snd("splash", at=dump + 1, gain=-1), snd("thud", at=stuck, gain=-2)], dress=False)
+                  SPLASH(MX + 0.6, AZ + 1.65, dump + 2, 22, 1.5), DEBRIS([SX + 9.1, 0.3, 0], stuck, 16, colors=(MUD_C, "#6a4a30"), size=(0.1, 0.24), speed=0.2, up=0.4, shape="ball")],
+  sfx=[snd("splash", at=dump + 1, gain=-1), snd("thud", at=stuck, gain=-2), snd("thud", at=stuck + 4, gain=-10)], dress=False)
 CALLOUT(75, "TOO WET", "cross", y=0.27)
 
 # ---------------------------------------------------------------- 13-14. the tomb of Djehutihotep: a torch-lit wall painting of the statue on its sledge
@@ -273,6 +280,7 @@ def TOMB():
     for tx in (-7.5, 9.5):                                                                                                              # torch brackets
         it += [P("cyl", [tx, 4.6, W_Z + 0.6], [0.12, 1.2, 0.18], "#3a2a1a"), P("cyl", [tx, 5.25, W_Z + 0.6], [0.26, 0.25, 0.18], "#2a1a10")]
     return it
+TOMB = ASSET(TOMB)
 TOMB_FX = lambda: [props(TOMB()), FLAME(-7.5, 5.55, -2.4, 0.8, 9), FLAME(9.5, 5.55, -2.4, 0.8, 9),
                    {"type": "lamp", "pos": [-7.5, 5.8, -1.6], "color": "#ffb060", "light": 18, "reach": 22},
                    {"type": "lamp", "pos": [9.5, 5.8, -1.6], "color": "#ffb060", "light": 18, "reach": 22},
@@ -307,9 +315,10 @@ def COLOSSUS(x, z, s=1.25):
                P("box", [x - 1.4 * s, Y0 + 10.4 * s, z + sz * 2.2 * s], [0.9 * s, 2.8 * s, 0.9 * s], c, tex=t),
                P("box", [x - 0.9 * s, Y0 + 12.6 * s, z + sz * 1.35 * s], [0.7 * s, 2.6 * s, 0.6 * s], "#e0cc8a", tex=t)]
     return sl + st
+COLOSSUS = ASSET(COLOSSUS)
 # 172 men = 6 rope teams of 28-29. Lanes 4.2 apart (a man is 4 wide across the arms), each rope runs along its team's outer
 # hands; a team marches as one (engine crowd "march"), so nobody walks through anybody and the whole mass moves with the statue
-LANES = (-10.6, -6.4, -2.2, 2.2, 6.4, 10.6); TEAM = (28, 29, 29, 29, 29, 28); GAP = 2.2; ROPE_Y = 2.7
+LANES = (-10.6, -6.4, -2.2, 2.2, 6.4, 10.6); TEAM = (28, 29, 29, 29, 29, 28); GAP = 2.5; ROPE_Y = 2.7   # 2.5: arms held out 42 deg reach 1.7 ahead
 ROPE_Z = tuple(lz + (1.5 if lz > 0 else -1.5) for lz in LANES)
 def BIG_ROPES(x, x1=None):
     it = []
@@ -319,7 +328,7 @@ def BIG_ROPES(x, x1=None):
     return it
 V_PULL = 0.025                              # studs per frame: statue, sledge, ropes and all 172 men move together
 GANG = lambda mood="worried", seed=1, v=V_PULL: [crowd([CX + 16.0, CZ + lz - 0.05, CX + 16.0 + TEAM[k] * GAP, CZ + lz + 0.05], TEAM[k], "egypt", 90, seed + k,
-                                                       mood=mood, walk=1.0, walkDir=90, march=True, speed=v, stride=1.2, hold=50, lean=12, gap=GAP)
+                                                       mood=mood, walk=1.0, walkDir=90, march=True, speed=v, stride=1.2, hold=42, lean=12, gap=GAP)
                                                  for k, lz in enumerate(LANES)]
 STATUE_ITEMS = lambda: COLOSSUS(CX, CZ) + SHIFT(BIG_ROPES(CX), (0, 0, CZ))
 WET_ROAD = lambda: [P("box", [CX + 40, 0.045, CZ], [70, 0.03, 26], WET_C, rough=0.62, noShadow=True)]

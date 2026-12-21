@@ -176,6 +176,15 @@ export class Avatar {
     this.lean.position.y = v("rootY");
   }
 
+  /** the body's parts and the meshes in each, for the collision checker (scripts/collide.ts); held props are left out */
+  parts(): { part: string; group: THREE.Object3D; meshes: THREE.Mesh[] }[] {
+    const own = (g: THREE.Object3D) => g.children.filter((c): c is THREE.Mesh => (c as THREE.Mesh).isMesh);
+    const all = (g: THREE.Object3D) => { const out: THREE.Mesh[] = []; g.traverse((c) => { if ((c as THREE.Mesh).isMesh) out.push(c as THREE.Mesh); }); return out; };
+    return [{ part: "torso", group: this.lean, meshes: own(this.lean) }, { part: "head", group: this.head, meshes: all(this.head) },
+      { part: "arm", group: this.shoulder.L, meshes: own(this.shoulder.L) }, { part: "arm", group: this.shoulder.R, meshes: own(this.shoulder.R) },
+      { part: "leg", group: this.hip.L, meshes: own(this.hip.L) }, { part: "leg", group: this.hip.R, meshes: own(this.hip.R) }];
+  }
+
   /** attachment point at the end of an arm (for held props and hand VFX) */
   handAnchor(s: "L" | "R") {
     const a = new THREE.Object3D();

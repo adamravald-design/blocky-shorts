@@ -18,6 +18,15 @@ Rules start as hypotheses (H) and become confirmed (C) after ≥3 videos agree. 
 ## Production lessons (read before making anything; every run adds to this)
 Each run appends 1–3 short lines: a problem it hit and the fix, or something that made the video better.
 Merge duplicates, and delete a lesson once DAILY.md or a script covers it.
+- 2026-12-21 (egypt bug scan, owner: "people's mass not moving, walking through each other, effects and assets on top of each other"). Fixed in the engine:
+  - Crowds were placed at random (members inside each other), and walkers turned round at the rectangle's end, so ~40 % walked backwards through the rest. Crowds now keep spacing; free walkers get one lane each; rope teams use `march` (crowd.ts, story-format.md).
+  - The sky-dive blurred its landing: 8 samples of him still falling 10 studs a frame made a ghost column. SKYFALL now blurs only frames 0–36, and its dust is soft lumps round his feet.
+  - Splash droplets now burn out (`life`) instead of lying on the sand as blue cubes.
+  Per shot:
+  - Characters walking a path must stay ≥ 4 studs (arms) from anyone standing beside it.
+  - Run-leaning pullers reach ~2.8 ahead, so space them ≥ 3.4 apart.
+  - Never film from inside a crowd lane, or bodies smear across the lens.
+  - Check what world props (palms, lamp posts, crate and block piles) sit between a new camera and its subject; `CLEAR(vfx, zones)` in egypt/_shots.py drops them for one shot.
 - 2026-12-21 (egypt): in a 9:16 frame the horizontal view is narrow. Close cameras (5–8 units) on a crew or on Klerk crop heads and hide the subject, so film crowds from high and ahead (y 10–11, 16+ units back), and keep Klerk's hero close-ups ~7 units away with the target at chest height. Held props in front of the chest hide the klerk logo: hold them low and forward (`HELD(fwd=1.9, up=2.15)`) in the shot the logo has to read.
 - 2026-12-21 (egypt): callouts used to run 45 frames past the cut ("2 TONS" over "DRY SAND"). build-video.ts now ends a callout at the next cut; pass `carry=True` when the next shot is about the same number.
 - 2026-12-21 (egypt): 105 words came out at 30.7 s / ~205 wpm with Liam: on target. Tombs, caves and night need hemi ≥ 1.5 plus a fill lamp near the camera, or the scene goes near-black.

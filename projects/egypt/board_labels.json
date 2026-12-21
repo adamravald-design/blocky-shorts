@@ -107,7 +107,7 @@
   "line": "That's half the workers.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "medium"
+  "camera": "wide, push-in 4 %"
  },
  {
   "n": 12,

@@ -69,6 +69,8 @@ Units are **studs**: an avatar is 5.2 tall, 2 wide (4 with arms). Ground is y = 
 { "palette": "fire", "count": 60, "area": [-16, -80, -10, 6], "facing": 90, "cheer": 0.2, "spears": 0.3, "seed": 3 }
 ```
 Every crowd member has a drawn face and blinks. Optional: `"mood"`: `calm` (default), `worried`, `panic`, `cheer`, `stunned`; `"walk"`: fraction that walk (0 to 1) along `"walkDir"` (degrees, default = `facing`), both ways with `"bothWays": true`, turning round at the ends of the rectangle; `"run": true`; `"speed"` in studs per frame.
+Nobody is placed inside anybody: members keep ~4 studs apart side by side (arms included) and ~1.3 front to back. Free walkers get one lane each (lanes 4.2 apart, the rest stand), so they never walk through each other; a rectangle narrower than 4.2 across the walk has room for one walker.
+A team that moves together (rope pullers, a parade): `"march": true` with `"walk": 1`. Everyone moves the same way at `"speed"` and never turns back, spread evenly `"gap"` studs apart (default 2.0). `"stride"` sets studs per leg cycle (slow heavy steps ~1.2), `"hold"` the degrees both arms reach forward (on a rope ~50) and `"lean"` the degrees they lean (pulling ~12). Move the thing they pull at the same speed (`MOVE(items, 0, L, (speed * L, 0, 0))`).
 
 `area` is a ground rectangle [x0, z0, x1, z1]. `palette`: `"fire"` (reds, yellows, black) or `"water"` (teals, blues, white, purple). `cheer` and `spears` are fractions of the crowd. Most members stand still; that is correct for the style.
 

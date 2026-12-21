@@ -1,6 +1,6 @@
 // Instanced crowds: hundreds of simplified avatars (two legs, torso, two arms, head with a drawn face, hair cap) in a
-// few draw calls. Members stand, cheer, walk or run; walkers really travel across the ground and wrap around inside
-// the crowd's rectangle. Every member has a face (grouped by skin and expression) and blinks.
+// few draw calls. Members stand, cheer, walk or run; walkers really travel across the ground: free walkers go back and
+// forth in their own lane (one per lane, so they never meet), a march moves as one team. Nobody is placed inside anybody. Every member has a face (grouped by skin and expression) and blinks.
 // Everything is a function of (frame, seed).
 import * as THREE from "three";
 import { hash01, rng } from "../core/rng";
@@ -43,6 +43,17 @@ export type CrowdSpec = {
   /** studs per frame (walk 0.2, run 0.42) and running pose */
   speed?: number;
   run?: boolean;
+  /** a team moving together (rope pullers, a parade): every walker goes the same way at the same speed and never turns
+   *  back, spread evenly along the walk direction, so nobody walks through anybody */
+  march?: boolean;
+  /** studs per leg cycle (default walk 4.6, run 6.5; slow heavy steps ~1.6) */
+  stride?: number;
+  /** degrees both arms reach forward while walking (holding a rope ~50) */
+  hold?: number;
+  /** degrees walkers lean forward (pulling ~12) */
+  lean?: number;
+  /** spacing between marchers along the walk direction (default 2.0) */
+  gap?: number;
 };
 
 export const buildCrowd = (spec: CrowdSpec) => {
@@ -62,15 +73,62 @@ export const buildCrowd = (spec: CrowdSpec) => {
   const [x0, z0, x1, z1] = spec.area, W = Math.max(0.01, x1 - x0), D = Math.max(0.01, z1 - z0);
   const faces = MOODS[spec.mood ?? ((spec.cheer ?? 0) > 0.4 ? "cheer" : "calm")] ?? MOODS.calm;
   const baseYaw = ((spec.facing ?? 0) * Math.PI) / 180, walkYaw = ((spec.walkDir ?? spec.facing ?? 0) * Math.PI) / 180;
-  const speed = spec.speed ?? (spec.run ? 0.42 : 0.2), stride = spec.run ? 6.5 : 4.6;
+  const speed = spec.speed ?? (spec.run ? 0.42 : 0.2), stride = spec.stride ?? (spec.run ? 6.5 : 4.6);
   const who = Array.from({ length: n }, (_, i) => {
-    const walking = r() < (spec.walk ?? 0), back = !!spec.bothWays && r() < 0.5;
+    const walking = r() < (spec.walk ?? 0), back = !spec.march && !!spec.bothWays && r() < 0.5;
     return {
       x: x0 + r() * W, z: z0 + r() * D, yaw: baseYaw + (r() - 0.5) * 0.5, walking, travel: walkYaw + (back ? Math.PI : 0),
-      cheer: !walking && r() < (spec.cheer ?? 0.15), spear: r() < (spec.spears ?? 0), phase: r() * 12, rate: 0.8 + r() * 0.45, i,
+      cheer: false, spear: r() < (spec.spears ?? 0), phase: r() * 12, rate: spec.march ? 1 : 0.8 + r() * 0.45, i,
       skin: Math.floor(r() * SKINS.length), face: Math.floor(r() * faces.length), slot: 0,
     };
   });
+  // ---- placement: nobody stands inside anybody (a member is 4 wide across the arms and ~1.3 deep)
+  const walkAlongX = Math.abs(Math.sin(walkYaw)) > Math.abs(Math.cos(walkYaw));
+  const L = walkAlongX ? W : D, Pw = walkAlongX ? D : W;               // extent along / across the walk direction
+  const setAP = (w: { x: number; z: number }, along: number, perp: number) => {
+    if (walkAlongX) { w.x = x0 + along; w.z = z0 + perp; } else { w.z = z0 + along; w.x = x0 + perp; }
+  };
+  const walkers = who.filter((w) => w.walking), lanes: number[] = [];
+  if (spec.march) {
+    // a team: rows across, evenly spaced files along the walk; all move at one speed, so the spacing never changes
+    const gap = spec.gap ?? 2.0, cols = Math.max(1, Math.min(walkers.length, Math.floor(L / gap) || 1)), rows = Math.ceil(walkers.length / cols);
+    walkers.forEach((w, k) => {
+      const col = k % cols, row = Math.floor(k / cols), cell = L / cols;
+      setAP(w, (col + 0.5) * cell + (r() - 0.5) * cell * 0.12, rows > 1 ? ((row + 0.5) * Pw) / rows : r() * Pw);
+      lanes.push(rows > 1 ? ((row + 0.5) * Pw) / rows : (walkAlongX ? w.z - z0 : w.x - x0));
+    });
+  } else if (walkers.length) {
+    // free walkers go back and forth: one walker per lane, lanes 4.2 apart, so walkers never meet; the rest stand
+    const nl = Math.max(1, Math.floor(Pw / 4.2));
+    walkers.forEach((w, k) => {
+      if (k >= nl) { w.walking = false; return; }
+      const perp = nl > 1 ? ((k + 0.5) * Pw) / nl : Pw / 2;
+      setAP(w, r() * L, perp); lanes.push(perp);
+    });
+  }
+  // standers: best of several random spots, keeping clear of each other and of the walkers' lanes
+  const placed: { x: number; z: number; yaw: number }[] = [];
+  const tries = n > 400 ? 6 : 24;
+  for (const w of who) {
+    if (w.walking) continue;
+    let best = { x: w.x, z: w.z, score: -1 };
+    for (let t = 0; t < tries; t++) {
+      const x = t === 0 ? w.x : x0 + r() * W, z = t === 0 ? w.z : z0 + r() * D;
+      let score = 99;
+      const perp = walkAlongX ? z - z0 : x - x0;
+      for (const ln of lanes) score = Math.min(score, Math.abs(perp - ln) / 3.0);
+      const c0 = Math.cos(w.yaw), s0 = Math.sin(w.yaw);
+      for (const o of placed) {
+        const dx = o.x - x, dz = o.z - z, lat = Math.abs(dx * c0 - dz * s0), fwd = Math.abs(dx * s0 + dz * c0);
+        score = Math.min(score, Math.max(lat / 4.0, fwd / 1.3));
+        if (score < best.score) break;
+      }
+      if (score > best.score) best = { x, z, score };
+      if (score >= 1) break;
+    }
+    w.x = best.x; w.z = best.z; placed.push({ x: w.x, z: w.z, yaw: w.yaw });
+  }
+  for (const w of who) w.cheer = !w.walking && r() < (spec.cheer ?? 0.15);
   const c = new THREE.Color();
   who.forEach((w, i) => {
     const shirt = pal.shirts[Math.floor(r() * pal.shirts.length)], legc = pal.legs[Math.floor(r() * pal.legs.length)];
@@ -113,7 +171,15 @@ export const buildCrowd = (spec: CrowdSpec) => {
   const update = (f: number) => {
     for (const w of who) {
       let up = 0, upR = 0, bob = 0, swing = 0, x = w.x, z = w.z, yaw = w.yaw;
-      if (w.walking) {
+      if (w.walking && spec.march) {
+        // the team moves as one: same distance for everybody, legs out of step, arms on the rope
+        const dist = speed * f;
+        x = w.x + Math.sin(w.travel) * dist; z = w.z + Math.cos(w.travel) * dist; yaw = w.travel;
+        const ph = (dist / stride + w.phase / 12) * Math.PI * 2;
+        swing = Math.sin(ph) * 0.35; bob = 0.05 * Math.abs(Math.sin(ph));
+        const hold = ((spec.hold ?? 0) * Math.PI) / 180;
+        up = hold ? hold + 0.06 * Math.sin(ph) : -swing * 0.85; upR = hold ? hold - 0.06 * Math.sin(ph) : swing * 0.85;
+      } else if (w.walking) {
         const dist = speed * w.rate * f + w.phase * 3;
         // walk to the end of the rectangle, turn round, walk back (no popping from one end to the other)
         const alongX = Math.abs(Math.sin(w.travel)) > Math.abs(Math.cos(w.travel)), L = alongX ? W : D, sign = (alongX ? Math.sin(w.travel) : Math.cos(w.travel)) >= 0 ? 1 : -1;
@@ -130,6 +196,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
       } else if (hash01(w.i, seed) < 0.25) up = upR = 0.1; // a few hold their arms slightly forward
       base.makeRotationY(yaw).setPosition(x, bob, z);
       if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
+      else if (w.walking && spec.lean) base.multiply(tilt.makeRotationX((spec.lean * Math.PI) / 180));
       put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
       put(torso, w.i, 0, 3, 0); put(hair, w.i, 0, 4.72, 0);
       put(armL, w.i, 1, 4, 0, -up); put(armR, w.i, -1, 4, 0, -upR);

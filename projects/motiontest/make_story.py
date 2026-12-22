@@ -1913,9 +1913,11 @@ def HOVER(items, height=0.18, period=54, phase=0.0, turn=0):
     """badges, relics and floating signs: a slow bob; turn = degrees per frame of slow spin (round things only: text has to stay readable)"""
     return [dict(i, bob=[height, period, phase], **({"spin": turn} if turn else {})) for i in items]
 def SWAY(items, deg=3, period=70, phase=0.0): return [dict(i, sway=[deg, period, phase]) for i in items]
-def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.3), ease="in"):
-    """thrown or falling things: from their place at frame f0 along move (dx, dy, dz) to f1, turning over and over (turns about x, y, z)"""
-    return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
+def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.25), ease="in"):
+    """thrown or falling things: from their place at frame f0 along move (dx, dy, dz) to f1, turning over and over as one body (turns about x, y, z;
+    end on quarter turns, 0.25 steps, so a box lands flat)"""
+    c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]
+    return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "about": c, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
 def TEXT3D(x, y, z, text, h=0.8, max_w=0, color="#f4ead2", yaw=0, depth=0.08, **kw):
     """solid letters that belong to the world, facing +z before yaw"""
     return P("text", [x, y, z], [h, max_w, depth], color, text=text, rotY=yaw, **kw)
@@ -2102,7 +2104,7 @@ S("fly", at(11), OUT, [KIT(0, 3, 0, "smug", clips=[AT("wave", 40)]), CHAR("elder
   vfx=DESERT(2, avoid=AV) + [props(BADGE(0, 7.6, 3, "?"), BADGE(-3.2, 7.4, 1.0, "2", "#3a7ad0", 0.75, 0.3), BADGE(3.2, 7.4, 1.2, "1", "#e0a020", 0.75, 0.6))], dress=False, frames=70)
 S("signs", at(23), OUT, [KIT(-1.8, 3, 15, "scream", clips=[AT("gasp", 8)], talk=None)],
   DOF(path([((1.5, 3.6, 15.5), (0.4, 4.0, 1)), ((1.0, 3.8, 13.2), (0.4, 4.2, 1))], NORMAL), 0.006, maxblur=0.006),
-  vfx=DESERT(3, avoid=AV) + [props(SIGN(2.2, 7.4, -1.5, "NO WAY OUT", 6.0, 1.9, yaw=-10, posts=True), TUMBLE(CRATE(2.4, 5.0, 1.1, y=8), 0, 26, (-0.3, -7.45, 0), (0.75, 0.25, 0.5)))], dress=False, frames=60)
+  vfx=DESERT(3, avoid=AV) + [props(SIGN(2.2, 7.4, -1.5, "NO WAY OUT", 6.0, 1.9, yaw=-10, posts=True), TUMBLE(CRATE(2.4, 5.0, 1.1, y=8), 0, 26, (-0.3, -8, 0), (0.75, 0.25, 0.5)))], dress=False, frames=60)
 story = {"audio": "audio/fireworks.wav", "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), indent=1)
 print(f"{len(shots)} shots written")

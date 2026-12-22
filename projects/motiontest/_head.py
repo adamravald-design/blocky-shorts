@@ -1913,9 +1913,11 @@ def HOVER(items, height=0.18, period=54, phase=0.0, turn=0):
     """badges, relics and floating signs: a slow bob; turn = degrees per frame of slow spin (round things only: text has to stay readable)"""
     return [dict(i, bob=[height, period, phase], **({"spin": turn} if turn else {})) for i in items]
 def SWAY(items, deg=3, period=70, phase=0.0): return [dict(i, sway=[deg, period, phase]) for i in items]
-def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.3), ease="in"):
-    """thrown or falling things: from their place at frame f0 along move (dx, dy, dz) to f1, turning over and over (turns about x, y, z)"""
-    return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
+def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.25), ease="in"):
+    """thrown or falling things: from their place at frame f0 along move (dx, dy, dz) to f1, turning over and over as one body (turns about x, y, z;
+    end on quarter turns, 0.25 steps, so a box lands flat)"""
+    c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]
+    return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "about": c, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
 def TEXT3D(x, y, z, text, h=0.8, max_w=0, color="#f4ead2", yaw=0, depth=0.08, **kw):
     """solid letters that belong to the world, facing +z before yaw"""
     return P("text", [x, y, z], [h, max_w, depth], color, text=text, rotY=yaw, **kw)

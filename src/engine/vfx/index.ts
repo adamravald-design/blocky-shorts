@@ -471,7 +471,7 @@ const latheSize = (p: [number, number][]) => { const R = Math.max(...p.map((q) =
 vfx.add("props", (p) => {
   // item extras: segments (cylinder sides), anchor "bottom" (scale grows from the base) / "left" (from the -x end), pop (local frame: springs in),
   // anim {f0, f1, from: {scale, pos, glow}, to: {...}, ease}, show [f0, f1] (visible only then), flicker (glow wobble), spin (deg/frame),
-  // bob [height, frames per cycle, phase 0..1] (hovering), sway [degrees, frames per cycle, phase] (hanging lamps, signs, loose things), anim rot [x, y, z] in degrees (tumbling)
+  // bob [height, frames per cycle, phase 0..1] (hovering), sway [degrees, frames per cycle, phase] (hanging lamps, signs, loose things), anim rot [x, y, z] in degrees (tumbling; anim.about [x, y, z] = shared centre, so many items turn as one)
   const g = new THREE.Group();
   const live: { m: THREE.Mesh; it: any; base: THREE.Vector3; turn: THREE.Euler; mat: THREE.MeshStandardMaterial; h: number }[] = [];
   const waving: ((f: number) => void)[] = [];
@@ -523,7 +523,13 @@ vfx.add("props", (p) => {
         const fr = a.from ?? {}, to = a.to ?? {};
         if (fr.scale || to.scale) { const s0 = fr.scale ?? [1, 1, 1], s1 = to.scale ?? [1, 1, 1]; sc = sc.map((v, i) => v * lerp(s0[i], s1[i], t)); }
         if (fr.pos || to.pos) { const p0 = fr.pos ?? [0, 0, 0], p1 = to.pos ?? [0, 0, 0]; off = [0, 1, 2].map((i) => lerp(p0[i], p1[i], t)); }
-        if (fr.rot || to.rot) { const r0 = fr.rot ?? [0, 0, 0], r1 = to.rot ?? [0, 0, 0], d = [0, 1, 2].map((i) => THREE.MathUtils.degToRad(lerp(r0[i], r1[i], t))); m.rotation.set(turn.x + d[0], turn.y + d[1], turn.z + d[2], turn.order); }
+        if (fr.rot || to.rot) { const r0 = fr.rot ?? [0, 0, 0], r1 = to.rot ?? [0, 0, 0], d = [0, 1, 2].map((i) => THREE.MathUtils.degToRad(lerp(r0[i], r1[i], t)));
+          const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(d[0], d[1], d[2]));
+          m.quaternion.setFromEuler(turn).premultiply(q);
+          if (a.about) {                                   // several items turning as one body: they circle the shared centre
+            const c = new THREE.Vector3(...(a.about as [number, number, number])), arm = base.clone().sub(c), to2 = arm.clone().applyQuaternion(q).sub(arm);
+            off = [off[0] + to2.x, off[1] + to2.y, off[2] + to2.z];
+          } }
         if (fr.glow !== undefined || to.glow !== undefined) glow = lerp(fr.glow ?? glow, to.glow ?? glow, t);
       }
       if (it.flicker) glow *= 1 + it.flicker * (Math.sin(f * 1.7 + base.x * 3) * 0.6 + Math.sin(f * 3.1 + base.z) * 0.4);

@@ -27,7 +27,7 @@ S("fly", at(11), OUT, [KIT(0, 3, 0, "smug", clips=[AT("wave", 40)]), CHAR("elder
   vfx=DESERT(2, avoid=AV) + [props(BADGE(0, 7.6, 3, "?"), BADGE(-3.2, 7.4, 1.0, "2", "#3a7ad0", 0.75, 0.3), BADGE(3.2, 7.4, 1.2, "1", "#e0a020", 0.75, 0.6))], dress=False, frames=70)
 S("signs", at(23), OUT, [KIT(-1.8, 3, 15, "scream", clips=[AT("gasp", 8)], talk=None)],
   DOF(path([((1.5, 3.6, 15.5), (0.4, 4.0, 1)), ((1.0, 3.8, 13.2), (0.4, 4.2, 1))], NORMAL), 0.006, maxblur=0.006),
-  vfx=DESERT(3, avoid=AV) + [props(SIGN(2.2, 7.4, -1.5, "NO WAY OUT", 6.0, 1.9, yaw=-10, posts=True), TUMBLE(CRATE(2.4, 5.0, 1.1, y=8), 0, 26, (-0.3, -7.45, 0), (0.75, 0.25, 0.5)))], dress=False, frames=60)
+  vfx=DESERT(3, avoid=AV) + [props(SIGN(2.2, 7.4, -1.5, "NO WAY OUT", 6.0, 1.9, yaw=-10, posts=True), TUMBLE(CRATE(2.4, 5.0, 1.1, y=8), 0, 26, (-0.3, -8, 0), (0.75, 0.25, 0.5)))], dress=False, frames=60)
 story = {"audio": "audio/fireworks.wav", "names": [], "sfx": [], "endHoldFrames": 20, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), indent=1)
 print(f"{len(shots)} shots written")

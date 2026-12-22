@@ -17,8 +17,11 @@ WIND = lambda c, n=420: {"type": "embers", "count": n, "box": [30, 26, 34], "cen
 # 1. hook: faceplant in the abbey yard; a monk sails across behind him
 KX, KZ = 0.0, 4.0
 sf = SKYFALL(KX, KZ, 0, dust="#b99c70", **SKY_WORLD["abbey"]); f_ = fr(12)
+# he waits underground, out of sight, until his cue (an actor stands at the start of his path from frame 0: v1 had him hanging frozen in the sky)
+fa, fb = f_ - 36, fr(14) + 7; CROSSER = FLYER(fa, (-24.6, 13.9, -10.0), fb, (8.5, 10.4, -7))
+CROSSER["path"].append({"f": fb + 12, "pos": [15.4, -6.2]}); CROSSER["rise"] = [[0, -60], [fa - 1, -60]] + CROSSER["rise"] + [[fb + 12, 9.6], [fb + 13, -60]]  # gone once he is out of frame, before the barrels
 S("hook", at(0), D, [KIT(KX, KZ, 0, sf["face"], sf["faces"] + [(12, "hollowShock"), (17, "bigHappy")], clips=sf["clips"] + [AT("pointUp", f_ + 2)]),
-                     FLYER(f_ - 8, (-8.5, 12.4, -9), fr(14) + 7, (8.5, 10.4, -7))],
+                     CROSSER],
   sf["camera"], vfx=ABBEY(1, AV) + sf["vfx"], sfx=sf["sfx"] + [snd("whoosh_air", at=f_ - 6, gain=-10)], dress=False, **sf["over"])
 CALLOUT(14, "900 YEARS", "number", sub="before the airplane", y=0.24)
 
@@ -151,10 +154,10 @@ CALLOUT(90, "THE TAIL", "check", y=0.1)
 
 # 16. so I built one too. Watch this. (he leaps: the last frame falls into the first one)
 at(94); jump = lf(99) + 2; END = 26; L16 = fr(100) + 12 + END - fr(94); KW = {"span": 4.4, "color": "#f6f2ff", "color2": "#b79aff", "arm": "#2a2a32", "tail": "#8a4dff", "feet": False}
-S("mine", at(94), D, [KIT(0, FRONT - 1.7, 0, "smug", [(98, "bigHappy"), (99, "smug"), (100, "scream")], [AT("wingsOut", 0), AT("leapOff", jump - 5)], wings=KW, contactShadow=0.0, path=[{"f": 0, "pos": [0, FRONT - 1.7]}, {"f": jump + 2, "pos": [0, FRONT - 1.5]}, {"f": jump + 26, "pos": [0, FRONT + 13]}],
-                        rise=[[0, TH], [jump + 2, TH], [jump + 7, TH + 1.6], [jump + 14, TH - 1], [jump + 26, TH - 22]])],
+S("mine", at(94), D, [KIT(0, FRONT - 1.7, 0, "smug", [(98, "bigHappy"), (99, "smug"), (100, "scream")], [AT("wingsOut", 0), AT("leapOff", jump - 5)], wings=KW, contactShadow=0.0, path=[{"f": 0, "pos": [0, FRONT - 1.7]}, {"f": jump + 2, "pos": [0, FRONT - 1.5]}, {"f": jump + 26, "pos": [0, FRONT + 11.5]}, {"f": L16, "pos": [0, FRONT + 18]}],
+                        rise=[[0, TH], [jump + 2, TH], [jump + 7, TH + 1.6], [jump + 14, TH - 1], [jump + 26, TH - 18], [L16, TH - 34]])],
   {"fov": NORMAL, "fly": True, "keys": [{"f": 0, "pos": [9.0, TH + 5.0, FRONT + 11.5], "target": [0, TH + 2.9, FRONT - 1.6]}, {"f": round(jump * 0.6), "pos": [13.6, TH + 5.6, FRONT - 0.5], "target": [0, TH + 2.8, FRONT - 2.0]}, {"f": jump, "pos": [8.6, TH + 6.4, FRONT - 9.0], "target": [0, TH + 3.0, FRONT - 0.6]},
-                           {"f": jump + 14, "pos": [4.0, TH + 9.0, FRONT - 6.5], "target": [0, TH - 2, FRONT + 8], "ease": "easeInOutSine"}, {"f": jump + 26, "pos": [2.0, TH + 9.5, FRONT - 1.0], "target": [0, TH - 24, FRONT + 13], "ease": "easeInSine"}]},
+                           {"f": jump + 14, "pos": [4.0, TH + 9.0, FRONT - 6.5], "target": [0, TH - 2, FRONT + 8], "ease": "easeInOutSine"}, {"f": jump + 26, "pos": [2.0, TH + 9.5, FRONT - 1.0], "target": [0, TH - 24, FRONT + 13]}, {"f": L16, "pos": [0.6, TH + 5.0, FRONT + 6.0], "target": [0, TH - 36, FRONT + 18.5]}]},
   vfx=ABBEY(16, AV, country=True), sfx=[snd("whoosh_quick", at=jump + 3, gain=-2), snd("whoosh_air", at=jump + 6, gain=-6)], dress=False)
 CALLOUT(97, "KLERK 1", "label", sub="now with a tail", color="#8a4dff", y=0.18)
 

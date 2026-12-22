@@ -15,6 +15,10 @@ on:
         description: "Supersampling (1 = fast, 2 = sharper)"
         required: true
         default: "1"
+      ranges:
+        description: "Only these frames, one machine each (e.g. 0-8,9-17,879-885). Pieces only, no joined video (scripts/patch_render.sh)"
+        required: false
+        default: ""
 
 concurrency:
   group: render-${{ inputs.project }}
@@ -32,20 +36,32 @@ jobs:
         env:
           F: projects/${{ inputs.project }}/final.json
           N: ${{ inputs.chunks }}
+          RANGES: ${{ inputs.ranges }}
         run: |
           # split by COST, not frame count: the sky-dive opening (first 60 frames) is motion-blurred at 8 samples a frame,
           # so it gets ~8x more machines per frame than the rest (one even split timed out on it at 1080x1920)
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
+          import json, os, math
           f = json.load(open(os.environ["F"]))
           total = sum(s["frames"] for s in f["shots"]["shots"]); n = max(1, min(int(os.environ["N"]), total))
-          w = [8 if i < 60 else 1 for i in range(total)]
+          def cost(sh, f):                                                # motion blur draws a frame 8 times when the camera flies or shakes
+              cam = sh["camera"]; L = max(1, sh["frames"] - 1); mb = sh.get("motionBlur", "auto"); far = 2 if any(v.get("type") == "landscape" and not v.get("show") for v in sh.get("vfx", [])) else 1
+              if mb == "off": return far
+              if isinstance(mb, list): return far * (8 if any(x <= f <= y for x, y in mb) else 1)
+              ks = [(k["f"] if "f" in k else k.get("u", 0) * L, k["pos"], k["target"]) for k in cam["keys"]]
+              fast = any(x["f0"] <= f <= x["f1"] and max(x.get("ampDeg", [0])) > 0.4 for x in cam.get("shake", []) if "f0" in x and "f1" in x)
+              for (f0, p0, t0), (f1, p1, t1) in zip(ks, ks[1:]):
+                  if f0 <= f <= f1 and f1 > f0: fast = fast or max(math.dist(p0, p1), math.dist(t0, t1) * 0.5) / (f1 - f0) > 0.3
+              return far * (8 if fast else 1)
+          w = [cost(sh, f) + 1 for sh in f["shots"]["shots"] for f in range(sh["frames"])]
+          w = [max(x, 9) if i < 60 else x for i, x in enumerate(w)]
           per = sum(w) / n; chunks, a, acc = [], 0, 0
           for i, x in enumerate(w):
               acc += x
               if acc >= per * (len(chunks) + 1) and len(chunks) < n - 1:
                   chunks.append([a, i]); a = i + 1
           chunks.append([a, total - 1])
+          if os.environ.get("RANGES"): chunks = [[int(x) for x in r.split("-")] for r in os.environ["RANGES"].replace(" ", "").split(",")]
           print("total=%d" % total)
           print("matrix=" + json.dumps([{"idx": k, "a": c[0], "b": c[1]} for k, c in enumerate(chunks) if c[0] <= c[1]]))
           PY
@@ -88,6 +104,7 @@ jobs:
 
   combine:
     needs: [plan, render]
+    if: inputs.ranges == ''
     runs-on: ubuntu-latest
     permissions:
       contents: write

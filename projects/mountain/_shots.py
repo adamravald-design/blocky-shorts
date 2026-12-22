@@ -125,7 +125,7 @@ CALLOUT(14, "SHHH!", "stamp", y=0.13, rot=-4)
 
 # 4. so we whisper; the smith hammers on a pillow
 at(17); L4 = fr(20) - fr(17); AX, AZ = 3.2, 2.2
-S("whisper", at(17), D, [CHAR("smith", AX, AZ - 3.1, 8, "deadpan", clips=[AT("hammerLoop", 0)], prop="hammer"), KIT(-4.6, 3.8, 62, "eyesClosedTalk", [], [AT("hush", 0)]), CHAR("girl", -0.9, 5.0, -62, "happyArcs", clips=[AT("nod", 8)])],
+S("whisper", at(17), D, [CHAR("smith", AX, AZ - 3.6, 8, "deadpan", clips=[AT("hammerLoop", 0)], prop="hammer"), KIT(-4.6, 3.8, 62, "eyesClosedTalk", [], [AT("hush", 0)]), CHAR("girl", -0.9, 5.0, -62, "happyArcs", clips=[AT("nod", 8)])],
   DOF(path([((1.4, 4.6, 20.4), (-0.5, 4.6, 2.6)), ((0.9, 4.4, 18.0), (-0.5, 4.4, 2.6))], WIDE, ease="easeOutSine"), 0.004, maxblur=0.005),
   vfx=WORLD(4, [(AX, 1, 4.4), (-3, 5, 4.6), (0, 13, 5)]) + [props(ANVIL(AX, AZ), PILLOW(AX, 2.55, AZ, 6), PILLOW(AX + 2.6, 0.45, AZ + 1.6, 40, "#cfe4f6"))], heave=BREATH, sfx=[snd("pillow", at=6, gain=-4), snd("pillow", at=18, gain=-6)], dress=False, allowTouch=[["smith", "PILLOW"]])
 CALLOUT(19, "psst...", "label", color="#5ac8f0", y=0.12, x=0.32)

@@ -2369,6 +2369,39 @@ def MOSAIC(x, z, R=6.4):
     for k in range(16):
         a = math.tau * k / 16; L = 3.5 if k % 2 == 0 else 2.2; it.append(P("box", [x + math.sin(a) * (1.5 + L / 2), 0.07 + 0.004 * (k % 2), z + math.cos(a) * (1.5 + L / 2)], [0.62, 0.05, L], ("#f0a030", "#e8603a")[k % 2], rotY=math.degrees(a)))
     return CALM(it + [P("cyl", [x, 0.085, z], [1.7, 0.06], "#ffd668", segments=40)])
+def FARHOUSE(x, y, z, w, d, h, yaw, k):
+    """a house across the bay: body, two roof slabs, windows (6-9 pieces, no shadows)"""
+    q = _rot(x, z, yaw); half = d / 2 + 0.6; n = 3 if w > 10 else 2; fl = 3 if h > 11 else 2 if h > 7 else 1
+    B = lambda lx, yy, lz, s, c, **kw: P("box", [round(q(lx, lz)[0], 2), round(y + yy, 2), round(q(lx, lz)[1], 2)], s, c, rotY=yaw, noShadow=True, **kw)
+    it = [B(0, h / 2 - 1, 0, [w, h + 2, d], WALLS[k % 8])] + [B(0, h + half * 0.32, sg * half / 2, [w + 1.2, 0.5, half * 1.2], ROOFS[k % 3], rotX=sg * 33, order="YXZ") for sg in (-1, 1)]
+    it.append(B(0, h + half * 0.2, 0, [w - 0.2, half * 0.55, d * 0.5], WALLS[k % 8]))
+    return it + [B((i - (n - 1) / 2) * w / n, h * (j + 0.55) / fl, d / 2 + 0.06, [1.5, 1.9, 0.16], "#46586a") for i in range(n) for j in range(fl)]
+def FARCITY():
+    """the other half of the city: a hillside of houses over the bay, with a domed cathedral and a castle on the top"""
+    rr = __import__("random").Random(77); it = []; Q = lambda k, pos, size, c, **kw: P(k, pos, size, c, noShadow=True, **kw)
+    lift = lambda x: 0.82 + 0.22 * math.sin(x / 38 + 0.8) + 0.10 * math.sin(x / 15)
+    Y = lambda t, x: 2.6 + t * 8.6 * lift(round(x / 26) * 26)
+    for t in range(7):
+        z = -172 - t * 15
+        for c in range(-7, 8):
+            x = c * 26; y = Y(t, x); it += [Q("box", [x, y / 2 - 2, z - 6], [26.1, y + 4, 19], "#d8c4a0", tex={"kind": "stone", "tile": 5}), Q("box", [x, y + 0.1, z - 6], [26.2, 0.5, 19.2], "#8cb05c")]
+        x = -186 + rr.uniform(0, 6)
+        while x < 186:
+            w = rr.uniform(8.5, 13.5); k = rr.randrange(24); cx = x + w / 2
+            if (t in (2, 3) and abs(cx + 40) < 19) or (t >= 5 and abs(cx - 46) < 30): x += w + 1; continue
+            if abs(cx / 26 - round(cx / 26)) > 0.5 - w / 60: x += 2.0; continue                 # never across a step in the terrace
+            if rr.random() < 0.1: it += [Q("ball", [cx + dx, Y(t, cx) + 2.6, z - 2], [2.6, 3.4, 2.6], c_, flat=True) for dx, c_ in ((-2.4, "#5f9a3e"), (2.2, "#79b04c"))]
+            else: it += FARHOUSE(cx, Y(t, cx), z - 3 + rr.uniform(-1, 1), w, 8, rr.choice((6.5, 8, 8.5, 9.5, 11.5, 13)), 0, k)
+            x += w + rr.uniform(0.6, 2.2)
+    cx, cz = -40, -210; y = Y(2, cx)                                                          # the cathedral
+    it += [Q("box", [cx, y + 8, cz], [26, 20, 20], "#fff4dc"), Q("box", [cx, y + 18.6, cz], [28, 1.4, 22], "#f0dcb0"), Q("cyl", [cx, y + 23, cz], [8.4, 8, 8.4], "#fff4dc", segments=24), Q("cyl", [cx, y + 27.4, cz], [9.2, 1.0, 9.2], "#f0dcb0", segments=24),
+           Q("ball", [cx, y + 27.6, cz], [8.6, 9.6, 8.6], "#2f8a86"), Q("cyl", [cx, y + 39, cz], [0.3, 5, 0.9], "#f0b83a", metal=0.6, rough=0.3)]
+    for sg in (-1, 1): it += [Q("box", [cx + sg * 13, y + 13, cz + 9], [6, 30, 6], "#fbe8c4"), Q("cyl", [cx + sg * 13, y + 33.5, cz + 9], [0.05, 11, 4.6], "#2f8a86", segments=4, rotY=45), Q("box", [cx + sg * 13, y + 22, cz + 12.1], [2, 5, 0.3], "#46586a")]
+    it += [Q("box", [cx + dx, y + 9, cz + 10.1], [2.2, 7, 0.3], "#46586a") for dx in (-6, 0, 6)]
+    cx, cz = 46, -258; y = Y(6, cx)                                                           # the castle
+    it += [Q("box", [cx, y + 5, cz], [46, 16, 14], "#e8d8bc", tex={"kind": "stone", "tile": 5}), Q("box", [cx + 3, y + 14, cz - 2], [17, 26, 10], "#f4e6cc")] + [Q("box", [cx - 21 + k * 3.8, y + 14, cz + 6.4], [2, 2.2, 1.2], "#e8d8bc") for k in range(12)]
+    for dx, h, R in ((-23, 24, 4.6), (23, 26, 4.6), (-6, 34, 4.2), (12, 40, 4.4)): it += [Q("cyl", [cx + dx, y + h / 2 - 2, cz + 2], [R, h, R], "#f4e6cc", segments=16), Q("cyl", [cx + dx, y + h + 3.4, cz + 2], [0.05, 11, R + 1.2], "#c8503a", segments=16), Q("box", [cx + dx, y + h - 6, cz + 2 + R], [1.3, 3.4, 0.4], "#46586a")]
+    return CALM(it)
 ROW = [(-27.0, -26, 90), (-27.4, -14.5, 90), (-27, -3, 90), (-27.3, 8.5, 90), (-27, 20, 90), (27.0, -26, -90), (27.4, -14.5, -90), (27, -3, -90), (27.3, 8.5, -90), (27, 20, -90)]
 def TOWN(time=((0, 43202), (300, 43212)), seed=1, avoid=(), danger=False, stalls=True, back=False, detail=True):
     """the whole town. Square: x -21..21, z -34..30; the bay starts at z -62"""
@@ -2378,14 +2411,15 @@ def TOWN(time=((0, 43202), (300, 43212)), seed=1, avoid=(), danger=False, stalls
     it += MOSAIC(RX, RZ + 1)
     n = 0
     for sx in (-1, 1):                                                                    # terraces
-        for t, (x0, w_, y_) in enumerate(((33.5, 15, 6.5), (48.5, 15, 14), (63.5, 16, 22.5))):
+        for t, (x0, w_, y_) in enumerate(((33.5, 15, 8), (48.5, 15, 17.5), (63.5, 16, 27))):
             it += [P("box", [sx * (x0 + w_ / 2 + (20 if t == 2 else 0)), y_ / 2 - 0.4, -4], [w_ + (40 if t == 2 else 0), y_, 104], "#cdb996", tex={"kind": "stone", "tile": 3.2}, noCollide=True), P("box", [sx * (x0 + w_ / 2 + (20 if t == 2 else 0)), y_ - 0.3, -4], [w_ + 0.5 + (40 if t == 2 else 0), 0.5, 104.5], "#84a854", tex={"kind": "grit", "tile": 5, "strength": 0.8}, noCollide=True)]
-            for k in range(8):
-                z = -48 + k * 12.4 + rr.uniform(-1.4, 1.4); n += 1
-                if (k + t) % 5 == 4: it += CYPRESS_T(sx * (x0 + 5), z, 9 + rr.random() * 3, seed=n, count=700, y0=y_ - 0.2) + CYPRESS_T(sx * (x0 + 9), z + 2.6, 8, seed=n + 40, count=600, y0=y_ - 0.2); continue
-                it += CALM(COTTAGE(sx * (x0 + 7.4 + rr.uniform(-0.8, 0.8)), y_ - 0.1, z, 8.6 + rr.random() * 1.6, 7, 6.6 + rr.random() * 3.0, -90 * sx, n * 3 + t))
-    for k in range(4): it += CALM(COTTAGE((-44, -28, 28, 44)[k], 0, -57, 9, 7, 7.6 + k % 2, 0, k * 5 + 2)) + (CALM(COTTAGE((-30, -10, 10, 30)[k], 0, 52, 11, 8, 8.5 + k % 2, 180, k * 3 + 1)) if back else [])
-    it += [P("box", [0, 0.2, -62.5], [240, 1.4, 1.4], "#d8c8a8", tex={"kind": "stone", "tile": 2}, noCollide=True)] + CALM(PIER(18, -62, -96) + PIER(-20, -62, -88) + BOAT(9, -76, 78, "#e8503a", 1.3, 1) + BOAT(-10, -80, 110, "#2f7ac0", 1.3, 2) + BOAT(-32, -92, 40, "#f4f0e4", 1.4, 4) + BOAT(34, -104, 130, "#2f8a72", 1.6, 3) + LIGHTHOUSE(64, -120, 1.5) + UP(BOAT(-70, -150, 60, "#e8b03a", 2.0, 6), 0))
+            for k in range(10):
+                z = -50 + k * 10.2 + rr.uniform(-0.3, 0.3); n += 1
+                if (k + t * 3) % 9 == 8: it += CYPRESS_T(sx * (x0 + 5), z, 9 + rr.random() * 3, seed=n, count=700, y0=y_ - 0.2) + CYPRESS_T(sx * (x0 + 9), z + 2.6, 8, seed=n + 40, count=600, y0=y_ - 0.2); continue
+                it += CALM(COTTAGE(sx * (x0 + 7.4 + rr.uniform(-0.8, 0.8)), y_ - 0.1, z, 8.2 + rr.random() * 0.6, 7, 7.0 + rr.random() * 5.0, -90 * sx, n * 3 + t))
+    it += FARCITY()
+    for k in range(4): it += CALM(COTTAGE((-44, -28, 28, 44)[k], 0, -57, 9, 7, 9.6 + k % 2 * 2.4, 0, k * 5 + 2)) + (CALM(COTTAGE((-30, -10, 10, 30)[k], 0, 52, 11, 8, 8.5 + k % 2, 180, k * 3 + 1)) if back else [])
+    it += [P("box", [0, 0.2, -62.5], [240, 1.4, 1.4], "#d8c8a8", tex={"kind": "stone", "tile": 2}, noCollide=True)] + CALM(PIER(18, -62, -96) + PIER(-20, -62, -88) + BOAT(9, -76, 78, "#e8503a", 1.3, 1) + BOAT(-10, -80, 110, "#2f7ac0", 1.3, 2) + BOAT(-32, -92, 40, "#f4f0e4", 1.4, 4) + BOAT(34, -104, 130, "#2f8a72", 1.6, 3) + LIGHTHOUSE(64, -120, 1.5) + BOAT(-58, -140, 60, "#e8b03a", 1.8, 6) + BOAT(26, -142, 100, "#e8503a", 1.7, 7) + BOAT(-22, -128, 70, "#2f7ac0", 1.6, 8))
     it += [P("hills", [-120, -3, -340], [620, 58, 120], "#6f9a58", color2="#a8bc80", seed=4, noShadow=True), P("hills", [150, -3, -440], [900, 110, 160], "#7a94b0", color2="#a0b4c8", seed=9, noShadow=True)] + [P("hills", [sx * 190, -4, 10], [560, 74, 150], "#6f9a50", color2="#9cb870", rotY=90, seed=11 + sx, noShadow=True) for sx in (-1, 1)]
     if back: it += [P("hills", [0, -4, 210], [700, 84, 150], "#6f9a50", color2="#9cb870", seed=17, noShadow=True)]
     bits = [CASK(-19.6, -7.4), CASK(-18.4, -6.0, 1.4, 0.52), CRATE(19.4, -8.8, 1.5, ry=12), CRATE(17.8, -9.6, 1.2, ry=-20), BASKET(18.8, -6.6, 0.75, 0.8, "#f08a2a"), CASK(19.6, 14.4), CRATE(-19.2, 14.2, 1.5, ry=-10), BASKET(-17.6, 15.2, 0.7, 0.7, "#7ab04a"), LAMP_POST(-14, -21), LAMP_POST(14, -21), LAMP_POST(-19.5, 2.8), LAMP_POST(19.5, 2.8)] if stalls else []

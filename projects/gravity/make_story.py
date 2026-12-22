@@ -2627,7 +2627,7 @@ S("oldrope", at(26), D, [KIT(-1.0, KZ, 14, "smug", [(29, "bigHappy"), (31, "smug
 
 # 5. today, it snapped: the last threads let go
 at(32); L5 = dur(32, 35); sn = lf(34) + 4
-S("snap", at(32), D, [KIT(RX, KZ, 0, "worried", [(33, "hollowShock"), (34, "scream")], [AT("floatTied", 0), AT("lookDown", 0)], rise=[[0, 3.6], [sn, 3.8], [L5, 9.5]], contactShadow=0.2)],
+S("snap", at(32), D, [KIT(RX, KZ, 0, "worried", [(33, "nervous"), (34, "scream")], [AT("floatTied", 0), AT("lookDown", 0)], rise=[[0, 3.6], [sn, 3.8], [L5, 9.5]], contactShadow=0.2)],
   DOF(path([((2.6, 3.0, 20.6), (0.0, 4.9, KZ)), ((2.0, 2.7, 18.6), (0.0, 5.2, KZ))], NORMAL, ease="easeInOutSine", shake=[{"f0": sn, "f1": sn + 9, "ampDeg": [0.5, 0.5], "mode": "alt", "decay": 0.75}]), 0.008, at=(0, 3, KZ), maxblur=0.008),
   vfx=TOWN(N_ON, 5, [(0, KZ, 5), (1.5, 13, 3)]) + [props(RING(RX, KZ + 0.2), LOOSE(18, -60, 420, (-16, -26, 16, 0), 12, (10, 26))), ROPE((RX, 0.4, KZ + 0.2), [[0, RX, 5.8, KZ], [sn, RX, 6.0, KZ], [L5, RX, 11.7, KZ]], bobB=BOB, belt="b", colors=OLD, r=0.2, frays=54, snap=sn, free=5.0)],
   sfx=[snd("rope_creak", at=0, gain=0), snd("snap", at=sn, gain=2), snd("whoosh_quick", at=sn + 3, gain=-5)], dress=False)

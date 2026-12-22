@@ -106,3 +106,9 @@ little bright (0.53-0.60, target 0.50) and the sunset harbor a little pale (0.27
 | Flat shapes (plane wings, fins, kites) | prop shape `panel` with `pts`; never stairs of boxes |
 | A modern jet | `AIRLINER(x, y, z, yaw, s, tail=colour)` |
 | Walls of cut stone | tex `flag`, tile 7 (coursed blocks). `stone` at a big tile looks like cartoon cobbles |
+
+## First frame (owner's numbers on the mountain video, 2026-12-22, early: swipe rate about the same or worse, watch time better)
+The story holds; the first second has to stop the thumb. Working theory, to be tested on the gravity video:
+- Frame 0 already shows the impossible thing, with Klerk in the middle of it and a big face. Never open on somebody standing or walking while the twist waits for the camera.
+- Something large is moving close to the camera on frame 0, and the title names the idea without the voice.
+- Look at the still of frame 0 alone: a stranger with the sound off must see what is strange.

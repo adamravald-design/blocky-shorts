@@ -291,11 +291,11 @@ S("three", at(20), D, [CHAR("gran", GX, QZ, 6, "happyArcs", clips=[AT("sitFloat"
    MOVER(CALM(DOGM()), [[0, 0, 5.0, QZ, 0, 22, 0]], bob=[0.5, 44, 0], tilt=[7, 40, 0]), ROPE((-1.6, 0.4, QZ + 0.4), (0.3, 6.7, QZ + 0.9), bobB=[0.5, 44, 0], r=0.07, wave=0.15, colors=["#e8503a", "#a83020"]), props(RING(-1.6, QZ + 0.4)), props(LOOSE(16, -40, 400, (-17, -24, 17, -8), 8, (8, 20)))] + cow3,
   sfx=[snd("pop_soft", at=1, gain=-8), snd("whoosh_short", at=max(0, lf(21) - 6), gain=-9), snd("woof", at=lf(22), gain=-6), snd("whoosh_short", at=max(0, lf(23) - 6), gain=-9), snd("rope_creak", at=lf(25), gain=-6)], dress=False, shadow={"focus": [3, 0, -4], "extent": 44})
 
-# 4. I use the same old rope: he shows it, proud. It is held together with a plaster
+# 4. I use the same old rope: he shows it, proud. (no plaster on it: it read as a hand in the wrong colour)
 at(26); L4 = dur(26, 32); KZ = RZ + 1
 S("oldrope", at(26), D, [KIT(-1.0, KZ, 14, "smug", [(29, "bigHappy"), (31, "smug")], [AT("holdOut", 2)]), CHAR("strong", 6.6, -6, -24, "deadpan", clips=[AT("yankLoop", 0)]), CHAR("girl", -7.2, -6.5, 24, "worried")],
   DOF(path([((2.6, 3.6, 18.6), (0.2, 2.2, KZ)), ((2.2, 4.6, 17.0), (-0.3, 3.6, KZ))], NORMAL, ease="easeInOutSine"), 0.006, maxblur=0.006),
-  vfx=TOWN([[0, 43188], [L4, 43188 + L4 / 30]], 4, [(0, KZ, 5), (3, 12, 4), (6.6, -6, 3), (-7, -6, 3)]) + [props(RING(3.0, KZ + 1.4), CALM([P("box", [-0.85, 3.02, KZ + 2.68], [0.62, 0.36, 0.36], "#f4b8a0", rotY=14)])), ROPE((3.0, 0.4, KZ + 1.4), (1.05, 3.0, KZ + 2.3), colors=OLD, r=0.1, sag=0.9, frays=26), ROPE((-1.65, 3.02, KZ + 2.95), (1.05, 3.0, KZ + 2.3), colors=OLD, r=0.1, sag=0.12, frays=18), ROPE((-1.65, 3.02, KZ + 2.95), (-1.0, 2.2, KZ), colors=OLD, r=0.1, sag=0.3, belt="b", beltYaw=14),
+  vfx=TOWN([[0, 43188], [L4, 43188 + L4 / 30]], 4, [(0, KZ, 5), (3, 12, 4), (6.6, -6, 3), (-7, -6, 3)]) + [props(RING(3.0, KZ + 1.4)), ROPE((3.0, 0.4, KZ + 1.4), (1.05, 3.0, KZ + 2.3), colors=OLD, r=0.1, sag=0.9, frays=26), ROPE((-1.65, 3.02, KZ + 2.95), (1.05, 3.0, KZ + 2.3), colors=OLD, r=0.1, sag=0.12, frays=18), ROPE((-1.65, 3.02, KZ + 2.95), (-1.0, 2.2, KZ), colors=OLD, r=0.1, sag=0.3, belt="b", beltYaw=14),
    ROPE((5.0, 0.4, -3.4), (6.6, 2.2, -6), belt="b", beltYaw=-24, sag=0.3), ROPE((-5.6, 0.4, -4), (-7.2, 2.2, -6.5), belt="b", beltYaw=24, sag=0.6), props(RING(5, -3.4), RING(-5.6, -4))],
   sfx=[snd("rope_creak", at=8, gain=-4), snd("clock_tick", at=2, gain=-8), snd("clock_tick", at=32, gain=-8)], dress=False)
 

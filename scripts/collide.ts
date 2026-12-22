@@ -431,6 +431,9 @@ callouts.forEach((c, i) => {
 }
 
 // ---- report
+// breathing ground: a giant's body that moves differently from the deck (the shot's heave) swallows the paving and the feet on it
+for (const sh of file.shots as { id: string; heave?: unknown; vfx?: { type: string; heave?: unknown }[] }[]) for (const v of sh.vfx ?? [])
+  if (v.type === "giant" && JSON.stringify(v.heave ?? null) !== JSON.stringify(sh.heave ?? null)) findings.push({ level: "error", shot: sh.id, what: "ground moves apart from what stands on it", a: "giant.heave", b: "shot.heave", depth: 1, f0: 0, f1: 0, at: [0], parts: [] });
 const errors = findings.filter((f) => f.level === "error"), warns = findings.filter((f) => f.level === "warn");
 const ranges = (at: number[]) => {
   const s = [...new Set(at)].sort((a, b) => a - b), out: string[] = [];

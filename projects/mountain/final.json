@@ -72253,9 +72253,8 @@
        ]
       ],
       "heave": {
-       "amp": 0.7,
-       "period": 96,
-       "phase": 0
+       "amp": 0.3,
+       "period": 120
       }
      },
      {
@@ -85900,11 +85899,7 @@
         8
        ]
       ],
-      "heave": {
-       "amp": 0.7,
-       "period": 96,
-       "phase": 0
-      }
+      "heave": null
      },
      {
       "type": "props",
@@ -95340,11 +95335,7 @@
         8
        ]
       ],
-      "heave": {
-       "amp": 0.7,
-       "period": 96,
-       "phase": 0
-      }
+      "heave": null
      },
      {
       "type": "props",
@@ -102968,11 +102959,7 @@
         8
        ]
       ],
-      "heave": {
-       "amp": 0.7,
-       "period": 96,
-       "phase": 0
-      }
+      "heave": null
      },
      {
       "type": "props",

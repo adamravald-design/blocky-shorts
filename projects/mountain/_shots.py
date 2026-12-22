@@ -270,6 +270,10 @@ S("because", at(93), D, [KIT(0, 8.0, 0, "nervous", [], [AT("tiptoe", 0)], path=[
   path([((3.4, 4.2, 20.5), (0, 4.2, 7)), ((1.9, 3.7, 20.2), (0, 3.3, 9.5))], WIDE, ease="easeInOutSine"),
   vfx=WORLD(1, [(0, 10, 4), (-7, 4, 3), (6.5, 0, 4)], heave=B22), crowds=[VIL([-13, -30, 13, -4], 9, 3, 0, HOUSE_BUSY + [(6.6, 0, 4)], mood="stunned")], heave=B22, sfx=[snd("whoosh_short", at=0, gain=-12), snd("pop_soft", at=10, gain=-8)], dress=False)
 
+# the ground (the giant's body) must move exactly as the deck that carries the stones and the people, or the grass swallows the flagstones
+for s_ in shots:
+    for v_ in s_["vfx"]:
+        if v_["type"] == "giant": v_["heave"] = s_.get("heave")
 story = {"audio": "audio/mountain.wav", "hook": {"text": "WE LIVE ON A GIANT", "highlight": "GIANT"}, "names": ["Klerk"], "sfx": [], "endHoldFrames": END, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

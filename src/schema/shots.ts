@@ -18,6 +18,10 @@ export const actorSpec = z.object({
   /** height of the floor under the feet (default 0): upper storeys, a stage, a deck */
   y: z.number().optional(),
   yaw: z.number().optional(), // degrees; 0 faces +Z
+  /** size of the figure (1 = normal): a giant */
+  scale: z.number().min(0.2).max(8).optional(),
+  /** tip the whole figure about its feet, degrees: + = forward onto its face, - = onto its back */
+  lean: z.number().min(-90).max(90).optional(),
   /** clips layered in start order: a later clip overrides the channels it animates */
   clips: z.array(z.object({ clip: z.string(), at: z.number() }).strict()).optional(),
   /** face decal swaps: the expression shown from local frame f on */

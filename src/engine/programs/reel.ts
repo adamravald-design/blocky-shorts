@@ -51,6 +51,8 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     const av = new Avatar(def, a.faces?.[0]?.v ?? "neutralTalk");
     av.root.position.set(a.pos[0], a.y ?? 0, a.pos[1]);
     av.root.rotation.y = THREE.MathUtils.degToRad(a.yaw ?? 0);
+    if (a.scale) av.root.scale.setScalar(a.scale);
+    if (a.lean) { av.root.rotation.order = "YXZ"; av.root.rotation.x = THREE.MathUtils.degToRad(a.lean); }
     av.root.userData.collide = { kind: "actor", name: `${a.character}#${spec.actors.indexOf(a)}` };
     av.root.userData.avatar = av;
     scene.add(av.root);

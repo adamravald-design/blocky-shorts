@@ -33,6 +33,7 @@ while k in old or k in rep:
 assert not new, ("ranges that fit nowhere", new)
 open(f"{T}/list.txt", "w").write("".join(f"file '{os.path.abspath(f)}'\n" for f in out)); print(at, "frames in", len(out), "pieces")
 PY
-ffmpeg -y -v error -f concat -safe 0 -i "$T/list.txt" -c copy "$T/video.mp4"
-ffmpeg -y -v error -i "$T/video.mp4" -i "public/audio/$P.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k "$OUT/$P.mp4"
+# one uniform encode, never a stream copy: pieces with different H.264 headers play in ffmpeg but freeze phone/browser players at the join
+ffmpeg -y -v error -f concat -safe 0 -i "$T/list.txt" -fps_mode cfr -r 30 -c:v libx264 -preset medium -crf 15 -profile:v high -pix_fmt yuv420p -g 60 -video_track_timescale 15360 "$T/video.mp4"
+ffmpeg -y -v error -i "$T/video.mp4" -i "public/audio/$P.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart "$OUT/$P.mp4"
 ffprobe -v error -count_frames -show_entries stream=codec_type,nb_read_frames -of csv=p=0 "$OUT/$P.mp4"; echo "saved $OUT/$P.mp4"

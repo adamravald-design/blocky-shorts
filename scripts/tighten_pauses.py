@@ -1,26 +1,30 @@
 """Shortens the pauses in a voice-over without touching speech.
-usage: python tighten_pauses.py <in.wav> <words.json> <out.wav> [--target 0.36]
+usage: python tighten_pauses.py <in.wav> <words.json> <out.wav> [--target 0.36] [--breath 0.45]
 For every gap between words it finds the truly silent stretch (by level), and removes part of it from the middle so
 the typical pause matches the target. At least 70 ms of silence is kept on each side of a cut, and cuts are
-cross-faded over 8 ms. Run align.py again on the result."""
+cross-faded over 8 ms.
+--breath keeps at least this much silence after a sentence, so a picture can stay up a moment before the next one. Run align.py again on the result."""
 import sys, json, subprocess, wave
 import numpy as np, imageio_ffmpeg
 
 args = sys.argv[1:]; target = 0.36
 if "--target" in args: i = args.index("--target"); target = float(args[i + 1]); del args[i:i + 2]
+breath = 0.0
+if "--breath" in args: i = args.index("--breath"); breath = float(args[i + 1]); del args[i:i + 2]
 src, wj, out = args
 sr = 48000
 raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", src, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True, check=True).stdout
 a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
 words = json.load(open(wj, encoding="utf-8"))["words"]
 gaps = [(words[i]["end"], words[i + 1]["t"]) for i in range(len(words) - 1)]
+stops = [words[i]["w"].rstrip("\"'”’)").endswith((".", "!", "?", "…")) for i in range(len(words) - 1)]
 med = float(np.median([b - c for c, b in gaps if b - c >= 0.15]))
 scale = min(1.0, target / med)
 hop = sr // 200   # 5 ms
 n = len(a) // hop; db = 20 * np.log10(np.sqrt((a[:n * hop].reshape(n, hop) ** 2).mean(axis=1)) + 1e-9)
 quiet = db < -50
 cuts, margin, fade = [], int(0.07 * sr), int(0.008 * sr)
-for end, start in gaps:
+for (end, start), stop in zip(gaps, stops):
     if start - end < 0.15: continue
     lo, hi = max(0, int((end - 0.15) * 200)), min(n, int((start + 0.15) * 200))
     best, run = (0, 0), None           # longest silent run around the gap
@@ -32,6 +36,7 @@ for end, start in gaps:
             run = None
     s0, s1 = best[0] * hop, best[1] * hop; sil = (s1 - s0) / sr
     remove = min(sil * (1 - scale), sil - 2 * margin / sr)
+    if stop: remove = min(remove, sil - breath)
     if remove < 0.03: continue
     mid = (s0 + s1) // 2; r = int(remove * sr)
     cuts.append((mid - r // 2, mid - r // 2 + r))

@@ -131,7 +131,7 @@ for (const s of file.shots) for (const a of s.actors) if (cast && !cast[a.charac
 if (words.length && words[0].t > 0.12) console.warn(`the voice starts at ${words[0].t.toFixed(2)} s: trim the silence so it starts within 0.1 s (viewers swipe in the first second)`);
 if (!story.hook) console.warn("no story.hook: add a 2-5 word hook title for the first 2 s");
 // hook title for the first ~2 s: story.hook = { text, highlight?, frames? (default 60) }
-const hook = story.hook ? { text: story.hook.text, highlight: story.hook.highlight, until: story.hook.frames ?? 60 } : undefined;
+const hook = story.hook ? { text: story.hook.text, highlight: story.hook.highlight, until: story.hook.frames ?? Math.max(60, Math.round(FPS * (0.8 + 0.3 * story.hook.text.split(/\s+/).length))) } : undefined;
 if (hook && hook.text.split(/\s+/).length > 6) console.warn(`hook text "${hook.text}" is long: keep it to 2-5 words`);
 fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio, ...(hook ? { hook } : {}), ...(callouts.length ? { callouts } : {}) }, null, 1));
 sounds.sort((a, b) => a.t - b.t);

@@ -56,7 +56,12 @@ If a number is off: change light and base colours first, the grade last. Night v
 | 16 | Every visible move has a sound on the same frame | `snd(...)` |
 
 People can stand on upper floors: `CHAR(..., y=13)`. Crowds stand on y = 0 or on their deck only.
-Pacing for our ~30 s: opening as locked, then 1.6-2.5 s per shot, up to 4 s when the camera itself travels (rule 2), 1-1.3 s in the climax, 2.5 s for the last picture.
+Pacing for our ~30 s (owner, 2026-12-22: "signs and popups come so fast noone has time to read it and scenes change before narrator says it"). `scripts/pace.py` enforces it and no render starts without it:
+- **12-14 shots, 65-80 spoken words.** 1.6-3 s per shot, mean at least 2 s, up to 4 s when the camera travels. At most 2 quick hits (0.9-1.6 s) per video, for the climax.
+- **One picture per sentence, never the other way round.** Two short sentences ("So we whisper. We walk in socks.") share one shot and the action moves on inside it. Never cut in the middle of a sentence; hold the picture 0.25 s after its last word.
+- **What the narrator says is already on screen when it is said**, and stays until the thought is finished.
+- **At most 4 popups**, never two at once, 1.4 s for one word, +0.3 s per extra word. Do not pop up a word the caption already shows. A sign in the world gets the same reading time.
+- Voice: tight inside a sentence (TIGHT=0.20), a breath after it (BREATH=0.45).
 
 ## 5. How a video gets made and approved
 1. Topic and script OK. 2. World + colour script. 3. Stills first (`STILLS=out/stills node scripts/still_batch.mjs <props>:<frame> ...`), at least one per shot.
@@ -68,6 +73,7 @@ Pacing for our ~30 s: opening as locked, then 1.6-2.5 s per shot, up to 4 s when
 - [ ] Exactly one flowing flight between places, and it lands with the subject in frame (look at 5 stills along the way).
 - [ ] No frozen people, one working thing in the background, air alive.
 - [ ] Klerk's face and logo visible in his shots; light behind or beside him in dark rooms.
+- [ ] Pace 0 errors, then watch it once without sound: every sign and popup can be read at normal speed.
 - [ ] Collisions 0 errors. No bubbles, no floating props, no text cut by the frame edge.
 
 ## 7. Gap-closers (built 2026-12-22; patterns to copy: projects/gapstest/_shots.py)

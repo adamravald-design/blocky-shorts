@@ -201,7 +201,8 @@ vfx.add("gianthand", (p) => {
   g.traverse((o) => { o.userData.giantPart = true; });
   const update = (f: number) => {
     const o = 1 - keyed(p.pinch, f, 1, 1), hinge = 0.36 * o; g.position.set(keyed(p.path, f, 1), keyed(p.path, f, 2), keyed(p.path, f, 3)); g.rotation.y = THREE.MathUtils.degToRad(p.yaw ?? 0);
-    finger.rotation.z = -0.2 - hinge; f2.rotation.z = 0.42 + hinge * 0.3; thumb.rotation.z = 0.02 + hinge * 1.1; t2.rotation.z = -0.62 - hinge * 0.2;
+    // closed: the pads press together; open: mostly the thumb swings out
+    finger.rotation.z = -0.16 - hinge * 0.22; f2.rotation.z = 0.5 + hinge * 0.05; thumb.rotation.z = 0.04 + hinge * 1.1; t2.rotation.z = -0.75 + hinge * 0.2;
   };
   update(0); return { object: g, update };
 });

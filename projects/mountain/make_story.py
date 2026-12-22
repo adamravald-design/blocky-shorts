@@ -2426,7 +2426,7 @@ EYES = {"nod": [[0, 0]]}
 at(0); L1 = fr(9) - fr(0); B1 = {"amp": 1.5, "period": 84, "phase": 0.02}
 S("hook", at(0), D, [KIT(0, 9, 0, "nervous", [(3, "neutralTalk"), (7, "nervous")], [AT("tiptoe", 0), AT("hush", lf(7))], path=[{"f": 0, "pos": [0, 9.4]}, {"f": L1, "pos": [0, 14.4]}]),
                      CHAR("gran", -7.0, 4.0, 50, "nervous", clips=[AT("hush", 2)]), CHAR("farmer", 6.6, 1.5, -40, "worried", clips=[AT("tiptoe", 0)], path=[{"f": 0, "pos": [6.6, -2.0]}, {"f": L1, "pos": [6.2, 2.2]}])],
-  FLY([((1.8, 1.5, 19.6), (0, 2.2, 9.5), 0), ((2.4, 3.6, 22.5), (0, 4.4, 9), 0.2), ((4, 17, 48), (0, 9, -8), 0.52), ((8, 44, 118), (0, -2, -18), 1)], WIDE),
+  FLY([((1.9, 3.7, 20.2), (0, 3.3, 9.5), 0), ((2.4, 3.6, 22.5), (0, 4.4, 9), 0.2), ((4, 17, 48), (0, 9, -8), 0.52), ((8, 44, 118), (0, -2, -18), 1)], WIDE),
   vfx=WORLD(1, [(0, 10, 4), (-7, 4, 3), (6.5, 0, 4)], heave=B1), crowds=[VIL([-13, -30, 13, -4], 9, 3, 0, HOUSE_BUSY + [(6.6, 0, 4)], mood="stunned")], heave=B1, sfx=[snd("pop_soft", at=1, gain=-6), snd("snore", at=8, gain=-6), snd("whoosh_air", at=12, gain=-10)], dress=False, shadow={"focus": [0, 0, -10], "extent": 70})
 
 # 2. the one rule, on a board; the mountain sleeps behind it
@@ -2551,10 +2551,18 @@ S("whispers", at(73), D, [KIT(-0.8, -30, 180, "worried", [], [AT("tremble", 0)],
 # 18. ...bacon? (finger and thumb come down for one tiny strip)
 at(78); L18 = fr(81) - fr(78); HX, HZ = 0.9, 4.6; KX = HX - 2.95
 def SIDEPAN(b=2): return [dict(i, held=True) for i in PAN(HX, 3.0, HZ, 90, bacon=b)]
-STRIP = lambda y0, f0, f1, up, s=1.0: [dict(i, noCollide=True, anim={"f0": f0, "f1": f1, "ease": "linear", "from": {"pos": [0, 0, 0]}, "to": {"pos": [0, up, 0]}}) for i in BACON(HX + 0.1, y0, HZ + 0.25, yaw=100, s=s)]
+GRAB = [[0, 15], [20, 3.5], [26, 3.2], [L18, 6.7]]   # height of the finger tips
+def STRIP(n=11, w=0.62, dl=0.27):
+    """one strip pulled up out of the pan: every piece starts in the pan, the top one follows the finger tips and the rest unrolls below it"""
+    it = []; up = GRAB[3][1] - GRAB[2][1] + 1.0
+    for k in range(n):
+        wx = 0.13 * math.sin(k * 1.25); tl = math.degrees(math.atan2(0.13 * 1.25 * math.cos(k * 1.25), dl)); rise = max(0.12, up - k * dl)
+        for dx, ww, c, dz in ((0, w, "#c8402c", 0), (-w * 0.24, w * 0.2, "#ffdcc0", 0.02), (w * 0.3, w * 0.22, "#ffd0b0", 0.02)):
+            it.append(P("box", [round(HX + 0.1 + wx + dx, 3), 3.22, round(HZ + 0.25 + dz, 3)], [ww, dl * 1.3, 0.12], c, rotZ=tl, rough=0.45, noShadow=True, name="BACON", noCollide=True, anim={"f0": 26, "f1": L18, "ease": "easeInOutSine", "from": {"pos": [0, 0, 0]}, "to": {"pos": [0, round(rise, 3), 0]}}))
+    return it
 S("bacon", at(78), D, [KIT(KX, HZ, 78, "hollowShock", [(79, "nervous")], [AT("tiptoeCarry", -20)], talk=None)],
   path([((0.9, 4.8, 18.5), (0.5, 4.8, 2)), ((0.8, 4.6, 14.8), (0.5, 4.0, 3))], WIDE, ease="easeOutSine"),
-  vfx=WORLD(18, [(0, 4, 6), (1, 15, 3)], snore=False, heave=None, eyes=0.9, brow=1, gaze=[[0, 0, 22]], nod=[[0, 6]], mouth=[[0, 0.7], [16, 0.1]]) + [props(SIDEPAN(2), STRIP(3.22, 26, L18, 1.9)), {"type": "gianthand", "path": [[0, HX + 0.1, 15, HZ + 0.25], [20, HX + 0.1, 3.75, HZ + 0.25], [26, HX + 0.1, 3.62, HZ + 0.25], [L18, HX + 0.1, 5.5, HZ + 0.25]], "pinch": [[0, 0], [19, 0], [25, 1]], "yaw": 0, "size": 0.46}],
+  vfx=WORLD(18, [(0, 4, 6), (1, 15, 3)], snore=False, heave=None, eyes=0.9, brow=1, gaze=[[0, 0, 22]], nod=[[0, 6]], mouth=[[0, 0.7], [16, 0.1]]) + [props(SIDEPAN(2), STRIP()), {"type": "gianthand", "path": [[f, HX + 0.1, y, HZ + 0.25] for f, y in GRAB], "pinch": [[0, 0], [19, 0], [25, 1]], "yaw": 0, "size": 0.46}],
   sfx=[snd("whoosh_air", at=0, gain=-6), snd("pop_soft", at=24, gain=-4), snd("sizzle", at=0, gain=-14)], dress=False)
 CALLOUT(78, "BACON?", "number", y=0.13)
 
@@ -2582,9 +2590,10 @@ CALLOUT(91, "EXTRA BACON", "check", y=0.15)
 
 # 22. because... he turns, a finger on his lips, and tiptoes off: the last frame is the first one of the hook
 at(93); END = 6; L22 = fr(93) + 21 + END - fr(93)
+B22 = {**B1, "phase": 0.02 - 25 / B1["period"]}   # the chest is where the hook starts when the video loops
 S("because", at(93), D, [KIT(0, 8.0, 0, "nervous", [], [AT("tiptoe", 0)], path=[{"f": 0, "pos": [0, 7.6]}, {"f": L22 + 4, "pos": [0, 9.4]}]), CHAR("gran", -7.0, 4.0, 50, "nervous", clips=[AT("hush", -20)]), CHAR("farmer", 6.6, -3.0, 0, "worried", clips=[AT("tiptoe", 0)], path=[{"f": 0, "pos": [6.7, -3.6]}, {"f": L22 + 4, "pos": [6.6, -2.0]}])],
-  path([((3.4, 4.2, 20.5), (0, 4.2, 7)), ((1.8, 1.5, 19.6), (0, 2.2, 9.5))], WIDE, ease="easeInOutSine"),
-  vfx=WORLD(1, [(0, 10, 4), (-7, 4, 3), (6.5, 0, 4)], heave=B1), crowds=[VIL([-13, -30, 13, -4], 9, 3, 0, HOUSE_BUSY + [(6.6, 0, 4)], mood="stunned")], heave=B1, sfx=[snd("whoosh_short", at=0, gain=-12), snd("pop_soft", at=10, gain=-8)], dress=False)
+  path([((3.4, 4.2, 20.5), (0, 4.2, 7)), ((1.9, 3.7, 20.2), (0, 3.3, 9.5))], WIDE, ease="easeInOutSine"),
+  vfx=WORLD(1, [(0, 10, 4), (-7, 4, 3), (6.5, 0, 4)], heave=B22), crowds=[VIL([-13, -30, 13, -4], 9, 3, 0, HOUSE_BUSY + [(6.6, 0, 4)], mood="stunned")], heave=B22, sfx=[snd("whoosh_short", at=0, gain=-12), snd("pop_soft", at=10, gain=-8)], dress=False)
 
 story = {"audio": "audio/mountain.wav", "hook": {"text": "WE LIVE ON A GIANT", "highlight": "GIANT"}, "names": ["Klerk"], "sfx": [], "endHoldFrames": END, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))

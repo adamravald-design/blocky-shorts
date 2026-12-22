@@ -7,7 +7,7 @@
   "line": "Our whole village is built on a sleeping giant.",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "medium, pull-back x14.0, pan/whip, rising"
+  "camera": "medium, pull-back x13.2, pan/whip, rising"
  },
  {
   "n": 2,
@@ -217,6 +217,6 @@
   "line": "Because...",
   "look": "DAY_SUN",
   "set": "nightField",
-  "camera": "medium, push-in 26 %"
+  "camera": "medium, push-in 22 %"
  }
 ]

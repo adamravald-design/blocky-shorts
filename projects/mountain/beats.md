@@ -4,7 +4,7 @@
 
 | # | Start (s) | Length (s) | Words | Set | Look | Who (faces) (gestures) | Crowd / effects | Camera | Sound |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 0.00 | 2.53 | Our whole village is built on a sleeping giant. | nightField | DAY_SUN | kit [nervous → neutralTalk → nervous] (tiptoe, hush); gran [nervous] (hush); farmer [worried] (tiptoe) | 9 market crowd, giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam | medium, pull-back x14.0, pan/whip, rising | — |
+| 1 | 0.00 | 2.53 | Our whole village is built on a sleeping giant. | nightField | DAY_SUN | kit [nervous → neutralTalk → nervous] (tiptoe, hush); gran [nervous] (hush); farmer [worried] (tiptoe) | 9 market crowd, giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam | medium, pull-back x13.2, pan/whip, rising | — |
 | 2 | 2.53 | 1.23 | And there's only one rule. | nightField | DAY_SUN | kit [neutralTalk → deadpan] (pointUp, nod) | giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam, props | wide, push-in 11 % | whoosh_short |
 | 3 | 3.77 | 0.80 | Don't wake him. | nightField | DAY_SUN | farmer [worried] (tiptoe) | giant, props, scatter, steam, steam, props, steam, steam, steam, steam, props | very wide, push-in 8 % | thud, snore |
 | 4 | 4.57 | 0.80 | So we whisper. | nightField | DAY_SUN | smith [deadpan] (hammerLoop); kit [eyesClosedTalk] (hush); girl [happyArcs] (nod) | giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam, props | medium, push-in 14 % | — |
@@ -25,4 +25,4 @@
 | 19 | 25.67 | 1.27 | we have two rules. | nightField | DAY_SUN | kit [bigHappy → smug] (pointUp); elder [happyArcs] (nod) | giant, props, scatter, steam, steam, props, steam, steam, steam, steam, props | wide, push-in 10 % | — |
 | 20 | 26.93 | 0.60 | Don't wake him. | nightField | DAY_SUN | smith [nervous] (tiptoe); girl [happyArcs] (tiptoe) | giant, props, scatter, steam, steam, props, steam, steam, steam, steam, props | very wide, push-in 4 % | snore |
 | 21 | 27.53 | 1.57 | And always make extra bacon. | nightField | DAY_SUN | kit [bigHappy → laugh → smug] (presentPlate); gran [happyArcs] (cheerLoop); farmer [bigHappy] (cheerLoop); girl [bigHappy] (cheerLoop) | 8 market crowd, giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam, props, steam | wide, push-in 16 % | sizzle |
-| 22 | 29.10 | 0.83 | Because... | nightField | DAY_SUN | kit [nervous] (tiptoe); gran [nervous] (hush); farmer [worried] (tiptoe) | 9 market crowd, giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam | medium, push-in 26 % | whoosh_short |
+| 22 | 29.10 | 0.83 | Because... | nightField | DAY_SUN | kit [nervous] (tiptoe); gran [nervous] (hush); farmer [worried] (tiptoe) | 9 market crowd, giant, props, scatter, steam, steam, steam, steam, props, steam, steam, steam, steam | medium, push-in 22 % | whoosh_short |

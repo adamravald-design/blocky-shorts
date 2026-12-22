@@ -111,6 +111,7 @@ export function premiumMeshes(root: THREE.Object3D, eyes: THREE.Vector3[] = [], 
       const r = Math.min(0.09, Math.min(size.x, size.y, size.z) * 0.3);
       const rp = r * near(m);                                        // the rounding in pixels
       b = r < 0.012 || rp < 0.8 ? g : bevelBox(size.x, size.y, size.z, r, rp < 4 ? 1 : rp < 12 ? 2 : 3).translate(mid.x, mid.y, mid.z);
+      if (b !== g) for (const [k, a] of Object.entries(g.attributes)) if ((a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) b.setAttribute(k, a);   // a crowd's garments
       done.set(g, b);
     }
     m.geometry = b;

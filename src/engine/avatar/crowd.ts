@@ -7,6 +7,7 @@ import { hash01, rng } from "../core/rng";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { finish } from "../looks/finish";
 import { foldMap } from "./outfits";
+import { dressCrowd, WARDROBE } from "./clothes";
 import { headGeometry } from "./build";
 import { curlGeometry, helmetGeometry } from "./hair";
 import { headTexture } from "./outfits";
@@ -17,6 +18,9 @@ export const PALETTES: Record<string, { shirts: string[]; legs: string[]; flag: 
   han: { shirts: ["#7a1e1e", "#1e1e24", "#24345a", "#3a5a3e", "#8a6a40", "#5a1a2a", "#2a2a30"], legs: ["#1c1c22", "#2a2420", "#3a2a24", "#24242c"], flag: "#a8201c" },   // Han court robes
   byz: { shirts: ["#c0241c", "#1f4a8c", "#a81f1a", "#2a5aa0", "#8a1a1a"], legs: ["#4a3a2a", "#3a3530", "#5a4636"], flag: "#c0241c", hair: ["#c8963e", "#b8863a", "#d8a648"], skins: [0, 1, 2, 4] },   // Byzantine marines: bronze caps
   arab: { shirts: ["#2e6a4a", "#efe6d0", "#1f7a50", "#d8c8a0", "#3a5a44", "#f4eee0"], legs: ["#efe6d0", "#5a4a3a", "#d8ccb0"], flag: "#2e6a4a", hair: ["#f6f2e8", "#efe6d0", "#2e6a4a", "#e0b040"], skins: [1, 2, 3] },   // Umayyad sailors: turbans
+  sea: { shirts: ["#2a4a6e", "#e8e2d0", "#b8402e", "#3a6a78", "#d8b45a", "#5a6a72", "#7a8a5a"], legs: ["#2a3440", "#5a4a3a", "#3a4a5a", "#6a5a44"], flag: "#1f4a7a" },   // fishermen and dockers
+  winter: { shirts: ["#a83a30", "#3a5a4a", "#34486a", "#8a5a34", "#5a3a4a", "#c08a3a", "#4a5a62"], legs: ["#2a2a34", "#3a3028", "#3a4250", "#4a3a30"], flag: "#a83a30" },   // coats and jumpers
+  market: { shirts: ["#e4d2ac", "#b8542e", "#2a7a80", "#c8963a", "#8a3a3a", "#6a7a4a", "#f0e6cc"], legs: ["#7a5a3a", "#e0d0b0", "#5a4634", "#3a4a50"], flag: "#c8963a", hair: ["#17120f", "#3a2418", "#f0e6cc", "#b8542e"], skins: [1, 2, 3, 5] },   // oasis market
   water: { shirts: ["#35b890", "#178a86", "#7ad0e0", "#f2f2f2", "#6a3f9c", "#a8c9a8", "#2a6aa8"], legs: ["#2b2726", "#0a359c", "#577586", "#6c6768"], flag: "#1f7a70" },
 };
 const SKINS = ["#e8c6a2", "#d7a07c", "#c98f66", "#8a5a3a", "#f0d2b4", "#4a2c22"];
@@ -41,7 +45,7 @@ const headwear = (palette: string, big: boolean): { geos: THREE.BufferGeometry[]
 };
 
 export type CrowdSpec = {
-  palette: "fire" | "water" | "egypt" | "han" | "byz" | "arab";
+  palette: "fire" | "water" | "egypt" | "han" | "byz" | "arab" | "sea" | "winter" | "market";
   count: number;
   /** ground rectangle [x0, z0, x1, z1] */
   area: [number, number, number, number];
@@ -49,6 +53,8 @@ export type CrowdSpec = {
   facing?: number;
   /** fraction that cheer (arms-up loop), and fraction carrying spears */
   cheer?: number;
+  /** exact places [x, z, degrees], one per member (CROWD_AT in story_head.py finds free ones between the props) */
+  spots?: [number, number, number][];
   spears?: number;
   seed?: number;
   /** which faces the members wear (default calm; cheer > 0.4 defaults to cheer) */
@@ -161,6 +167,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
     }
     w.x = best.x; w.z = best.z; placed.push({ x: w.x, z: w.z, yaw: w.yaw, cheer: w.cheer });
   }
+  if (spec.spots) who.forEach((w, i) => { const q = spec.spots![i % spec.spots!.length]; w.x = q[0]; w.z = q[1]; w.yaw = (q[2] * Math.PI) / 180; });
   const c = new THREE.Color();
   who.forEach((w, i) => {
     const shirt = pal.shirts[Math.floor(r() * pal.shirts.length)], legc = pal.legs[Math.floor(r() * pal.legs.length)];
@@ -168,6 +175,23 @@ export const buildCrowd = (spec: CrowdSpec) => {
     legL.setColorAt(i, c.set(legc)); legR.setColorAt(i, c.set(legc));
     hairs[styleOf(i)].setColorAt(i, c.set((pal.hair ?? HAIRS)[Math.floor(r() * (pal.hair ?? HAIRS).length)]));
   });
+  // premium: every member their own garment, sleeve length, second colour, bare hands and shoes
+  if (finish.premium) {
+    const wd = WARDROBE[spec.palette], pick = <T,>(a: T[], i: number, k: number) => a[Math.floor(hash01(i * 13 + k * 101 + 7, seed) * a.length)], c2 = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
+    const attrs = [0, 1, 2].map(() => new Float32Array(n * 3)), A = { torso: [new Float32Array(n * 3), attrs[1], attrs[2]], leg: [new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 3)] };
+    who.forEach((w, i) => {
+      torso.getColorAt(i, c); c.getHSL(hsl); const l1 = hsl.l;
+      let acc = pick(wd.accents, i, 1); for (let t = 2; t < 6; t++) { c2.set(acc).getHSL(hsl); if (Math.abs(hsl.l - l1) > 0.16) break; acc = pick(wd.accents, i, t); }   // a second colour that shows
+      c2.set(acc); A.torso[1].set([c2.r, c2.g, c2.b], i * 3); A.torso[0].set([pick(wd.torso, i, 11), pick(wd.sleeves, i, 12), 0.8 + 0.5 * hash01(i * 5 + 3, seed)], i * 3);
+      c2.set(SKINS[w.skin]); A.torso[2].set([c2.r, c2.g, c2.b], i * 3);
+      const lg = pick(wd.legs, i, 13); if (lg !== 5) c2.set(pick(wd.accents, i, 14)); A.leg[1].set([c2.r, c2.g, c2.b], i * 3); A.leg[0].set([lg, hash01(i, seed), 0.8 + 0.5 * hash01(i * 5 + 4, seed)], i * 3);
+      c2.set(pick(wd.shoes, i, 15)); A.leg[2].set([c2.r, c2.g, c2.b], i * 3);
+    });
+    for (const [im, a, part] of [[torso, A.torso, "front"], [armL, A.torso, "arm"], [armR, A.torso, "arm"], [legL, A.leg, "leg"], [legR, A.leg, "leg"]] as const) {
+      ["aPat", "aC2", "aC3"].forEach((name, k) => im.geometry.setAttribute(name, new THREE.InstancedBufferAttribute(a[k], 3)));
+      dressCrowd(im.material as THREE.MeshStandardMaterial, part);
+    }
+  }
   // heads: one instanced mesh per (skin, face), so every member has a drawn face and the group can blink
   const groups = new Map<string, { im: THREE.InstancedMesh; mat: THREE.MeshStandardMaterial; skin: string; face: string; k: number }>();
   const tally = new Map<string, number>();

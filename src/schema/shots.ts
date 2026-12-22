@@ -22,6 +22,8 @@ export const actorSpec = z.object({
   clips: z.array(z.object({ clip: z.string(), at: z.number() }).strict()).optional(),
   /** face decal swaps: the expression shown from local frame f on */
   faces: z.array(z.object({ f: z.number(), v: z.string() }).strict()).optional(),
+  /** climbing: height above the floor at local frames [[f, y], ...], linear in between. The climb clip steps in time with the height covered */
+  rise: z.array(z.tuple([z.number(), z.number()])).optional(),
   /** travel across the ground: positions at local frames (linear in between). Walk and run clips step in time with the distance covered */
   path: z.array(z.object({ f: z.number(), pos: z.tuple([z.number(), z.number()]) }).strict()).optional(),
   /** local frame ranges in which this character is speaking: the mouth moves */
@@ -32,7 +34,7 @@ export const actorSpec = z.object({
   blink: z.boolean().optional(),
   contactShadow: z.number().min(0).max(1).optional(),
   /** item carried in the right hand */
-  prop: z.enum(["spear", "katana", "hammer"]).optional(),
+  prop: z.enum(["spear", "katana", "hammer", "bread", "mug", "torch"]).optional(),
   propColor: z.string().optional(),
   /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
   propAngle: z.number().optional(),
@@ -53,12 +55,14 @@ export const shotSpec = z.object({
   /** effects: { type: "embers" | "flame" | "fireballs" | "rain" | "steam" | "water", ...parameters } */
   vfx: z.array(z.object({ type: z.string() }).passthrough()).optional(),
   crowds: z.array(z.object({
-    palette: z.enum(["fire", "water", "egypt", "han", "byz", "arab"]), count: z.number().int().min(1).max(2000), area: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+    palette: z.enum(["fire", "water", "egypt", "han", "byz", "arab", "sea", "winter", "market"]), count: z.number().int().min(1).max(2000), area: z.tuple([z.number(), z.number(), z.number(), z.number()]),
     facing: z.number().optional(), cheer: z.number().min(0).max(1).optional(), spears: z.number().min(0).max(1).optional(), seed: z.number().optional(),
     mood: z.string().optional(), walk: z.number().min(0).max(1).optional(), walkDir: z.number().optional(), bothWays: z.boolean().optional(), speed: z.number().optional(), run: z.boolean().optional(),
     march: z.boolean().optional(), stride: z.number().positive().optional(), hold: z.number().optional(), lean: z.number().optional(), gap: z.number().positive().optional(),
     /** standers in tidy ranks this many across (a crew on a deck, a guard): nobody can touch anybody */
     ranks: z.number().int().positive().optional(),
+    /** exact places [x, z, degrees], one per member */
+    spots: z.array(z.tuple([z.number(), z.number(), z.number()])).optional(),
   }).strict()).optional(),
   /** per-shot overrides of the look preset (merged per top-level key: sky, fog, lights, post) */
   lookOverrides: z.record(z.unknown()).optional(),

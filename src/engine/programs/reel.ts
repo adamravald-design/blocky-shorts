@@ -22,7 +22,7 @@ import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";
 
-const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5 }; // studs covered by one loop of the clip
+const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5 }, CLIMB = 2.4; // studs covered by one loop of the clip
 const TALK: Mouth[] = ["bigD", "smallD", "o", "smallD"];                 // mouth shapes cycled while a word is spoken, 3 frames each
 
 const SAMPLES = 8; // the reference smears into about 8 discrete ghost copies
@@ -91,6 +91,22 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       g.traverse((o) => { o.castShadow = true; });
       hand.add(g);
     }
+    if (a.prop === "bread" || a.prop === "mug" || a.prop === "torch") {
+      const hand = av.handAnchor("R"), g = new THREE.Group(), m = (color: string, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...o });
+      const put = (geo: THREE.BufferGeometry, x: THREE.Material, px: number, py: number, pz: number) => { const b = new THREE.Mesh(geo, x); b.position.set(px, py, pz); g.add(b); return b; };
+      if (a.prop === "bread") { put(new THREE.SphereGeometry(0.42, 20, 12).scale(0.9, 0.62, 1.45), m(a.propColor ?? "#c88a48"), 0, -0.12, 0.35); for (const z of [0.02, 0.36, 0.7]) put(new THREE.BoxGeometry(0.42, 0.05, 0.1), m("#f0cf98"), 0, 0.12 - Math.abs(z - 0.36) * 0.12, z).rotation.y = 0.5; }
+      else if (a.prop === "mug") { put(new THREE.CylinderGeometry(0.34, 0.3, 0.72, 24), m(a.propColor ?? "#a8653a"), 0, 0.0, 0.62); put(new THREE.CylinderGeometry(0.29, 0.29, 0.05, 24), m("#f4ead0"), 0, 0.36, 0.62); put(new THREE.TorusGeometry(0.2, 0.06, 8, 18), m(a.propColor ?? "#a8653a"), 0.4, 0.02, 0.62); g.rotation.x = -0.5; }
+      else { put(new THREE.CylinderGeometry(0.13, 0.09, 2.6, 12), m("#6a4428"), 0, 0.9, 0.1); put(new THREE.SphereGeometry(0.3, 16, 12).scale(1, 1.7, 1), m(a.propColor ?? "#ffb040", { emissive: new THREE.Color(a.propColor ?? "#ff9a30"), emissiveIntensity: 1.1 }), 0, 2.5, 0.1); g.rotation.x = 1.1; }
+      g.traverse((o) => { o.castShadow = true; });
+      hand.add(g);
+    }
+    // climbing: height above the floor and the height covered so far
+    const rise = (f: number): [number, number] => {
+      const k = a.rise; if (!k?.length) return [0, 0];
+      let y = k[0][1], sum = 0;
+      for (let i = 1; i < k.length; i++) { const u = Math.min(1, Math.max(0, (f - k[i - 1][0]) / Math.max(1e-6, k[i][0] - k[i - 1][0]))), dy = k[i][1] - k[i - 1][1]; y = k[i - 1][1] + dy * u; sum += Math.abs(dy) * u; if (u < 1) break; }
+      return [y, sum];
+    };
     const blob = contactShadow(3.4, a.contactShadow ?? 0.7);
     blob.position.set(a.pos[0], (a.y ?? 0) + 0.02, a.pos[1]);
     scene.add(blob);
@@ -108,7 +124,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       }
       return [x, z, dist, a.yaw !== undefined ? THREE.MathUtils.degToRad(a.yaw) : head];
     };
-    return { av, a, at, blob, path };
+    return { av, a, at, blob, path, rise };
   });
   const seed = index * 7919 + 13;
   const fx = (spec.vfx ?? []).map((v, k) => {
@@ -133,13 +149,13 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
   const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
   const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {
-    actors.forEach(({ av, a, at, blob, path }, ai) => {
-      const [x, z, dist, heading] = at(local);
-      av.root.position.set(x, a.y ?? 0, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
+    actors.forEach(({ av, a, at, blob, path, rise }, ai) => {
+      const [x, z, dist, heading] = at(local), [lift, climbed] = rise(local);
+      av.root.position.set(x, (a.y ?? 0) + lift, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time
-        const t = path && STRIDE[c.clip] ? (dist / STRIDE[c.clip]) * (clips.get(c.clip).period ?? 20) : local - c.at;
+        const t = a.rise && c.clip === "climb" ? (climbed / CLIMB) * 20 : path && STRIDE[c.clip] ? (dist / STRIDE[c.clip]) * (clips.get(c.clip).period ?? 20) : local - c.at;
         Object.assign(pose, evalClip(c.clip, t));
       }
       const k = Math.ceil(local);                                   // faces change on whole frames
@@ -149,6 +165,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       const period = 78 + Math.floor(hash01(ai * 17 + 3, seed) * 44), off = Math.floor(hash01(ai * 29 + 11, seed) * period);
       const blink = a.blink !== false && ((k + off) % period) < 3;
       av.setPose(pose);
+      if (pose.rootZ) { blob.position.x += Math.sin(heading) * pose.rootZ; blob.position.z += Math.cos(heading) * pose.rootZ; }   // the shadow stays under a thrown or rolling body
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
     });
     evalCamera(camera, spec.camera, local, seed);

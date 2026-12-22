@@ -1,5 +1,5 @@
 """Shared story helpers (looks, scenes, props, cameras, S()). new_episode.sh copies this to projects/greekfire/_head.py;
-make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/greekfire/make_story.py"""
+make_story.py = _head.py + _shots.py. usage: .venv/bin/python projects/<ep>/make_story.py"""
 import json, os, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -309,10 +309,10 @@ _PREMIUM = {
              "grade": {"saturation": 0.92, "contrast": 1.08, "lift": [0, 0, 0.01], "gain": [1.0, 1, 1], "gamma": 1.0, "vignette": 0.14, "shoulder": 0.68}}}
 _PREMIUM_TIMES = {   # what changes with the time of day; the finish (edges, reflections, clouds, film grade) is always the same
     "sunset": {},
-    "day": {"sky": {"top": "#7fa6e0", "horizon": "#d4e4f6", "haze": "#dcebf8", "cloudLight": "#fffdf6", "cloudDark": "#93a6c6"}, "fog": {"color": "#c8dcf0"},
+    "day": {"post": {"exposure": 0.88, "grade": {"saturation": 1.14}}, "sky": {"top": "#5a8cd8", "horizon": "#c4dcf4", "haze": "#dcebf8", "cloudLight": "#fffdf6", "cloudDark": "#93a6c6"}, "fog": {"color": "#c8dcf0"},
             "lights": {"hemi": {"sky": "#e8f0ff", "ground": "#a89a8c", "intensity": 0.85}, "key": {"color": "#fff0d8", "intensity": 2.5, "from": [0.6, 0.7, 0.7], "shadow": True}},
             "env": {"sun": {"color": "#fff0d0", "gain": 7}}},
-    "winter": {"sky": {"top": "#6f93c8", "horizon": "#dfe8f4", "haze": "#e6eef8", "cloudLight": "#ffffff", "cloudDark": "#9fb0cc"}, "fog": {"color": "#d6e2f0", "density": 0.0022},
+    "winter": {"post": {"exposure": 0.86, "grade": {"saturation": 1.16}}, "sky": {"top": "#4f7cc0", "horizon": "#d2e0f2", "haze": "#e6eef8", "cloudLight": "#ffffff", "cloudDark": "#9fb0cc"}, "fog": {"color": "#d6e2f0", "density": 0.0022},
                "lights": {"hemi": {"sky": "#dfeaff", "ground": "#a8b0c0", "intensity": 0.7}, "key": {"color": "#ffe8cc", "intensity": 1.9, "from": [0.7, 0.42, 0.6], "shadow": True}},
                "env": {"intensity": 0.95, "ground": "#a0a8b8", "sun": {"color": "#ffe4c0", "gain": 6}}},
     "inside": {"fog": {"color": "#c8a890", "density": 0.0004},   # warm rooms (add lamps: {"type": "lamp", "light": 14, "reach": 24}); cut or PLUNGE from a cooler outside
@@ -332,6 +332,7 @@ def _premium_sea(x, look):
     if x.get("type") != "water" or "reflect" in x: return x
     return dict(x, lineAmount=min(x.get("lineAmount", 0.75), 0.04), foamAmount=min(x.get("foamAmount", 0.12), 0.03), reflect=0.7, sky=look["sky"]["horizon"], sunFrom=look["sky"]["sunFrom"], sunColor=look["env"]["sun"]["color"])
 
+RICH = [False, 4400]    # True while LUSH() builds: palms, pines, mountains and dunes come out in their premium version
 # ---------------------------------------------------------------- STYLE KIT (see STYLE.md): reference-short look
 # golden-hour light: low warm sun, long shadows, warm haze, bloom on highlights, saturated grade
 GOLDEN_SKY = {"top": "#5b86c9", "horizon": "#ffc38a", "gradientHeight": 0.42, "haze": "#ffd6a8", "hazeHeight": 0.09, "cloudLight": "#fff0dc",
@@ -1065,7 +1066,7 @@ def HARBOR(seed=1, avoid=(), night=False, mist=True):
     on rocks far left, colourful houses down both sides, a hilly far shore with a village. Golden sun from over the sea (rim light)."""
     E = HARBOR_EDGE; rr = __import__("random").Random(seed)
     world = []
-    for k, (hx, hz, w, yaw) in enumerate([(-22, 6, 8, 90), (-23, -4, 9, 90), (-22, 16, 8, 90), (22, 4, 9, -90), (23, -6, 8, -90), (22, 14, 8, -90)]):
+    for k, (hx, hz, w, yaw) in enumerate([(-22, 6, 8, 90), (-23, -5.2, 9, 90), (-22, 17, 8, 90), (22, 4, 9, -90), (23, -7.4, 8, -90), (22, 15.6, 8, -90)]):
         world += TOWNHOUSE(hx, hz, w, 7, rr.uniform(6.8, 8.2), yaw, HARBOR_WALLS[k % len(HARBOR_WALLS)], TILE_RED if k % 3 else "#8a4a3a",
                            rr.choice(["#3a7a9a", "#2a5a3a", "#8a3a2a", "#3a4a7a"]), lit=night, seed=seed + k, awning=["#c8382a", "#2a6a9a", None][k % 3])
     world += [P("box", [0, 0.3, E + 0.6], [120, 0.6, 1.2], "#9a948a", tex={"kind": "stone", "tile": 2})]          # the quay edge
@@ -1078,8 +1079,8 @@ def HARBOR(seed=1, avoid=(), night=False, mist=True):
     for k in range(18):
         hx, hz = rr.uniform(-140, 140), -236 - rr.uniform(0, 14)
         world += [P("box", [hx, 3, hz], [6, 6, 5], rr.choice(HARBOR_WALLS)), P("box", [hx, 6.6, hz], [6.6, 1.2, 5.6], rr.choice([TILE_RED, "#8a4a3a"]))]
-    world += NETS(-9, E + 4, 20) + FISH_CRATE(6, E + 3.6, 10) + FISH_CRATE(7.6, E + 3.2, -12, "#c8a8a0") + CRATE(-15, E + 3, 1, 15) + CRATE(-14.6, E + 3.4, 0.8, 40) + \
-             BARREL(-16.5, E + 5) + BARREL(16.5, E + 5.5) + BARREL(17.8, E + 4.4, 0.9, "#5a7a9a")
+    world += NETS(-9, E + 4, 20) + FISH_CRATE(6, E + 3.6, 10) + FISH_CRATE(8.3, E + 3.2, -12, "#c8a8a0") + CRATE(-15, E + 3, 1, ry=15) + CRATE(-14.6, E + 3.4, 0.8, y=1.0, ry=40) + \
+             BARREL(-16.5, E + 5) + BARREL(16.5, E + 5.5) + BARREL(18.8, E + 4.4, 0.9, "#5a7a9a")
     for lx in (-12, 12): world += LAMP_POST(lx, E + 3, lit=night)
     back = []                                                                     # the row behind the camera (reverse angles)
     for k, hx in enumerate((-15, -5, 5, 15)):
@@ -1130,6 +1131,7 @@ def LOG_CABIN(x, z, w=9, d=7, h=4.6, yaw=0, lit=True, seed=1, chimney=True):
     return it, top
 def PINE(x, z, s=1.0, snow=True, seed=1):
     """a snowy pine: trunk and four stacked dark cones, each with a snow cap"""
+    if RICH[0]: return [P("tree", [x, 0, z], [2.9 * s, 9.6 * s, 2.9 * s], "#4a3426", form="pine", colors=["#24443a", "#2f5444", "#1f3a32", "#3a6350"], snow=0.62 if snow else 0, count=int(RICH[1] * (1 if z > -30 else 0.3)), leaf=0.3 * s * (1 if z > -30 else 1.5), seed=seed, soft=True), P("cyl", [x, 2.0 * s, z], [0.1 * s, 4 * s, 0.2 * s], "#4a3426")]
     it = [P("cyl", [x, 1.2 * s, z], [0.28 * s, 2.4 * s, 0.36 * s], "#4a3426", tex="bark")]
     for k in range(4):
         r_ = (3.0 - k * 0.62) * s; hh = 2.8 * s; y = (2.2 + k * 1.55) * s + hh / 2
@@ -1138,10 +1140,17 @@ def PINE(x, z, s=1.0, snow=True, seed=1):
     return it
 def PINES(x0, x1, z0, z1, n=10, seed=4, s=(0.8, 1.4)):
     import random; r = random.Random(seed); it = []
+    if RICH[0]:                                                                  # crowns never grow through each other
+        got = []
+        for _ in range(n * 40):
+            x, z, q = r.uniform(x0, x1), r.uniform(z0, z1), r.uniform(*s)
+            if len(got) < n and all(math.hypot(x - a, z - b) > 2.5 * (q + c) for a, b, c in got): got.append((x, z, q))
+        return [i for k, (x, z, q) in enumerate(got) for i in PINE(x, z, q, seed=seed + k)]
     for k in range(n): it += PINE(r.uniform(x0, x1), r.uniform(z0, z1), r.uniform(*s), seed=seed + k)
     return it
 def MOUNTAIN(x, z, r_, h, color="#8a94a8", cap=SNOW, seg=7, yaw=0):
     """a low-poly mountain with a snow cap (a similar cone over the top third)"""
+    if RICH[0]: return []                                          # LUSH puts one long carved range there instead
     return [P("cyl", [x, h / 2, z], [0.0, h, r_], color, segments=seg, rotY=yaw, flat=True, rough=1),
             P("cyl", [x, h - h * 0.19, z], [0.0, h * 0.38 + 0.4, r_ * 0.38 + 0.6], cap, segments=seg, rotY=yaw, flat=True, rough=1)]
 def SNOWMAN(x, z, yaw=0):
@@ -1227,6 +1236,7 @@ def ADOBE(x, z, w=9, d=8, h=5.5, yaw=0, color="#d8b48a", seed=1, upper=True, lit
     return it
 def PALM(x, z, h=10, lean=8, seed=1, dir_=0):
     """a date palm: a curved ringed trunk, a crown of drooping fronds, a few dates"""
+    if RICH[0]: return [P("tree", [x, 0, z], [h * 0.46, h, h * 0.46], "#9a7a54", form="palm", lean=lean + 3, rotY=-dir_, seed=seed, soft=True), P("cyl", [x, h * 0.22, z], [0.1, h * 0.44, 0.24], "#9a7a54")]
     import random; rr = random.Random(seed); it = []
     a = math.radians(dir_); n = 7; px, py, pz = x, 0.0, z
     for k in range(n):
@@ -1259,7 +1269,7 @@ def STALL(x, z, yaw=0, c1="#c8382a", c2="#f4ead8", seed=1):
         it += [P("ball", [px, 0.6 * s, pz], [0.55 * s, 0.6 * s, 0.55 * s], "#b8603a", rough=0.8), P("cyl", [px, 1.25 * s, pz], [0.25 * s, 0.3 * s], "#a8502e")]
     rx, rz = rot(0, -1.55); it.append(P("box", [rx, 2.3, rz], [3.4, 2.4, 0.06], rr.choice(["#8a2a3a", "#2a4a7a", "#7a3a8a"]), tex="fabric", rotY=yaw))
     return it
-def DUNE(x, z, r_, h, color="#e0bc84", yaw=0): return [P("hemi", [x, 0, z], [r_, h, r_ * 0.55], color, tex={"kind": "sand", "tile": 14, "color2": "#c8a06a"}, rotY=yaw)]
+def DUNE(x, z, r_, h, color="#e0bc84", yaw=0): return [] if RICH[0] else [P("hemi", [x, 0, z], [r_, h, r_ * 0.55], color, tex={"kind": "sand", "tile": 14, "color2": "#c8a06a"}, rotY=yaw)]
 DESERT_SKY = {"top": "#3a76c8", "horizon": "#ffd6a0", "gradientHeight": 0.4, "haze": "#ffe0b0", "hazeHeight": 0.1, "cloudLight": "#fff4e4",
               "cloudDark": "#e8c0a0", "cloudCover": 0.12, "cloudScale": 1.4, "cloudSeed": 17}
 DESERT_LOOK = {"sky": DESERT_SKY, "fog": {"color": "#f0d4a8", "density": 0.0026},
@@ -1912,7 +1922,45 @@ def PLUNGE(x, z, y0, y1, end, end_target, start=None, start_target=None, u=(0.18
 def HOVER(items, height=0.18, period=54, phase=0.0, turn=0):
     """badges, relics and floating signs: a slow bob; turn = degrees per frame of slow spin (round things only: text has to stay readable)"""
     return [dict(i, bob=[height, period, phase], **({"spin": turn} if turn else {})) for i in items]
-def SWAY(items, deg=3, period=70, phase=0.0): return [dict(i, sway=[deg, period, phase]) for i in items]
+def _span(items, k): return min(i["pos"][k] - (i["size"][k] / 2 if k < len(i["size"]) and i["shape"] == "box" else 0) for i in items), max(i["pos"][k] + (i["size"][k] / 2 if k < len(i["size"]) and i["shape"] == "box" else 0) for i in items)
+def SWAY(items, deg=3, period=70, phase=0.0, hook=None):
+    """hanging things (lamps, signs, buckets): all items swing as one from the hook (default: the top of the group)"""
+    c = hook or [sum(_span(items, 0)) / 2, max(i["pos"][1] + (i["size"][1] / 2 if i["shape"] in ("box", "cyl") and len(i["size"]) > 1 else 0) for i in items), sum(_span(items, 2)) / 2]
+    return [dict(i, rock={"about": [round(v, 3) for v in c], "deg": deg, "period": period, "phase": phase}) for i in items]
+def WOBBLE(items, deg=5, period=16, phase=0.0, hold=None):
+    """things carried or stacked (a tower of books, a full tray, a jar on a head): the pile rocks both ways about where it is held (default: its foot)"""
+    c = hold or [sum(_span(items, 0)) / 2, min(i["pos"][1] for i in items), sum(_span(items, 2)) / 2]
+    return [dict(i, rock={"about": [round(v, 3) for v in c], "deg": deg, "period": period, "phase": phase, "both": True}) for i in items]
+def BOOK_PILE(n=5, seed=1, w=1.7, d=1.2, colors=("#8e1f1c", "#1f5f6a", "#1d2f5a", "#a8622a", "#2e6a4a", "#6a3f7c")):
+    """a leaning tower of books built round (0, 0, 0): put it in HELD(...) or on a table, WOBBLE it when somebody carries it"""
+    r = __import__("random").Random(seed); it = []; y = 0.0
+    for k in range(n):
+        h = r.uniform(0.24, 0.4); a = r.uniform(-14, 14); x = r.uniform(-0.12, 0.12); c = colors[(k * 2 + seed) % len(colors)]
+        it += [P("box", [x, y + h / 2, 0], [w, h, d], c, rotY=a, rough=0.5), P("box", [x + 0.05, y + h / 2, 0.02], [w - 0.02, h * 0.66, d + 0.02], "#f0e4c6", rotY=a)]; y += h
+    return it
+def WINGS(x, y, z, S=5, yaw=0, color="#fbf7ee", color2="#a9c6de", flap=16, beat=26, seed=1):
+    """a pair of wings on the back of someone standing at (x, z) facing yaw; y = the shoulders (3.6 on the ground). flap 0 = held still"""
+    r = math.radians(yaw); bx, bz = x - 0.72 * math.sin(r), z - 0.72 * math.cos(r)
+    return [P("wing", [bx + sd * 0.35 * math.cos(r), y, bz - sd * 0.35 * math.sin(r)], [S], color, color2=color2, side=-sd, rotY=yaw + 180, flap=flap, beat=beat, seed=seed + (sd > 0), soft=True, noCollide=True) for sd in (1, -1)]
+def OPEN_BOOK(x, y, z, w=3, h=4.2, t=0.5, yaw=0, tilt=-62, flips=0, f0=0, f1=30, lines=(), color="#7a1f1a"):
+    """a big open book; tilt -90 = flat on a table, -62 = on a lectern, 0 = upright. flips pages turn between f0 and f1 (sound: snd("whoosh_quick") per few pages),
+    then lines = [dict(text=, side=-1|1, y=0.25, h=0.35, color=, f=)] write themselves in ink"""
+    return [P("flipbook", [x, y, z], [w, h, t], color, rotX=tilt, rotY=yaw, order="YXZ", flips=flips, f0=f0, f1=f1, lines=[dict(l) for l in lines], name="BOOK")]
+def NUMBER_REEL(x, y, z, values, final=0, f0=0, f1=45, w=2.4, h=2.4, yaw=0, turns=None, color="#24457e", colors=None, windows=1, glow=0.0):
+    """a counter whose drum spins, clicks and locks on values[final] at frame f1 (put snd("click") on the last values, snd("thud") and HIT(f1) at the stop). For several digits
+    pass final as a list, one window each, stopping one after another (6 frames apart)"""
+    r = math.radians(yaw); fin = list(final) if isinstance(final, (list, tuple)) else [final]; n = len(fin); W = n * w + (n + 1) * 0.35; it = []
+    N = len(values); R = h * 1.03; at_ = lambda lx, lz: [round(x + lx * math.cos(r) + lz * math.sin(r), 3), round(z - lx * math.sin(r) + lz * math.cos(r), 3)]
+    def box(lx, ly, lz, size, c, **k): q = at_(lx, lz); it.append(P("box", [q[0], y + ly, q[1]], size, c, rotY=yaw, name="REEL", **k))
+    side = R - h * 0.46                                                         # the plates over and under the window hide the rest of the drum
+    for sg in (-1, 1):
+        box(0, sg * (h * 0.46 + side / 2 + 0.06), R * 0.56, [W, side + 0.12, R * 0.62], color, rough=0.4)
+        box(0, sg * h * 0.5, R * 0.9, [W * 0.99, 0.16, 0.14], GILT, metal=0.9, rough=0.3); box(0, sg * (R + 0.12), R * -0.1, [W + 0.3, 0.26, R * 2.1], GILT, metal=0.9, rough=0.3)
+    for k in range(n + 1): box(-W / 2 + 0.175 + k * (w + 0.35), 0, R * 0.38, [0.35, R * 2.05, R * 1.02], color, rough=0.4)
+    box(0, 0, -R * 0.62, [W, R * 2.05, R * 1.0], color, rough=0.4)
+    for k, v in enumerate(fin):
+        q = at_(-W / 2 + 0.35 + w / 2 + k * (w + 0.35), 0); it.append(P("reel", [q[0], y, q[1]], [w, h], "#f4ead2", rotY=yaw, values=[str(u) for u in values], final=v, f0=f0, f1=f1 + 6 * k, turns=turns or N * 3 + k * 2, colors=colors or {}, glow=glow, name="REEL", noCollide=True))
+    return it
 def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.25), ease="in"):
     """thrown or falling things: from their place at frame f0 along move (dx, dy, dz) to f1, turning over and over as one body (turns about x, y, z;
     end on quarter turns, 0.25 steps, so a box lands flat)"""
@@ -1936,6 +1984,104 @@ def BADGE(x, y, z, text, color="#b478ff", r=0.9, phase=0.0, rim=GILT):
     c = P("cyl", [x, y, z], [r, 0.22], color, rotX=90, segments=40, metal=0.3, rough=0.35, name="BADGE", noShadow=True)
     ring = P("cyl", [x, y, z - 0.03], [r * 1.14, 0.18], rim, rotX=90, segments=40, metal=0.8, rough=0.3, name="BADGE", noShadow=True)
     return HOVER([ring, c, TEXT3D(x, y, z + 0.1, text, r * 1.05, r * 1.5, "#ffffff", glow=0.25, name="BADGE", noShadow=True)], 0.16, 54, phase)
+
+# ---------------------------------------------------------------- LUSH WORLDS (2026-12-22): the ready-made places filled up to the premium standard
+def _heap(x, z, w, h, d, color=SNOW, seed=1):
+    """a drift of snow or sand against something: overlapping soft mounds"""
+    r = __import__("random").Random(seed); return [P("ball", [x + r.uniform(-0.4, 0.4) * w, h * 0.12, z + r.uniform(-0.3, 0.3) * d], [w * r.uniform(0.3, 0.5), h * r.uniform(0.6, 1.0), d * r.uniform(0.35, 0.55)], color, detail=3, rough=1, soft=True) for _ in range(5)]
+def BUNTING(x0, x1, y, z, n=14, colors=("#c0382a", "#f2e6c8", "#1f5a7a", "#e0a030"), sag=1.1, z1=None):
+    """little flags on a rope from (x0, z) to (x1, z1)"""
+    z1 = z if z1 is None else z1; it = []; pt = lambda u: [x0 + (x1 - x0) * u, y - sag * 4 * u * (1 - u), z + (z1 - z) * u]; yaw = -math.degrees(math.atan2(z1 - z, x1 - x0))
+    for k in range(n):
+        a, b = pt(k / n), pt((k + 1) / n); m = pt((k + 0.5) / n)
+        it.append(P("box", m, [math.dist(a, b) * 1.02, 0.05, 0.05], "#5a4634", rotY=yaw, rotZ=math.degrees(math.atan2(b[1] - a[1], math.hypot(b[0] - a[0], b[2] - a[2]))), order="YXZ", noShadow=True, noCollide=True))
+        it.append(P("cyl", [m[0], m[1] - 0.45, m[2]], [0.42, 0.8, 0.0], colors[k % len(colors)], segments=3, rotY=yaw + 0, noCollide=True, soft=True, sway=[7, 40 + k % 5 * 4, k * 0.13]))
+    return it
+def RUG(x, z, w=5, d=3.2, color="#a81f1a", trim="#e8b048", yaw=0, y=0.05): return [P("rug", [x, y, z], [w, 0.07, d], color, trim=trim, rotY=yaw, soft=True, noCollide=True)]
+def BASKET(x, z, r=0.6, h=0.7, fill="#c8542a", y=0):
+    import random; q = random.Random(int(x * 7 + z * 13)); return [TURN([x, y, z], [[0, 0], [r * 0.72, 0], [r * 0.95, h * 0.6], [r, h], [r * 1.08, h * 1.04], [r * 0.94, h * 1.04], [r * 0.9, h * 0.8], [0, h * 0.8]], "#b8894e", tex={"kind": "fabric", "tile": 0.8})] + \
+        [P("ball", [x + q.uniform(-0.55, 0.55) * r, y + h * (0.9 + 0.16 * q.random()), z + q.uniform(-0.55, 0.55) * r], [r * 0.3], fill, detail=2, rough=0.55) for _ in range(9)]
+def FOOT(i, pad=0.0):
+    """the ground a prop stands on: (x0, z0, x1, z1), or None when people can pass (soft, flat, or above their heads)"""
+    sz, (x, y, z), sh = i["size"], i["pos"], i["shape"]
+    if i.get("soft") or i.get("noCollide") or i.get("backdrop"): return None
+    if sh in ("tree", "lathe"): w, h, d, y0 = 2 * sz[0], sz[1], 2 * sz[-1], y
+    elif sh == "cyl": w = d = 2 * max(sz[0], sz[2] if len(sz) > 2 else sz[0]); h = sz[1]; y0 = y - h / 2
+    elif sh in ("ball", "hemi"): w, h, d = 2 * sz[0], 2 * (sz[1] if len(sz) > 1 else sz[0]), 2 * (sz[2] if len(sz) > 2 else sz[0]); y0 = y - h / 2
+    elif sh == "box": w, h, d = sz; y0 = y - h / 2
+    else: return None
+    if i.get("rotZ") or i.get("rotX"): m = max(h, w) if i.get("rotZ") else w; d = max(h, d) if i.get("rotX") else d; y0 = min(y0, y - w / 2); h = max(h, w) if i.get("rotZ") else h; w = m
+    if y0 > 5.6 or y0 + h < 0.12: return None
+    a = math.radians(i.get("rotY", 0)); c, q = abs(math.cos(a)), abs(math.sin(a)); W, D = (w * c + d * q) / 2 + pad, (w * q + d * c) / 2 + pad
+    return (x - W, z - D, x + W, z + D)
+def _hit(a, b): return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+def PLACE(group, busy, reach=6.0):
+    """slide a group of props to the nearest free ground (busy = footprints already taken); nothing free within reach = leave it out"""
+    f = [q for q in (FOOT(i, 0.08) for i in group) if q]
+    for k in range(0, 260):
+        r = reach * k / 260; a = k * 2.4; dx, dz = r * math.cos(a), r * math.sin(a)
+        if not any(_hit((q[0] + dx, q[1] + dz, q[2] + dx, q[3] + dz), b) for q in f for b in busy):
+            return [dict(i, pos=[round(i["pos"][0] + dx, 3), i["pos"][1], round(i["pos"][2] + dz, 3)]) for i in group] if k else group
+    return []
+def CROWD_AT(crowd, busy):
+    """give every member of a crowd a free place between the props (and off the characters' spots) inside its area; members who don't fit stay home"""
+    r = __import__("random").Random(crowd.get("seed", 1) * 31 + 5); x0, z0, x1, z1 = crowd["area"]; got = []
+    for _ in range(4000):
+        if len(got) >= crowd["count"]: break
+        x, z, yaw = r.uniform(x0, x1), r.uniform(z0, z1), crowd.get("facing", 0) + r.uniform(-16, 16); a = math.radians(yaw); c, q = abs(math.cos(a)), abs(math.sin(a))
+        W, D = 2.12 * c + 1.0 * q, 2.12 * q + 1.0 * c; me = (x - W, z - D, x + W, z + D)
+        if not any(_hit(me, b) for b in busy) and not any(_hit(me, g[1]) for g in got): got.append(([round(x, 2), round(z, 2), round(yaw, 1)], me))
+    busy.extend(g[1] for g in got)
+    return {**crowd, "count": max(1, len(got)), **({"spots": [g[0] for g in got]} if got else {})}
+def LUSH(name, seed=1, avoid=(), burn=0):
+    """a ready-made world at the premium standard -> (vfx list, crowds). name: "harbor" | "snowtown" | "desert". Characters stand round (0, 0);
+    avoid = [(x, z, r)] keeps their places clear. S(..., PREMIUM(name, time), actors, camera, vfx=v, crowds=c)"""
+    RICH[0] = True
+    try: v = {"harbor": HARBOR, "snowtown": SNOWTOWN, "desert": DESERT}[name](seed, avoid=avoid)
+    finally: RICH[0] = False
+    rr = __import__("random").Random(seed * 7 + 1); free = lambda x, z, r=1.2: all(math.hypot(x - a, z - b) > r + c for a, b, c in avoid); it = []; crowds = []
+    for x in v:                                                                  # drop the cartoon far shore, then finer materials on what stays
+        if x.get("type") == "props": x["items"] = [i for i in x["items"] if not (abs(i["pos"][2]) > 150 and i["shape"] in ("hemi", "box")) and not (i["shape"] == "box" and i["size"][2] == 90)]
+    busy = [f for x in v if x.get("type") == "props" for f in map(FOOT, x["items"]) if f] + [(a - c, b - c, a + c, b + c) for a, b, c in avoid]
+    def put(g): r_ = PLACE(g, busy); busy.extend(f for f in map(FOOT, r_) if f); return r_
+    if name == "harbor":
+        E = HARBOR_EDGE; v[0].update(kind="slab", tile=9, color="#d2c2ae", color2="#a89888", wear=0.8, wet=0.1)
+        for k in range(26):                                                      # the town across the bay
+            hx, hz, w_ = -150 + k * 12 + rr.uniform(-4, 4), -238 - rr.uniform(0, 16), rr.uniform(7, 11); hh = rr.uniform(7, 14); c_ = rr.choice(HARBOR_WALLS)
+            it += [P("box", [hx, hh / 2, hz], [w_, hh, 7], c_, noShadow=True), P("cyl", [hx, hh + 1.7, hz], [0.0, 3.6, w_ * 0.78], rr.choice(["#a8482e", "#8a3a2a", "#b85a38"]), segments=4, rotY=45, flat=True, noShadow=True)] + \
+                  [P("box", [hx + a * w_ * 0.26, hh * b, hz + 3.6], [w_ * 0.16, 1.5, 0.2], "#4a4640", noShadow=True) for a in (-1, 0, 1) for b in (0.3, 0.68)]
+        it += [P("hills", [-40, -2, -330], [900, 62, 130], "#7a7e62", color2="#a89a84", seed=4, noShadow=True), P("hills", [120, -2, -430], [1100, 104, 150], "#8a8a92", color2="#b8a8a4", seed=9, noShadow=True)]
+        it += put(STALL(-13.5, -10.5, 62, "#1f4a7a", "#f4ead8", 4)) + put(STALL(13.8, -11, -62, "#b8402e", "#f4ead8", 5))
+        it += put(SIGN(-7.2, 5.4, E + 2.2, "FISH MARKET", 6, 1.7, yaw=8, board="#1f3f5c", posts=True)) + BUNTING(-19, 0, 10.6, -7, 16, z1=-15) + BUNTING(0, 19, 10.6, -15, 16, z1=-7) + POLE(0, -15, 11, 0.16)
+        for x, z in ((-15.5, 1.5), (-16.4, 9), (15.6, 1.0), (16.6, 9.5)): it += put(CASK(x, z)) + put(CASK(x + 1.4, z + 0.9, 1.4, 0.52)) + put(CRATE(x - 0.2, z - 2.2, 1.5, ry=rr.uniform(-20, 20))) + put(CRATE(x + 0.1, z - 2.1, 1.0, y=1.5, ry=rr.uniform(-30, 30)))
+        for x, z, f in ((-10.8, -4.6, "#c8d4dc"), (-9.6, -5.8, "#e0a060"), (11.2, -5.0, "#c8d4dc"), (12.6, -3.8, "#d86a4a"), (10.2, -6.6, "#a8b8c8")): it += put(BASKET(x, z, 0.7, 0.75, f))
+        for x, z in ((-8.5, -13), (4.2, -14), (9.4, -13.2)): it += put(ROPE_COIL(x, z))
+        for x, z, s in ((-18.2, -12.5, 1), (18.4, -13.5, 2), (-18.6, 19, 3), (18.6, 20, 4)): it += put(TREE(x, z, 3.0, 8.2, ["#5a7a3a", "#6f8f48", "#86a058", "#48662e"], seed=s, count=3600))
+        for k, (gx, gy, gz) in enumerate([(-9, 12, -34), (-4, 14, -42), (10, 11, -30), (16, 13, -46), (-17, 15, -58), (4, 9.5, -26), (-20, 12, 6), (15, 14, 14)]): it.append(P("gull", [gx, gy, gz], [rr.uniform(1.8, 2.5), 0.2, 1], "#fbf8f2", rotY=90 if k % 2 else -90, seed=k, soft=True, noCollide=True, noShadow=True, anim={"f0": 0, "f1": 240, "ease": "linear", "from": {"pos": [0, 0, 0]}, "to": {"pos": [(1 if k % 2 else -1) * rr.uniform(9, 17), rr.uniform(-1, 2), 0]}}))
+        crowds = [{"palette": "sea", "count": 11, "area": [-13, -17, 13, -6.6], "facing": 8, "seed": seed + 2, "walk": 0.0, "cheer": 0.0}, {"palette": "sea", "count": 3, "area": [-17, -8, -8.5, 4], "facing": 90, "seed": seed + 5}, {"palette": "sea", "count": 3, "area": [8.5, -8, 17, 4], "facing": -90, "seed": seed + 8}]
+    if name == "snowtown":
+        v[0].update(kind="grit", tile=11, color="#e9eff7", color2="#cfdbe9", strength=0.55, wear=0.8, wet=0.03, soft=True)
+        it += [P("hills", [-60, -6, -330], [980, 130, 190], "#3f4c66", color2="#5e6e8a", snow=0.62, seed=5, noShadow=True), P("hills", [170, -6, -460], [1300, 230, 240], "#4a5a78", color2="#6e80a0", snow=0.6, seed=12, noShadow=True)]
+        it += BUNTING(-15, 15, 9.4, -9, 24, ("#c8382a", "#f4f0e6", "#2a5a4a", "#d8a040"), 1.6) + POLE(-15, -9, 9.8, 0.16, color="#5a3a26") + POLE(15, -9, 9.8, 0.16, color="#5a3a26")
+        it += LANTERNS(-15, 15, 10.4, -20, 9, "#ffd890", glow=0.6) + put(SIGN(-5.2, 5.2, -22, "FROST INN", 5.6, 1.7, yaw=6, board="#5a2e22", posts=True))
+        it += put(STALL(-12.6, -13.5, 50, "#a8302a", "#f2ece0", 6)) + put(STALL(12.2, -14.5, -52, "#2a5a4a", "#f2ece0", 7))
+        for x, z in ((-14.2, 0.5), (14.6, 1.6), (-13.8, 9.5), (14.4, 10.5)): it += put(CASK(x, z)) + put(CRATE(x + (1.7 if x < 0 else -1.7), z - 0.6, 1.3, ry=rr.uniform(-25, 25))) + _heap(x, z + 1.4, 3.4, 0.7, 1.7, seed=int(x + z))
+        for x, z, w in ((-15.6, -4.5, 4), (15.8, -5.0, 4), (-7.4, -29, 5), (6, -30, 5), (-10.8, -8.2, 2.4), (9.2, -11.5, 2.6)): it += _heap(x, z, w, 0.95, 2.2, seed=int(x * 3 + z))
+        RICH[0] = True; it += put(PINE(-17.2, -24, 1.25, seed=21)) + put(PINE(17.4, -27, 1.35, seed=22)) + put(PINE(-17.8, 15, 1.2, seed=23)) + put(PINE(18, 17, 1.1, seed=24)); RICH[0] = False
+        crowds = [{"palette": "winter", "count": 12, "area": [-13, -27, 13, -12.5], "facing": 4, "seed": seed + 1}, {"palette": "winter", "count": 3, "area": [-16, -10, -8, 3], "facing": 70, "seed": seed + 4}, {"palette": "winter", "count": 3, "area": [8, -10, 16, 3], "facing": -70, "seed": seed + 6}]
+    if name == "desert":
+        v[0].update(tile=9, color="#e6c896", color2="#d0ab78", strength=0.9, wear=0.8, wet=0.0)
+        it += [P("hills", [-90, -3, -300], [900, 46, 170], "#d2a878", color2="#ecccA0".lower(), seed=6, noShadow=True), P("hills", [150, -3, -420], [1200, 96, 200], "#c08a68", color2="#e0b494", seed=14, noShadow=True)]
+        it += RUG(-7.6, -6.2, 5.4, 3.4, "#a8281e", yaw=18) + RUG(7.8, -7.6, 5.2, 3.2, "#1f5a6e", yaw=-16) + RUG(-1.2, -11.6, 6.4, 3.6, "#7a2a4a", trim="#f0d8a0", yaw=4)
+        it += put(SIGN(-4.6, 6.0, -18.5, "SPICE MARKET", 6.6, 1.8, yaw=6, board="#6a3a22", posts=True)) + BUNTING(-16, 0, 9.2, -5, 14, ("#c8502a", "#f2dcae", "#1f6a78", "#d8a030"), z1=-14) + BUNTING(0, 16, 9.2, -14, 14, ("#c8502a", "#f2dcae", "#1f6a78", "#d8a030"), z1=-5) + POLE(0, -14, 9.6, 0.16, color="#6a4630")
+        for k, (x, z) in enumerate([(-9.6, -7.4), (-6.0, -7.8), (6.2, -9.2), (9.8, -8.6), (0.4, -13.6), (-3.0, -13.4)]): it += put(AMPHORA(x, z, 1.15, color=("#c4744a", "#d8a878", "#8a4a34")[k % 3], yaw=k * 40))
+        for k, (x, z) in enumerate([(-8.2, -5.0), (-7.0, -5.4), (8.6, -6.4), (7.2, -6.6), (-1.8, -10.6), (-0.4, -10.8), (12.6, -3.6), (-13.2, -1.8)]): it += put(BASKET(x, z, 0.62, 0.66, ("#d8782a", "#a82a2a", "#e8b83a", "#6a8a3a")[k % 4], y=0.05))
+        for x, z, c in ((-13.4, 3.4, "#e8d6b0"), (13.6, 2.6, "#c4744a"), (-14.0, 11, "#c4744a"), (14.2, 12, "#e8d6b0")): it += put(URN(x, z, 1.3, color=c)) + put(CASK(x + (1.8 if x < 0 else -1.8), z + 1.2, 1.4, 0.54))
+        for x, z, s_ in ((-16.5, -4.5, 1), (16.6, -5.5, 2), (-15.6, 17, 3), (16.2, 18, 4)): it += put(TREE(x, z, 2.7, 6.6, ["#6f8a4a", "#8aa05e", "#5a763c", "#a4b474"], seed=s_ + 5, count=3000))
+        it += DRAPE(-15.6, 5.0, 0.2, 3, 4.2, "#1f5a6e", 90, seed=3) + DRAPE(15.6, 5.0, -2.0, 3, 4.2, "#8a2a2a", -90, seed=4)
+        crowds = [{"palette": "market", "count": 11, "area": [-11, -26, 11, -15.8], "facing": 5, "seed": seed + 1}, {"palette": "market", "count": 3, "area": [-16, -13, -8, 2], "facing": 60, "seed": seed + 3}, {"palette": "market", "count": 3, "area": [8, -13, 16, 2], "facing": -60, "seed": seed + 6}]
+    v.append(props(it)); return v, [c for c in (CROWD_AT(c, busy) for c in crowds) if c.get("spots")]
+
 
 # (default centre, 30 % down: clear of the hook at 22 % in the first 2 s and the captions at 66 %). 4-8 per 30 s video.
 CALLOUTS = []

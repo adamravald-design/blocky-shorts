@@ -70,8 +70,22 @@ Pacing for our ~30 s: opening as locked, then 1.6-2.5 s per shot, up to 4 s when
 - [ ] Klerk's face and logo visible in his shots; light behind or beside him in dark rooms.
 - [ ] Collisions 0 errors. No bubbles, no floating props, no text cut by the frame edge.
 
-## 7. Not built yet (don't promise these)
-The ready-made worlds (harbor, snowtown, desert) in this look measure close but still emptier than the target (6 stills, 2026-12-22: saturation 0.28,
-edge detail 1.8, brightness 0.47): dress them with the premium pieces of section 3 before using one.
-Worn floor patches, wings as rich as his, patterned crowd clothes (all one print now), clips for climbing, eating, being thrown backward and
-dodge-rolling, page-flipping books, spinning number reels, handheld things that wobble by themselves.
+## 7. Gap-closers (built 2026-12-22; patterns to copy: projects/gapstest/_shots.py)
+| What | How |
+|---|---|
+| A filled world: stalls, signs, bunting, trees, crowds, real mountains | `v, c = LUSH("harbor" / "snowtown" / "desert", seed, avoid=[(x, z, r), ...])`, then `S(..., vfx=v, crowds=c)`. Never use the bare HARBOR / SNOWTOWN / DESERT in this look |
+| Props and crowds that never stand in each other | `PLACE(group, busy)`, `CROWD_AT(crowd, busy)`; put every character (and where they get thrown to) in `avoid` |
+| Worn floors | automatic on "wetfloor" (`wear` 0..1, `soft` = snow / earth without cracks); on a prop: `tex={"kind": "wood", "tile": 5, "wear": 0.9}` |
+| Crowd clothes | automatic: 12 garments, 6 trouser types, bare hands, shoes. Palettes added: sea, winter, market |
+| Wings | `WINGS(x, 3.7, z, 6, yaw, flap=22, beat=24)` |
+| Thrown back, up again | clip `thrownBack` (11 studs + a skid, lands on frame 20 + start: HIT and dust there), then `getUp` straight after it |
+| Dodge-roll | clip `dodgeRoll` (24 frames, 8.5 studs the way the character faces) |
+| Climb, slide | clip `climb` or `slide` + `rise=[[f, y], ...]` on the actor, 2.4 studs in front of the ladder |
+| Eat, drink, torch | clip `eat` + `prop="bread"` / `"mug"`; `prop="torch"` |
+| Mood and effort | clips `slump`, `tremble`, `carry` |
+| Carried pile that wobbles | `WOBBLE(HELD(x, z, yaw, BOOK_PILE(7)), 5, 18)`; hanging things `SWAY(items)` swing as one from the hook |
+| Book: pages flip, ink writes itself | `OPEN_BOOK(..., flips=9, f0, f1, lines=[...])` |
+| Number reel that clicks to a stop | `NUMBER_REEL(x, y, z, list("0123456789"), final=[6, 7, 2], f0, f1)` |
+
+Measured on the gapstest stills: saturation 0.27-0.40 (0.50 in the dark room), edge detail 2.1-2.4, blown under 0.5 %. Still off target: day and winter are a
+little bright (0.53-0.60, target 0.50) and the sunset harbor a little pale (0.27, target 0.30). Not checked in motion yet: no video was rendered.

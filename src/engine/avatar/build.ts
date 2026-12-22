@@ -174,6 +174,7 @@ export class Avatar {
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
     this.lean.rotation.x = v("torsoPitch") * d2r;
     this.lean.position.y = v("rootY");
+    this.lean.position.z = v("rootZ");
   }
 
   /** the body's parts and the meshes in each, for the collision checker (scripts/collide.ts); held props are left out */

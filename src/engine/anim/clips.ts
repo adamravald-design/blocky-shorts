@@ -223,3 +223,54 @@ export const evalClip = (id: string, f: number): Pose => {
   for (const [name, keys] of Object.entries(c.tracks)) pose[name] = evalTrack(keys, lf);
   return pose;
 };
+
+// ---------------------------------------------------------------- BIG BODY ACTIONS (2026-12-22). rootZ = travel along the way the character
+// faces (its shadow follows). Turning over happens round the middle of the body (C studs above the feet), not round the feet.
+const C = 2.9;
+/** the root offset that puts the body's middle at height y and distance z when it is turned th degrees forward */
+const about = (th: number, y: number, z: number) => ({ torsoPitch: th, rootY: y - C * Math.cos((th * Math.PI) / 180), rootZ: z - C * Math.sin((th * Math.PI) / 180) });
+/** a clip sampled from a function, one key per frame */
+const bake = (n: number, fn: (f: number) => Pose, loop = false): Clip => {
+  const tracks: Record<string, Key[]> = {};
+  for (let f = 0; f <= n; f++) for (const [k, v] of Object.entries(fn(f))) (tracks[k] ??= []).push({ f, v });
+  return loop ? { loop, period: n, tracks } : { tracks };
+};
+const ramp = (a: number, b: number, f: number) => { const t = Math.min(1, Math.max(0, (f - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mixp = (a: number, b: number, t: number) => a + (b - a) * t;
+const pair = (name: string, l: number, r = l) => ({ ["L." + name]: l, ["R." + name]: r });
+
+// hit and thrown backward: folds round the blow, flies on an arc with loose limbs, lands on the back on frame 20, bounces, skids, lies there dazed
+clips.add("thrownBack", bake(60, (f) => {
+  const t = Math.min(1, Math.max(0, (f - 2) / 18)), hit = ramp(0, 2, f) * (1 - ramp(2, 7, f)), hop = f > 20 && f < 28 ? 0.7 * Math.sin((Math.PI * (f - 20)) / 8) : 0;
+  const th = mixp(0, -90, Math.pow(t, 0.8)) + 24 * hit + (f > 20 ? 5 * Math.sin((f - 20) * 0.8) * Math.exp(-(f - 20) / 6) : 0);
+  const z = -11 * t - 2.6 * (1 - Math.exp(-Math.max(0, f - 20) / 6)), y = mixp(C, 0.52, t * t) + 2.4 * 4 * t * (1 - t) + hop, limp = ramp(20, 28, f), wag = Math.sin(f * 0.9) * (1 - limp);
+  return { ...about(th, y, z), ...pair("shoulderPitch", mixp(95 + 28 * wag, 158, limp), mixp(105 - 30 * wag, 34, limp)), ...pair("shoulderRoll", 26 + 30 * limp),
+    ...pair("hipPitch", mixp(48 + 22 * wag, 4, limp), mixp(36 - 24 * wag, 20 * (1 - ramp(26, 34, f)), limp)), headPitch: mixp(30, -4, limp) + (f > 34 ? 10 * ramp(34, 40, f) : 0), headRoll: f > 30 ? 9 * Math.sin((f - 30) * 0.45) : 0 };
+}));
+// back on the feet from lying on the back (start it after thrownBack; the character stays where it landed)
+clips.add("getUp", bake(20, (f) => {
+  const t = ramp(0, 14, f), th = mixp(-90, 0, t), z0 = -13.6;
+  return { ...about(th, mixp(0.52, C, t) + 0.15 * Math.sin(Math.PI * ramp(12, 20, f)), z0), ...pair("shoulderPitch", mixp(150, 0, ramp(4, 16, f)), mixp(34, 0, ramp(4, 16, f)) - 40 * Math.sin(Math.PI * ramp(0, 10, f))), ...pair("shoulderRoll", mixp(56, 0, t)),
+    ...pair("hipPitch", 70 * Math.sin(Math.PI * ramp(0, 15, f)), 40 * Math.sin(Math.PI * ramp(2, 16, f))), headPitch: 14 * Math.sin(Math.PI * t), headRoll: 0 };
+}));
+// a dive into a forward roll: 3 frames of crouch, over on frames 3-15, up again by 22; travels 8.5 studs the way the character faces
+clips.add("dodgeRoll", bake(24, (f) => {
+  const pre = ramp(0, 3, f), t = Math.min(1, Math.max(0, (f - 3) / 12)), th = 26 * pre * (1 - t) + 360 * t, tuck = Math.sin(Math.PI * Math.min(1, t * 1.02)), up = ramp(14, 22, f);
+  return { ...about(th, C - 0.35 * pre * (1 - up) - 0.85 * tuck + 0.5 * Math.sin(Math.PI * Math.min(1, t * 2)) * (t < 0.5 ? 1 : 0), 8.5 * Math.pow(t, 0.9) + 0.2 * up), ...pair("shoulderPitch", (60 * pre + 70 * tuck) * (1 - up)), ...pair("shoulderRoll", 8 * tuck),
+    ...pair("hipPitch", 118 * tuck + 24 * (1 - t) * pre + 26 * t * (1 - up), 112 * tuck - 18 * (1 - t) * pre - 14 * t * (1 - up)), headPitch: 38 * tuck };
+}));
+// hand over hand up a ladder, rope or pole in front of the character. With "rise" on the actor one loop covers 2.4 studs
+clips.add("climb", bake(20, (f) => {
+  const a = Math.sin((f / 20) * Math.PI * 2), b = Math.cos((f / 20) * Math.PI * 2);
+  return { torsoPitch: 7, ...pair("shoulderPitch", 142 + 30 * a, 142 - 30 * a), ...pair("shoulderRoll", -6), ...pair("hipPitch", 34 - 30 * a, 34 + 30 * a), headPitch: -20, headRoll: 3 * a, rootY: 0.12 * Math.abs(b), rootZ: 0 };
+}, true));
+clips.add("slide", bake(10, (f) => ({ torsoPitch: 4, ...pair("shoulderPitch", 150, 138), ...pair("shoulderRoll", -8), ...pair("hipPitch", 40, 28), headPitch: 14 + 2 * Math.sin((f / 10) * Math.PI * 2) }), true));   // down a pole or rope
+// eating: scoop low, up to the mouth, chew. Pair with prop "bread" or "mug"
+clips.add("eat", bake(30, (f) => {
+  const up = ramp(4, 11, f) * (1 - ramp(17, 24, f)), chew = f > 14 ? Math.sin(f * 1.7) * 2.5 : 0;
+  return { "R.shoulderPitch": 38 + 72 * up, "R.shoulderRoll": -26 * up - 6, "L.shoulderPitch": 32, "L.shoulderRoll": -10, headPitch: 6 + 8 * up + chew, torsoPitch: 3 + 5 * up };
+}, true));
+// low spirits, fear, effort
+clips.add("slump", bake(60, (f) => ({ torsoPitch: 15 + 1.5 * Math.sin((f / 60) * Math.PI * 2), headPitch: 24 + 2 * Math.sin((f / 60) * Math.PI * 2), ...pair("shoulderPitch", 14), ...pair("shoulderRoll", 2), rootY: -0.06 }), true));
+clips.add("tremble", bake(4, (f) => ({ torsoPitch: -4 + (f % 2 ? 1.2 : 0), headRoll: f % 2 ? 1.6 : -1.6, ...pair("shoulderPitch", 58 + (f % 2 ? 4 : 0), 60 - (f % 2 ? 4 : 0)), ...pair("shoulderRoll", -22), ...pair("hipPitch", 4, -4) }), true));
+clips.add("carry", bake(20, (f) => ({ torsoPitch: -7 + Math.sin((f / 10) * Math.PI * 2), ...pair("shoulderPitch", 66 + 2 * Math.sin((f / 10) * Math.PI * 2)), ...pair("shoulderRoll", -8), headPitch: -2 }), true));   // both arms under a load (add "walk" first: this one keeps the legs)

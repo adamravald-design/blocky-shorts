@@ -312,7 +312,7 @@ vfx.add("wetfloor", (p) => {
   mirror.rotation.x = -Math.PI / 2; mirror.position.set((a[0] + a[2]) / 2, 0.004, (a[1] + a[3]) / 2);
   g.add(mirror);
   const mat = new THREE.MeshStandardMaterial({ color: p.color ?? "#a8a29a", roughness: 0.32, metalness: 0.05, transparent: true, opacity: 1 - (p.wet ?? 0.3), depthWrite: true });
-  applySurface(mat, { kind: p.kind ?? "flag", tile: p.tile ?? 7, color2: p.color2 ?? "#8a847c", strength: p.strength ?? 1.4 }, p.color ?? "#a8a29a", [w, d, 0]);
+  applySurface(mat, { kind: p.kind ?? "flag", tile: p.tile ?? 7, color2: p.color2 ?? "#8a847c", strength: p.strength ?? 1.4, wear: p.wear ?? 0.75, soft: p.soft }, p.color ?? "#a8a29a", [w, d, 0]);
   mat.roughness = p.rough ?? 0.8;   // the mirror underneath gives the wet look; a glossy top layer turns the low sun into a blown-out glare
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
   floor.rotation.x = -Math.PI / 2; floor.position.set((a[0] + a[2]) / 2, 0.012, (a[1] + a[3]) / 2); floor.receiveShadow = true;

@@ -5,9 +5,14 @@
 // Canvases are cached per (kind, colour, seed); every material gets its own Texture objects (stages dispose theirs).
 import * as THREE from "three";
 import { finish } from "../looks/finish";
+import { wearDown } from "../looks/worn";
 import { noiseField, normalCanvas, stoneCells, type Field } from "./relief";
 
-export type SurfaceSpec = { kind: string; tile?: number; strength?: number; color2?: string; seed?: number; scale?: number };
+export type SurfaceSpec = { kind: string; tile?: number; strength?: number; color2?: string; seed?: number; scale?: number;
+  /** premium: 0..1 worn patches, grime and cracks laid over the whole floor (looks/worn.ts) */
+  wear?: number;
+  /** worn like snow or earth: drift and trodden patches, no cracks */
+  soft?: boolean };
 type Maps = { albedo: HTMLCanvasElement; normal: HTMLCanvasElement; rough: HTMLCanvasElement };
 const cache = new Map<string, Maps>();
 const S = 256;
@@ -127,5 +132,6 @@ export function applySurface(mat: THREE.MeshStandardMaterial, spec: SurfaceSpec 
   mat.roughnessMap = tex(m.rough, rep, false);
   mat.color.set("#ffffff");
   mat.roughness = 1;
+  if (finish.premium && sp.wear) wearDown(mat, sp.wear, sp.soft || sp.kind === "sand" || sp.kind === "fabric");
   mat.needsUpdate = true;
 }

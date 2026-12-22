@@ -112,3 +112,11 @@ The story holds; the first second has to stop the thumb. Working theory, to be t
 - Frame 0 already shows the impossible thing, with Klerk in the middle of it and a big face. Never open on somebody standing or walking while the twist waits for the camera.
 - Something large is moving close to the camera on frame 0, and the title names the idea without the voice.
 - Look at the still of frame 0 alone: a stranger with the sound off must see what is strange.
+
+## The world around the story (owner, 2026-12-22: "so it doesn't just look put there")
+Working example: `FARCITY`, `BAY`, `FARHOUSE`, `FIG`, `FTREE` in `projects/gravity/_shots.py`.
+- The background is one place with the foreground: a bridge, road or stairs you can follow with your eye from the hero to the horizon.
+- The story happens out there too (gravity is off for the far boats and people as well), and stops when the story says so.
+- No rows of copies: 4+ building types, own yaw, height and depth, uneven ground, gaps with trees. Same textures and roof colours as the near houses.
+- Every edge is finished: quay wall, garden walls, steps, lamps, awnings, tiny people. Look at a full-size crop (`DRAFT=0`) for things standing in water or air.
+- Two landmarks the eye can find again in every shot.

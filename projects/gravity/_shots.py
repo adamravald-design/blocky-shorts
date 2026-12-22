@@ -1,7 +1,7 @@
 # ==== gravity: "In our town, gravity turns off for one minute every day at noon."  Made-up story lane (owner picked idea 1, script approved 2026-12-22).
 # World: Noonside, a bright seaside hill town: colourful houses climbing three terraces on both sides, a giant clock tower, the bay behind it. Everything is tied down.
 SCENES["noon"] = dict(set="nightField", setParams={"ground": {"dark": "#6a8a48", "light": "#8fae5c", "straw": "#8fae5c", "strawCount": 0, "repeat": 60}, "houses": {"count": 0}, "groundY": -0.3}, look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -8], "extent": 62})
-D = PREMIUM("noon", "day", sky={"top": "#3f86d8", "horizon": "#bfe4f4", "haze": "#e4f3f6", "cloudLight": "#ffffff", "cloudDark": "#a8c0dc", "cloudCover": 0.12}, fog={"color": "#cfe6f0", "density": 0.0016}, lights={"key": {"color": "#fff0d4", "intensity": 2.6, "from": [0.5, 0.95, 0.75]}}, post={"exposure": 0.76, "grade": {"saturation": 1.08}})
+D = PREMIUM("noon", "day", sky={"top": "#3f86d8", "horizon": "#bfe4f4", "haze": "#e4f3f6", "cloudLight": "#ffffff", "cloudDark": "#a8c0dc", "cloudCover": 0.12}, fog={"color": "#cfe6f0", "density": 0.0021}, lights={"key": {"color": "#fff0d4", "intensity": 2.6, "from": [0.5, 0.95, 0.75]}}, post={"exposure": 0.76, "grade": {"saturation": 1.08}})
 WOODS = {"kind": "wood", "tile": 3}; TX, TZ, TW, CY = 0.0, -42.0, 11.0, 29.0; CZ = TZ + TW / 2 + 0.75      # the tower, the height of its clock, the front of the dial
 RX, RZ = 0.0, 7.0                                                                        # Klerk's iron ring in the middle of the square
 HX, HZ = 10.6, 5.0                                                                       # the haystack
@@ -11,6 +11,7 @@ def UP(items, dy): return [dict(i, pos=[i["pos"][0], i["pos"][1] + dy, i["pos"][
 def CALM(items): return [dict(i, noCollide=True) for i in items]
 LT = lambda h, g=0.5: "#" + "".join(f"{round(255 * (int(h[i:i + 2], 16) / 255) ** g):02x}" for i in (1, 3, 5))   # textured surfaces come out darker than their colour
 WALLS = tuple(LT(c) for c in ("#f6c66a", "#f08a72", "#7cc4e0", "#fbf0de", "#a8d890", "#f0a8c0", "#e8785a", "#8ab0e8")); ROOFS = ("#ee8058", "#e8744a", "#f29468")
+WALLT = {"kind": "grit", "tile": 4, "strength": 1.0}
 def COTTAGE(x, y, z, w, d, h, yaw, k):
     """a hillside house seen from the square or the air: plaster, tile roof, shutters, a door"""
     q = _rot(x, z, yaw); B = lambda lx, yy, lz, s, c, **kw: P("box", [round(q(lx, lz)[0], 3), y + yy, round(q(lx, lz)[1], 3)], s, c, rotY=yaw, **kw)
@@ -19,6 +20,8 @@ def COTTAGE(x, y, z, w, d, h, yaw, k):
         for b in (0.3, 0.74):
             if b < 0.5 and a < 0: it += [B(a * w, 1.5, d / 2 + 0.06, [1.5, 2.8, 0.14], sh, tex=WOODS)]; continue
             it += [B(a * w, h * b, d / 2 + 0.05, [1.5, 1.7, 0.12], "#fbf6ea"), B(a * w, h * b, d / 2 + 0.1, [1.15, 1.4, 0.1], "#3f5566", rough=0.2)] + [B(a * w + s * 1.02, h * b, d / 2 + 0.08, [0.5, 1.75, 0.12], sh) for s in (-1, 1)]
+    it += [B(w * 0.27, h + 3.2, -d * 0.2, [1.1, 3.8, 1.1], "#d8b48c", tex=WALLT), B(w * 0.27, h + 5.2, -d * 0.2, [1.5, 0.4, 1.5], "#a8583c")]
+    if k % 2: it += [B(0, h * 0.54, d / 2 + 0.7, [w * 0.6, 0.3, 1.3], "#fff0d4"), B(0, h * 0.54 + 0.9, d / 2 + 1.3, [w * 0.6, 0.12, 0.12], "#4a4a52")] + [B(s * w * 0.09, h * 0.54 + 0.5, d / 2 + 1.25, [0.6, 0.8, 0.4], ("#e84a5a", "#5f9a3e")[(s + 3) // 2 % 2]) for s in (-3, -1, 1, 3)]
     return it + GABLE(x, y + h, z, w, d, yaw, ROOFS[k % 3], WALLS[k % 8], over=0.7, tex={"kind": "strata", "tile": 0.9, "color2": "#a83e24", "strength": 1.1}, fascia="#f4e8d4")
 def TOWER(time, danger=False):
     """the clock tower: honey stone, a huge white dial with gold rim, an open belfry with a bronze bell, a teal spire"""
@@ -43,39 +46,110 @@ def MOSAIC(x, z, R=6.4):
     for k in range(16):
         a = math.tau * k / 16; L = 3.5 if k % 2 == 0 else 2.2; it.append(P("box", [x + math.sin(a) * (1.5 + L / 2), 0.07 + 0.004 * (k % 2), z + math.cos(a) * (1.5 + L / 2)], [0.62, 0.05, L], ("#f0a030", "#e8603a")[k % 2], rotY=math.degrees(a)))
     return CALM(it + [P("cyl", [x, 0.085, z], [1.7, 0.06], "#ffd668", segments=40)])
-def FARHOUSE(x, y, z, w, d, h, yaw, k):
-    """a house across the bay: body, two roof slabs, windows (6-9 pieces, no shadows)"""
-    q = _rot(x, z, yaw); half = d / 2 + 0.6; n = 3 if w > 10 else 2; fl = 3 if h > 11 else 2 if h > 7 else 1
-    B = lambda lx, yy, lz, s, c, **kw: P("box", [round(q(lx, lz)[0], 2), round(y + yy, 2), round(q(lx, lz)[1], 2)], s, c, rotY=yaw, noShadow=True, **kw)
-    it = [B(0, h / 2 - 1, 0, [w, h + 2, d], WALLS[k % 8])] + [B(0, h + half * 0.32, sg * half / 2, [w + 1.2, 0.5, half * 1.2], ROOFS[k % 3], rotX=sg * 33, order="YXZ") for sg in (-1, 1)]
-    it.append(B(0, h + half * 0.2, 0, [w - 0.2, half * 0.55, d * 0.5], WALLS[k % 8]))
-    return it + [B((i - (n - 1) / 2) * w / n, h * (j + 0.55) / fl, d / 2 + 0.06, [1.5, 1.9, 0.16], "#46586a") for i in range(n) for j in range(fl)]
-def FARCITY():
-    """the other half of the city: a hillside of houses over the bay, with a domed cathedral and a castle on the top"""
-    rr = __import__("random").Random(77); it = []; Q = lambda k, pos, size, c, **kw: P(k, pos, size, c, noShadow=True, **kw)
-    lift = lambda x: 0.82 + 0.22 * math.sin(x / 38 + 0.8) + 0.10 * math.sin(x / 15)
-    Y = lambda t, x: 2.6 + t * 8.6 * lift(round(x / 26) * 26)
+SHUT = ("#2f7a8a", "#3a5c9e", "#c84a3a", "#3f7a52", "#8a5a3a"); GR = {"kind": "grit", "tile": 4, "strength": 1.0}; RT = {"kind": "strata", "tile": 0.9, "color2": "#a83e24", "strength": 1.1}; ST = {"kind": "stone", "tile": 5}
+FQ = lambda k, pos, size, c, **kw: P(k, [round(v, 2) for v in pos], size, c, noShadow=True, **kw)
+def FIG(x, y, z, k, up=False):
+    """a tiny townsperson for the far streets (arms up when floating)"""
+    c = ("#e8503a", "#2f8a9e", "#f0b030", "#7a5ab0", "#4f9a52", "#f4f0e4")[k % 6]; sk = ("#e8b48c", "#a86c44", "#f0c8a4")[k % 3]
+    return [FQ("box", [x, y + 0.7, z], [0.95, 1.4, 0.55], ("#3a4a6a", "#5a4a3a", "#4a5a4a")[k % 3]), FQ("box", [x, y + 2.05, z], [1.15, 1.4, 0.65], c), FQ("box", [x, y + 3.2, z], [0.8, 0.8, 0.8], sk), FQ("box", [x, y + 3.65, z], [0.9, 0.35, 0.9], ("#3a2a20", "#c89a50", "#6a3a24")[k % 3])] + \
+           [FQ("box", [x + s * (1.0 if up else 0.8), y + (2.9 if up else 2.0), z], [0.42, 1.4, 0.5], c, rotZ=(-s * 40 if up else 0)) for s in (-1, 1)]
+def FARHOUSE(x, y, z, w, d, h, yaw, k, rr):
+    """a house across the bay; no two alike: gable to the side or the front, flat roof with washing, or a tower house; shutters, door, balcony, chimney, plants"""
+    q = _rot(x, z, yaw); n = 3 if w > 10.5 else 2; fl = 3 if h > 10.5 else 2; wall = WALLS[k % 8]; sh = SHUT[(k // 3) % 5]
+    B = lambda lx, yy, lz, s, c, **kw: FQ("box", [q(lx, lz)[0], y + yy, q(lx, lz)[1]], s, c, rotY=yaw, **kw)
+    it = [B(0, h / 2 - 1.5, 0, [w, h + 3, d], wall, tex=GR), B(0, 0.3, 0, [w + 0.4, 1.4, d + 0.4], "#c8bca8")]; form = k % 5
+    if form in (0, 1, 2):                                                                 # ridge along the street, or facing it (form 2)
+        fr_ = form == 2; W, D_ = (d, w) if fr_ else (w, d); half = D_ / 2 + 0.7; yw = yaw + (90 if fr_ else 0); q2 = _rot(x, z, yw); a = 36
+        for sg in (-1, 1):
+            px, pz = q2(0, sg * half / 2); it.append(FQ("box", [px, y + h + half * 0.36, pz], [W + 1.3, 0.45, half / math.cos(math.radians(a))], ROOFS[k % 3], tex=RT, rotY=yw, rotX=sg * a, order="YXZ"))
+        e = D_ * 0.5 / math.sqrt(1.0); it.append(FQ("box", [x, y + h - 0.4, z], [W - 0.1, e * 1.15, e * 1.15], wall, tex=GR, rotY=yw, rotX=45, order="YXZ"))
+        cx, cz = q(w * 0.28, -d * 0.18); it += [FQ("box", [cx, y + h + 2.6, cz], [1.1, 3.6, 1.1], "#d8b48c"), FQ("box", [cx, y + h + 4.5, cz], [1.4, 0.4, 1.4], "#a8583c")]
+    elif form == 3:                                                                       # flat roof: parapet, washing line, a roof tree
+        it += [B(0, h + 0.3, 0, [w + 0.6, 0.6, d + 0.6], "#fff0d4"), B(0, h + 0.65, 0, [w - 0.6, 0.12, d - 0.6], "#c8886a")] + [B(s * w * 0.36, h + 1.8, 0.6, [0.15, 2.6, 0.15], "#6a4a32") for s in (-1, 1)] + [B((j - 1.5) * w * 0.16, h + 2.3, 0.6, [w * 0.12, 1.4, 0.08], ("#ffffff", "#f0a030", "#7cc4e0", "#e8705a")[(j + k) % 4]) for j in range(4)]
+        a, b = q(w * 0.3, -d * 0.25); it.append(FQ("ball", [a, y + h + 1.7, b], [1.2, 1.3, 1.2], "#5f9a3e", flat=True, detail=1))
+    else:                                                                                 # a tower house with a hipped roof
+        it += [B(0, h + 0.2, 0, [w + 1, 0.5, d + 1], "#fff0d4"), FQ("cyl", [x, y + h + 2.6, z], [0.3, 4.6, w * 0.78], ROOFS[(k + 1) % 3], segments=4, rotY=yaw + 45, tex=RT)]
+    door = k % n
+    for i in range(n):
+        for j in range(fl):
+            lx, wy = (i - (n - 1) / 2) * w / n, h * (j + 0.56) / fl
+            if j == 0 and i == door: it += [B(lx, 1.7, d / 2 + 0.08, [1.7, 3.2, 0.2], sh), B(lx, 0.2, d / 2 + 0.9, [2.2, 0.4, 1.4], "#d8ccb4")]; continue
+            it += [B(lx, wy, d / 2 + 0.06, [2.7, 1.9, 0.14], sh), B(lx, wy, d / 2 + 0.12, [1.3, 1.9, 0.16], "#3f5566", rough=0.2), B(lx, wy - 1.1, d / 2 + 0.22, [1.9, 0.25, 0.5], "#fbf6ea")]
+    if k % 3 == 0: it += [B(0, h * 1.08 / fl, d / 2 + 0.7, [w * 0.62, 0.3, 1.3], "#fff0d4"), B(0, h * 1.08 / fl + 0.8, d / 2 + 1.3, [w * 0.62, 0.14, 0.14], "#4a4a52")] + [B(w * (0.08 * s), h * 1.08 / fl + 0.45, d / 2 + 1.3, [0.5, 0.8, 0.4], ("#e84a5a", "#5f9a3e")[s % 2]) for s in (-3, -1, 1, 3)]
+    if k % 4 == 1: it += [B((j - 1.5) * w * 0.2, h * 0.5, d / 2 + 1.0, [w * 0.2, 0.12, 2.0], (sh, "#fff4e0")[j % 2], rotX=20, order="YXZ") for j in range(4)]
+    return it
+def FTREE(x, y, z, k, s=1.0):
+    """a small far tree: umbrella pine, round tree or cypress"""
+    c = ("#4c8234", "#5f9a3e", "#6fa848", "#3c6b43")[k % 4]
+    if k % 3 == 0: return [FQ("cyl", [x, y + 2.4 * s, z], [0.22, 5 * s, 0.35], "#6a4a32"), FQ("ball", [x, y + 5.6 * s, z], [3.0 * s, 1.1 * s, 2.6 * s], c, flat=True, detail=1), FQ("ball", [x + 0.9, y + 6.3 * s, z], [1.8 * s, 0.9 * s, 1.7 * s], "#6fa848", flat=True, detail=1)]
+    if k % 3 == 1: return [FQ("cyl", [x, y + 1.2 * s, z], [0.25, 2.6 * s, 0.4], "#6a4a32"), FQ("ball", [x, y + 3.5 * s, z], [1.9 * s, 2.0 * s, 1.8 * s], c, flat=True, detail=1), FQ("ball", [x + 0.9 * s, y + 4.3 * s, z + 0.3], [1.2 * s, 1.2 * s, 1.2 * s], "#7ab850", flat=True, detail=1)]
+    return [FQ("ball", [x, y + 4.4 * s, z], [1.05 * s, 4.6 * s, 1.05 * s], "#3c6b43", flat=True, detail=1)]
+SHORE = -168
+def FARCITY(off=False):
+    """the rest of the city, on the hill across the bay. Uneven terraces, stairs from the quay up to the cathedral and the castle, a waterfront with stalls and people, a stone bridge back to the square. off=True: gravity is off there too"""
+    rr = __import__("random").Random(77); it = []; NC = 14                                 # terraces are cut in 13-wide columns, each a bit higher/lower and further in/out
+    nz = lambda c, t: math.sin(c * 1.7 + t * 2.3) * 0.5 + math.sin(c * 0.6 - t * 1.1) * 0.5
+    Y = lambda t, c: 4.2 if t == 0 else 4.2 + t * 8.2 * (0.88 + 0.20 * math.sin(c / 2.9 + 0.8)) + 1.3 * nz(c, t); Z = lambda t, c: SHORE - 9 - t * 14.5 + (2.2 * nz(c + 3, t) if t else 0)
+    LANE = {-3: (0, 1, 2), 3: (0, 1, 2, 3, 4, 5)}                                          # columns kept free for the stairs
     for t in range(7):
-        z = -172 - t * 15
-        for c in range(-7, 8):
-            x = c * 26; y = Y(t, x); it += [Q("box", [x, y / 2 - 2, z - 6], [26.1, y + 4, 19], "#d8c4a0", tex={"kind": "stone", "tile": 5}), Q("box", [x, y + 0.1, z - 6], [26.2, 0.5, 19.2], "#8cb05c")]
-        x = -186 + rr.uniform(0, 6)
-        while x < 186:
-            w = rr.uniform(8.5, 13.5); k = rr.randrange(24); cx = x + w / 2
-            if (t in (2, 3) and abs(cx + 40) < 19) or (t >= 5 and abs(cx - 46) < 30): x += w + 1; continue
-            if abs(cx / 26 - round(cx / 26)) > 0.5 - w / 60: x += 2.0; continue                 # never across a step in the terrace
-            if rr.random() < 0.1: it += [Q("ball", [cx + dx, Y(t, cx) + 2.6, z - 2], [2.6, 3.4, 2.6], c_, flat=True) for dx, c_ in ((-2.4, "#5f9a3e"), (2.2, "#79b04c"))]
-            else: it += FARHOUSE(cx, Y(t, cx), z - 3 + rr.uniform(-1, 1), w, 8, rr.choice((6.5, 8, 8.5, 9.5, 11.5, 13)), 0, k)
-            x += w + rr.uniform(0.6, 2.2)
-    cx, cz = -40, -210; y = Y(2, cx)                                                          # the cathedral
-    it += [Q("box", [cx, y + 8, cz], [26, 20, 20], "#fff4dc"), Q("box", [cx, y + 18.6, cz], [28, 1.4, 22], "#f0dcb0"), Q("cyl", [cx, y + 23, cz], [8.4, 8, 8.4], "#fff4dc", segments=24), Q("cyl", [cx, y + 27.4, cz], [9.2, 1.0, 9.2], "#f0dcb0", segments=24),
-           Q("ball", [cx, y + 27.6, cz], [8.6, 9.6, 8.6], "#2f8a86"), Q("cyl", [cx, y + 39, cz], [0.3, 5, 0.9], "#f0b83a", metal=0.6, rough=0.3)]
-    for sg in (-1, 1): it += [Q("box", [cx + sg * 13, y + 13, cz + 9], [6, 30, 6], "#fbe8c4"), Q("cyl", [cx + sg * 13, y + 33.5, cz + 9], [0.05, 11, 4.6], "#2f8a86", segments=4, rotY=45), Q("box", [cx + sg * 13, y + 22, cz + 12.1], [2, 5, 0.3], "#46586a")]
-    it += [Q("box", [cx + dx, y + 9, cz + 10.1], [2.2, 7, 0.3], "#46586a") for dx in (-6, 0, 6)]
-    cx, cz = 46, -258; y = Y(6, cx)                                                           # the castle
-    it += [Q("box", [cx, y + 5, cz], [46, 16, 14], "#e8d8bc", tex={"kind": "stone", "tile": 5}), Q("box", [cx + 3, y + 14, cz - 2], [17, 26, 10], "#f4e6cc")] + [Q("box", [cx - 21 + k * 3.8, y + 14, cz + 6.4], [2, 2.2, 1.2], "#e8d8bc") for k in range(12)]
-    for dx, h, R in ((-23, 24, 4.6), (23, 26, 4.6), (-6, 34, 4.2), (12, 40, 4.4)): it += [Q("cyl", [cx + dx, y + h / 2 - 2, cz + 2], [R, h, R], "#f4e6cc", segments=16), Q("cyl", [cx + dx, y + h + 3.4, cz + 2], [0.05, 11, R + 1.2], "#c8503a", segments=16), Q("box", [cx + dx, y + h - 6, cz + 2 + R], [1.3, 3.4, 0.4], "#46586a")]
+        for c in range(-NC, NC + 1):
+            x, y, z = c * 13, Y(t, c), Z(t, c); it += [FQ("box", [x, y / 2 - 2, z - 8], [13.1, y + 4, 24], ("#d8c4a0", "#ccb890", "#e0cca8")[(c + t) % 3], tex=ST), FQ("box", [x, y + 0.1, z - 8], [13.3, 0.5, 24.2], ("#d9c6a2", "#94b464", "#84a854", "#cfbc98")[(c * 3 + t) % 4 if t else 0], tex={"kind": "grit", "tile": 5, "strength": 0.8})]
+            if t and rr.random() < 0.6: it.append(FQ("box", [x, y + 0.9, z + 3.7], [13, 1.2, 0.5], "#f0e0c0", tex=ST))     # a garden wall on the edge
+            if c in LANE and t in LANE[c]:                                                 # a flight of stairs up to the next terrace
+                y2 = Y(t + 1, c); z2 = Z(t + 1, c) + 4.0; m = 8
+                for k in range(m): it.append(FQ("box", [x + (2.2 if t % 2 else -2.2), y + (k + 0.5) * (y2 - y) / m - 1, z2 + 7.6 - k * 1.05], [4.6, (y2 - y) / m + 2, 1.3], "#fbeed2"))
+                it += [FQ("box", [x + (2.2 if t % 2 else -2.2) + s * 2.6, (y + y2) / 2 + 0.6, z2 + 4], [0.5, 1.0, math.hypot(8.6, y2 - y)], "#e8d4ac", rotX=math.degrees(math.atan2(y2 - y, 8.6)), order="YXZ") for s in (-1, 1)]
+                it += FTREE(x - (4.6 if t % 2 else -4.6), y, z - 1, c + t, 0.9) + FIG(x + (1.6 if t % 2 else -1.6), y, z + 2.2, c + t); continue
+            if (t in (3,) and c in (-4, -3, -2)) or (t == 6 and 1 <= c <= 5): continue     # the cathedral's square, the castle
+            k = rr.randrange(240)
+            if rr.random() < 0.13: it += FTREE(x - 3.2, y, z, k) + FTREE(x + 2.8, y, z - 2, k + 1, 1.15) + FTREE(x + 0.4, y, z + 1.6, k + 2, 0.7); continue
+            w = rr.uniform(8.6, 11.6); it += FARHOUSE(x + rr.uniform(-0.6, 0.6), y, z - 2.6 + rr.uniform(-1.4, 1.2) - (3 if t == 0 else 0), w, 8, rr.choice((6.8, 7.6, 8.4, 9.6, 11.4, 13)), rr.uniform(-9, 9), k, rr)
+            if rr.random() < 0.55: it += FTREE(x + 6.4, y, z + 1.2, k, 0.75)
+            if t < 4 and rr.random() < 0.4: it += FIG(x + rr.uniform(-5, 5), y, z + 2.9, k)
+    for c in range(-NC, NC + 1):                                                           # the waterfront: arches in the quay wall, awnings, lamps, people, small boats
+        x = c * 13; it += [FQ("box", [x, 1.0, SHORE - 3], [13.1, 6.4, 12], "#d8c4a0", tex=ST), FQ("box", [x, 4.25, SHORE - 3], [13.2, 0.3, 12.2], ("#e6d3b2", "#d9c6a2")[c % 2], tex=ST), FQ("box", [x, 0.6, SHORE + 3.05], [3.4, 2.8, 0.4], "#5a5044"), FQ("cyl", [x, 1.9, SHORE + 3.0], [1.7, 0.4, 1.7], "#5a5044", rotX=90, segments=20), FQ("box", [x + 6.5, 2.0, SHORE + 3.3], [1.4, 5.4, 1.2], "#f0dcb4", tex=ST), FQ("cyl", [x + 6.5, 6.6, SHORE + 1.4], [0.14, 5, 0.2], "#2f3a44"), FQ("ball", [x + 6.5, 9.3, SHORE + 1.4], [0.5], "#fff0c0")]
+        u = ("#e8503a", "#2f8a9e", "#f0b030", "#7a5ab0")[c % 4]
+        if c not in LANE and c % 2 == 0: it += [FQ("cyl", [x - 2, 6.2, SHORE - 1], [0.1, 3.8], "#8a6a4a"), FQ("cyl", [x - 2, 8.3, SHORE - 1], [0.1, 1.3, 2.7], u, segments=8), FQ("box", [x - 2, 5.0, SHORE - 1], [2.2, 1.0, 1.2], "#a87a50")]
+        for j in range(2): it += FIG(x + rr.uniform(-6, 6), 4.4, SHORE + rr.uniform(-3, 1.6), c * 2 + j + 40)
+    cx, cz = -39, Z(3, -3) - 7; y = min(Y(3, c) for c in (-4, -3, -2)) + 0.2                # the cathedral, with steps and a round window
+    it += [FQ("box", [cx, y + 8.5, cz], [25, 19, 17], "#fff4dc", tex=GR), FQ("box", [cx, y + 18.4, cz], [27, 1.3, 19], "#f0dcb0"), FQ("cyl", [cx, y + 22.6, cz], [8.7, 7.6, 8.7], "#fff4dc", segments=24), FQ("cyl", [cx, y + 26.8, cz], [9.4, 1.0, 9.4], "#f0dcb0", segments=24), FQ("ball", [cx, y + 27, cz], [8.2, 9.4, 8.2], "#2f8a86"), FQ("cyl", [cx, y + 37.6, cz], [1.4, 3, 1.4], "#fff4dc", segments=12), FQ("cyl", [cx, y + 41, cz], [0.05, 4.4, 1.7], "#f0b83a", metal=0.6, rough=0.3)]
+    it += [FQ("box", [cx + math.sin(a) * 8.7, y + 22.6, cz + math.cos(a) * 8.7], [1.5, 4.6, 0.4], "#46586a", rotY=math.degrees(a)) for a in (-1.1, -0.55, 0, 0.55, 1.1)] + [FQ("box", [cx + math.sin(a) * 8.2, y + 31 - abs(a), cz + math.cos(a) * 7.4], [0.5, 9, 0.5], "#f0dcb0", rotY=math.degrees(a), rotX=-20, order="YXZ") for a in (-0.9, -0.3, 0.3, 0.9)]
+    for sg in (-1, 1): it += [FQ("box", [cx + sg * 12.4, y + 12, cz + 8], [5.6, 27, 5.6], "#fbe8c4", tex=GR), FQ("box", [cx + sg * 12.4, y + 25.8, cz + 8], [6.6, 0.9, 6.6], "#fff4dc"), FQ("cyl", [cx + sg * 12.4, y + 31.4, cz + 8], [0.05, 10.6, 4.5], "#2f8a86", segments=4, rotY=45), FQ("box", [cx + sg * 12.4, y + 21.6, cz + 10.9], [2, 4.6, 0.3], "#46586a"), FQ("ball", [cx + sg * 12.4, y + 21, cz + 11], [0.8, 0.9, 0.4], "#c8902a", metal=0.5)]
+    it += [FQ("box", [cx + dx, y + 8, cz + 8.6], [2.0, 6.4, 0.3], "#46586a") for dx in (-6.4, 6.4)] + [FQ("box", [cx, y + 3.4, cz + 8.7], [3.6, 6.4, 0.4], "#6a4030"), *[FQ("box", [cx, y + 13.4, cz + 8.5 + d_], [q_, q_, 0.5], c_, rotZ=r_) for q_, d_, c_ in ((5.6, 0.1, "#fff4dc"), (4.3, 0.3, "#5ab0c8")) for r_ in (0, 45)], FQ("box", [cx, y + 13.4, cz + 9.1], [0.35, 5, 0.2], "#fff4dc"), FQ("box", [cx, y + 13.4, cz + 9.1], [5, 0.35, 0.2], "#fff4dc")] + [FQ("box", [cx, y + 0.6 - j * 0.45, cz + 9.6 + j * 0.9], [12 + j, 0.6, 1.4], "#fbeed2") for j in range(3)]
+    cx, cz = 40, Z(6, 3) - 7; y = min(Y(6, c) for c in range(1, 6))                         # the castle on the top, flags out
+    it += [FQ("box", [cx, y + 5, cz], [48, 17, 13], "#ecdcc0", tex=ST), FQ("box", [cx + 3, y + 15, cz - 2], [18, 26, 10], "#f4e6cc", tex=ST), FQ("box", [cx + 3, y + 4, cz + 6.7], [5.4, 9, 0.5], "#5a4030"), FQ("cyl", [cx + 3, y + 8.5, cz + 6.6], [2.7, 0.5, 2.7], "#5a4030", rotX=90)] + [FQ("box", [cx - 22 + k * 3.7, y + 14.4, cz + 5.9], [2, 2.2, 1.2], "#ecdcc0") for k in range(13)] + [FQ("box", [cx + 3 - 7.5 + k * 3.7, y + 28.8, cz + 2.4], [2, 2, 1.2], "#f4e6cc") for k in range(5)]
+    it += [FQ("box", [cx + dx, y + 20 + (j % 2) * 4, cz + 3.1], [1.2, 2.6, 0.3], "#46586a") for j, dx in enumerate((-3, 0, 3, 6, 9))]
+    for j, (dx, h, R) in enumerate(((-24, 24, 4.6), (24, 26, 4.6), (-7, 34, 4.2), (13, 41, 4.4))): it += [FQ("cyl", [cx + dx, y + h / 2 - 2, cz + 2], [R, h, R * 1.06], "#f4e6cc", segments=16, tex=ST), FQ("cyl", [cx + dx, y + h - 1.4, cz + 2], [R + 0.7, 1.6, R + 0.2], "#fff4dc", segments=16), FQ("cyl", [cx + dx, y + h + 4.6, cz + 2], [0.05, 10.6, R + 1.3], "#c8503a", segments=16, tex=RT), FQ("cyl", [cx + dx, y + h + 11.4, cz + 2], [0.12, 4], "#5a4a3a"), FQ("box", [cx + dx + 1.8, y + h + 12.4, cz + 2], [3.4, 1.8, 0.12], ("#f0b030", "#2f8a9e")[j % 2])] + [FQ("box", [cx + dx, y + h * f, cz + 2 + R], [1.2, 3.0, 0.5], "#46586a") for f in (0.45, 0.78)]
+    # the bridge: from the corner of the square to the far quay
+    bx, z0, z1 = -43, -60, SHORE + 4; L = z0 - z1; m = 7; sp = L / m; dy = 7.4
+    it += [FQ("box", [bx, dy, (z0 + z1) / 2], [7.4, 1.3, L + 6], "#e8d4ac", tex=ST), FQ("box", [bx, dy + 0.75, (z0 + z1) / 2], [6.2, 0.2, L + 6], "#c4ac88", tex=ST)] + [FQ("box", [bx + s * 3.5, dy + 1.4, (z0 + z1) / 2], [0.6, 1.5, L + 6], "#fbeed2") for s in (-1, 1)]
+    for k in range(m + 1):
+        z = z0 - k * sp; it += [FQ("box", [bx, 2.4, z], [8.2, 10, 3.0], "#dcc498", tex=ST), FQ("box", [bx, -0.2, z], [9.6, 2.2, 4.4], "#b8a078", tex=ST)] + [FQ("cyl", [bx + s * 3.6, dy + 3.6, z], [0.12, 4.4, 0.18], "#2f3a44") for s in (-1, 1)] + [FQ("ball", [bx + s * 3.6, dy + 6, z], [0.45], "#fff0c0") for s in (-1, 1)]
+        if k < m: it += [FQ("box", [bx, dy - 2.0 + j * 0.65, z - sp / 2 + s * (sp / 2 - 1.8 - j * 1.3)], [7.6, 1.7, 2.2], "#e0ca9e", tex=ST) for s in (-1, 1) for j in range(3)] + FIG(bx + (1.4 if k % 2 else -1.4), dy + 0.85, z - sp * 0.4, k + 3)
+    for z in (z0 + 1, z1 - 1): it += [FQ("box", [bx + s * 4.6, 8.5, z], [3.2, 17, 4.2], "#f0dcb4", tex=ST) for s in (-1, 1)] + [FQ("box", [bx, 15.4, z], [12.6, 3.2, 4.4], "#f0dcb4", tex=ST)] + [FQ("cyl", [bx + s * 4.6, 20, z], [0.05, 6, 3.0], "#c8503a", segments=4, rotY=45) for s in (-1, 1)]
+    for sx in (-1, 1):                                                                     # both arms of the bay: the city goes all the way round
+        for t in range(3):
+            X = sx * (92 + t * 15); yy = 5 + t * 9; it += [FQ("box", [X + sx * (6 + t * 0), yy / 2 - 2, -115], [27, yy + 4, 118], "#d4c09c", tex=ST), FQ("box", [X + sx * 6, yy + 0.1, -115], [27.2, 0.5, 118.2], ("#cfbc98", "#8cb05c", "#94b464")[t], tex={"kind": "grit", "tile": 5, "strength": 0.8})]
+            for k in range(9):
+                z = -64 - k * 12.6; kk = rr.randrange(240)
+                it += FTREE(X, yy, z, kk) + FTREE(X + sx * 3, yy, z + 4, kk + 1) if rr.random() < 0.16 else FARHOUSE(X, yy, z, rr.uniform(8.6, 11), 8, rr.choice((7, 8.4, 9.6, 11.4)), -90 * sx + rr.uniform(-8, 8), kk, rr)
     return CALM(it)
+def BAY(off=False, seed=5):
+    """boats on the water; when gravity is off they hang over the bay on their anchor ropes, and so does half the far quay"""
+    B = [(9, -78, 78, "#e8503a", 1.3, 1), (-10, -84, 110, "#2f7ac0", 1.3, 2), (-29, -96, 40, "#f4f0e4", 1.4, 4), (34, -104, 130, "#2f8a72", 1.6, 3), (-62, -132, 60, "#e8b03a", 1.7, 6), (27, -140, 100, "#e8503a", 1.7, 7), (-18, -126, 70, "#2f7ac0", 1.6, 8), (4, -150, 95, "#f0b030", 1.3, 9), (52, -152, 80, "#c84a3a", 1.3, 10)]
+    small = [(-30 + k * 11.5 + (k % 3) * 2, SHORE + 11 + (k % 2) * 5, 80 + k * 23 % 50, ("#e8503a", "#2f7ac0", "#f4f0e4", "#3f8a5a")[k % 4], 0.7, 20 + k) for k in range(9)]
+    if not off: return [props(CALM(sum([BOAT(*b) for b in B + small], [])))]
+    out = []; rr = __import__("random").Random(seed); loose = []
+    for k, (x, z, yaw, c, s, sd) in enumerate(B):
+        up = (4.5, 7, 9, 6, 12, 10, 8, 13, 9)[k]; t = [rr.uniform(-9, 9), yaw, rr.uniform(-13, 13)]
+        out += [MOVER(CALM(BOAT(0, 0, 0, c, s, sd)), [[0, x, up, z, *t], [240, x + 0.6, up + 1.4, z, t[0] + 3, yaw + 6, t[2] - 4]], bob=[0.35, 70 + k * 6, k * 9])]; loose.append(FQ("cyl", [x, up / 2, z], [0.13, up + 0.6], "#e8d4a4")); loose.append(FQ("ball", [x, 0.2, z], [1.0, 0.6, 1.0], "#e8503a"))
+    for k, b in enumerate(small): loose += UP(BOAT(*b), 2 + (k * 7 % 5) * 1.3)
+    for k in range(46):                                                                    # people, crates, umbrellas and fruit over the far streets
+        x, z = rr.uniform(-92, 92), rr.uniform(SHORE - 34, SHORE + 6); y = 11 + max(0, SHORE - z) * 0.62 + rr.uniform(4, 15)
+        if k % 3 == 0: loose += FIG(x, y, z, k, up=True) + [FQ("cyl", [x, y - 3.4, z], [0.09, 7], "#e8d4a4")]
+        elif k % 3 == 1: loose.append(FQ("box", [x, y, z], [2.0, 2.0, 2.0], "#b07a48", rotX=k * 31, rotY=k * 47, tex=WOODS))
+        else: loose += [FQ("cyl", [x, y, z], [0.1, 1.3, 2.7], ("#e8503a", "#2f8a9e", "#f0b030")[k // 3 % 3], segments=8, rotZ=k * 29 % 60 - 30)]
+    return out + [MOVER(CALM(loose), [[0, 0, 0, 0, 0, 0, 0], [240, 0.4, 2.2, 0, 0, 0, 0]], bob=[0.3, 80, 0])]
 ROW = [(-27.0, -26, 90), (-27.4, -14.5, 90), (-27, -3, 90), (-27.3, 8.5, 90), (-27, 20, 90), (27.0, -26, -90), (27.4, -14.5, -90), (27, -3, -90), (27.3, 8.5, -90), (27, 20, -90)]
 def TOWN(time=((0, 43202), (300, 43212)), seed=1, avoid=(), danger=False, stalls=True, back=False, detail=True):
     """the whole town. Square: x -21..21, z -34..30; the bay starts at z -62"""
@@ -87,13 +161,18 @@ def TOWN(time=((0, 43202), (300, 43212)), seed=1, avoid=(), danger=False, stalls
     for sx in (-1, 1):                                                                    # terraces
         for t, (x0, w_, y_) in enumerate(((33.5, 15, 8), (48.5, 15, 17.5), (63.5, 16, 27))):
             it += [P("box", [sx * (x0 + w_ / 2 + (20 if t == 2 else 0)), y_ / 2 - 0.4, -4], [w_ + (40 if t == 2 else 0), y_, 104], "#cdb996", tex={"kind": "stone", "tile": 3.2}, noCollide=True), P("box", [sx * (x0 + w_ / 2 + (20 if t == 2 else 0)), y_ - 0.3, -4], [w_ + 0.5 + (40 if t == 2 else 0), 0.5, 104.5], "#84a854", tex={"kind": "grit", "tile": 5, "strength": 0.8}, noCollide=True)]
+            for k in range(24):                                                           # the lane in front of the houses: flags, garden beds, pots, people
+                z = -54 + k * 4.4; e = sx * (x0 + 1.5); it.append(FQ("box", [e, y_ + 0.02, z], [2.8, 0.2, 4.3], ("#e0cca8", "#d4be98")[k % 2], tex=ST))
+                if k % 3 == 0: it += CALM(FTREE(sx * (x0 + 12.6), y_, z, k + t, 0.8))
+                if k % 4 == 1: it += CALM(FIG(e, y_ + 0.1, z, k + t))
+                if k % 2: it += CALM([FQ("box", [sx * (x0 + 0.3), y_ + 0.6, z], [0.6, 1.2, 4.2], "#f0e0c0", tex=ST), FQ("ball", [sx * (x0 + 0.4), y_ + 1.5, z], [0.7, 0.6, 1.4], ("#e84a5a", "#5f9a3e", "#f0a030", "#e85ab0")[k // 2 % 4], flat=True, detail=1)])
             for k in range(10):
                 z = -50 + k * 10.2 + rr.uniform(-0.3, 0.3); n += 1
                 if (k + t * 3) % 9 == 8: it += CYPRESS_T(sx * (x0 + 5), z, 9 + rr.random() * 3, seed=n, count=700, y0=y_ - 0.2) + CYPRESS_T(sx * (x0 + 9), z + 2.6, 8, seed=n + 40, count=600, y0=y_ - 0.2); continue
                 it += CALM(COTTAGE(sx * (x0 + 7.4 + rr.uniform(-0.8, 0.8)), y_ - 0.1, z, 8.2 + rr.random() * 0.6, 7, 7.0 + rr.random() * 5.0, -90 * sx, n * 3 + t))
-    it += FARCITY()
-    for k in range(4): it += CALM(COTTAGE((-44, -28, 28, 44)[k], 0, -57, 9, 7, 9.6 + k % 2 * 2.4, 0, k * 5 + 2)) + (CALM(COTTAGE((-30, -10, 10, 30)[k], 0, 52, 11, 8, 8.5 + k % 2, 180, k * 3 + 1)) if back else [])
-    it += [P("box", [0, 0.2, -62.5], [240, 1.4, 1.4], "#d8c8a8", tex={"kind": "stone", "tile": 2}, noCollide=True)] + CALM(PIER(18, -62, -96) + PIER(-20, -62, -88) + BOAT(9, -76, 78, "#e8503a", 1.3, 1) + BOAT(-10, -80, 110, "#2f7ac0", 1.3, 2) + BOAT(-32, -92, 40, "#f4f0e4", 1.4, 4) + BOAT(34, -104, 130, "#2f8a72", 1.6, 3) + LIGHTHOUSE(64, -120, 1.5) + BOAT(-58, -140, 60, "#e8b03a", 1.8, 6) + BOAT(26, -142, 100, "#e8503a", 1.7, 7) + BOAT(-22, -128, 70, "#2f7ac0", 1.6, 8))
+    off = 43200 <= time[0][1] < 43259; it += FARCITY(off)
+    for k in range(4): it += CALM(COTTAGE((-56, -28, 28, 44)[k], 0, -57, 9, 7, 9.6 + k % 2 * 2.4, 0, k * 5 + 2)) + (CALM(COTTAGE((-30, -10, 10, 30)[k], 0, 52, 11, 8, 8.5 + k % 2, 180, k * 3 + 1)) if back else [])
+    it += [P("box", [0, 0.2, -62.5], [240, 1.4, 1.4], "#d8c8a8", tex={"kind": "stone", "tile": 2}, noCollide=True)] + CALM(PIER(18, -62, -96) + PIER(-20, -62, -88) + LIGHTHOUSE(64, -120, 1.5))
     it += [P("hills", [-120, -3, -340], [620, 58, 120], "#6f9a58", color2="#a8bc80", seed=4, noShadow=True), P("hills", [150, -3, -440], [900, 110, 160], "#7a94b0", color2="#a0b4c8", seed=9, noShadow=True)] + [P("hills", [sx * 190, -4, 10], [560, 74, 150], "#6f9a50", color2="#9cb870", rotY=90, seed=11 + sx, noShadow=True) for sx in (-1, 1)]
     if back: it += [P("hills", [0, -4, 210], [700, 84, 150], "#6f9a50", color2="#9cb870", seed=17, noShadow=True)]
     bits = [CASK(-19.6, -7.4), CASK(-18.4, -6.0, 1.4, 0.52), CRATE(19.4, -8.8, 1.5, ry=12), CRATE(17.8, -9.6, 1.2, ry=-20), BASKET(18.8, -6.6, 0.75, 0.8, "#f08a2a"), CASK(19.6, 14.4), CRATE(-19.2, 14.2, 1.5, ry=-10), BASKET(-17.6, 15.2, 0.7, 0.7, "#7ab04a"), LAMP_POST(-14, -21), LAMP_POST(14, -21), LAMP_POST(-19.5, 2.8), LAMP_POST(19.5, 2.8)] if stalls else []
@@ -103,7 +182,7 @@ def TOWN(time=((0, 43202), (300, 43212)), seed=1, avoid=(), danger=False, stalls
     for x, z, s in ((-20.5, -20.5, 3), (20.5, -21, 5), (-20, 25.5, 7), (20.4, 26, 9)):
         if ok(x, z, 3): it += TREE(x, z, 2.7, 7.4, ["#5f9a3e", "#79b04c", "#4c8234", "#94c25e"], seed=s, count=2400)
     it += CALM(BUNTING(-22, 0, 11.6, -20, 15, ("#e8503a", "#fff4e0", "#2f8a9e", "#f0b030"), z1=-33) + BUNTING(0, 22, 11.6, -33, 15, ("#e8503a", "#fff4e0", "#2f8a9e", "#f0b030"), z1=-20))
-    return [{"type": "wetfloor", "kind": "slab", "tile": 7, "area": [-34, -62, 34, 46], "color": "#e6d3b2", "color2": "#c4ac88", "wear": 0.6, "wet": 0.0}, {**SEA(-63), "size": [900, 300], "glint": "#ffffff", "glintGain": 1.2, "deep": "#1f86a8", "light": "#58c0cc", "line": "#eefaf8", "lineAmount": 0.4}, props(it)] + TOWER([list(t) for t in time], danger)
+    return [{"type": "wetfloor", "kind": "slab", "tile": 7, "area": [-34, -62, 34, 46], "color": "#e6d3b2", "color2": "#c4ac88", "wear": 0.6, "wet": 0.0}, {**SEA(-63), "size": [900, 300], "glint": "#ffffff", "glintGain": 1.2, "deep": "#1f86a8", "light": "#58c0cc", "line": "#eefaf8", "lineAmount": 0.4}, props(it)] + BAY(off) + TOWER([list(t) for t in time], danger)
 # ---- things that float
 def COW(chew=True, bell=True, drift=0, spots=1, look=0.0):
     """a small round-eyed cow, built round (0, 0, 0) at her feet, facing +z, 3.4 long. drift = degrees her legs paddle"""

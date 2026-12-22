@@ -308,13 +308,15 @@ vfx.add("groundfog", (p, seed) => {
 vfx.add("wetfloor", (p) => {
   const a = (p.area ?? [-40, -60, 40, 30]) as [number, number, number, number], w = a[2] - a[0], d = a[3] - a[1];
   const g = new THREE.Group();
-  const mirror = new Reflector(new THREE.PlaneGeometry(w, d), { textureWidth: 1024, textureHeight: 1024, color: new THREE.Color(p.tint ?? "#7a7a80") });
+  // a very long floor is cut into tiles: huge triangles lose depth precision in the software renderer
+  const long = Math.max(w, d) > 150, plane = () => new THREE.PlaneGeometry(w, d, long ? Math.ceil(w / 12) : 1, long ? Math.ceil(d / 12) : 1);
+  const mirror = new Reflector(plane(), { textureWidth: 1024, textureHeight: 1024, color: new THREE.Color(p.tint ?? "#7a7a80") });
   mirror.rotation.x = -Math.PI / 2; mirror.position.set((a[0] + a[2]) / 2, 0.004, (a[1] + a[3]) / 2);
   g.add(mirror);
   const mat = new THREE.MeshStandardMaterial({ color: p.color ?? "#a8a29a", roughness: 0.32, metalness: 0.05, transparent: true, opacity: 1 - (p.wet ?? 0.3), depthWrite: true });
   applySurface(mat, { kind: p.kind ?? "flag", tile: p.tile ?? 7, color2: p.color2 ?? "#8a847c", strength: p.strength ?? 1.4, wear: p.wear ?? 0.75, soft: p.soft }, p.color ?? "#a8a29a", [w, d, 0]);
   mat.roughness = p.rough ?? 0.8;   // the mirror underneath gives the wet look; a glossy top layer turns the low sun into a blown-out glare
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  const floor = new THREE.Mesh(plane(), mat);
   floor.rotation.x = -Math.PI / 2; floor.position.set((a[0] + a[2]) / 2, 0.012, (a[1] + a[3]) / 2); floor.receiveShadow = true;
   g.add(floor);
   return { object: g, update: () => {} };

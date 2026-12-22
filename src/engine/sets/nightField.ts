@@ -1,6 +1,7 @@
 // SET S — night battlefield: bare straw-littered soil, a row of dark houses with a few lit windows on the horizon,
 // an optional canal strip. Dimensions and colours are parameters so the comparison loop can tune them.
 import * as THREE from "three";
+import { finish } from "../looks/finish";
 import { rng } from "../core/rng";
 import { makeRng } from "../tex/pocRng";
 import { noiseCanvas, scatterStrokes, toTexture } from "../tex/textures";
@@ -21,7 +22,9 @@ export const NIGHT_FIELD_DEFAULTS: NightFieldParams = {
 export const buildNightField = (scene: THREE.Scene, p: NightFieldParams) => {
   const c = noiseCanvas({ size: 1024, seed: 21, dark: p.ground.dark, light: p.ground.light, baseCells: 24, octaves: 5, contrast: 1.5, grain: 0.35 });
   scatterStrokes(c, makeRng(9), p.ground.strawCount, p.ground.straw, [30, 110], [1, 2.4], [0.3, 0.8]);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), groundRelief(c, 22, { repeat: [p.ground.repeat, p.ground.repeat], strength: 2.2, roughness: 0.95, cells: 64 }));
+  // two giant triangles lose depth precision in the software renderer at some camera angles: the grass then covers a floor lying on it for a frame
+  const seg = finish.premium ? 90 : 1;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, seg, seg), groundRelief(c, 22, { repeat: [p.ground.repeat, p.ground.repeat], strength: 2.2, roughness: 0.95, cells: 64 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = p.groundY ?? 0;
   ground.receiveShadow = true;

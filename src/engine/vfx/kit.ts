@@ -8,6 +8,7 @@
 //   "text"   text: "RANK DAY", size [letter height, max width, depth]: solid raised letters (Poppins Bold outlines baked in glyphs.json), centred
 //            on pos and facing +z; shrinks to max width. For signs, book pages, carved names: text that belongs to the world
 //   "wing"   size [span]: five layers of feathers on a gold-capped arm; side 1 | -1; flap: degrees, beat: frames per stroke
+//   "panel"  pts: [[x, y], ...] a flat shape cut from a board of thickness size[0], in the xy plane with rounded edges: plane wings, fins, kites, crests
 //   "flipbook" an open book whose pages turn and whose ink writes itself; "reel" a spinning drum of values that clicks to a stop
 // They are functions of the frame only. A build may add extra meshes (children) to its main mesh.
 import * as THREE from "three";
@@ -24,6 +25,12 @@ const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardM
 function lathe(it: It): Built {
   return { geo: turned(it.profile, it.round ?? 0.05, it.segments ?? 48), mat: std({ color: it.color ?? "#8a7a6a", roughness: it.rough ?? 0.8, metalness: it.metal ?? 0, side: it.double ? THREE.DoubleSide : THREE.FrontSide,
     emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0 }) };
+}
+
+function panel(it: It): Built {
+  const sh = new THREE.Shape((it.pts as [number, number][]).map(([x, y]) => new THREE.Vector2(x, y))), th = (it.size as number[])[0], b = Math.min(th * 0.45, it.round ?? th * 0.4);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, th - 2 * b), bevelEnabled: true, bevelSize: b, bevelOffset: -b, bevelThickness: b, bevelSegments: 5, curveSegments: 24 }).translate(0, 0, -th / 2 + b);
+  return { geo, mat: std({ color: it.color ?? "#dddddd", roughness: it.rough ?? 0.4, metalness: it.metal ?? 0, emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0 }) };
 }
 
 function instances(geo: THREE.BufferGeometry, mat: THREE.Material, list: { m: THREE.Matrix4; c: THREE.Color }[], shadow = true) {
@@ -252,4 +259,4 @@ function text(it: It): Built {
     emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0 }) };
 }
 
-export const KIT: Record<string, (it: It) => Built> = { text, lathe, tree, books, wing, hills, flipbook, reel };
+export const KIT: Record<string, (it: It) => Built> = { panel, text, lathe, tree, books, wing, hills, flipbook, reel };

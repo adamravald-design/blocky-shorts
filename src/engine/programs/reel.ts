@@ -1,6 +1,7 @@
 // The reel program: renders a list of shots (shots.json) back to back. Each shot gets its own stage (scene, camera,
 // post chain), built the first time one of its frames is requested. Everything is a pure function of the frame.
 import * as THREE from "three";
+import { KIT } from "../vfx/kit";
 import cast from "../../../data/cast.json";
 import { premiumMeshes } from "../looks/premium";
 import { finish } from "../looks/finish";
@@ -22,7 +23,7 @@ import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";
 
-const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5 }, CLIMB = 2.4; // studs covered by one loop of the clip
+const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5, hobble: 3.4 }, CLIMB = 2.4; // studs covered by one loop of the clip
 const TALK: Mouth[] = ["bigD", "smallD", "o", "smallD"];                 // mouth shapes cycled while a word is spoken, 3 frames each
 
 const SAMPLES = 8; // the reference smears into about 8 discrete ghost copies
@@ -100,6 +101,13 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       g.traverse((o) => { o.castShadow = true; });
       hand.add(g);
     }
+    if (a.prop === "crutches") for (const s of ["L", "R"] as const) {
+      const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: a.propColor ?? "#a8713f", roughness: 0.75 });
+      const put = (geo: THREE.BufferGeometry, y: number) => { const b = new THREE.Mesh(geo, m); b.position.y = y; b.castShadow = true; g.add(b); };
+      put(new THREE.CylinderGeometry(0.1, 0.085, 3.7, 14), 0.0); put(new THREE.CylinderGeometry(0.13, 0.13, 0.9, 14).rotateX(Math.PI / 2), 1.85); put(new THREE.CylinderGeometry(0.1, 0.1, 0.7, 12).rotateX(Math.PI / 2), 0.05);
+      g.position.set(0, 0.06, 0.62); av.handAnchor(s).add(g);
+    }
+    const gear = a.wings ? av.wear(a.wings, KIT.wing as never) : [];
     // climbing: height above the floor and the height covered so far
     const rise = (f: number): [number, number] => {
       const k = a.rise; if (!k?.length) return [0, 0];
@@ -124,7 +132,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       }
       return [x, z, dist, a.yaw !== undefined ? THREE.MathUtils.degToRad(a.yaw) : head];
     };
-    return { av, a, at, blob, path, rise };
+    return { av, a, at, blob, path, rise, gear };
   });
   const seed = index * 7919 + 13;
   const fx = (spec.vfx ?? []).map((v, k) => {
@@ -149,7 +157,8 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
   const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
   const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {
-    actors.forEach(({ av, a, at, blob, path, rise }, ai) => {
+    actors.forEach(({ av, a, at, blob, path, rise, gear }, ai) => {
+      if (a.wings?.show) for (const g of gear) g.visible = local >= a.wings.show[0] && local < a.wings.show[1];
       const [x, z, dist, heading] = at(local), [lift, climbed] = rise(local);
       av.root.position.set(x, (a.y ?? 0) + lift, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
       const pose: Pose = {};

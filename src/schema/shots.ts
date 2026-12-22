@@ -33,8 +33,10 @@ export const actorSpec = z.object({
   /** false = never blink (default: blinks every 2.5 to 4 seconds) */
   blink: z.boolean().optional(),
   contactShadow: z.number().min(0).max(1).optional(),
+  /** flying gear on the limbs: a feathered wing along each arm and a small one on each foot; tail = colour of a plane's tail behind the feet */
+  wings: z.object({ span: z.number().min(1).max(12), color: z.string().optional(), color2: z.string().optional(), arm: z.string().optional(), feet: z.boolean().optional(), tail: z.string().optional(), show: z.tuple([z.number(), z.number()]).optional() }).strict().optional(),
   /** item carried in the right hand */
-  prop: z.enum(["spear", "katana", "hammer", "bread", "mug", "torch"]).optional(),
+  prop: z.enum(["spear", "katana", "hammer", "bread", "mug", "torch", "crutches"]).optional(),
   propColor: z.string().optional(),
   /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
   propAngle: z.number().optional(),

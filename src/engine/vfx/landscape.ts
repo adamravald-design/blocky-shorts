@@ -31,6 +31,9 @@ const THEMES: Record<string, Theme> = {
   byz:    { ground: "#8a8468", fields: ["#8a9a52", "#a8a464", "#6e8446", "#b8a870", "#7a8a4a"], roofs: ["#b8603a", "#a8502e", "#c87048", "#8a4a2e", "#9aa0a8"],
             walls: "#e0d4bc", street: "#9a907a", trees: ["#2e4a30", "#34523a", "#4a6438"], hills: ["#6a7a4a", "#7a8452", "#5e6e44"], water: "#14284a",
             light: "#ffb860", treeShape: "cone", block: 24, houseH: [5, 9] },   // Byzantine Constantinople: pale stone, terracotta roofs, cypress, a dark sea at night
+  abbey:  { ground: "#5f8040", fields: ["#6e9148", "#84a454", "#5a7a3c", "#c9b464", "#94a858", "#d6c47c", "#7c6a48"], roofs: ["#b8955a", "#a07c48", "#c4a468", "#8a6a40"],
+            walls: "#e8dcc0", street: "#a08a64", trees: ["#3a6430", "#4a7638", "#5c883e", "#2f5428"], hills: ["#587c40", "#6a8e4a", "#4c7038"], water: "#4f8aa8",
+            light: "#ffc070", treeShape: "ball", block: 44, houseH: [3.5, 5.5] },   // green medieval England: hedged fields, thatched cottages, oak woods
   han:    { ground: "#a8905e", fields: ["#c8b06a", "#b89a58", "#8a9a4e", "#d4bc78", "#7a8a44", "#c4a464"], roofs: ["#4a4c54", "#3e4048", "#5a5c64", "#8a3a2a"],
             walls: "#c8a878", street: "#9a8460", trees: ["#3e5a34", "#4a6438", "#56703e"], hills: ["#8a7a52", "#9a865a", "#7a6e4a"], water: "#8a7a4e",
             light: "#ffc070", treeShape: "ball", block: 28, houseH: [4, 6] },   // Han-dynasty loess country: millet, rammed earth, grey tile, a yellow river
@@ -49,7 +52,8 @@ vfx.add("landscape", (p, seed) => {
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const seaZ = p.sea === undefined ? -Infinity : cz + p.sea;
   const wet = (z: number, pad = 0) => z < seaZ + pad;             // in the sea (or too close to the shore to build)
-  const kept = (x: number, z: number, pad = 0) => Math.hypot(x - cx, z - cz) < keep + pad || wet(z, pad + 6);
+  const cut = (p.clear ?? []) as [number, number, number, number][];   // clear: [[x0, z0, x1, z1], ...] ground kept free of houses, streets and water
+  const kept = (x: number, z: number, pad = 0) => cut.some(([a, b, c, d]) => x > a - pad && x < c + pad && z > b - pad && z < d + pad) || Math.hypot(x - cx, z - cz) < keep + pad || wet(z, pad + 6);
   // instanced batches: one mesh per (geometry, material kind)
   type Batch = { geo: THREE.BufferGeometry; mats: THREE.Matrix4[]; cols: THREE.Color[]; glow?: boolean };
   const batches: Record<string, Batch> = {
@@ -86,7 +90,7 @@ vfx.add("landscape", (p, seed) => {
   const RW = p.river === false ? 0 : 16;
   if (RW) for (let i = 0; i < 90; i++) {
     const [x0, z0] = rv(i / 90), [x1, z1] = rv((i + 1) / 90), L = Math.hypot(x1 - x0, z1 - z0);
-    if (wet(Math.min(z0, z1))) continue;
+    if (wet(Math.min(z0, z1)) || (cut.length && kept((x0 + x1) / 2, (z0 + z1) / 2, 10))) continue;
     put("flat", (x0 + x1) / 2, 0.065, (z0 + z1) / 2, L + 2, 0.03, RW, col(th.water, 1.0), -Math.atan2(z1 - z0, x1 - x0));
   }
   const nearRiver = (x: number, z: number) => RW > 0 && Math.abs(z - rv((x - cx) / (far * 2) + 0.5)[1]) < RW / 2 + 5;
@@ -137,7 +141,7 @@ vfx.add("landscape", (p, seed) => {
     }
   }
   // hills and a ring of mountains (snow caps for the snow theme / tall ones)
-  for (let k = 0; k < 40; k++) {
+  if (p.hills !== false) for (let k = 0; k < 40; k++) {
     const a = r() * Math.PI * 2, d = far * (0.55 + r() * 0.5), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     const rad = 60 + r() * 120, h = rad * (0.35 + r() * 0.5);
     if (wet(z, rad)) continue;

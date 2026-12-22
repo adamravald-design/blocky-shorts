@@ -6,7 +6,7 @@ import { finish } from "../looks/finish";
 import { bevelBox } from "../looks/premium";
 import { turned } from "../vfx/turned";
 
-export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "crown" | "helmet" | "turban";
+export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "crown" | "helmet" | "turban" | "tonsure";
 
 const cap = (r: number, h: number, seg = 9) => {
   // faceted dome covering the top of the head (smooth with the premium finish)
@@ -109,6 +109,17 @@ export const buildHair = (style: HairStyle, color: string) => {
       add(grp, cap(R, 0.3), mat, [0, 0.92, 0]);
       for (let i = 0; i < 7; i++) add(grp, spike, mat, [Math.cos(i * 0.9) * 0.3, 1.32, Math.sin(i * 0.9) * 0.3], [0, i, 0], [0.9, 1.3, 0.9]);
       break;
+    case "tonsure": { // a monk's shaved crown: a thick ring of short hair round the head, higher at the brow
+      const parts: THREE.BufferGeometry[] = [], one = new THREE.IcosahedronGeometry(1, finish.premium ? 2 : 0), q = new THREE.Quaternion(), e = new THREE.Euler();
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 26; i++) {
+        const a = ((i + (row % 2) * 0.5) / 26) * Math.PI * 2, front = Math.cos(a), h = (k: number) => hash01(i * 9 + row * 71 + k, 4);
+        if (row === 0 && front > 0.42) continue;                      // the lowest row leaves the face free
+        const s = 0.125 + 0.035 * h(1), y = 0.7 + row * 0.13 + 0.05 * Math.max(0, front) + 0.03 * h(2), out = 0.6 - (row === 2 ? 0.035 : 0);
+        parts.push(one.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(Math.sin(a) * out, y, Math.cos(a) * out), q.setFromEuler(e.set(0.2 * h(3), a, 0.5 * (h(4) - 0.5))), new THREE.Vector3(s * 0.95, s * 1.25, s * 0.8))));
+      }
+      add(grp, mergeGeometries(parts.map((g) => { g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; })), mat, [0, 0, 0]);
+      break;
+    }
     case "rainHat": // a domed hat with a wide brim, lower at the back
       mat.flatShading = false;
       add(grp, cap(R + 0.04, 0.6, 20), mat, [0, 0.8, 0]);

@@ -1898,7 +1898,7 @@ def BYZ_AT_SUNSET(v, seed, burning):
     out.append(props(it)); return out
 
 # which sky-dive landscape goes with which world (SKYFALL(..., **SKY_WORLD["harbor"]))
-SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "night": True}, "harbor": {"world": "beach", "sea": HARBOR_EDGE - 6},
+SKY_WORLD = {"abbey": {"world": "abbey", "keep": 66, "town": 210}, "village": {"world": "japan"}, "villageNight": {"world": "japan", "night": True}, "harbor": {"world": "beach", "sea": HARBOR_EDGE - 6},
              "snowtown": {"world": "snow"}, "desert": {"world": "desert"}, "han": {"world": "han"},
              "byz": {"world": "byz", "night": True, "sea": 34}, "byzsun": {"world": "byz", "night": False, "sea": 34}}   # BYZ: also set the landscape's "seaY" to BYZ_SEA - 0.05 (see SKY_SEA)
 
@@ -2103,6 +2103,108 @@ def ROT_ITEMS(items, cx, cz, yaw):
         nx, nz = rt(i["pos"][0] - cx, i["pos"][2] - cz)
         out.append(dict(i, pos=[nx, i["pos"][1], nz], rotY=i.get("rotY", 0) + yaw))
     return out
+# ---------------------------------------------------------------- ABBEY: a Romanesque abbey in green medieval England (2026-12-22, the flying monk)
+ABBEY_T = (0.0, -34.0, 12.0, 41.0)      # the bell tower: x, z, width, height of the deck you can stand on (front face at z -28)
+AB_STONE, AB_PALE, AB_DARK = "#d6c39c", "#eadbb8", "#1d222c"
+SCENES["abbey"] = dict(set="nightField", setParams={"ground": {"dark": "#55753a", "light": "#7d9c4e", "straw": "#9ab060", "strawCount": 1200, "repeat": 46}, "houses": {"count": 0}},
+                       look="DAY_SUN", lookOverrides=NOON, shadow={"focus": [0, 0, -10], "extent": 60})
+def ARCHED(x, y, z, w, h, yaw=0, depth=0.3, fill=AB_DARK, trim=AB_PALE, sill=True):
+    """a round-headed Romanesque opening on a wall facing yaw; (x, y, z) = middle of its bottom edge on the wall face"""
+    q = _rot(x, z, yaw); r = w / 2; it = []
+    for k, (rr_, col, d) in enumerate(((r + 0.34, trim, depth), (r, fill, depth + 0.08))):
+        px, pz = q(0, d / 2 - 0.1)
+        it.append(P("box", [px, y + (h - r) / 2, pz], [2 * rr_, h - r, d], col, rotY=yaw, **({"tex": {"kind": "stone", "tile": 2.2}} if not k else {"rough": 0.3})))
+        it.append(P("cyl", [px, y + h - r, pz], [rr_, d, rr_], col, rotX=90, rotY=yaw, order="YXZ", segments=36, **({} if not k else {"rough": 0.3})))
+    if sill: sx, sz = q(0, 0.12); it.append(P("box", [sx, y - 0.12, sz], [w + 1.1, 0.26, depth + 0.4], trim, rotY=yaw))
+    return it
+def ABBEY_TOWER(x=ABBEY_T[0], z=ABBEY_T[1], w=ABBEY_T[2], h=ABBEY_T[3], gap=3.6):
+    """square bell tower: stepped base, corner buttresses, string courses, arcades, belfry openings, a battlemented deck with a gap in the front wall"""
+    st = {"kind": "flag", "tile": 7.0, "strength": 0.9, "wear": 0.8, "scale": 1, "color2": "#b8a47c"}; it = [P("box", [x, h / 2, z], [w, h, w], AB_STONE, tex=st, name="TOWER"), P("box", [x, 0.8, z], [w + 1.6, 1.6, w + 1.6], AB_PALE, tex=st, name="TOWER")]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            for lv, (b, t, s_) in enumerate(((1.6, h * 0.42, 2.3), (h * 0.42, h * 0.72, 1.9), (h * 0.72, h - 1.2, 1.5))): it.append(P("box", [x + sx * (w / 2 - 0.35), (b + t) / 2, z + sz * (w / 2 - 0.35)], [s_, t - b, s_], AB_PALE, tex=st, name="TOWER"))
+    for y in (h * 0.24, h * 0.42, h * 0.6, h * 0.72, h - 1.1): it.append(P("box", [x, y, z], [w + 0.9, 0.5, w + 0.9], AB_PALE, tex={"kind": "stone", "tile": 3}, name="TOWER"))
+    for yaw in (0, 90, 180, 270):
+        q = _rot(x, z, yaw); F = lambda lx: q(lx, w / 2)
+        for lx in (-2.5, 2.5): px, pz = F(lx); it += ARCHED(px, h * 0.755, pz, 2.6, 6.6, yaw)
+        for lx in (-3.4, -1.13, 1.13, 3.4): px, pz = F(lx); it += ARCHED(px, h * 0.62, pz, 1.35, 3.6, yaw, fill="#a08c68", sill=False)
+        px, pz = F(0); it += ARCHED(px, h * 0.45, pz, 1.8, 4.6, yaw)
+        for lx in [-w / 2 + 0.35 + k * (w - 0.7) / 6 for k in range(7)]:                 # the battlements
+            if yaw == 0 and abs(lx) < gap / 2 + 0.4: continue
+            px, pz = q(lx, w / 2 - 0.1); it.append(P("box", [px, h + 1.35, pz], [1.15, 1.3, 0.9], AB_PALE, tex={"kind": "stone", "tile": 2.4}, rotY=yaw, name="TOWER"))
+        for sg in ((-1, 1) if yaw == 0 else (0,)):
+            L = (w - gap) / 2 if sg else w; px, pz = q(sg * (gap / 2 + L / 2) if sg else 0, w / 2 - 0.1); it.append(P("box", [px, h + 0.35, pz], [L, 0.9, 0.9], AB_STONE, tex=st, rotY=yaw, name="TOWER"))
+    px = x; it += ARCHED(px, 0, z + w / 2 + 0.8, 3.6, 6.4, 0, 0.5, fill="#4a3020", sill=False)
+    return it
+def COTTAGE(x, z, w=9, d=6.5, h=4.2, yaw=0, seed=1):
+    """a timber-framed cottage under deep thatch"""
+    q = _rot(x, z, yaw); rr = __import__("random").Random(seed); B = lambda lx, y, lz, size, c, **k: P("box", [round(q(lx, lz)[0], 3), y, round(q(lx, lz)[1], 3)], size, c, rotY=yaw, **k)
+    it = [B(0, 0.35, 0, [w + 0.3, 0.7, d + 0.3], "#a89a80", tex={"kind": "stone", "tile": 2.2}), B(0, h / 2 + 0.3, 0, [w, h, d], rr.choice(["#efe2c4", "#e8d2a4", "#f0dcc0"]), tex={"kind": "grit", "tile": 3.5})]
+    for lz in (-1, 1):
+        for k in range(5): it.append(B(-w / 2 + 0.2 + k * (w - 0.4) / 4, h / 2 + 0.3, lz * (d / 2 + 0.03), [0.32, h, 0.16], "#5e4028", tex="wood"))
+        it += [B(0, y, lz * (d / 2 + 0.04), [w, 0.3, 0.16], "#5e4028", tex="wood") for y in (h * 0.55, h + 0.15)]
+    it += [B(-w * 0.12, 1.75, d / 2 + 0.1, [1.5, 2.9, 0.16], "#7a4e2c", tex="wood"), B(w * 0.26, 2.6, d / 2 + 0.1, [1.3, 1.2, 0.14], "#2a3038", rough=0.3), B(w * 0.26, 2.6, d / 2 + 0.16, [0.12, 1.2, 0.08], "#5e4028"), B(w * 0.26, 2.6, d / 2 + 0.16, [1.3, 0.12, 0.08], "#5e4028")]
+    return it + GABLE(x, h + 0.3, z, w, d, yaw, "#c2a062", "#efe2c4", over=1.1, tex={"kind": "strata", "tile": 0.8, "color2": "#8a6a3a", "strength": 1.4}, fascia="#7a5c34")
+def DRYWALL(x0, z0, x1, z1, h=1.7):
+    L = math.hypot(x1 - x0, z1 - z0); yaw = math.degrees(math.atan2(-(z1 - z0), x1 - x0)); c = [(x0 + x1) / 2, (z0 + z1) / 2]
+    return [P("box", [c[0], h / 2, c[1]], [L, h, 0.9], "#b8a888", tex={"kind": "stone", "tile": 2.4, "strength": 1.2}, rotY=yaw), P("box", [c[0], h + 0.1, c[1]], [L, 0.22, 1.15], "#cdbd9a", tex={"kind": "stone", "tile": 1.6}, rotY=yaw)]
+ABBEY_OAKS = ["#5c8a3a", "#74a048", "#8bb258", "#466e2e"]
+def ABBEY(seed=1, avoid=(), country=False, near=True):
+    """the abbey yard (stage round (0, 4), camera looks toward -z at the tower), nave and transept behind, cloister wall, thatched village down both sides,
+    oaks, hedged hills. country=True lays the whole countryside round it (flights and views from the tower)"""
+    x, z, w, h = ABBEY_T; rr = __import__("random").Random(seed); st = {"kind": "flag", "tile": 7.0, "strength": 0.9, "wear": 0.8, "scale": 1, "color2": "#b8a47c"}; it = ABBEY_TOWER()
+    it += [P("box", [0, 9, -69], [17, 18, 58], AB_STONE, tex=st, name="NAVE"), P("box", [0, 8, -62], [46, 16, 13], AB_STONE, tex=st, name="NAVE")]
+    it += GABLE(0, 18, -69, 58, 17, 90, "#7c8794", AB_STONE, over=0.8, tex={"kind": "strata", "tile": 2.2, "color2": "#5e6874", "strength": 0.8}, fascia="#5a5046") + GABLE(0, 16, -62, 46, 13, 0, "#7c8794", AB_STONE, over=0.8, tex={"kind": "strata", "tile": 2.2, "color2": "#5e6874", "strength": 0.8}, fascia="#5a5046")
+    for sx in (-1, 1):
+        for wx in (11.5, 18.5): it += ARCHED(sx * wx, 6.0, -55.5, 2.4, 7.0)
+        it.append(P("box", [sx * 22.4, 8, -55.6], [1.6, 16, 1.6], AB_PALE, tex=st))
+    it += DRYWALL(-46, -24, -9.5, -26) + DRYWALL(9.5, -26, 46, -24)
+    for k, (cx, cz, yaw) in enumerate([(-22, -8, 66), (-24, 6, 88), (-23, 20, 100), (23, -9, -64), (25, 5, -90), (23, 19, -98)]): it += COTTAGE(cx, cz, rr.uniform(8, 10), 6.5, rr.uniform(3.8, 4.6), yaw, seed + k)
+    for k, (tx, tz, s_) in enumerate([(-14.5, -20, 1.0), (15, -20.5, 1.15), (-34, -14, 1.5), (35, -16, 1.4), (-31, -40, 1.7), (32, -42, 1.6), (-17, 30, 1.1), (18, 31, 1.2), (-40, 12, 1.5), (41, 14, 1.4)]):
+        if all(math.hypot(tx - a, tz - b) > 4 + c for a, b, c in avoid): it += TREE(tx, tz, 4.0 * s_, 9.5 * s_, ABBEY_OAKS, seed=k + 3, count=3400)
+    if near:
+        for g in (CASK(-9.6, -13), CASK(-11.2, -12.2, 1.4, 0.52), CRATE(10.5, -13.4, 1.5, ry=14), CRATE(12.3, -12.6, 1.2, ry=-20), BASKET(9.6, -11.6, 0.7, 0.7, "#c84a34"), BASKET(11.0, -11.0, 0.62, 0.62, "#8aa84a"), HAYSTACK(-12.6, -4.5), HAYSTACK(13.4, 9.5)):
+            q = [i for i in g]; 
+            if all(math.hypot(q[0]["pos"][0] - a, q[0]["pos"][2] - b) > 1.6 + c for a, b, c in avoid): it += q
+    it += [P("hills", [-80, -3, -300], [1000, 54, 170], "#6c9048", color2="#94b06a", seed=5, noShadow=True), P("hills", [140, -3, -430], [1300, 104, 190], "#6f9468", color2="#a0b894", seed=11, noShadow=True), P("hills", [60, -3, 420], [1100, 52, 170], "#6c9048", color2="#94b06a", seed=8, noShadow=True), P("hills", [-60, -3, 560], [1500, 110, 200], "#6f9468", color2="#a0b894", seed=9, noShadow=True)] + [P("hills", [sx * 420, -3, 60], [1000, 66, 180], "#6c9048", color2="#94b06a", rotY=90, seed=12 + sx, noShadow=True) for sx in (-1, 1)]
+    for k in range(6): it.append(P("gull", [rr.uniform(-22, 22), rr.uniform(20, 34), rr.uniform(-30, 10)], [rr.uniform(1.3, 1.9), 0.2, 1], "#2a2c34", rotY=90 if k % 2 else -90, seed=k, soft=True, noCollide=True, noShadow=True, anim={"f0": 0, "f1": 240, "ease": "linear", "from": {"pos": [0, 0, 0]}, "to": {"pos": [(1 if k % 2 else -1) * rr.uniform(14, 24), rr.uniform(-2, 2), 0]}}))   # jackdaws
+    v = [{"type": "wetfloor", "kind": "grit", "area": [-5.4, -27, 5.4, 300 if country else 60], "color": "#e2c79c", "color2": "#c6a878", "tile": 9, "strength": 0.7, "wet": 0.0, "wear": 0.35, "soft": True}, props(it),
+         SCATTER([-20, -24, 20, 34], 1500, ("grass", "grass", "grass", "flower"), (0.5, 1.15), seed=seed + 3, avoid=[(0, zz, 5.2) for zz in range(-26, 40, 6)] + list(avoid)), SCATTER([-6, -24, 6, 34], 420, ("pebble", "stick", "leaf", "grass"), (0.18, 0.5), seed=seed + 4, avoid=[(a, b, min(c, 2.5)) for a, b, c in avoid])]
+    if country:                                                                   # the meadows he flies over: hedgerows, oaks, haystacks, sheep-cropped fields
+        far = []; cut = country.get("clear", []) if isinstance(country, dict) else []
+        ok = lambda a, b, r_=5: not any(x0 - r_ < a < x1 + r_ and z0 - r_ < b < z1 + r_ for x0, z0, x1, z1 in cut) and all(math.hypot(a - p_, b - q_) > r_ + c for p_, q_, c in avoid)
+        for k in range(30):
+            a, b = (-1 if k % 2 else 1) * rr.uniform(9, 52), 38 + (k // 2) * 11 + rr.uniform(-3, 3)
+            if ok(a, b): far += TREE(a, b, rr.uniform(3.4, 5.2), rr.uniform(8, 12), ABBEY_OAKS, seed=k + 40, count=1500)
+        for k in range(16):
+            a, b = (-1 if k % 2 else 1) * rr.uniform(8, 34), 36 + k * 9 + rr.uniform(-3, 3)
+            if ok(a, b, 3): far += HAYSTACK(a, b, rr.uniform(0.9, 1.3))
+        for k in range(9):
+            b = 44 + k * 18
+            for sx in (-1, 1):
+                if ok(sx * 24, b, 1): far += [P("ball", [sx * (9 + j * 3.1), 0.7, b + rr.uniform(-0.5, 0.5) + j * 0.35 * sx], [rr.uniform(2.3, 2.8), rr.uniform(1.2, 1.7), rr.uniform(1.2, 1.6)], rr.choice(["#a8d47c", "#b4dc88", "#9cc86e"]), tex={"kind": "grit", "tile": 1.4, "color2": "#80ae58", "strength": 1.2}, rotY=rr.uniform(-12, 12), detail=2) for j in range(12)]
+        v += [props(far), SCATTER([-34, 34, 34, 120], 1800, ("grass", "grass", "flower"), (0.6, 1.3), seed=seed + 8, avoid=[((a + c) / 2, (b + d) / 2, 60) for a, b, c, d in cut])]
+        v.append({"type": "landscape", "centre": [0, 25], "keep": 112, "town": 250, "theme": "abbey", "seed": 4, "hills": False, **(country if isinstance(country, dict) else {})})
+    return v
+def HAYSTACK(x, z, s=1.0):
+    return [TURN([x, 0, z], [[0, 0], [1.9 * s, 0], [2.1 * s, 0.8 * s], [1.8 * s, 1.9 * s], [0.9 * s, 2.9 * s], [0.12 * s, 3.4 * s], [0, 3.4 * s]], "#f6dc94", tex={"kind": "strata", "tile": 0.7, "color2": "#d0a850", "strength": 1.2}, rough=0.95)]
+def AIRLINER(x, y, z, yaw=0, s=1.0, tail="#8a4dff", glow=0.0):
+    """a jet seen from outside, nose toward local +z: tube fuselage, windows, swept wings with engines, the tail in its own colour"""
+    q = _rot(x, z, yaw); W3 = lambda lx, ly, lz: [round(q(lx * s, lz * s)[0], 3), round(y + ly * s, 3), round(q(lx * s, lz * s)[1], 3)]; K = dict(noCollide=True)
+    prof = [[0, -22], [0.35, -21.6], [0.9, -19], [1.9, -13], [2.5, -7], [2.6, 0], [2.6, 14], [2.4, 17.5], [1.8, 20], [0.9, 21.7], [0, 22.2]]
+    it = [P("lathe", W3(0, 0, 0), [5.2 * s, 44.2 * s, 5.2 * s], "#f6f7fa", profile=[[a * s, b * s] for a, b in prof], rotX=90, rotY=yaw, order="YXZ", rough=0.28, metal=0.1, **K)]
+    def wing_(sg, y0, pts, th, col, up=0, **kw):                                                  # a swept wing: pts = [(out from the middle, forward)]
+        return P("panel", W3(0, y0, 0), [th * s], col, pts=[[sg * a * s, -b * s] for a, b in (pts if sg > 0 else pts[::-1])], rotX=90, rotZ=0, rotY=yaw, order="YXZ", **K, **kw)
+    for sg in (-1, 1):
+        it.append(wing_(sg, -0.9, [(1.6, -1.2), (1.6, 8.0), (3.4, 6.2), (19.6, -5.6), (20.2, -7.6), (18.6, -8.0), (7.0, -2.2)], 0.5, "#e4e8ef", rough=0.3))
+        it.append(P("panel", W3(sg * 19.6, -0.6, -6.9), [0.3 * s], tail, pts=[[1.2 * s, 0], [-1.0 * s, 0], [-1.7 * s, 2.4 * s], [-0.7 * s, 2.4 * s]] if sg else [], rotY=yaw + 90, rough=0.3, **K))
+        it += [P("lathe", W3(sg * 7.2, -2.5, 2.4), [2.5 * s, 5.0 * s, 2.5 * s], tail, profile=[[0, -2.6 * s], [0.5 * s, -2.6 * s], [0.95 * s, -1.4 * s], [1.22 * s, 0.4 * s], [1.22 * s, 1.9 * s], [1.08 * s, 2.3 * s], [0.9 * s, 2.3 * s], [0.86 * s, 1.7 * s], [0, 1.7 * s]], rotX=90, rotY=yaw, order="YXZ", rough=0.3, **K),
+               P("lathe", W3(sg * 7.2, -2.5, 4.2), [1.7 * s, 0.6 * s, 1.7 * s], "#20242e", profile=[[0, -0.1 * s], [0.86 * s, -0.1 * s], [0.86 * s, 0.05 * s], [0.25 * s, 0.1 * s], [0, 0.6 * s]], rotX=90, rotY=yaw, order="YXZ", **K), P("box", W3(sg * 7.2, -1.35, 2.2), [0.3 * s, 1.1 * s, 3.0 * s], "#d4d8e0", rotY=yaw, **K)]
+        it.append(wing_(sg, 1.2, [(0.6, -20.4), (0.6, -15.6), (7.4, -20.2), (7.7, -21.6), (6.9, -21.9)], 0.34, tail, rough=0.3, glow=glow))
+        for k in range(17): it.append(P("box", W3(sg * 2.52, 0.75, -9 + k * 1.45), [0.22 * s, 0.75 * s, 0.55 * s], "#26303f", rotY=yaw, rough=0.15, **K))
+    it.append(P("panel", W3(0, 0, 0), [0.46 * s], tail, pts=[[12.4 * s, 2.0 * s], [15.4 * s, 2.5 * s], [19.4 * s, 9.8 * s], [22.4 * s, 9.8 * s], [21.0 * s, 1.4 * s]], rotY=yaw + 90, rough=0.3, glow=glow, **K))
+    it += [P("box", W3(0, 1.45, 18.7), [2.6 * s, 0.8 * s, 1.5 * s], "#26303f", rotY=yaw, rotX=22, order="YXZ", rough=0.12, **K)]
+    return it
 def QUARRY(x, z0, z1, h=28, seed=1):
     """a limestone quarry wall whose face is at x looking +x, from z0 to z1: stepped cut faces, half-cut blocks in the foot, cut lines"""
     import random; r = random.Random(seed)

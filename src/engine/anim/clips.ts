@@ -274,3 +274,32 @@ clips.add("eat", bake(30, (f) => {
 clips.add("slump", bake(60, (f) => ({ torsoPitch: 15 + 1.5 * Math.sin((f / 60) * Math.PI * 2), headPitch: 24 + 2 * Math.sin((f / 60) * Math.PI * 2), ...pair("shoulderPitch", 14), ...pair("shoulderRoll", 2), rootY: -0.06 }), true));
 clips.add("tremble", bake(4, (f) => ({ torsoPitch: -4 + (f % 2 ? 1.2 : 0), headRoll: f % 2 ? 1.6 : -1.6, ...pair("shoulderPitch", 58 + (f % 2 ? 4 : 0), 60 - (f % 2 ? 4 : 0)), ...pair("shoulderRoll", -22), ...pair("hipPitch", 4, -4) }), true));
 clips.add("carry", bake(20, (f) => ({ torsoPitch: -7 + Math.sin((f / 10) * Math.PI * 2), ...pair("shoulderPitch", 66 + 2 * Math.sin((f / 10) * Math.PI * 2)), ...pair("shoulderRoll", -8), headPitch: -2 }), true));   // both arms under a load (add "walk" first: this one keeps the legs)
+
+// ---- flying (the monk, 2026-12-22): face down, arms spread. Use with actor "wings" and "rise" (height) + "path" (ground track). The body lies along its heading
+const spread = (roll: number, pitch = 0) => ({ ...pair("shoulderRoll", roll), ...pair("shoulderPitch", pitch) });
+clips.add("wingsOut", bake(40, (f) => ({ ...spread(84 + 5 * Math.sin((f / 40) * Math.PI * 2)), torsoPitch: -3, headPitch: -6 }), true));   // standing proud, wings spread
+clips.add("glide", bake(40, (f) => {
+  const a = (f / 40) * Math.PI * 2;
+  return { torsoPitch: 80 + 3 * Math.sin(a), bank: 5 * Math.sin(a * 1), ...spread(88 + 7 * Math.sin(a * 2)), ...pair("hipPitch", -7 + 5 * Math.sin(a), -7 - 5 * Math.sin(a)), headPitch: -52, headRoll: 3 * Math.sin(a), rootY: 0.25 * Math.sin(a * 2) };
+}, true));
+clips.add("flapPanic", bake(24, (f) => {
+  const a = (f / 24) * Math.PI * 2;
+  return { torsoPitch: 66 + 16 * Math.sin(a), bank: 38 * Math.sin(a + 0.6), "L.shoulderRoll": 92 + 38 * Math.sin(a * 3), "R.shoulderRoll": 92 + 38 * Math.sin(a * 3 + 1.2), ...pair("shoulderPitch", 16 * Math.sin(a * 2), -16 * Math.sin(a * 2)),
+    ...pair("hipPitch", 34 * Math.sin(a * 3), -34 * Math.sin(a * 3)), headPitch: -40, headRoll: 14 * Math.sin(a * 2), rootY: 0.5 * Math.sin(a * 2) };
+}, true));
+// off a ledge: crouch (0-7), spring (7-12), tip over into the glide by 22
+clips.add("leapOff", bake(40, (f) => {
+  const c = ramp(0, 6, f) * (1 - ramp(7, 11, f)), t = ramp(9, 22, f);
+  return { torsoPitch: 24 * c + 80 * t, ...spread(84 + 34 * c - 6 * Math.sin(t * Math.PI) + (f > 22 ? 6 * Math.sin((f - 22) * 0.35) : 0)), ...pair("hipPitch", 38 * c - 7 * t, 38 * c - 12 * t), headPitch: -8 - 44 * t, rootY: 0.3 * c, rootZ: 0 };
+}));
+// comes down feet first from a glide and folds up on the ground: hits at frame 8
+clips.add("crashLegs", bake(40, (f) => {
+  const t = ramp(0, 8, f), hit = ramp(8, 13, f), k = f > 8 ? Math.exp(-(f - 8) / 5) : 0;
+  return { torsoPitch: mixp(mixp(70, -14, t), 62, hit), ...spread(mixp(100, 116, t) - 30 * hit + 14 * k * Math.sin(f * 2)), ...pair("hipPitch", mixp(-7, 46, t) + 34 * hit, mixp(-7, 28, t) + 40 * hit), headPitch: mixp(-46, 10, t) + 12 * k, headRoll: 16 * k * Math.sin(f * 1.6), rootY: -1.35 * hit + 0.5 * k * Math.abs(Math.sin((f - 8) * 0.6)), rootZ: 0 };
+}));
+clips.add("sitHurt", bake(30, (f) => ({ torsoPitch: -9 + 1.5 * Math.sin((f / 15) * Math.PI * 2), rootY: -1.5, ...pair("hipPitch", 84, 88), ...pair("shoulderPitch", -26), ...pair("shoulderRoll", 20), headPitch: 6 + 3 * Math.sin((f / 15) * Math.PI * 2), headRoll: 5 * Math.sin((f / 30) * Math.PI * 2) }), true));   // on the ground, legs straight out, propped on the hands
+// on crutches (prop "crutches"): both sticks forward, then the body swings after them. Steps follow the path
+clips.add("hobble", bake(24, (f) => {
+  const a = Math.sin((f / 24) * Math.PI * 2);
+  return { torsoPitch: 12 + 5 * a, ...pair("shoulderPitch", 14 + 13 * a), ...pair("shoulderRoll", 13), ...pair("hipPitch", 14 * a - 6, 5 * a), headPitch: -4 - 4 * a, headRoll: 3 * a, rootY: 0.12 * Math.max(0, -a) };
+}, true));

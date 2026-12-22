@@ -89,3 +89,14 @@ Pacing for our ~30 s: opening as locked, then 1.6-2.5 s per shot, up to 4 s when
 
 Measured on the gapstest stills: saturation 0.27-0.40 (0.50 in the dark room), edge detail 2.1-2.4, blown under 0.5 %. Still off target: day and winter are a
 little bright (0.53-0.60, target 0.50) and the sunset harbor a little pale (0.27, target 0.30). Not checked in motion yet: no video was rendered.
+
+## 8. Flying monk additions (2026-12-22, projects/monk)
+| Need | Use |
+|---|---|
+| Medieval England | `D = PREMIUM("abbey", "day")`, `ABBEY(seed, avoid, country=, near=)`; tower deck = `ABBEY_T`; sky-dive `**SKY_WORLD["abbey"]`. `country=True` for flights and views from the tower; `country={"clear": [[x0, z0, x1, z1]]}` keeps ground free |
+| Monks | cast `hair: tonsure`, `outfit.habit {color, cord}` (robe swings with the legs) |
+| Someone who flies | actor `wings {span, color, color2, arm, feet, tail}`: wings hang on the arms, so clips beat them. Clips `wingsOut`, `leapOff`, `glide`, `flapPanic`, `crashLegs`; height with `rise`, ground track with `path`; camera `CHASE()` in the episode |
+| Hurt | clips `sitHurt`, `hobble` + `prop: "crutches"` |
+| Flat shapes (plane wings, fins, kites) | prop shape `panel` with `pts`; never stairs of boxes |
+| A modern jet | `AIRLINER(x, y, z, yaw, s, tail=colour)` |
+| Walls of cut stone | tex `flag`, tile 7 (coursed blocks). `stone` at a big tile looks like cartoon cobbles |

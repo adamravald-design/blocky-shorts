@@ -26,6 +26,7 @@ const TORSO = new THREE.BoxGeometry(2, 2, 1);
 const BAGGY = new THREE.BoxGeometry(0.99, 1.62, 1.18), CUFF = new THREE.BoxGeometry(0.86, 0.22, 0.92);
 const SHOE = new THREE.BoxGeometry(0.98, 0.3, 1.34), SOLE = new THREE.BoxGeometry(1.02, 0.1, 1.38), LACE = new THREE.BoxGeometry(0.5, 0.06, 0.4);
 const ROUGH = 0.85; // avatars are matte: no visible specular in the reference
+const shadow2 = (m: THREE.Mesh) => { m.castShadow = true; m.receiveShadow = true; return m; };
 const mat = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: ROUGH, metalness: 0, ...o });
 const d2r = Math.PI / 180;
 
@@ -37,6 +38,7 @@ export class Avatar {
   private hip: Record<"L" | "R", THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   private headMat: THREE.MeshStandardMaterial;
   private expression = "";
+  private robe?: THREE.Mesh; private robeRest?: Float32Array;
 
   constructor(readonly def: CharacterDef, expression = "neutralTalk") {
     const { skin, outfit } = def;
@@ -74,6 +76,20 @@ export class Avatar {
       }
       const hemBand = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.28, 1.08), mat({ color: "#" + shade.getHexString() })));
       hemBand.position.set(0, 2.1, 0); this.lean.add(hemBand);
+    }
+    if (outfit.habit) {
+      // a monk's habit: a cowl round the neck with the hood down the back, a rope belt with a knotted end, a wide robe to the ankles
+      const hm = mat({ color: outfit.habit.color, side: THREE.DoubleSide }), cord = mat({ color: outfit.habit.cord ?? "#e6d8b4" });
+      const cowl = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.66, 1.02, 0.42, 32, 1).scale(1, 1, 0.74), hm)); cowl.position.set(0, 3.98, 0); this.lean.add(cowl);
+      const hood = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.56, 24, 16).scale(1, 0.95, 0.5), hm)); hood.position.set(0, 3.72, -0.66); hood.rotation.x = 0.16; this.lean.add(hood);
+      for (const dy of [0, 0.13]) { const b = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.11, 1.1), cord)); b.position.set(0, 2.2 + dy, 0); this.lean.add(b); }
+      const end = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.15, 10), cord)); end.position.set(0.5, 1.68, 0.72); this.lean.add(end);
+      for (const y of [1.95, 1.6, 1.15]) { const k = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 8), cord)); k.position.set(0.5, y, 0.72); this.lean.add(k); }
+      // the robe: a flared box from the belt to the ankles; its hem follows each leg (setPose)
+      const g = new THREE.BoxGeometry(2.06, 1.72, 1.08, 10, 8, 6).translate(0, -0.86, 0), P = g.attributes.position;
+      for (let i = 0; i < P.count; i++) { const v = -P.getY(i) / 1.72, x = P.getX(i), z = P.getZ(i), rip = 1 + 0.05 * v * Math.sin(x * 9) * Math.sign(z || 1); P.setXYZ(i, x * (1 + 0.13 * v), P.getY(i), z * (1 + 0.2 * v) * rip); }
+      g.computeVertexNormals();
+      this.robe = shadow(new THREE.Mesh(g, hm)); this.robe.position.set(0, 2.14, 0); this.robeRest = Float32Array.from(P.array); this.lean.add(this.robe);
     }
     if (outfit.sash) {
       // belt: a band just wider than the torso at the waist, with a knot on the front-left
@@ -172,7 +188,16 @@ export class Avatar {
       this.hip[s].rotation.set(-v(`${s}.hipPitch`) * d2r, 0, 0);
     }
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
+    if (this.robe && this.robeRest) {                                 // each side of the robe swings with its leg (a little less), the middle in between
+      const P = this.robe.geometry.attributes.position, R = this.robeRest, L = v("L.hipPitch") * d2r * 0.96, Q = v("R.hipPitch") * d2r * 0.96;
+      for (let i = 0; i < P.count; i++) {
+        const x = R[i * 3], y = R[i * 3 + 1], z = R[i * 3 + 2], u = Math.min(1, Math.max(0, x / 1.6 + 0.5)), a = (Q + (L - Q) * u) * Math.min(1, -y / 0.35), c = Math.cos(a), s = Math.sin(a);
+        P.setXYZ(i, x, y * c + z * s, z * c - y * s);
+      }
+      P.needsUpdate = true; this.robe.geometry.computeVertexNormals();
+    }
     this.lean.rotation.x = v("torsoPitch") * d2r;
+    this.lean.rotation.y = v("bank") * d2r;                            // roll about the spine: a banking flyer
     this.lean.position.y = v("rootY");
     this.lean.position.z = v("rootZ");
   }
@@ -184,6 +209,31 @@ export class Avatar {
     return [{ part: "torso", group: this.lean, meshes: own(this.lean) }, { part: "head", group: this.head, meshes: all(this.head) },
       { part: "arm", group: this.shoulder.L, meshes: own(this.shoulder.L) }, { part: "arm", group: this.shoulder.R, meshes: own(this.shoulder.R) },
       { part: "leg", group: this.hip.L, meshes: own(this.hip.L) }, { part: "leg", group: this.hip.R, meshes: own(this.hip.R) }];
+  }
+
+  /** flying gear: a feathered wing strapped along each arm, a small one on each foot, and (tail) a plane's tail behind the feet.
+   *  Everything hangs on the limbs, so any clip that moves the arms beats the wings. Returns groups to show or hide */
+  wear(o: { span: number; color?: string; color2?: string; arm?: string; feet?: boolean; tail?: string }, make: (it: Record<string, any>) => { geo: THREE.BufferGeometry; mat: THREE.Material; extra?: THREE.Object3D[] }) {
+    const out: THREE.Group[] = [];
+    const hang = (parent: THREE.Object3D, side: number, span: number, p: [number, number, number], rz: number, seed: number) => {
+      const b = make({ size: [span], side: -side, color: o.color ?? "#f4ead6", color2: o.color2 ?? "#c8b08a", arm: o.arm ?? "#8a5a34", seed }), g = new THREE.Group();
+      g.add(new THREE.Mesh(b.geo, b.mat), ...(b.extra ?? [])); g.position.set(...p); g.rotation.set(0, Math.PI, rz, "ZYX"); parent.add(g); out.push(g);
+    };
+    for (const s of ["L", "R"] as const) {
+      const sx = s === "L" ? 1 : -1;
+      hang(this.shoulder[s], sx, o.span, [sx * 0.5, 0.1, -0.62], -sx * 1.75, sx + 2);            // along the arm, behind it; the feathers trail toward the feet
+      if (o.feet !== false) hang(this.hip[s], sx, o.span * 0.3, [sx * 0.4, -1.5, -0.55], -sx * 0.5, sx + 5);
+    }
+    if (o.tail) {
+      const g = new THREE.Group(), cloth = mat({ color: o.tail, side: THREE.DoubleSide }), wood = mat({ color: "#8a5a34" }), pale = mat({ color: "#f4f0e8" });
+      const put = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, rx = 0, rz = 0) => { const q = shadow2(new THREE.Mesh(geo, m)); q.position.set(x, y, z); q.rotation.set(rx, 0, rz); g.add(q); };
+      const fin = (w: number, h: number, sweep: number) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(w, -sweep); sh.lineTo(w, -sweep - h * 0.55); sh.lineTo(0, -h); return new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.04, bevelSegments: 3 }); };
+      put(new THREE.CylinderGeometry(0.1, 0.1, 3.3, 14), wood, 0, 1.05, -0.86);                   // the boom from his belt past his feet
+      for (const sx of [1, -1]) { const f = fin(1.75, 1.35, 0.5); if (sx < 0) f.rotateY(Math.PI); put(f, cloth, 0, 0.75, sx > 0 ? -0.95 : -0.83); put(new THREE.BoxGeometry(1.7, 0.14, 0.16), pale, sx * 0.86, -0.42, -0.89, 0, -sx * 0.06); }
+      const up = fin(1.7, 1.45, 0.55).rotateY(Math.PI / 2); put(up, cloth, -0.06, 0.85, -0.9);      // the upright fin points back, away from his legs
+      this.lean.add(g); out.push(g);
+    }
+    return out;
   }
 
   /** attachment point at the end of an arm (for held props and hand VFX) */

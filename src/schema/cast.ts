@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "expected a #rrggbb colour");
-export const HAIR_STYLES = ["sidePart", "bob", "long", "ponytail", "tufts", "bun", "curly", "spikyTop", "bald", "beanie", "rainHat", "crown", "helmet", "turban"] as const;
+export const HAIR_STYLES = ["sidePart", "bob", "long", "ponytail", "tufts", "bun", "curly", "spikyTop", "bald", "beanie", "rainHat", "crown", "helmet", "turban", "tonsure"] as const;
 
 const torso = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("plain"), color: hex }).strict(),
@@ -26,6 +26,8 @@ export const characterDef = z.object({
     bag: z.object({ color: hex, strap: hex.optional() }).strict().optional(),
     /** work apron over the front of the lower torso and thighs (smiths, cooks) */
     apron: z.object({ color: hex, strap: hex.optional() }).strict().optional(),
+    /** a monk's habit: cowl on the shoulders, a rope belt with a hanging end, a wide robe to the ankles that swings with the legs */
+    habit: z.object({ color: hex, cord: hex.optional() }).strict().optional(),
     /** a cloth sash round the waist (kimono belt) */
     sash: z.object({ color: hex }).strict().optional(),
     /** a cloth band round the forehead, knot at the back (hachimaki) */

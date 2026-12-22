@@ -1,0 +1,162 @@
+[
+ {
+  "n": 1,
+  "id": "01_hook",
+  "t": 0,
+  "dur": 8.27,
+  "line": "AAAAAHHH! HOLY FU- oh SH- uuugh… oh! Did you know that a monk flew 900 years before the airplane?",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 69 %, pan/whip, shake"
+ },
+ {
+  "n": 2,
+  "id": "02_plan",
+  "t": 8.27,
+  "dur": 2.53,
+  "line": "His name was Eilmer, and his plan was insane.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 23 %"
+ },
+ {
+  "n": 3,
+  "id": "03_strapped",
+  "t": 10.8,
+  "dur": 1.73,
+  "line": "He tied wings to his hands and feet.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 18 %"
+ },
+ {
+  "n": 4,
+  "id": "04_climb",
+  "t": 12.53,
+  "dur": 1.23,
+  "line": "Climbed a tower in England.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, pan/whip, rising"
+ },
+ {
+  "n": 5,
+  "id": "05_jump",
+  "t": 13.77,
+  "dur": 0.8,
+  "line": "And jumped.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, pull-back x1.4, pan/whip"
+ },
+ {
+  "n": 6,
+  "id": "06_worked",
+  "t": 14.57,
+  "dur": 0.7,
+  "line": "It worked!",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 18 %, pan/whip"
+ },
+ {
+  "n": 7,
+  "id": "07_glide",
+  "t": 15.27,
+  "dur": 2.2,
+  "line": "The chronicle says he glided 200 meters.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 35 %, pan/whip"
+ },
+ {
+  "n": 8,
+  "id": "08_pitches",
+  "t": 17.47,
+  "dur": 1.4,
+  "line": "That's 2 football fields!",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, pan/whip, rising"
+ },
+ {
+  "n": 9,
+  "id": "09_wind",
+  "t": 18.87,
+  "dur": 1.6,
+  "line": "Then the wind hit, and he panicked.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 15 %, pan/whip, shake"
+ },
+ {
+  "n": 10,
+  "id": "10_crunch",
+  "t": 20.47,
+  "dur": 0.6,
+  "line": "Crunch.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 20 %, shake"
+ },
+ {
+  "n": 11,
+  "id": "11_broken",
+  "t": 21.07,
+  "dur": 1.4,
+  "line": "Both legs, broken.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 26 %"
+ },
+ {
+  "n": 12,
+  "id": "12_lame",
+  "t": 22.47,
+  "dur": 1.23,
+  "line": "He never walked right again.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 11 %, pan/whip"
+ },
+ {
+  "n": 13,
+  "id": "13_knew",
+  "t": 23.7,
+  "dur": 1.57,
+  "line": "But he knew exactly what went wrong.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 19 %"
+ },
+ {
+  "n": 14,
+  "id": "14_tail",
+  "t": 25.27,
+  "dur": 1.13,
+  "line": "He forgot the tail.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 20 %"
+ },
+ {
+  "n": 15,
+  "id": "15_jet",
+  "t": 26.4,
+  "dur": 2.8,
+  "line": "And he was onto something. Almost every plane today has one.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 38 %, pan/whip, rising"
+ },
+ {
+  "n": 16,
+  "id": "16_mine",
+  "t": 29.2,
+  "dur": 2.37,
+  "line": "So I built one too. Watch this.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, pull-back x2.3, pan/whip, rising"
+ }
+]

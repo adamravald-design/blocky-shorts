@@ -1,0 +1,37 @@
+# PLAYBOOK: how a @klerkxd short is made (read this first; it wins over every older file)
+
+## Talking to the owner
+Act as a motivating, honest business partner. Short plain English. Say what you are doing on long jobs.
+
+## Order of work (never skip an OK)
+1. Idea -> script. Owner approves.
+2. **3 different opening frames as stills.** Owner picks the one that would stop their thumb.
+3. Build the world and shots, send stills. Owner approves.
+4. Voice (ElevenLabs), splice, mix. **Send the audio; owner approves.**
+5. Cloud render (only after that OK). Check every shot. Deliver MP4 + title, description, tags, pinned comment.
+6. Ask for 48 h numbers (stayed to watch >= 70 %, watched >= 80 %) and log them in videos.csv.
+
+## Story
+- Series: **a world with one strange rule**, starring Klerk. New world every video. Never copy a reference story.
+- Escalate: rule -> Klerk breaks it -> worse -> his fix makes it worse still -> twist. Loop on "Because...".
+- Klerk says some lines himself in the scene, with reactions and close-ups. His face is big, above all in the first 3 s.
+- **No cow** as a recurring sidekick (owner, 2026-12-22).
+- ~30 s; about 40 s allowed for the stronger story (pace.py limits are written for 30 s: 12-14 shots, 65-80 words; scale with care and say so).
+- First frame already shows the impossible thing with Klerk in it, something large moving near the camera. Made-up stories have no skydive.
+  The skydive opening is locked for videos that use it: do not change it without asking.
+
+## Look and sound
+- style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.
+- Text is readable and scenes change with the narration (scripts/pace.py). At most one popup at a time.
+- **No music.** Voice: `INTRO=0 TIGHT=0.20` (BREATH=0.45). Last sound rings out: `TAIL=0.6 bash scripts/mix.sh <ep>`.
+
+## Commands
+- Build: `bash scripts/build_ep.sh <ep> [nobundle]` (bundle after engine .ts changes). Stills: `STILLS=<dir> node scripts/still_batch.mjs <ep>:<frame> ...`; sheet: `python3 scripts/grid.py <dir> out.jpg <ep> f1,f2`.
+- Checks: `bash scripts/collide.sh projects/<ep> --warn-only` (0 errors), `.venv/bin/python scripts/pace.py projects/<ep>`, `npx tsc --noEmit`.
+- Render: commit and push, then `bash scripts/cloud_render.sh <ep> 20 1 <out>` in the background (30-50 min).
+- Fix a few frames: `scripts/patch_frames.sh <ep> <run_id> "<ranges>" <out>` (old pieces are kept 1 day).
+- Final checks: scripts/flicker.py, 4 fps contact sheets of every shot, first and last frames, loudness -14 LUFS.
+
+## Delivery and safety
+Owner posts manually. Never upload, draft or publish. Ask before spending vidIQ credits. No thumbnail step unless asked.
+Never put keys or the owner's email anywhere. No full render before the OKs above.

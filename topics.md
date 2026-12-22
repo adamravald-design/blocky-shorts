@@ -19,6 +19,7 @@ The formula (every video):
 - Pick a world that fits the place and time (desert, harbour, snowtown, farm, city), never one from the last 5 videos.
 
 ## Backlog (top = next)
+- [~] **The flying monk** (in progress 2026-12-22 manual, ep monk, medieval English abbey) "A monk flew 900 years before the airplane." Facts (William of Malmesbury, c. 1125): Eilmer, as a young man (early 11th century, traditionally c. 1000-1010; a 2026 paper reopens the date), fixed wings to his hands and feet, leapt from the top of a tower, flew more than a furlong (~201 m), the wind and his own fear brought him down, broke his legs, lame ever after; he said the cause was forgetting a tail. Not in the source: the abbot forbidding a second try (leave out).
 - [x] **Egypt wet sand** (made 2026-12-21, delivered for manual posting; first Klerk video) world: desert. "How Ancient Egyptians Moved Giant Stones With Water".
   Hook: "The Egyptians had a cheat code for moving giant stones. Water." Facts: a sledge drags on dry sand because sand piles up in front of it;
   the right amount of water (~5 %) makes sand about twice as stiff, so the pulling force roughly halves = half the workers

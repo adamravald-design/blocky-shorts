@@ -50,3 +50,14 @@ x = t(1.3); f = 900 + 1400 * x / 1.3
 s = 1.2 * np.sin(2 * np.pi * (80 * x - 30 * x * x)) * env(x, 0.001, 0.06) + 0.9 * hp(noise(len(x)), 0.3) * env(x, 0.0005, 0.02)
 s += 0.35 * hp(noise(len(x)), 0.5) * (1 - np.exp(-x / 0.1)) * np.exp(-x / 0.9) + 0.12 * np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - np.exp(-x / 0.15)) * np.exp(-x / 0.7)
 save("launch", s)
+# ---- the sleeping giant (2026-12-22): snore, rumble, a very small woof, a hammer on a pillow, bacon in a pan
+x = t(2.6); br = np.clip(np.sin(np.pi * x / 1.25), 0, 1) ** 0.7 * (x < 1.25) + 0.45 * np.clip(np.sin(np.pi * (x - 1.4) / 1.1), 0, 1) * (x > 1.4)
+fl = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(27 + 5 * np.sin(2 * np.pi * 0.8 * x)) / SR)); saw = 2 * ((np.cumsum(58 + 9 * br) / SR) % 1) - 1
+s = lp((0.8 * saw + 1.6 * lp(noise(len(x)), 0.12)) * (0.35 + 0.65 * lp(fl, 0.01)) * (x < 1.3), 0.06) * br + 0.5 * hp(lp(noise(len(x)), 0.1), 0.01) * br * (x > 1.35)
+save("snore", s)
+x = t(2.4); s = lp(lp(noise(len(x)), 0.01), 0.02) * 9 * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * x)) + 0.5 * np.sin(2 * np.pi * 38 * x + 2 * np.sin(2 * np.pi * 3 * x)); save("rumble", s * np.clip(x / 0.25, 0, 1) * np.clip((2.4 - x) / 0.9, 0, 1))
+x = t(0.22); f0 = 620 - 1500 * np.abs(x - 0.05); s = (2 * ((np.cumsum(f0) / SR) % 1) - 1) * env(x, 0.006, 0.05) + 0.25 * noise(len(x)) * env(x, 0.004, 0.03); save("woof", lp(lp(s, 0.22), 0.3), 0.6)
+x = t(0.3); save("pillow", lp(noise(len(x)), 0.04) * env(x, 0.004, 0.05) + 0.5 * np.sin(2 * np.pi * (110 * x - 90 * x * x)) * env(x, 0.003, 0.05), 0.7)
+x = t(2.0); s = 0.25 * hp(noise(len(x)), 0.45)
+for k in range(150): st = int(rng.uniform(0, 1.95) * SR); L = int(0.004 * SR); s[st:st + L] += rng.uniform(0.3, 1.0) * hp(noise(L), 0.5)[: len(s[st:st + L])] * np.exp(-np.arange(len(s[st:st + L])) / (0.001 * SR))
+save("sizzle", s * np.clip(x / 0.05, 0, 1) * np.clip((2 - x) / 0.3, 0, 1), 0.6)

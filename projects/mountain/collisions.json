@@ -1,0 +1,23 @@
+{
+ "checked": "2026-12-22T12:16:46.739Z",
+ "errors": 1,
+ "warnings": 0,
+ "findings": [
+  {
+   "level": "error",
+   "shot": "04_whisper",
+   "what": "body inside prop",
+   "a": "smith#0",
+   "b": "ANVIL@3.2,2.2",
+   "depth": 0.14,
+   "f0": 147,
+   "f1": 147,
+   "at": [
+    147
+   ],
+   "parts": [
+    "arm"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+[
+ {
+  "n": 1,
+  "id": "01_hook",
+  "t": 0,
+  "dur": 2.53,
+  "line": "Our whole village is built on a sleeping giant.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, pull-back x14.0, pan/whip, rising"
+ },
+ {
+  "n": 2,
+  "id": "02_rule",
+  "t": 2.53,
+  "dur": 1.23,
+  "line": "And there's only one rule.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 11 %"
+ },
+ {
+  "n": 3,
+  "id": "03_sleeps",
+  "t": 3.77,
+  "dur": 0.8,
+  "line": "Don't wake him.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, push-in 8 %"
+ },
+ {
+  "n": 4,
+  "id": "04_whisper",
+  "t": 4.57,
+  "dur": 0.8,
+  "line": "So we whisper.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 14 %"
+ },
+ {
+  "n": 5,
+  "id": "05_socks",
+  "t": 5.37,
+  "dur": 1,
+  "line": "We walk in socks.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up"
+ },
+ {
+  "n": 6,
+  "id": "06_dog",
+  "t": 6.37,
+  "dur": 1.53,
+  "line": "Even our dogs bark quietly.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 18 %"
+ },
+ {
+  "n": 7,
+  "id": "07_silence",
+  "t": 7.9,
+  "dur": 1.87,
+  "line": "But last night, he stopped snoring.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, pan/whip"
+ },
+ {
+  "n": 8,
+  "id": "08_breakfast",
+  "t": 9.77,
+  "dur": 1.8,
+  "line": "This morning, I was carrying breakfast.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 9 %, pan/whip"
+ },
+ {
+  "n": 9,
+  "id": "09_pan",
+  "t": 11.57,
+  "dur": 0.67,
+  "line": "One pan.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 17 %"
+ },
+ {
+  "n": 10,
+  "id": "10_rock",
+  "t": 12.23,
+  "dur": 0.9,
+  "line": "One loose rock.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 19 %"
+ },
+ {
+  "n": 11,
+  "id": "11_clang",
+  "t": 13.13,
+  "dur": 0.67,
+  "line": "Clang!",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 11 %, shake"
+ },
+ {
+  "n": 12,
+  "id": "12_froze",
+  "t": 13.8,
+  "dur": 1.07,
+  "line": "Everybody froze.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 8 %"
+ },
+ {
+  "n": 13,
+  "id": "13_moves",
+  "t": 14.87,
+  "dur": 1.93,
+  "line": "Then the ground moved. The trees tilted.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, pull-back x1.3, pan/whip, shake"
+ },
+ {
+  "n": 14,
+  "id": "14_eyes",
+  "t": 16.8,
+  "dur": 2.2,
+  "line": "And two giant eyes opened.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, push-in 12 %, shake"
+ },
+ {
+  "n": 15,
+  "id": "15_looks",
+  "t": 19,
+  "dur": 1.07,
+  "line": "He looked straight at me.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide"
+ },
+ {
+  "n": 16,
+  "id": "16_die",
+  "t": 20.07,
+  "dur": 1.67,
+  "line": "I thought, this is how I die.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "close-up, push-in 30 %"
+ },
+ {
+  "n": 17,
+  "id": "17_whispers",
+  "t": 21.73,
+  "dur": 2.47,
+  "line": "Then he whispered... Is that",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, push-in 6 %"
+ },
+ {
+  "n": 18,
+  "id": "18_bacon",
+  "t": 24.2,
+  "dur": 1.47,
+  "line": "bacon? So now",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 19,
+  "id": "19_rules2",
+  "t": 25.67,
+  "dur": 1.27,
+  "line": "we have two rules.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 10 %"
+ },
+ {
+  "n": 20,
+  "id": "20_again",
+  "t": 26.93,
+  "dur": 0.6,
+  "line": "Don't wake him.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "very wide, push-in 4 %"
+ },
+ {
+  "n": 21,
+  "id": "21_extra",
+  "t": 27.53,
+  "dur": 1.57,
+  "line": "And always make extra bacon.",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "wide, push-in 16 %"
+ },
+ {
+  "n": 22,
+  "id": "22_because",
+  "t": 29.1,
+  "dur": 0.83,
+  "line": "Because...",
+  "look": "DAY_SUN",
+  "set": "nightField",
+  "camera": "medium, push-in 26 %"
+ }
+]

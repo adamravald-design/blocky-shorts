@@ -303,3 +303,11 @@ clips.add("hobble", bake(24, (f) => {
   const a = Math.sin((f / 24) * Math.PI * 2);
   return { torsoPitch: 12 + 5 * a, ...pair("shoulderPitch", 14 + 13 * a), ...pair("shoulderRoll", 13), ...pair("hipPitch", 14 * a - 6, 5 * a), headPitch: -4 - 4 * a, headRoll: 3 * a, rootY: 0.12 * Math.max(0, -a) };
 }, true));
+
+// sneaking on tiptoe: high knees, soft long steps, a hunched back, hands up like paws. Steps follow the path (2.6 studs a loop)
+clips.add("tiptoe", bake(30, (f) => {
+  const a = (f / 30) * Math.PI * 2, s = Math.sin(a), up = (v: number) => Math.max(0, v);
+  return { torsoPitch: 13 + 3 * Math.sin(a * 2), "L.hipPitch": 58 * up(s) - 12 * up(-s), "R.hipPitch": 58 * up(-s) - 12 * up(s), "L.shoulderPitch": 62 - 16 * s, "R.shoulderPitch": 62 + 16 * s, ...pair("shoulderRoll", 14), headPitch: -9, headRoll: 5 * s, rootY: 0.32 * Math.abs(s) };
+}, true));
+clips.add("tiptoeCarry", bake(30, (f) => ({ torsoPitch: 4 + 2 * Math.sin((f / 15) * Math.PI * 2), ...pair("shoulderPitch", 60 + 2 * Math.sin((f / 15) * Math.PI * 2)), ...pair("shoulderRoll", -12) }), true));   // add after tiptoe: both hands on a pan
+clips.add("hush", { tracks: { "R.shoulderPitch": [{ f: 0, v: 20 }, { f: 5, v: 110, ease: "backOut" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 5, v: -30, ease: "backOut" }], torsoPitch: [{ f: 0, v: 0 }, { f: 6, v: 11, ease: "sine" }], headPitch: [{ f: 0, v: 0 }, { f: 6, v: 6, ease: "sine" }] } });   // a finger on the lips

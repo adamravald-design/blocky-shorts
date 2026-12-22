@@ -66,6 +66,8 @@ export const shotSpec = z.object({
     /** exact places [x, z, degrees], one per member */
     spots: z.array(z.tuple([z.number(), z.number(), z.number()])).optional(),
   }).strict()).optional(),
+  /** the ground breathes and tilts with everything on it: amp studs, period frames, keys [[f, y, degrees about x, degrees about z], ...] (vfx/giant.ts) */
+  heave: z.object({ amp: z.number().optional(), period: z.number().optional(), phase: z.number().optional(), keys: z.array(z.tuple([z.number(), z.number(), z.number(), z.number()])).optional() }).strict().optional(),
   /** per-shot overrides of the look preset (merged per top-level key: sky, fog, lights, post) */
   lookOverrides: z.record(z.unknown()).optional(),
   /** slow motion / speed ramps: [[local frame, rate], ...] from that frame on, the shot's own time runs at rate

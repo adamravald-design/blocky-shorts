@@ -19,11 +19,12 @@ import { buildCrowd } from "../avatar/crowd";
 import { vfx } from "../vfx";
 import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
 import "../vfx/fireworks";
+import { heaveAt, type Heave } from "../vfx/giant";   // the sleeping giant and the breathing ground
 import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";
 
-const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5, hobble: 3.4 }, CLIMB = 2.4; // studs covered by one loop of the clip
+const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5, hobble: 3.4, tiptoe: 2.6 }, CLIMB = 2.4; // studs covered by one loop of the clip
 const TALK: Mouth[] = ["bigD", "smallD", "o", "smallD"];                 // mouth shapes cycled while a word is spoken, 3 frames each
 
 const SAMPLES = 8; // the reference smears into about 8 discrete ghost copies
@@ -154,6 +155,9 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     ks.forEach((k, i) => { const a = new THREE.Vector3(...k.pos), b = ks[i + 1] ? new THREE.Vector3(...ks[i + 1].pos) : a, n = Math.min(24, Math.max(1, Math.ceil(a.distanceTo(b) / 4))); for (let j = 0; j < n; j++) eyes.push(a.clone().lerp(b, j / n)); });
     premiumMeshes(scene, eyes, 960 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   }
+  // the ground itself moves (a village on a breathing giant): everything but the lights, the set and the giant rides on it
+  const heave = spec.heave as Heave | undefined, deck = new THREE.Group(); deck.userData.deck = true;
+  if (heave) { deck.add(...[...actors.flatMap((a) => [a.av.root, a.blob]), ...fx.filter((_, k) => !["giant", "gianthand", "cloud", "landscape"].includes(spec.vfx![k].type) && !(spec.vfx![k] as Record<string, any>).still).map((v) => v.object), ...crowds.map((c) => c.object)]); scene.add(deck); }
   const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
   const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {
@@ -189,6 +193,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       if (v.on) v.object.visible = local >= v.on[0] && local < v.on[1];
     }
     for (const v of setFx) v.update(local, camera);
+    if (heave) { const [y, rx, rz] = heaveAt(heave, local); deck.position.y = y; deck.rotation.set(THREE.MathUtils.degToRad(rx), 0, THREE.MathUtils.degToRad(rz)); }
   };
   return { stage, spec, start, update, seed };
 };

@@ -158,7 +158,7 @@ for (const [si, spec] of file.shots.entries()) {
     }
     people.push({ who, parts, actor: people.length });
   });
-  for (const o of scene.children) {
+  for (const o of scene.children.flatMap((c) => (c.userData.deck ? c.children : [c]))) {   // deck: a ground that moves with everything on it
     const tag = o.userData.collide as { kind: string; index?: number; type?: string } | undefined;
     if (tag?.kind === "crowd") {
       const byMember = new Map<number, Body[]>();

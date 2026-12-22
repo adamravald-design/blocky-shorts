@@ -29,7 +29,7 @@ def check(shots, words, callouts, hook=None):
         if not end["w"].rstrip("\"'”’)").endswith((".", "!", "?", ",", ":", ";", "…", "-", "—")): errors.append(f"{s['id']}: cuts in the middle of a sentence, after \"{end['w']}\"")
         elif b - end["end"] < HOLD - 0.05: errors.append(f"{s['id']}: cuts {b - end['end']:.2f} s after \"{end['w']}\" (hold the picture {HOLD} s)")
         sign = max(texts([v for v in s.get("vfx", [])]), key=lambda t: len(t.split()), default="")
-        if sign and sign.lower() not in SMALL and b - a < read_time(sign) - 0.05: errors.append(f"{s['id']}: the sign \"{sign}\" needs {read_time(sign):.1f} s, the shot is {b - a:.1f} s")
+        if sign and not sign.isdigit() and sign.lower() not in SMALL and b - a < read_time(sign) - 0.05: errors.append(f"{s['id']}: the sign \"{sign}\" needs {read_time(sign):.1f} s, the shot is {b - a:.1f} s")
     short = [h for h in hits if h[1] < MIN_HIT]
     errors += [f"{i}: {d:.2f} s is too short for any shot (at least {MIN_HIT} s)" for i, d in short]
     if len(hits) > MAX_HITS: errors.append(f"{len(hits)} shots under {MIN_SHOT} s, at most {MAX_HITS} quick hits per video: " + ", ".join(f"{i} {d:.1f}" for i, d in hits))

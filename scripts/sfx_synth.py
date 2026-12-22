@@ -61,3 +61,21 @@ x = t(0.3); save("pillow", lp(noise(len(x)), 0.04) * env(x, 0.004, 0.05) + 0.5 *
 x = t(2.0); s = 0.25 * hp(noise(len(x)), 0.45)
 for k in range(150): st = int(rng.uniform(0, 1.95) * SR); L = int(0.004 * SR); s[st:st + L] += rng.uniform(0.3, 1.0) * hp(noise(L), 0.5)[: len(s[st:st + L])] * np.exp(-np.arange(len(s[st:st + L])) / (0.001 * SR))
 save("sizzle", s * np.clip(x / 0.05, 0, 1) * np.clip((2 - x) / 0.3, 0, 1), 0.6)
+# ---- gravity turns off at noon (2026-12-22): a tower bell, an old rope creaking and snapping, a very calm cow, a gull
+x = t(3.2); s = np.zeros_like(x)
+for f, a, d in [(98, 0.5, 1.6), (196, 1.0, 1.3), (235, 0.7, 0.9), (294, 0.55, 0.8), (392, 0.6, 0.6), (523, 0.3, 0.4), (784, 0.2, 0.25), (1046, 0.12, 0.15)]: s += a * np.sin(2 * np.pi * f * x * (1 + 0.0006 * np.sin(2 * np.pi * 2.1 * x))) * env(x, 0.002, d)
+save("bell_big", s + 0.5 * hp(noise(len(x)), 0.3) * env(x, 0.0005, 0.012))
+x = t(1.1); s = np.zeros_like(x); p_ = 0.0
+while p_ < 1.0:
+    st = int(p_ * SR); L = int(0.03 * SR); k_ = np.arange(L) / SR; s[st:st + L] += (rng.uniform(0.4, 1) * np.sin(2 * np.pi * rng.uniform(420, 640) * k_) * np.exp(-k_ / 0.006))[: len(s[st:st + L])]; p_ += 0.012 + 0.03 * abs(np.sin(2.4 * p_ * np.pi)) * rng.uniform(0.6, 1.3)
+save("rope_creak", lp(s, 0.35) * np.clip(x / 0.08, 0, 1) * np.clip((1.1 - x) / 0.2, 0, 1), 0.6)
+x = t(0.5); s = 1.3 * hp(noise(len(x)), 0.35) * env(x, 0.0003, 0.012) + np.sin(2 * np.pi * (320 * x - 260 * x * x)) * env(x, 0.001, 0.07); s[int(0.045 * SR):] += 0.5 * (hp(noise(len(x)), 0.5) * env(x, 0.0003, 0.008))[: len(x) - int(0.045 * SR)]; save("snap", s)
+x = t(1.25); f0 = np.interp(x, [0, 0.18, 0.7, 1.25], [118, 162, 150, 104]); ph = np.cumsum(f0 * (1 + 0.006 * np.sin(2 * np.pi * 5 * x))) / SR; src = 2 * (ph % 1) - 1; op_ = np.interp(x, [0, 0.2, 0.45, 1.0, 1.25], [0, 0.05, 1, 0.8, 0.2]); fmt = lambda s_, fc, bw: s_ * 0
+def reson(sig, fc, r_):   # one formant: a two-pole resonator
+    a1, a2 = 2 * r_ * np.cos(2 * np.pi * fc / SR), -r_ * r_; y = np.zeros(len(sig)); p1 = p2 = 0.0
+    for i in range(len(sig)): v_ = sig[i] * (1 - r_) + a1 * p1 + a2 * p2; y[i] = v_; p2, p1 = p1, v_
+    return y
+low_, mid_ = reson(src, 270, 0.985), reson(src, 640, 0.985); s = low_ + op_ * (1.1 * mid_ + 0.3 * reson(src, 1150, 0.98)); save("moo", s * np.clip(x / 0.09, 0, 1) * np.clip((1.25 - x) / 0.35, 0, 1), 0.8)
+x = t(0.9); s = np.zeros_like(x)
+for st_, L_ in ((0.0, 0.3), (0.34, 0.24), (0.62, 0.22)): m_ = (x >= st_) & (x < st_ + L_); u_ = (x[m_] - st_) / L_; f_ = 1500 + 700 * np.sin(np.pi * u_) - 500 * u_; p2_ = np.cumsum(f_) / SR; s[m_] += (np.sin(2 * np.pi * p2_) + 0.5 * np.sin(4 * np.pi * p2_)) * np.sin(np.pi * u_) ** 0.6
+save("gull", lp(s, 0.4), 0.5)

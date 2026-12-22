@@ -311,3 +311,20 @@ clips.add("tiptoe", bake(30, (f) => {
 }, true));
 clips.add("tiptoeCarry", bake(30, (f) => ({ torsoPitch: 4 + 2 * Math.sin((f / 15) * Math.PI * 2), ...pair("shoulderPitch", 60 + 2 * Math.sin((f / 15) * Math.PI * 2)), ...pair("shoulderRoll", -12) }), true));   // add after tiptoe: both hands on a pan
 clips.add("hush", { tracks: { "R.shoulderPitch": [{ f: 0, v: 20 }, { f: 5, v: 110, ease: "backOut" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 5, v: -30, ease: "backOut" }], torsoPitch: [{ f: 0, v: 0 }, { f: 6, v: 11, ease: "sine" }], headPitch: [{ f: 0, v: 0 }, { f: 6, v: 6, ease: "sine" }] } });   // a finger on the lips
+
+// ---- no gravity (2026-12-22). One slow breath of 60 frames, 0.35 studs up and down: give ropes and chairs on the same body bob [0.35, 60, 0]
+const drift = (f: number) => 0.35 * Math.sin((f / 60) * Math.PI * 2);
+clips.add("floatTied", bake(60, (f) => {   // upright on the end of a rope, limbs drifting
+  const a = (f / 60) * Math.PI * 2;
+  return { rootY: drift(f), ...pair("shoulderRoll", 52 + 12 * Math.sin(a), 58 - 12 * Math.sin(a + 0.8)), ...pair("shoulderPitch", 22 * Math.sin(a + 1), -18 * Math.sin(a)), ...pair("hipPitch", 16 + 14 * Math.sin(a), -8 - 14 * Math.sin(a + 0.5)), ...pair("hipRoll", 7), headPitch: 4 * Math.sin(a), headRoll: 5 * Math.sin(a + 1) };
+}, true));
+clips.add("sitFloat", bake(60, (f) => { const a = (f / 60) * Math.PI * 2; return { rootY: drift(f) - 0.2, ...pair("hipPitch", 86, 88), ...pair("shoulderPitch", 52 + 7 * Math.sin(a * 6), 52 - 7 * Math.sin(a * 6)), ...pair("shoulderRoll", -13), headPitch: 13 + 2 * Math.sin(a * 2) }; }, true));   // in a chair, knitting
+clips.add("floatPanic", bake(40, (f) => {  // swimming in the air: arms windmill, legs run, the body rocks round its middle
+  const a = (f / 40) * Math.PI * 2, th = 16 * Math.sin(a);
+  return { ...about(th, C + 0.3 * Math.sin(a), 0), bank: 12 * Math.sin(a + 0.9), ...pair("shoulderPitch", 100 + 70 * Math.sin(a * 2), 100 - 70 * Math.sin(a * 2)), ...pair("shoulderRoll", 38 + 14 * Math.cos(a * 2), 38 - 14 * Math.cos(a * 2)), ...pair("hipPitch", 48 * Math.sin(a * 2), -48 * Math.sin(a * 2)), headPitch: -8, headRoll: 9 * Math.sin(a * 2) };
+}, true));
+clips.add("hugTight", bake(24, (f) => { const a = (f / 24) * Math.PI * 2; return { ...pair("shoulderPitch", 84), ...pair("shoulderRoll", 6), torsoPitch: 8, headPitch: -6, headRoll: 8, ...pair("hipPitch", 20 + 26 * Math.sin(a * 2), 20 - 26 * Math.sin(a * 2)), ...pair("hipRoll", 10) }; }, true));   // arms round something big in front
+clips.add("lookDown", { tracks: { headPitch: [{ f: 0, v: 0 }, { f: 8, v: 26, ease: "smooth" }] } });
+clips.add("bobAlong", bake(60, (f) => ({ rootY: drift(f) }), true));
+clips.add("lookUp", { tracks: { headPitch: [{ f: 0, v: 0 }, { f: 7, v: -34, ease: "smooth" }] } });
+clips.add("hugOver", bake(24, (f) => { const a = (f / 24) * Math.PI * 2; return { ...pair("shoulderPitch", 80), ...pair("shoulderRoll", 4), torsoPitch: 6, headPitch: -8, headRoll: 6 * Math.sin(a), ...pair("hipPitch", -14 + 16 * Math.sin(a * 2), -14 - 16 * Math.sin(a * 2)) }; }, true));   // arms over the back of an animal, legs kicking behind it

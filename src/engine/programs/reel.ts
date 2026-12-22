@@ -20,6 +20,7 @@ import { vfx } from "../vfx";
 import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
 import "../vfx/fireworks";
 import { heaveAt, type Heave } from "../vfx/giant";   // the sleeping giant and the breathing ground
+import "../vfx/float";       // weightless things, ropes, clock hands
 import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";

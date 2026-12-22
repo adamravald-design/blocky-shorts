@@ -4,7 +4,7 @@ import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { useCaptionFont } from "./Captions";
 
-export type Hook = { text: string; until: number; highlight?: string };
+export type Hook = { text: string; until: number; highlight?: string; y?: number };   // y: top of the title as a share of the height (default: upper third)
 
 export const HookText: React.FC<{ hook?: Hook }> = ({ hook }) => {
   const frame = useCurrentFrame();
@@ -16,7 +16,7 @@ export const HookText: React.FC<{ hook?: Hook }> = ({ hook }) => {
   const hl = (hook.highlight ?? "").toUpperCase();
   const words = hook.text.toUpperCase().split(/\s+/);
   return (
-    <div style={{ position: "absolute", left: 0, top: y0 + 120 * (height * a / 960), width, display: "flex", justifyContent: "center", opacity: out }}>
+    <div style={{ position: "absolute", left: 0, top: hook.y !== undefined ? height * hook.y : y0 + 120 * (height * a / 960), width, display: "flex", justifyContent: "center", opacity: out }}>
       <div style={{ maxWidth: width * 0.86, textAlign: "center", fontFamily: "CaptionFont", fontWeight: 700, fontSize: 58 * k, lineHeight: 1.12,
         color: "#FCFCFC", WebkitTextStroke: `${10 * k}px #000`, paintOrder: "stroke fill", textShadow: `0 ${4 * k}px 0 #000`,
         transform: `scale(${pop}) rotate(-2deg)` }}>

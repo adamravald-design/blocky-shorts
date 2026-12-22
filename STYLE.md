@@ -1,4 +1,5 @@
 # Visual style
+**Locked look and motion (owner approved 2026-12-22): `style/PREMIUM_SKILLSET.md`. Read it before anything here; it wins where the two differ.**
 **Current target (owner, 2026-12-20): reference 2 "The best katana?" with our Roblox characters → read `style/CINEMATIC_KIT.md` FIRST.**
 It is the premade skillset for every video: world, light, acting, slices/slashes/sparks, camera, slow motion, arrows and Foley.
 The sections below (reference 1, YC7kiScw35Q) still apply where the kit doesn't say otherwise.

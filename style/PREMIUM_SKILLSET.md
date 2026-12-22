@@ -1,0 +1,77 @@
+# Premium skillset: the locked look and motion for every new video
+**Approved by the owner on 2026-12-22 ("Approved", on the greekfire v3 stills).** This is the default for every new episode. It comes first;
+CINEMATIC_KIT.md (actions, slices, worlds, callouts) and STYLE.md still apply where this file says nothing. Older episodes keep their own look.
+Working examples: `projects/greekfire/_shots.py` (full episode), `projects/premiumtest` (other worlds in this look), `projects/motiontest` (camera and prop moves).
+Reference: SensBlox. Look from 81 stills, motion in `reference_94Vk_o0FM-o.md` and `reference_YC7kiScw35Q.md`. Learn the technique, never copy a video.
+
+**Fixed, don't change without asking the owner:** the sky-dive opening (movement, timing, sound), Klerk's outfit and logo, voice and TIGHT=0.20, no music, owner posts manually.
+
+## 1. Turn it on (one line)
+```python
+D = PREMIUM("desert", "day")          # "day" | "sunset" | "winter" | "inside"; then use D as the scene in S(...)
+D = PREMIUM("harbor", "sunset", fog={"color": "#e0a890"}, sky={"top": "#4a6aa0"})   # this video's own colours
+```
+It gives rounded edges, sky reflections, real clouds, cloth folds, wood planks, fine-ripple water and the film grade. A new world only needs a `SCENES["x"]` entry.
+`bevel: True` in a look is the switch; without it nothing in the engine changes.
+
+## 2. Look targets (measure: `.venv/bin/python scripts/measure_look.py <stills>`, use 8+ stills)
+| number | his median | ours at approval | keep it |
+|---|---|---|---|
+| brightness | 0.41 | 0.38 | 0.35-0.50 |
+| saturation | 0.39 | 0.37 | 0.30-0.45 (never candy colours) |
+| colourfulness | 0.18 | 0.20 | 0.15-0.25 |
+| blown highlights | 0 % | 1.0 % | < 1.5 % (fire scenes at most 3 %) |
+| near-black | 2.7 % | 1.2 % | < 5 % |
+| edge detail | 2.6 | 3.2 | 2.3-3.5 (more = noisy, less = empty) |
+
+If a number is off: change light and base colours first, the grade last. Night videos may be darker, but faces must read on a phone.
+
+## 3. World rules
+1. **One colour script per video**: 2-3 main colours plus one accent that belongs to the important thing. Write it at the top of `_shots.py`.
+2. **One giant thing** per video (ship, statue, machine, creature) seen at least twice, once with tiny people beside it.
+3. **Three layers** in every frame: something near and soft, the subject, something far.
+4. **Text lives in the world.** `SIGN(...)`, `TEXT3D(...)`, labels on jars, writing on pages. Screen `CALLOUT` stickers only for numbers and verdicts: at most 3 per video.
+5. Pieces: `BOOKCASE DRAPE CRATE CASK URN AMPHORA SPIRE TREE CYPRESS_T GOLD_RING POLE SHIELD ROPE_COIL SEA_BANNER SHIP_TRIM` (premium), plus the worlds in CINEMATIC_KIT.
+   Gold trim (`GILT`, metal 0.7-1, rough 0.25-0.35) on the important things only.
+6. Splashes = `SPRAY`, torn paper = `SCRAPS`. Never see-through balls for dust, foam or smoke.
+
+## 4. Motion rules
+| # | rule | call |
+|---|---|---|
+| 1 | The camera moves in about 9 of 10 shots, slowly, with a reason; keep 1-2 still shots for contrast | `crane orbit dolly reveal path` |
+| 2 | **One flowing flight between places per video**, where the story goes from A to B (top to bottom, outside to inside) | `PLUNGE(x, z, y0, y1, end, end_target)` for a drop between floors, `FLY([(pos, target), ...])` for anything else; whoosh on the drop |
+| 3 | All other changes are hard cuts on the word. Whip-pan at most once, villain to victim or cause to effect | `whip_to(...)` |
+| 4 | Straight push-in on every turning point | `path([far, near], NORMAL, ease="easeOutSine")` |
+| 5 | Reveal = fast pull back from medium to wide, with shake, then hold | `path(..., shake=HIT(f))` |
+| 6 | Pose in 2-3 frames, then hold it. Never drift from pose to pose | the ACTION clips |
+| 7 | Face swap on the exact word, 2+ per speaking shot | `faces=[(word, face)]` |
+| 8 | Nobody is a statue: idle people get a clip or a crowd `mood`, started at different frames | `CHAR(..., clips=[AT(clip, 0-20)])` |
+| 9 | Idle crowd out of step, **shocked crowd in step** (all within 2 frames) | `gasp headGrab laughLoop` on one frame |
+| 10 | One thing in the background keeps working: lamp, sail, fire, wheel, steam, water | `SWAY(items)`, `flicker`, `spin`, flags, `STEAM` |
+| 11 | The air is alive but light: one particle layer that fits the place | `MOTES`, leaves, snow, embers |
+| 12 | Magic or status things float | `BADGE(x, y, z, "?")`, `HOVER(items)` |
+| 13 | Thrown and falling things turn over, then land with dust, thud and a small shake | `TUMBLE(items, f0, f1, move)` + `PUFF` + `HIT(f1)` |
+| 14 | A hit is three things on one frame: it breaks, debris, shake (3-5 frames) | `HIT SPARKS SLICE` |
+| 15 | Slow motion once, on the thing that decides the story | `SLOWMO(f0, f1)` |
+| 16 | Every visible move has a sound on the same frame | `snd(...)` |
+
+People can stand on upper floors: `CHAR(..., y=13)`. Crowds stand on y = 0 or on their deck only.
+Pacing for our ~30 s: opening as locked, then 1.6-2.5 s per shot, up to 4 s when the camera itself travels (rule 2), 1-1.3 s in the climax, 2.5 s for the last picture.
+
+## 5. How a video gets made and approved
+1. Topic and script OK. 2. World + colour script. 3. Stills first (`STILLS=out/stills node scripts/still_batch.mjs <props>:<frame> ...`), at least one per shot.
+4. Fix, measure (section 2), collisions 0 errors. 5. **Stills to the owner, wait for OK.** 6. Only then the full cloud render. 7. Check the MP4, deliver with title, description and tags.
+
+## 6. Checklist
+- [ ] `PREMIUM(...)` scene in every shot; the numbers in section 2 are inside the bands.
+- [ ] New world, own colour script, one giant thing, three layers, text built in, at most 3 stickers.
+- [ ] Exactly one flowing flight between places, and it lands with the subject in frame (look at 5 stills along the way).
+- [ ] No frozen people, one working thing in the background, air alive.
+- [ ] Klerk's face and logo visible in his shots; light behind or beside him in dark rooms.
+- [ ] Collisions 0 errors. No bubbles, no floating props, no text cut by the frame edge.
+
+## 7. Not built yet (don't promise these)
+The ready-made worlds (harbor, snowtown, desert) in this look measure close but still emptier than the target (6 stills, 2026-12-22: saturation 0.28,
+edge detail 1.8, brightness 0.47): dress them with the premium pieces of section 3 before using one.
+Worn floor patches, wings as rich as his, patterned crowd clothes (all one print now), clips for climbing, eating, being thrown backward and
+dodge-rolling, page-flipping books, spinning number reels, handheld things that wobble by themselves.

@@ -5,6 +5,8 @@
 //            form: "cypress" = a slim dark flame of a tree
 //   "hills"  size [length, height, depth]: a long ridge with spurs and gullies, colour varying with slope and height
 //   "books"  size [w, h, d]: rows of books of different height, width and colour with gilt spines, no case. rows, colors, scrolls: 0..1
+//   "text"   text: "RANK DAY", size [letter height, max width, depth]: solid raised letters (Poppins Bold outlines baked in glyphs.json), centred
+//            on pos and facing +z; shrinks to max width. For signs, book pages, carved names: text that belongs to the world
 //   "wing"   size [span]: layered feathers on a gold-capped arm; side 1 | -1; flap: degrees
 // They are functions of the frame only. A build may add extra meshes (children) to its main mesh.
 import * as THREE from "three";
@@ -12,6 +14,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { rng } from "../core/rng";
 import { bevelBox } from "../looks/premium";
 import { turned } from "./turned";
+import glyphs from "./glyphs.json";
 
 export type Built = { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial; extra?: THREE.Object3D[]; update?: (f: number) => void };
 type It = Record<string, any>;
@@ -129,4 +132,24 @@ function wing(it: It): Built {
   return { geo: new THREE.SphereGeometry(S * 0.05, 20, 12).translate(0, 0, S * 0.06), mat: std({ color: it.arm ?? "#e8b040", roughness: 0.28, metalness: 0.95 }), extra: [Object.assign(instances(g, std({ roughness: 0.7, side: THREE.DoubleSide }), list), { receiveShadow: false }), cap] };
 }
 
-export const KIT: Record<string, (it: It) => Built> = { lathe, tree, books, wing, hills };
+type Glyph = { w: number; p: (string | number)[][] };
+function text(it: It): Built {
+  const [cap, maxW, depth] = [it.size[0], it.size[1] || Infinity, it.size[2] ?? 0.06] as number[], G = glyphs as unknown as Record<string, Glyph>, gap = it.spacing ?? 0.02;
+  const chars = [...String(it.text)].map((c) => { const g = G[c]; if (!g) throw new Error(`no letter shape for "${c}": add it in scripts/bake_glyphs.py`); return g; });
+  const width = chars.reduce((a, g) => a + g.w + gap, -gap), k = Math.min(cap / 0.7, maxW / width), parts: THREE.BufferGeometry[] = [];   // 0.7 em = height of a capital
+  let x = -width / 2;
+  for (const g of chars) {
+    const path = new THREE.ShapePath();
+    for (const [c, ...n] of g.p as [string, ...number[]][]) {
+      const q = n.map((v, i) => (i % 2 ? v - 0.35 : v + x) * k);
+      if (c === "M") path.moveTo(q[0], q[1]); else if (c === "L") path.lineTo(q[0], q[1]);
+      else if (c === "Q") path.quadraticCurveTo(q[0], q[1], q[2], q[3]); else path.bezierCurveTo(q[0], q[1], q[2], q[3], q[4], q[5]);
+    }
+    if (g.p.length) parts.push(new THREE.ExtrudeGeometry(path.toShapes(), { depth, curveSegments: 5, bevelEnabled: true, bevelThickness: depth * 0.25, bevelSize: k * 0.008, bevelSegments: 1 }));
+    x += g.w + gap;
+  }
+  return { geo: parts.length ? mergeGeometries(parts)! : new THREE.BufferGeometry(), mat: std({ color: it.color ?? "#f4ead2", roughness: it.rough ?? 0.6, metalness: it.metal ?? 0,
+    emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0 }) };
+}
+
+export const KIT: Record<string, (it: It) => Built> = { text, lathe, tree, books, wing, hills };

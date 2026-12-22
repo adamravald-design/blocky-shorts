@@ -15,6 +15,8 @@ export const actorSpec = z.object({
   /** key in the cast file */
   character: z.string(),
   pos: z.tuple([z.number(), z.number()]), // x, z on the ground
+  /** height of the floor under the feet (default 0): upper storeys, a stage, a deck */
+  y: z.number().optional(),
   yaw: z.number().optional(), // degrees; 0 faces +Z
   /** clips layered in start order: a later clip overrides the channels it animates */
   clips: z.array(z.object({ clip: z.string(), at: z.number() }).strict()).optional(),
@@ -43,7 +45,7 @@ export const shotSpec = z.object({
   setParams: z.record(z.unknown()).optional(),
   look: z.string(),
   actors: z.array(actorSpec),
-  camera: z.object({ fov: z.number().min(10).max(100).optional(), keys: z.array(camKey).min(1), shake: z.array(shake).optional(), roll: z.number().optional(),
+  camera: z.object({ fov: z.number().min(10).max(100).optional(), keys: z.array(camKey).min(1), shake: z.array(shake).optional(), roll: z.number().optional(), fly: z.boolean().optional(),
     /** depth of field: blur far from the focus point (default: the camera target). aperture = blur of distant things (0.004–0.02) */
     dof: z.object({ aperture: z.number().min(0).max(0.1), maxblur: z.number().min(0).max(0.1).optional(), at: v3.optional() }).strict().optional() }).strict(),
   /** where the sun's shadow box sits and how wide it is (studs). Default: around the first actor, 14 studs */

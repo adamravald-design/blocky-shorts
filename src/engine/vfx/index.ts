@@ -470,9 +470,10 @@ vfx.add("cloud", (p, seed) => {
 const latheSize = (p: [number, number][]) => { const R = Math.max(...p.map((q) => q[0])), y = p.map((q) => q[1]); return [2 * R, Math.max(...y) - Math.min(...y), 2 * R]; };
 vfx.add("props", (p) => {
   // item extras: segments (cylinder sides), anchor "bottom" (scale grows from the base) / "left" (from the -x end), pop (local frame: springs in),
-  // anim {f0, f1, from: {scale, pos, glow}, to: {...}, ease}, show [f0, f1] (visible only then), flicker (glow wobble), spin (deg/frame)
+  // anim {f0, f1, from: {scale, pos, glow}, to: {...}, ease}, show [f0, f1] (visible only then), flicker (glow wobble), spin (deg/frame),
+  // bob [height, frames per cycle, phase 0..1] (hovering), sway [degrees, frames per cycle, phase] (hanging lamps, signs, loose things), anim rot [x, y, z] in degrees (tumbling)
   const g = new THREE.Group();
-  const live: { m: THREE.Mesh; it: any; base: THREE.Vector3; mat: THREE.MeshStandardMaterial; h: number }[] = [];
+  const live: { m: THREE.Mesh; it: any; base: THREE.Vector3; turn: THREE.Euler; mat: THREE.MeshStandardMaterial; h: number }[] = [];
   const waving: ((f: number) => void)[] = [];
   const easeF = (e: string | undefined, t: number) => {
     if (e === "in") return t * t;
@@ -506,12 +507,12 @@ vfx.add("props", (p) => {
     m.castShadow = !it.noShadow; m.receiveShadow = true;
     m.userData.item = it;   // the collision checker reads the item's flags (held, soft, asset, ...)
     g.add(m);
-    if (it.pop !== undefined || it.anim || it.show || it.flicker || it.spin) live.push({ m, it, base: m.position.clone(), mat, h });
+    if (it.pop !== undefined || it.anim || it.show || it.flicker || it.spin || it.bob || it.sway) live.push({ m, it, base: m.position.clone(), turn: m.rotation.clone(), mat, h });
   }
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   return { object: g, update: (f: number) => {
     for (const w of waving) w(f);
-    for (const { m, it, base, mat } of live) {
+    for (const { m, it, base, turn, mat } of live) {
       let sc = [1, 1, 1], off = [0, 0, 0], glow = it.glow ?? 0;
       if (it.pop !== undefined) {
         const t = Math.min(1, Math.max(0, (f - it.pop) / 7));
@@ -522,12 +523,15 @@ vfx.add("props", (p) => {
         const fr = a.from ?? {}, to = a.to ?? {};
         if (fr.scale || to.scale) { const s0 = fr.scale ?? [1, 1, 1], s1 = to.scale ?? [1, 1, 1]; sc = sc.map((v, i) => v * lerp(s0[i], s1[i], t)); }
         if (fr.pos || to.pos) { const p0 = fr.pos ?? [0, 0, 0], p1 = to.pos ?? [0, 0, 0]; off = [0, 1, 2].map((i) => lerp(p0[i], p1[i], t)); }
+        if (fr.rot || to.rot) { const r0 = fr.rot ?? [0, 0, 0], r1 = to.rot ?? [0, 0, 0], d = [0, 1, 2].map((i) => THREE.MathUtils.degToRad(lerp(r0[i], r1[i], t))); m.rotation.set(turn.x + d[0], turn.y + d[1], turn.z + d[2], turn.order); }
         if (fr.glow !== undefined || to.glow !== undefined) glow = lerp(fr.glow ?? glow, to.glow ?? glow, t);
       }
       if (it.flicker) glow *= 1 + it.flicker * (Math.sin(f * 1.7 + base.x * 3) * 0.6 + Math.sin(f * 3.1 + base.z) * 0.4);
       m.scale.set(Math.max(1e-4, sc[0]), Math.max(1e-4, sc[1]), Math.max(1e-4, sc[2]));
       m.position.set(base.x + off[0], base.y + off[1], base.z + off[2]);
       mat.emissiveIntensity = Math.max(0, glow);
+      if (it.bob) m.position.y += it.bob[0] * Math.sin(2 * Math.PI * (f / it.bob[1] + (it.bob[2] ?? 0)));
+      if (it.sway) m.rotation.z = turn.z + THREE.MathUtils.degToRad(it.sway[0]) * Math.sin(2 * Math.PI * (f / it.sway[1] + (it.sway[2] ?? 0)));
       if (it.spin) m.rotation.y = THREE.MathUtils.degToRad((it.rotY ?? 0) + it.spin * f);
       m.visible = !it.show || (f >= it.show[0] && f < it.show[1]);
     }

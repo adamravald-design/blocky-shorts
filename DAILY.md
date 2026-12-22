@@ -80,6 +80,7 @@ commit and push right away. Skip any topic already marked `[~]` or `[x]`.
   Pulse targets: talk share >= 0.90, <= 3 pauses over 0.25 s.
 
 ## 4. Storyboard code (`projects/<ep>/_shots.py`)
+**Read `style/PREMIUM_SKILLSET.md` first (locked look + motion, 2026-12-22): every shot uses a `PREMIUM(scene, time)` scene, one flowing flight between places, text built into the world.**
 **A NEW WORLD EVERY VIDEO (owner, 2026-12-20: "don't reuse the same background or arena for every video").** Before writing shots, read the
 `world:` notes of the last 5 rows in `videos.csv` and pick a set that is NOT among them and fits the topic (a forge for steel, a harbour for salt,
 a snowy mountain town for snowflakes, a desert for glass, a farm for food, a lab, a jungle, a castle...). Build it from the kit's world pieces plus
@@ -127,6 +128,8 @@ runs out of memory and gives blank white frames.
 ## 6. Mix
 `scripts/mix.sh <ep>` → `public/audio/<ep>.wav`. It ends with `scripts/master.sh`: a two-pass loudness master to **-14 LUFS / -1.5 dBTP**
 (YouTube's playback level; quake measured -12.5 LUFS with a 0.0 dBTP peak = clipping after re-encode).
+
+**Stop here: send the stills to the owner and wait for the OK before the full render (2026-12-22, PREMIUM_SKILLSET section 5).**
 
 ## 7. Commit and render on GitHub (~10 min)
 `git add -A && git commit -m "Episode: <ep>" && git push origin main` (needs `public/audio/<ep>.wav` and `projects/<ep>/final.json` — both tracked).

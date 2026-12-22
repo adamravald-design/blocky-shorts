@@ -13,7 +13,7 @@ Result, average of frames 140/430/525/940: brightness 18 % -> 41 % (sunset) / 46
 Correction to v1: Klerk was missing from the outro and lost in the dark at the landing; v1 should not be posted.
 Still open: twice the detail (foreground, crowds), stair-stepped sails, shots 2-4, 6, 8-12 not checked in the new look, collision check on the new props.
 
-v3 stills only (2026-12-21, no full render, waiting for the owner to approve the look): the asset kit rebuilt against SensBlox (81 public stills of his recent Shorts, measured with one script).
+v3 stills only (2026-12-21, no full render, LOOK APPROVED by the owner 2026-12-22, locked in style/PREMIUM_SKILLSET.md; the full render still needs an OK): the asset kit rebuilt against SensBlox (81 public stills of his recent Shorts, measured with one script).
 Median, first sunset pass -> v3 -> his: saturation 0.49 -> 0.36 -> 0.39; blown highlights 5.4 % -> 1.0 % -> 0 %; colourfulness 0.31 -> 0.20 -> 0.18;
 brightness 0.43 -> 0.40 -> 0.41; near-black 0.5 % -> 0.7 % -> 2.7 %; edge detail 3.0 -> 3.1 -> 2.6. (v3 measured on drafts, before the last metal and floor tweak.)
 New: film shoulder in the grade, painted cloth folds (Klerk, cast, crowds), real boards, fine-ripple sea with sky and sun, lacy foam and burning slicks,

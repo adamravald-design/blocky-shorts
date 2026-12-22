@@ -46,7 +46,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     for (const c of a.clips ?? []) clips.get(c.clip); // fail early on unknown clips
     for (const f of a.faces ?? []) if (!EXPRESSIONS[f.v]) throw new Error(`shot ${spec.id}: unknown expression "${f.v}"`);
     const av = new Avatar(def, a.faces?.[0]?.v ?? "neutralTalk");
-    av.root.position.set(a.pos[0], 0, a.pos[1]);
+    av.root.position.set(a.pos[0], a.y ?? 0, a.pos[1]);
     av.root.rotation.y = THREE.MathUtils.degToRad(a.yaw ?? 0);
     av.root.userData.collide = { kind: "actor", name: `${a.character}#${spec.actors.indexOf(a)}` };
     av.root.userData.avatar = av;
@@ -92,7 +92,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       hand.add(g);
     }
     const blob = contactShadow(3.4, a.contactShadow ?? 0.7);
-    blob.position.set(a.pos[0], 0.02, a.pos[1]);
+    blob.position.set(a.pos[0], (a.y ?? 0) + 0.02, a.pos[1]);
     scene.add(blob);
     // where the actor is at local frame f, and how far they have travelled by then
     const path = a.path && a.path.length > 1 ? a.path : null;
@@ -135,7 +135,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
   const update = (local: number) => {
     actors.forEach(({ av, a, at, blob, path }, ai) => {
       const [x, z, dist, heading] = at(local);
-      av.root.position.set(x, 0, z); av.root.rotation.y = heading; blob.position.set(x, 0.02, z);
+      av.root.position.set(x, a.y ?? 0, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time

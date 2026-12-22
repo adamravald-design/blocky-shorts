@@ -1,5 +1,7 @@
 # Cinematic kit: the house style for every video (owner, 2026-12-20)
 
+**Since 2026-12-22 `PREMIUM_SKILLSET.md` comes first: use its light, colours and finish; the actions, worlds and recipes here still apply.**
+
 > "Keep the Roblox look, but everything else like this": reference 2, *The best katana?* (youtube.com/shorts/v_34pSNZHxY).
 > Full analysis: `style/reference_v_34pSNZHxY.md`. Training scene that uses every piece: `projects/katanatest/_shots.py` (copy from it).
 

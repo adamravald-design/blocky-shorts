@@ -9,11 +9,25 @@ export type V3 = [number, number, number];
 export type CamKey = { f: number; pos: V3; target: V3; ease?: string };
 /** alt = sign flips every frame (15 Hz, as measured); random = redrawn every frame from a hash */
 export type Shake = { f0: number; f1: number; ampDeg: [number, number]; mode?: "alt" | "random"; decay?: number; bursts?: number };
-export type CameraSpec = { fov?: number; keys: CamKey[]; shake?: Shake[]; roll?: number };
+export type CameraSpec = { fov?: number; keys: CamKey[]; shake?: Shake[]; roll?: number;
+  /** one flowing flight through all keys (fly-throughs, drops between floors): smooth curve, no stop or kink at a key; key eases are not used */
+  fly?: boolean };
 
 const d2r = Math.PI / 180;
 const va = new THREE.Vector3(), vb = new THREE.Vector3(), tgt = new THREE.Vector3();
 const sa = new THREE.Spherical(), sb = new THREE.Spherical(), s = new THREE.Spherical();
+
+/** a value of one channel at time f on a smooth curve through the keys (cubic Hermite; tangents limited so it never swings past a key) */
+const flow = (k: CamKey[], f: number, i: number, get: (c: CamKey) => number) => {
+  const slope = (a: number) => (get(k[a + 1]) - get(k[a])) / Math.max(1e-6, k[a + 1].f - k[a].f);
+  const tan = (n: number) => {
+    if (n === 0 || n === k.length - 1) return 0;                       // eases out of the first key and into the last
+    const s0 = slope(n - 1), s1 = slope(n);
+    return s0 * s1 <= 0 ? 0 : Math.sign(s0) * Math.min(Math.abs(s0 + s1) / 2, 3 * Math.min(Math.abs(s0), Math.abs(s1)));
+  };
+  const h = Math.max(1e-6, k[i].f - k[i - 1].f), t = Math.min(1, Math.max(0, (f - k[i - 1].f) / h)), t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * get(k[i - 1]) + (t3 - 2 * t2 + t) * h * tan(i - 1) + (3 * t2 - 2 * t3) * get(k[i]) + (t3 - t2) * h * tan(i);
+};
 
 export const evalCamera = (cam: THREE.PerspectiveCamera, spec: CameraSpec, f: number, seed = 0) => {
   const k = spec.keys;
@@ -28,6 +42,10 @@ export const evalCamera = (cam: THREE.PerspectiveCamera, spec: CameraSpec, f: nu
   dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
   s.set(sa.radius * Math.pow(sb.radius / sa.radius, e), sa.phi + (sb.phi - sa.phi) * e, sa.theta + dTheta * e);
   cam.position.setFromSpherical(s).add(tgt);
+  if (spec.fly && k.length > 1) {
+    cam.position.set(flow(k, f, i, (c) => c.pos[0]), flow(k, f, i, (c) => c.pos[1]), flow(k, f, i, (c) => c.pos[2]));
+    tgt.set(flow(k, f, i, (c) => c.target[0]), flow(k, f, i, (c) => c.target[1]), flow(k, f, i, (c) => c.target[2]));
+  }
   cam.up.set(0, 1, 0);
   cam.lookAt(tgt);
   cam.userData.target = [tgt.x, tgt.y, tgt.z];

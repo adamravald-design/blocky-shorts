@@ -276,6 +276,7 @@ def S(id, cue, scene, actors, camera, vfx=(), crowds=(), sfx=(), sound=None, dre
             if x.get("type") == "props":
                 for it in x.get("items", []):
                     if it.get("backdrop"): it["show"] = [sky[0]["show"][1], 10 ** 6]
+    if s.get("lookOverrides", {}).get("bevel"): v = [_premium_sea(x, s["lookOverrides"]) for x in v]
     if v: s["vfx"] = v
     if crowds: s["crowds"] = list(crowds)
     if sound: s["sound"] = sound
@@ -295,6 +296,41 @@ def snd(t, w=None, at=None, gain=None, lead=None):
     return d
 def nxt(w): return lf(w)                     # alias: local frame of word w in the shot being written
 
+
+# ---------------------------------------------------------------- PREMIUM LOOK: the locked house look (owner approved 2026-12-22)
+# Every new video uses it: scene = PREMIUM("desert", "day") -> a scene key for S(...). Rules and target numbers: style/PREMIUM_SKILLSET.md
+_PREMIUM = {
+    "sky": {"top": "#5673a6", "horizon": "#f0a87e", "gradientHeight": 0.5, "haze": "#f4c4a0", "hazeHeight": 0.05, "cloudLight": "#ffe6cc", "cloudDark": "#d08a90",
+            "cloudCover": 0.0, "cloudScale": 1.3, "cloudSeed": 31, "baked": 1.0, "bakedTurn": 0, "sunFrom": [0.6, 0.35, 0.7]},
+    "fog": {"color": "#dca48c", "density": 0.0013},
+    "lights": {"hemi": {"sky": "#e4e0ff", "ground": "#a88a7c", "intensity": 0.8}, "key": {"color": "#ffdcb4", "intensity": 2.5, "from": [0.6, 0.5, 0.7], "shadow": True}},
+    "env": {"intensity": 1.1, "ground": "#8a6a5c", "sun": {"color": "#ffb870", "gain": 7}}, "bevel": True,
+    "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.12, "radius": 0.6, "threshold": 0.97}, "ao": {"radius": 2.2, "intensity": 1},
+             "grade": {"saturation": 0.92, "contrast": 1.08, "lift": [0, 0, 0.01], "gain": [1.0, 1, 1], "gamma": 1.0, "vignette": 0.14, "shoulder": 0.68}}}
+_PREMIUM_TIMES = {   # what changes with the time of day; the finish (edges, reflections, clouds, film grade) is always the same
+    "sunset": {},
+    "day": {"sky": {"top": "#7fa6e0", "horizon": "#d4e4f6", "haze": "#dcebf8", "cloudLight": "#fffdf6", "cloudDark": "#93a6c6"}, "fog": {"color": "#c8dcf0"},
+            "lights": {"hemi": {"sky": "#e8f0ff", "ground": "#a89a8c", "intensity": 0.85}, "key": {"color": "#fff0d8", "intensity": 2.5, "from": [0.6, 0.7, 0.7], "shadow": True}},
+            "env": {"sun": {"color": "#fff0d0", "gain": 7}}},
+    "winter": {"sky": {"top": "#6f93c8", "horizon": "#dfe8f4", "haze": "#e6eef8", "cloudLight": "#ffffff", "cloudDark": "#9fb0cc"}, "fog": {"color": "#d6e2f0", "density": 0.0022},
+               "lights": {"hemi": {"sky": "#dfeaff", "ground": "#a8b0c0", "intensity": 0.7}, "key": {"color": "#ffe8cc", "intensity": 1.9, "from": [0.7, 0.42, 0.6], "shadow": True}},
+               "env": {"intensity": 0.95, "ground": "#a0a8b8", "sun": {"color": "#ffe4c0", "gain": 6}}},
+    "inside": {"fog": {"color": "#c8a890", "density": 0.0004},   # warm rooms (add lamps: {"type": "lamp", "light": 14, "reach": 24}); cut or PLUNGE from a cooler outside
+               "lights": {"hemi": {"sky": "#fff0e0", "ground": "#b08a70", "intensity": 1.5}, "key": {"color": "#ffdcb4", "intensity": 2.2, "from": [0.35, 0.6, 0.8], "shadow": True}}}}
+def PREMIUM_LOOK(time="day", **over):
+    """lookOverrides for the locked look at a time of day; over = {"sky": {...}, "fog": {...}, ...} for the video's own colour script"""
+    def mix(a, b): return {**a, **{k: mix(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v for k, v in b.items()}}
+    return mix(mix(json.loads(json.dumps(_PREMIUM)), _PREMIUM_TIMES[time]), over)
+def PREMIUM(scene, time="day", **over):
+    """register the premium version of a scene and return its key: D = PREMIUM("harbor", "sunset")"""
+    key = f"{scene}@{time}"; SCENES[key] = dict(SCENES[scene], lookOverrides=PREMIUM_LOOK(time, **over))
+    if scene in LAYER: LAYER[key] = LAYER[scene]
+    if scene in DRESS: DRESS[key] = DRESS[scene]
+    return key
+def _premium_sea(x, look):
+    """water that doesn't set its own reflections gets the premium sea: sky and sun mirrored in fine ripples, no cartoon cell lines"""
+    if x.get("type") != "water" or "reflect" in x: return x
+    return dict(x, lineAmount=min(x.get("lineAmount", 0.75), 0.04), foamAmount=min(x.get("foamAmount", 0.12), 0.03), reflect=0.7, sky=look["sky"]["horizon"], sunFrom=look["sky"]["sunFrom"], sunColor=look["env"]["sun"]["color"])
 
 # ---------------------------------------------------------------- STYLE KIT (see STYLE.md): reference-short look
 # golden-hour light: low warm sun, long shadows, warm haze, bloom on highlights, saturated grade
@@ -1691,14 +1727,7 @@ def BYZ_HARBOUR(seed=1, avoid=(), burning=0, flagship=True, pump=None, mist=True
 
 # ---- the same harbour at sunset, with the premium finish (owner's pick 2026-12-21, after the SensBlox comparison): SCENES["byzsun"],
 # BYZ_HARBOUR(..., time="sunset"), SKY_WORLD["byzsun"]; add BYZ_DECK(clear=actor and camera spots) and crowds=BYZ_CREWS(burning) to every shot
-BYZ_SUN_LOOK = {
-    "sky": {"top": "#5673a6", "horizon": "#f0a87e", "gradientHeight": 0.5, "haze": "#f4c4a0", "hazeHeight": 0.05, "cloudLight": "#ffe6cc", "cloudDark": "#d08a90",
-            "cloudCover": 0.0, "cloudScale": 1.3, "cloudSeed": 31, "baked": 1.0, "bakedTurn": 0, "sunFrom": [0.6, 0.35, 0.7]},
-    "fog": {"color": "#dca48c", "density": 0.0013},
-    "lights": {"hemi": {"sky": "#e4e0ff", "ground": "#a88a7c", "intensity": 0.8}, "key": {"color": "#ffdcb4", "intensity": 2.5, "from": [0.6, 0.5, 0.7], "shadow": True}},
-    "env": {"intensity": 1.1, "ground": "#8a6a5c", "sun": {"color": "#ffb870", "gain": 7}}, "bevel": True,
-    "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.12, "radius": 0.6, "threshold": 0.97}, "ao": {"radius": 2.2, "intensity": 1},
-             "grade": {"saturation": 0.92, "contrast": 1.08, "lift": [0, 0, 0.01], "gain": [1.0, 1, 1], "gamma": 1.0, "vignette": 0.14, "shoulder": 0.68}}}
+BYZ_SUN_LOOK = PREMIUM_LOOK("sunset")
 SCENES["byzsun"] = dict(SCENES["byz"], lookOverrides=BYZ_SUN_LOOK)
 SUN_GOLD, SUN_NAVY, SUN_RED = "#ffc860", "#1c2f5a", "#c0241c"
 _SUNSET = {"#4a3022": "#8a5c3a", "#6a4a30": "#c8a070", "#e8dcc0": "#f4ead2", "#a8302a": "#c0241c", "#2a4a7a": "#1f4a8c", "#c89850": "#e0a040", "#8a6a48": "#b0824e",
@@ -1866,6 +1895,46 @@ SKY_WORLD = {"village": {"world": "japan"}, "villageNight": {"world": "japan", "
 # ---------------------------------------------------------------- on-screen callouts (reference 3, style/reference_xKDHbRca_gk.md)
 # Every key number / material / verdict gets a 2D graphic ON ITS WORD, with its own pop sound: oversized numbers, label cards,
 # slammed stamps, check / cross badges. Put "callouts": CALLOUTS in the story dict. x, y = fractions of the 1080x1920 frame
+# ---------------------------------------------------------------- MOTION KIT (owner approved 2026-12-22; rules: style/PREMIUM_SKILLSET.md, study: style/reference_94Vk_o0FM-o.md)
+def FLY(points, fov=WIDE, shake=None):
+    """one flowing camera flight through several (pos, target) or (pos, target, u) points, no stop at a point: door to door, between buildings,
+    down a stairwell. u = share of the shot (0..1) at which it is there; without u the points are spread by distance, so the speed stays even"""
+    d = [0.0]
+    for a, b in zip(points, points[1:]): d.append(d[-1] + max(0.1, math.dist(a[0], b[0])))
+    keys = [{"u": round(p[2] if len(p) > 2 else d[i] / d[-1], 4), "pos": list(p[0]), "target": list(p[1])} for i, p in enumerate(points)]
+    return {"fov": fov, "keys": keys, "fly": True, **({"shake": shake} if shake else {})}
+def PLUNGE(x, z, y0, y1, end, end_target, start=None, start_target=None, u=(0.18, 0.6), fov=WIDE, shake=None):
+    """the drop between floors: look at the top set, tip over the edge, fall down the shaft at (x, z) from height y0 to y1 past every storey, and settle
+    on the bottom set in the same shot (use instead of a cut when the story goes from the top to the bottom of something). Add WHOOSH at u[0]"""
+    s, st = start or (x, y0 + 4, z + 9), start_target or (x, y0 + 3, z - 8)
+    return FLY([(s, st, 0), ((x, y0 + 3.4, z + 0.6), (x, y0 - 8, z - 1.2), u[0]), ((x, (y0 + y1) / 2, z), (x, y1 - 6, z - 1.6), sum(u) / 2 - 0.02),
+                ((x + (end[0] - x) * 0.5, y1 + 7.2, z + (end[2] - z) * 0.5), (end_target[0], y1 + 1.6, end_target[2]), u[1]), (end, end_target, 1)], fov, shake)
+def HOVER(items, height=0.18, period=54, phase=0.0, turn=0):
+    """badges, relics and floating signs: a slow bob; turn = degrees per frame of slow spin (round things only: text has to stay readable)"""
+    return [dict(i, bob=[height, period, phase], **({"spin": turn} if turn else {})) for i in items]
+def SWAY(items, deg=3, period=70, phase=0.0): return [dict(i, sway=[deg, period, phase]) for i in items]
+def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.3), ease="in"):
+    """thrown or falling things: from their place at frame f0 along move (dx, dy, dz) to f1, turning over and over (turns about x, y, z)"""
+    return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
+def TEXT3D(x, y, z, text, h=0.8, max_w=0, color="#f4ead2", yaw=0, depth=0.08, **kw):
+    """solid letters that belong to the world, facing +z before yaw"""
+    return P("text", [x, y, z], [h, max_w, depth], color, text=text, rotY=yaw, **kw)
+def SIGN(x, y, z, text, w=6, h=1.8, yaw=0, board="#5a3a24", color="#ffd890", frame=GILT, tex="wood", glow=0.0, posts=False, name="SIGN"):
+    """a board with raised letters and a frame (shop signs, arena boards, maps, warnings): what a callout says, built into the set. posts=True stands it on the ground"""
+    r = math.radians(yaw); at_ = lambda lx, lz: (x + lx * math.cos(r) + lz * math.sin(r), z - lx * math.sin(r) + lz * math.cos(r)); it = []
+    def box(lx, ly, lz, size, c, **k): px, pz = at_(lx, lz); it.append(P("box", [px, y + ly, pz], size, c, rotY=yaw, name=name, **k))
+    box(0, 0, 0, [w, h, 0.22], board, **({"tex": {"kind": tex, "tile": 3}} if tex else {}))
+    for sx, sy, size in [(0, h / 2, [w + 0.3, 0.18, 0.34]), (0, -h / 2, [w + 0.3, 0.18, 0.34]), (w / 2, 0, [0.18, h, 0.34]), (-w / 2, 0, [0.18, h, 0.34])]: box(sx, sy, 0, size, frame, metal=0.7, rough=0.35)
+    px, pz = at_(0, 0.12); it.append(TEXT3D(px, y, pz, text, h * 0.5, w * 0.86, color, yaw, 0.09, glow=glow, name=name))
+    if posts:
+        for sx in (-w * 0.38, w * 0.38): box(sx, -(y + h / 2) / 2, -0.2, [0.3, y - h / 2 + h, 0.3], board)
+    return it
+def BADGE(x, y, z, text, color="#b478ff", r=0.9, phase=0.0, rim=GILT):
+    """a floating medal over a head or a thing (a rank, a question mark, a number): hovers gently, always faces +z"""
+    c = P("cyl", [x, y, z], [r, 0.22], color, rotX=90, segments=40, metal=0.3, rough=0.35, name="BADGE", noShadow=True)
+    ring = P("cyl", [x, y, z - 0.03], [r * 1.14, 0.18], rim, rotX=90, segments=40, metal=0.8, rough=0.3, name="BADGE", noShadow=True)
+    return HOVER([ring, c, TEXT3D(x, y, z + 0.1, text, r * 1.05, r * 1.5, "#ffffff", glow=0.25, name="BADGE", noShadow=True)], 0.16, 54, phase)
+
 # (default centre, 30 % down: clear of the hook at 22 % in the first 2 s and the captions at 66 %). 4-8 per 30 s video.
 CALLOUTS = []
 def CALLOUT(word, text, kind="label", sub=None, color=None, x=0.5, y=0.3, rot=None, dur=45, sound=None, carry=None):

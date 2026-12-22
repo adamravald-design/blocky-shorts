@@ -276,6 +276,7 @@ def S(id, cue, scene, actors, camera, vfx=(), crowds=(), sfx=(), sound=None, dre
             if x.get("type") == "props":
                 for it in x.get("items", []):
                     if it.get("backdrop"): it["show"] = [sky[0]["show"][1], 10 ** 6]
+    if s.get("lookOverrides", {}).get("bevel"): v = [_premium_sea(x, s["lookOverrides"]) for x in v]
     if v: s["vfx"] = v
     if crowds: s["crowds"] = list(crowds)
     if sound: s["sound"] = sound
@@ -295,6 +296,39 @@ def snd(t, w=None, at=None, gain=None, lead=None):
     return d
 def nxt(w): return lf(w)                     # alias: local frame of word w in the shot being written
 
+
+# ---------------------------------------------------------------- PREMIUM LOOK: the locked house look (owner approved 2026-12-22)
+# Every new video uses it: scene = PREMIUM("desert", "day") -> a scene key for S(...). Rules and target numbers: style/PREMIUM_SKILLSET.md
+_PREMIUM = {
+    "sky": {"top": "#5673a6", "horizon": "#f0a87e", "gradientHeight": 0.5, "haze": "#f4c4a0", "hazeHeight": 0.05, "cloudLight": "#ffe6cc", "cloudDark": "#d08a90",
+            "cloudCover": 0.0, "cloudScale": 1.3, "cloudSeed": 31, "baked": 1.0, "bakedTurn": 0, "sunFrom": [0.6, 0.35, 0.7]},
+    "fog": {"color": "#dca48c", "density": 0.0013},
+    "lights": {"hemi": {"sky": "#e4e0ff", "ground": "#a88a7c", "intensity": 0.8}, "key": {"color": "#ffdcb4", "intensity": 2.5, "from": [0.6, 0.5, 0.7], "shadow": True}},
+    "env": {"intensity": 1.1, "ground": "#8a6a5c", "sun": {"color": "#ffb870", "gain": 7}}, "bevel": True,
+    "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.12, "radius": 0.6, "threshold": 0.97}, "ao": {"radius": 2.2, "intensity": 1},
+             "grade": {"saturation": 0.92, "contrast": 1.08, "lift": [0, 0, 0.01], "gain": [1.0, 1, 1], "gamma": 1.0, "vignette": 0.14, "shoulder": 0.68}}}
+_PREMIUM_TIMES = {   # what changes with the time of day; the finish (edges, reflections, clouds, film grade) is always the same
+    "sunset": {},
+    "day": {"sky": {"top": "#7fa6e0", "horizon": "#d4e4f6", "haze": "#dcebf8", "cloudLight": "#fffdf6", "cloudDark": "#93a6c6"}, "fog": {"color": "#c8dcf0"},
+            "lights": {"hemi": {"sky": "#e8f0ff", "ground": "#a89a8c", "intensity": 0.85}, "key": {"color": "#fff0d8", "intensity": 2.5, "from": [0.6, 0.7, 0.7], "shadow": True}},
+            "env": {"sun": {"color": "#fff0d0", "gain": 7}}},
+    "winter": {"sky": {"top": "#6f93c8", "horizon": "#dfe8f4", "haze": "#e6eef8", "cloudLight": "#ffffff", "cloudDark": "#9fb0cc"}, "fog": {"color": "#d6e2f0", "density": 0.0022},
+               "lights": {"hemi": {"sky": "#dfeaff", "ground": "#a8b0c0", "intensity": 0.7}, "key": {"color": "#ffe8cc", "intensity": 1.9, "from": [0.7, 0.42, 0.6], "shadow": True}},
+               "env": {"intensity": 0.95, "ground": "#a0a8b8", "sun": {"color": "#ffe4c0", "gain": 6}}}}
+def PREMIUM_LOOK(time="day", **over):
+    """lookOverrides for the locked look at a time of day; over = {"sky": {...}, "fog": {...}, ...} for the video's own colour script"""
+    def mix(a, b): return {**a, **{k: mix(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v for k, v in b.items()}}
+    return mix(mix(json.loads(json.dumps(_PREMIUM)), _PREMIUM_TIMES[time]), over)
+def PREMIUM(scene, time="day", **over):
+    """register the premium version of a scene and return its key: D = PREMIUM("harbor", "sunset")"""
+    key = f"{scene}@{time}"; SCENES[key] = dict(SCENES[scene], lookOverrides=PREMIUM_LOOK(time, **over))
+    if scene in LAYER: LAYER[key] = LAYER[scene]
+    if scene in DRESS: DRESS[key] = DRESS[scene]
+    return key
+def _premium_sea(x, look):
+    """water that doesn't set its own reflections gets the premium sea: sky and sun mirrored in fine ripples, no cartoon cell lines"""
+    if x.get("type") != "water" or "reflect" in x: return x
+    return dict(x, lineAmount=min(x.get("lineAmount", 0.75), 0.04), foamAmount=min(x.get("foamAmount", 0.12), 0.03), reflect=0.7, sky=look["sky"]["horizon"], sunFrom=look["sky"]["sunFrom"], sunColor=look["env"]["sun"]["color"])
 
 # ---------------------------------------------------------------- STYLE KIT (see STYLE.md): reference-short look
 # golden-hour light: low warm sun, long shadows, warm haze, bloom on highlights, saturated grade
@@ -1691,14 +1725,7 @@ def BYZ_HARBOUR(seed=1, avoid=(), burning=0, flagship=True, pump=None, mist=True
 
 # ---- the same harbour at sunset, with the premium finish (owner's pick 2026-12-21, after the SensBlox comparison): SCENES["byzsun"],
 # BYZ_HARBOUR(..., time="sunset"), SKY_WORLD["byzsun"]; add BYZ_DECK(clear=actor and camera spots) and crowds=BYZ_CREWS(burning) to every shot
-BYZ_SUN_LOOK = {
-    "sky": {"top": "#5673a6", "horizon": "#f0a87e", "gradientHeight": 0.5, "haze": "#f4c4a0", "hazeHeight": 0.05, "cloudLight": "#ffe6cc", "cloudDark": "#d08a90",
-            "cloudCover": 0.0, "cloudScale": 1.3, "cloudSeed": 31, "baked": 1.0, "bakedTurn": 0, "sunFrom": [0.6, 0.35, 0.7]},
-    "fog": {"color": "#dca48c", "density": 0.0013},
-    "lights": {"hemi": {"sky": "#e4e0ff", "ground": "#a88a7c", "intensity": 0.8}, "key": {"color": "#ffdcb4", "intensity": 2.5, "from": [0.6, 0.5, 0.7], "shadow": True}},
-    "env": {"intensity": 1.1, "ground": "#8a6a5c", "sun": {"color": "#ffb870", "gain": 7}}, "bevel": True,
-    "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.12, "radius": 0.6, "threshold": 0.97}, "ao": {"radius": 2.2, "intensity": 1},
-             "grade": {"saturation": 0.92, "contrast": 1.08, "lift": [0, 0, 0.01], "gain": [1.0, 1, 1], "gamma": 1.0, "vignette": 0.14, "shoulder": 0.68}}}
+BYZ_SUN_LOOK = PREMIUM_LOOK("sunset")
 SCENES["byzsun"] = dict(SCENES["byz"], lookOverrides=BYZ_SUN_LOOK)
 SUN_GOLD, SUN_NAVY, SUN_RED = "#ffc860", "#1c2f5a", "#c0241c"
 _SUNSET = {"#4a3022": "#8a5c3a", "#6a4a30": "#c8a070", "#e8dcc0": "#f4ead2", "#a8302a": "#c0241c", "#2a4a7a": "#1f4a8c", "#c89850": "#e0a040", "#8a6a48": "#b0824e",

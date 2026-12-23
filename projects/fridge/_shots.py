@@ -263,7 +263,7 @@ S("asleep", a, D, [MOMLIE()], CAM(((3.2, 9.6, 12.4), (-0.8, 4.2, -0.5)), ((1.6, 
 a, n = span(5); at(a)
 GRIP = [q for k in range(4) for q in (LIMB([3.5, 8.5 - k * 0.55, 3.1], [3.2, 8.45 - k * 0.55, 4.05], 0.26), LIMB([3.2, 8.45 - k * 0.55, 4.05], [2.1, 8.2 - k * 0.55, 3.8], 0.2), LIMB([2.1, 8.2 - k * 0.55, 3.8], [1.85, 8.1 - k * 0.55, 3.85], 0.12, VOID))]
 OP = lf(a + 2)
-S("crack", a, D, [K(0.7, 4.3, 100, "nervous", [AT("reachForwardL", 0), AT("tiptoe", OP), AT("reachForwardL", OP + 1), AT("standStill", OP + 17), AT("reachForwardL", OP + 18)], path=[{"f": OP, "pos": [0.7, 4.3]}, {"f": OP + 16, "pos": [0.2, 5.9]}])], CAM(((5.4, 5.4, 16.0), (1.4, 5.4, 3.0)), ((5.2, 5.8, 12.6), (2.0, 6.0, 3.0))),
+S("crack", a, D, [K(0.7, 4.3, 100, "nervous", [AT("reachForwardL", 0), AT("tiptoe", OP), AT("holdHandleL", OP), AT("standStill", OP + 17), AT("holdHandleL", OP + 17)], path=[{"f": OP, "pos": [0.7, 4.3]}, {"f": OP + 16, "pos": [0.2, 5.9]}])], CAM(((5.4, 5.4, 16.0), (1.4, 5.4, 3.0)), ((5.2, 5.8, 12.6), (2.0, 6.0, 3.0))),
   vfx=KITCHEN(props(SWING(0.8, 0.0, 0, 22, OP, OP + 16, spill=-1), [dict(q, pop=lf(a + 4) + 3 + 4 * (k // 3)) for k, q in enumerate(GRIP)]), dict(COLD(2.6, 0.9), light=13), MIST(2.0, 2.6), FACELIGHT(4.6, 7.6, 6.4, 7), KLIGHT(-1.6, 9.6)), sfx=[snd("rope_creak", at=OP, gain=-6), snd("riser_fear", at=lf(a + 4), gain=-10)], dress=False)
 # 7. a hand came out. way too long
 a, n = span(6); at(a)
@@ -305,7 +305,7 @@ S("plan", a, D, [K(-1.9, 7.0, 6, "angryTalk", [AT("pointUp", lf(a + 1))], say=Tr
 a, n = span(13); at(a)
 WK = lf(a + 4)
 def SHAKEN(v, f): return dict(v, items=[q for i in v["items"] for q in ([dict(i, show=[0, f]), dict(i, pos=[i["pos"][0], i["pos"][1] + 0.08, i["pos"][2]], show=[f, 10 ** 6], bob=[0.08, 6])] if i["pos"][1] >= 2.95 and i["pos"][0] > -1.2 and abs(i["pos"][2] + 0.5) < 0.01 else [i])]) if v["type"] == "props" else v
-S("run", a, D, [K(8.4, 6.0, None, "scream", [AT("walk", 0), AT("reachForward", WK - 2), AT("standStill", WK + 1), AT("reachForward", WK + 2), AT("tremble", WK + 3)], path=[{"f": 0, "pos": [8.4, 6.0]}, {"f": WK - 4, "pos": [2.3, 5.0]}, {"f": WK + 1, "pos": [1.7, 4.3]}]), MOMLIE()], CAM(((3.4, 7.6, 17.0), (0.6, 4.6, 1.0)), ((-0.6, 7.8, 12.8), (-0.4, 4.0, 1.0))),
+S("run", a, D, [K(8.4, 6.0, None, "scream", [AT("walk", 0), AT("reachForward", WK - 2), AT("standStill", WK + 1), AT("holdReachR", WK + 1), AT("tremble", WK + 3)], path=[{"f": 0, "pos": [8.4, 6.0]}, {"f": WK - 4, "pos": [2.3, 5.0]}, {"f": WK + 1, "pos": [1.7, 4.3]}]), MOMLIE()], CAM(((3.4, 7.6, 17.0), (0.6, 4.6, 1.0)), ((-0.6, 7.8, 12.8), (-0.4, 4.0, 1.0))),
   vfx=[SHAKEN(v, WK) for v in BED(FACELIGHT(-2.4, 6.6, 1.0, 5), KLIGHT(1.6, 9.0))], sfx=[snd("whoosh_quick", at=2, gain=-8), snd("thud", at=WK, gain=-10)], dress=False)
 # 15. she opened one eye and smiled: from above the blanket, looking down at her
 a, n = span(14); at(a)
@@ -313,7 +313,7 @@ S("smile", a, D, [MOMLIE("happyArcs", [(a + 1, "oneEye"), (a + 5, "bigHappy")])]
   vfx=BED(FACELIGHT(-0.6, 6.4, 0.8, 5)), sfx=[snd("riser_fear", at=0, gain=-7)], dress=False)
 # 16. "sweetie," she said. "why is it so cold in here?": it was never mom. The long arms come out of the bed
 a, n = span(15); END = 24; at(a); MX, MZ = 2.0, -0.6
-UNFOLD = lambda items, sd, f0, f1: [dict(i, anim={"f0": f0, "f1": f1, "about": [MX + sd * 1.7, 5.2, -0.2], "from": {"rot": [0, 0, -sd * 150]}, "to": {"rot": [0, 0, 0]}, "ease": "easeInOutSine"}, bob=[0.1, 46, 0.2 * sd]) for i in items]
+UNFOLD = lambda items, sd, f0, f1: [dict(i, anim={"f0": f0, "f1": f1, "about": [MX + sd * 1.7, 5.2, -0.2], "from": {"rot": [0, 0, -sd * 110], "pos": [-sd * 1.6, -5.4, -4.6]}, "to": {"rot": [0, 0, 0], "pos": [0, 0, 0]}, "ease": "easeInOutSine"}, bob=[0.1, 46, 0.2 * sd]) for i in items]
 ARMS = UNFOLD([LIMB([MX - 1.7, 5.2, -0.2], [-0.7, 10.6, 1.2], 0.55), LIMB([-0.7, 10.6, 1.2], [-1.1, 8.6, 4.2], 0.45)] + HAND([-1.1, 8.4, 4.4], (0.1, -0.3, 0.35), 1.1), -1, lf(a + 1) + 4, lf(a + 3) + 6) + UNFOLD([LIMB([MX + 1.7, 5.2, -0.2], [4.4, 9.8, 1.0], 0.55), LIMB([4.4, 9.8, 1.0], [2.9, 6.0, 4.4], 0.45)] + HAND([2.8, 5.8, 4.6], (-0.35, -0.2, 0.4), 1.1), 1, lf(a + 1) + 14, lf(a + 3) + 16)
 S("cold", a, D, [CHAR("momcold", MX, MZ, -6, "hollowShock", talk=True, y=-0.6, lean=6, blink=False, scale=1.65), K(-0.7, 5.6, 14, "scream")],
   CAM(((1.0, 5.4, 18.0), (0.8, 5.8, 1.0)), ((0.7, 5.8, 13.6), (0.9, 6.2, 0.4)), at_=(MX, 6.6, 0.2)),

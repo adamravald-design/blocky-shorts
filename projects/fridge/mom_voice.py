@@ -30,7 +30,7 @@ def her(m, sp, i, tail):                                          # her samples 
     for k, (p, q) in enumerate(sp): nw.append({**w[i + k], "t": round(base + p, 3), "end": round(base + q, 3)})
 ix = lambda *s: next(i for i in range(len(low)) if low[i:i + len(s)] == list(s)); NOPE = ix("nope"); STOP = ix("knocking", "stopped") + 1; SM = ix("and", "smiled") + 1
 klerk(0, a1 - 1); out.append(z(0.62)); her(m1, s1, a1, 0.15); out.append(z(0.12))
-klerk(a1 + 5, a1 + 9); out.append(z(0.25)); klerk(a1 + 10, NOPE); out.append(z(0.30)); klerk(NOPE + 1, STOP); out.append(z(0.58)); klerk(STOP + 1, SM); out.append(z(0.20))
+klerk(a1 + 5, a1 + 9); out.append(z(0.25)); klerk(a1 + 10, NOPE); out.append(z(0.30)); klerk(NOPE + 1, NOPE + 5); out.append(z(0.20)); klerk(NOPE + 6, STOP); out.append(z(0.38)); klerk(STOP + 1, SM); out.append(z(0.20))
 her(m2, s2, a2, 0.0); klerk(a2 + 1, a2 + 2); out.append(z(0.25)); her(m3, s3, a2 + 3, 0.0)
 o = np.clip(np.concatenate(out), -0.95, 0.95); subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", A + "/narration.wav"], input=o.tobytes(), check=True)
 assert len(nw) == len(w) and all(p["t"] <= q["t"] for p, q in zip(nw, nw[1:])); json.dump({**W, "speech_end": nw[-1]["end"], "words": nw}, open(D + "/words.json", "w"), indent=1)

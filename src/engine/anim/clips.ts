@@ -147,6 +147,17 @@ clips.add("slashSide", { tracks: {   // horizontal pull-cut: arm cocked out to t
   rootY: [{ f: 0, v: 0 }, { f: 3, v: -0.2, ease: "smooth" }, { f: 4, v: -0.7, ease: "linear" }],
   "L.hipPitch": [{ f: 0, v: 0 }, { f: 4, v: 36, ease: "linear" }], "R.hipPitch": [{ f: 0, v: 0 }, { f: 4, v: -30, ease: "linear" }],
 } });
+// slap a strip of tape across something at head height: hand up at one side, slap (f4), then pull it across. tapeL = the other hand
+clips.add("tapeR", { tracks: {
+  "R.shoulderPitch": [{ f: 0, v: 90 }, { f: 3, v: 158, ease: "smooth" }, { f: 4, v: 112, ease: "linear" }, { f: 8, v: 104, ease: "smooth" }],
+  "R.shoulderRoll": [{ f: 0, v: 10 }, { f: 3, v: 46, ease: "smooth" }, { f: 4, v: 34, ease: "linear" }, { f: 8, v: -30, ease: "smooth" }],
+  "L.shoulderPitch": [{ f: 0, v: 90 }, { f: 4, v: 74, ease: "smooth" }], "L.shoulderRoll": [{ f: 0, v: 0 }, { f: 4, v: 12, ease: "smooth" }],
+  torsoPitch: [{ f: 0, v: 4 }, { f: 3, v: -7, ease: "smooth" }, { f: 4, v: 13, ease: "linear" }, { f: 8, v: 8, ease: "settle" }],
+  headPitch: [{ f: 0, v: -4 }, { f: 4, v: -8, ease: "smooth" }],
+} });
+clips.add("tapeL", { tracks: Object.fromEntries(Object.entries(clips.get("tapeR").tracks).map(([k, v]) => [k.startsWith("R.") ? "L." + k.slice(2) : k.startsWith("L.") ? "R." + k.slice(2) : k, v])) });
+// back to standing straight, feet together, whatever the clip before was doing (a run stops mid-stride)
+clips.add("standStill", { tracks: { "L.hipPitch": [{ f: 0, v: 0 }], "R.hipPitch": [{ f: 0, v: 0 }], torsoPitch: [{ f: 0, v: 0 }], headPitch: [{ f: 0, v: 0 }], "L.shoulderPitch": [{ f: 0, v: 0 }], "R.shoulderPitch": [{ f: 0, v: 0 }] } });
 clips.add("jammed", { tracks: {      // the blade sticks: arms lock and buzz for 12 frames, then the hands rebound
   "R.shoulderPitch": [hold(58, 0), { f: 1, v: 64 }, { f: 2, v: 54 }, { f: 3, v: 63 }, { f: 4, v: 55 }, { f: 5, v: 62 }, { f: 6, v: 56 }, { f: 8, v: 60 }, { f: 12, v: 58 }, { f: 15, v: 96, ease: "backOut" }],
   "L.shoulderPitch": [hold(58, 0), { f: 1, v: 63 }, { f: 2, v: 55 }, { f: 3, v: 62 }, { f: 4, v: 56 }, { f: 6, v: 60 }, { f: 12, v: 58 }, { f: 15, v: 92, ease: "backOut" }],

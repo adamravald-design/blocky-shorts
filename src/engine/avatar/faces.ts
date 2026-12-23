@@ -1,7 +1,7 @@
 // Flat hand-drawn face decals. Coordinates are (u, v) in the head's front bounding square (0..1, origin top-left),
 // measured on the reference: eye centres (0.33, 0.44) / (0.67, 0.44), eye radius 0.115, mouth centre (0.5, 0.85),
 // line width 0.022. A face is a combination of eyes + brows + mouth; expressions are named combinations.
-export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines";
+export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "oneOpen";
 export type Brows = "none" | "angry" | "worried" | "oneArch";
 export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy";
 export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean };
@@ -29,6 +29,7 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   happyArcs: { eyes: "arcs", mouth: "smileU" }, // E15
   dotSmile: { eyes: "dots", mouth: "wideU" }, // E16
   eyesClosedTalk: { eyes: "lines", mouth: "smallD" },
+  oneEye: { eyes: "oneOpen", mouth: "smileU" }, // one eye opens first (waking up)
   mouthSmall: { eyes: "open", mouth: "o" },
 };
 
@@ -52,7 +53,7 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
 
   ex.forEach((cx, i) => {
     const side = i === 0 ? -1 : 1; // -1 = viewer's left eye
-    switch (spec.eyes) {
+    switch (spec.eyes === "oneOpen" ? (i === 1 ? "open" : "arcs") : spec.eyes) {
       case "open":
         g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx), P(ey), P(er), 0, Math.PI * 2); g.fill(); g.stroke();
         g.fillStyle = INK; g.beginPath(); g.arc(P(cx + lx), P(ey + ly), P(0.046), 0, Math.PI * 2); g.fill();

@@ -1,3 +1,4 @@
+set -o pipefail   # a crash in _shots.py must stop the build, not reuse the old story.json
 cd "$(dirname "$0")/.."; e=$1; S=${STILLS:-/tmp/blocky}; mkdir -p $S
 sed "s#projects/<ep>#projects/$e#g" scripts/story_head.py > projects/$e/_head.py; cat projects/$e/_head.py <(echo) projects/$e/_shots.py > projects/$e/make_story.py
 .venv/bin/python projects/$e/make_story.py 2>&1 | tail -4 || exit 1

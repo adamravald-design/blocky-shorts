@@ -2390,7 +2390,7 @@ def FACELIGHT(x, y, z, l=7): return {"type": "lamp", "pos": [x, y, z], "light": 
 def KLIGHT(x, z, l=6): return {"type": "lamp", "pos": [x, 3.0, z], "light": l, "reach": 8, "color": "#a8d8ff"}
 
 
-_W = json.load(open(os.path.join(HERE, "words.json")))["words"]
+_W = [dict(x, w=x["w"].replace('"', "")) for x in json.load(open(os.path.join(HERE, "words.json")))["words"]]
 SENT = [0] + [i + 1 for i, w in enumerate(_W[:-1]) if w["w"][-1] in ".?!"]           # first word of every sentence
 def sent(*first):
     """word index of the sentence that starts with these words"""
@@ -2488,9 +2488,9 @@ S("hook", a, D, [K(-1.6, 9.6, 14, "scream")], CAM(((0.0, 5.0, 17.4), (-1.0, 5.6,
   vfx=KITCHEN(FRIDGEP(1.0, 0.0, 118, RIME(1.0, 0.0, 118, amount=0.9), HEAD(1.0, 6.9, 1.4, 1.75, -12), HAND([-1.3, 9.2, 1.9], (-0.1, -0.2, 0.4), 1.2), HAND([3.4, 4.0, 2.0], (0.1, -0.2, 0.5), 1.2)), COLD(1.0, 2.6), MIST(1.0, 2.2), FACELIGHT(1.0, 4.2, 4.6, 10), KLIGHT(-3.8, 12.6)), sfx=[snd("riser_fear", at=0, gain=-6)], dress=False)
 def SHAKE(*fs, a=0.4): return [{"f0": f, "f1": f + 6, "ampDeg": [a, a], "mode": "alt"} for f in fs]
 # 2. mine knocked last night
-a, n = span(1); at(a)
-S("knock", a, D, [K(-2.0, 6.0, 30, "nervous", [AT("tiptoe", 0)])], CAM(((-0.6, 5.0, 17.4), (-0.4, 5.0, 2.0)), ((-0.3, 5.0, 15.2), (0.0, 5.2, 2.0)), shake=SHAKE(6, 20)),
-  vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0), KLIGHT(-3.4, 10.0)), sfx=[snd("thud", at=6, gain=-6), snd("thud", at=20, gain=-6)], dress=False)
+a, n = span(1); at(a); KN = round((_W[a + 3]["end"] - _W[a]["t"]) * 30) + 3
+S("knock", a, D, [K(-2.0, 6.0, 30, "nervous", [AT("tiptoe", 0)])], CAM(((-0.6, 5.0, 17.4), (-0.4, 5.0, 2.0)), ((-0.3, 5.0, 15.2), (0.0, 5.2, 2.0)), shake=SHAKE(KN, KN + 8)),
+  vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0), KLIGHT(-3.4, 10.0)), sfx=[snd("knock", at=KN, gain=15), snd("knock", at=KN + 8, gain=15)], dress=False)
 # 3. "sweetie? it's cold in here": he listens at the door, frost creeping round its edge
 a, n = span(2); at(a)
 S("voice", a, D, [K(-1.7, 4.6, 34, "worried", look=[0.04, 0])], CAM(((0.6, 5.2, 14.6), (-0.4, 5.0, 3.0)), ((0.0, 5.2, 11.8), (-0.8, 5.0, 3.0)), fov=NORMAL),
@@ -2528,11 +2528,11 @@ S("quiet", a, D, [K(-1.4, 8.2, 12, "smug", [AT("shrugOut", 6)])], CAM(((0.4, 5.2
 # 11. then I heard it again. knock. knock
 a, n = span(10); at(a)
 S("again", a, D, [K(-0.3, 8.0, -16, "neutralTalk", faces=[(a + 4, "worried"), (a + 5, "nervous")])], FACE(-0.3, 8.0, dist=8.4, side=-0.5, push=1.8),
-  vfx=KITCHEN(FRIDGEP(2.8, -0.6, 0, RIME(2.8, -0.6, 0, amount=1), TAPE(2.8, -0.6)), KLIGHT(-3.2, 11.4)), sfx=[snd("thud", at=lf(a + 5), gain=-5), snd("thud", at=lf(a + 6), gain=-5)], dress=False)
+  vfx=KITCHEN(FRIDGEP(2.8, -0.6, 0, RIME(2.8, -0.6, 0, amount=1), TAPE(2.8, -0.6)), KLIGHT(-3.2, 11.4)), sfx=[snd("knock", at=lf(a + 5), gain=9), snd("knock", at=lf(a + 6), gain=9)], dress=False)
 # 12. from inside the washing machine
 a, n = span(11); at(a)
 S("washer", a, D, [K(-2.6, 6.4, 24, "scream")], CAM(((-0.4, 4.6, 16.0), (-0.4, 4.0, 0.6)), ((0.9, 3.4, 8.6), (1.0, 2.9, 0.6)), at_=(1.0, 3.0, 1.0)),
-  vfx=WASH(props(HEAD(1.0, 2.75, 0.6, 0.78, -14), HAND([2.3, 2.0, 1.1], (-0.1, -0.1, 0.3), 0.55)), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.6, 9.0)), sfx=[snd("boom", at=4, gain=-9)], dress=False)
+  vfx=WASH(props(HEAD(1.0, 2.75, 0.6, 0.78, -14), HAND([2.3, 2.0, 1.1], (-0.1, -0.1, 0.3), 0.55)), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.6, 9.0)), sfx=[snd("boom", at=4, gain=-9), snd("knock", at=n - 14, gain=8), snd("knock", at=n - 6, gain=8)], dress=False)
 # 13. "okay. new plan"
 a, n = span(12); at(a)
 S("plan", a, D, [K(-0.6, 7.0, 6, "angryTalk", [AT("pointUp", lf(a + 1))], say=True)], FACE(-0.6, 7.0, dist=8.2),

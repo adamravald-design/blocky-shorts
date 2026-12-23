@@ -101,8 +101,8 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       const put = (geo: THREE.BufferGeometry, x: THREE.Material, px: number, py: number, pz: number) => { const b = new THREE.Mesh(geo, x); b.position.set(px, py, pz); g.add(b); return b; };
       if (a.prop === "bread") { put(new THREE.SphereGeometry(0.42, 20, 12).scale(0.9, 0.62, 1.45), m(a.propColor ?? "#c88a48"), 0, -0.12, 0.35); for (const z of [0.02, 0.36, 0.7]) put(new THREE.BoxGeometry(0.42, 0.05, 0.1), m("#f0cf98"), 0, 0.12 - Math.abs(z - 0.36) * 0.12, z).rotation.y = 0.5; }
       else if (a.prop === "mug") { put(new THREE.CylinderGeometry(0.34, 0.3, 0.72, 24), m(a.propColor ?? "#a8653a"), 0, 0.0, 0.62); put(new THREE.CylinderGeometry(0.29, 0.29, 0.05, 24), m("#f4ead0"), 0, 0.36, 0.62); put(new THREE.TorusGeometry(0.2, 0.06, 8, 18), m(a.propColor ?? "#a8653a"), 0.4, 0.02, 0.62); g.rotation.x = -0.5; }
-      else { put(new THREE.CylinderGeometry(0.13, 0.09, 2.6, 12), m("#6a4428"), 0, 0.9, 0.1); put(new THREE.SphereGeometry(0.3, 16, 12).scale(1, 1.7, 1), m(a.propColor ?? "#ffb040", { emissive: new THREE.Color(a.propColor ?? "#ff9a30"), emissiveIntensity: 1.1 }), 0, 2.5, 0.1); g.rotation.x = 1.1; }
-      g.traverse((o) => { o.castShadow = true; });
+      else { put(new THREE.CylinderGeometry(0.13, 0.09, 2.6, 12), m("#6a4428"), 0, 0.9, 0.1); put(new THREE.SphereGeometry(0.3, 16, 12).scale(1, 1.7, 1), m(a.propColor ?? "#ffb040", { emissive: new THREE.Color(a.propColor ?? "#ff9a30"), emissiveIntensity: 1.1 }), 0, 2.5, 0.1).name = "torchHead"; g.rotation.x = 1.1; }
+      g.traverse((o) => { o.castShadow = true; }); g.name = "held";
       hand.add(g);
     }
     if (a.prop === "crutches") for (const s of ["L", "R"] as const) {
@@ -145,7 +145,8 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     scene.add(built.object);
     const q = v as Record<string, any>;   // "follow": index of the actor this effect travels with, "lag": frames it trails behind
     // "on": [f0, f1] shows any effect only during those local frames (fire that catches mid-shot); its light goes with it
-    return { ...built, follow: typeof q.follow === "number" ? (q.follow as number) : -1, lag: (q.lag as number) ?? 0, on: q.on as [number, number] | undefined };
+    return { ...built, follow: typeof q.follow === "number" ? (q.follow as number) : -1, lag: (q.lag as number) ?? 0, on: q.on as [number, number] | undefined, torch: !!q.torch, hold: q.hold as number | undefined,
+      carry: q.carry ? built.object.position.clone() : undefined };   // "carry": true with "follow" keeps the place the effect was given (a torch flame, its lamp)
   });
   const crowds = (spec.crowds ?? []).map((c, k) => {
     const built = buildCrowd({ ...c, seed: c.seed ?? seed + k });
@@ -168,6 +169,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       if (a.wings?.show) for (const g of gear) g.visible = local >= a.wings.show[0] && local < a.wings.show[1];
       const [x, z, dist, heading] = at(local), [lift, climbed] = rise(local);
       av.root.position.set(x, (a.y ?? 0) + lift, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
+      if (a.propUntil !== undefined) { const held = av.root.getObjectByName("held"); if (held) held.visible = local < a.propUntil; }   // put down (a torch left in the fire)
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time
@@ -190,9 +192,13 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     for (const v of fx) {
       if (v.follow >= 0 && actors[v.follow]) {
         const who = actors[v.follow], [x, z] = who.at(local - v.lag);
-        v.object.position.set(x - who.a.pos[0], 0, z - who.a.pos[1]);
+        const b = v.carry; v.object.position.set((b?.x ?? 0) + x - who.a.pos[0], b?.y ?? 0, (b?.z ?? 0) + z - who.a.pos[1]);
       }
-      v.update(local, camera);
+      if (v.torch && actors[v.follow]) {                              // "torch": true with "follow": the flame sits on the head of the torch in that hand, wherever the arm swings it
+        const root = actors[v.follow].av.root, head = root.getObjectByName("torchHead");
+        if (head) { root.updateWorldMatrix(true, true); head.getWorldPosition(v.object.position); v.object.position.y -= 0.3; }
+      }
+      v.update(v.hold ?? local, camera);   // "hold": n keeps this effect standing at frame n (fire and sparks inside a photo)
       if (v.on) v.object.visible = local >= v.on[0] && local < v.on[1];
     }
     for (const v of setFx) v.update(local, camera);

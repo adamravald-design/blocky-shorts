@@ -142,7 +142,7 @@ vfx.add("flame", (p, seed) => {
       const mt = mat.clone(); mt.uniforms.uSeed.value = (seed % 97) * 0.37 + k * 5.3; const q = new THREE.Mesh(new THREE.PlaneGeometry(size * s, size * 1.7 * s).translate(size * dx, 0, 0), mt); q.position.y = size * 0.8 * s; g.add(q); tongues.push(q);
     }
   }
-  halo.scale.setScalar(size * 3);
+  halo.scale.setScalar(size * 3); if (p.halo === false) halo.visible = false;   // small flames against black: the disc shows its edge, the bloom is glow enough
   halo.position.y = size * 0.6;
   const light = new THREE.PointLight(p.colors?.[1] ?? "#ff9a3c", p.light ?? 9, p.reach ?? 14, 2);   // colors: [core, mid, tip] tints the flame (metal-salt flames)
   light.position.y = size * 0.8;

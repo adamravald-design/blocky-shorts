@@ -185,6 +185,8 @@ export class Avatar {
       const pitch = v(`${s}.shoulderPitch`), roll = v(`${s}.shoulderRoll`);
       // roll always opens the arm outward, whether it hangs down or points up
       this.shoulder[s].rotation.set(-pitch * d2r, 0, sx * roll * d2r * (Math.cos(pitch * d2r) >= 0 ? 1 : -1));
+      const swing = v(`${s}.shoulderSwing`);                          // a raised arm carried across, toward the middle of the body (a finger on the lips)
+      if (swing) this.shoulder[s].quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -sx * swing * d2r));
       this.hip[s].rotation.set(-v(`${s}.hipPitch`) * d2r, 0, 0);
     }
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
@@ -198,6 +200,7 @@ export class Avatar {
     }
     this.lean.rotation.x = v("torsoPitch") * d2r;
     this.lean.rotation.y = v("bank") * d2r;                            // roll about the spine: a banking flyer
+    this.lean.rotation.z = v("torsoRoll") * d2r;                       // + = over to the own right
     this.lean.position.y = v("rootY");
     this.lean.position.z = v("rootZ");
   }

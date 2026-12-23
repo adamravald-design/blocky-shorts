@@ -44,6 +44,7 @@ export const actorSpec = z.object({
   propColor: z.string().optional(),
   /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
   propAngle: z.number().optional(),
+  propUntil: z.number().optional(),   // local frame the held prop leaves the hand
 }).strict();
 
 export const shotSpec = z.object({

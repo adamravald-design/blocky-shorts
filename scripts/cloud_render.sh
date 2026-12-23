@@ -10,6 +10,7 @@ if ! npx tsx scripts/collide.ts "projects/$P" > "/tmp/collide_$P.log" 2>&1; then
   echo "collisions found: fix them before rendering (projects/$P/collisions.json)"; exit 1
 fi
 tail -1 "/tmp/collide_$P.log"
+python3 scripts/motion_check.py "projects/$P" || exit 1   # nobody runs on the spot or slides with still legs
 python3 scripts/pace.py "projects/$P" || exit 1   # nobody can read it = no render (PACE=warn for old episodes)
 # the soundtrack must be mixed from the current narration (scripts/mix.sh), or the video gets an old, short track
 need=$(python3 -c "import json;print(json.load(open('projects/$P/words.json'))['speech_end'])")

@@ -31,6 +31,8 @@ clips.add("pointUp", {
 clips.add("armsUp", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 2, v: 160, ease: "backOut" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 2, v: 20, ease: "snap" }]) } });
 clips.add("castForward", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 7, v: 95, ease: "snap" }, { f: 9, v: 90 }], torsoPitch: [{ f: 0, v: 0 }, { f: 9, v: 0 }, { f: 11, v: -10, ease: "snap" }] } });
 clips.add("castUpBoth", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 4, v: 150, ease: "snap" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 4, v: 25, ease: "snap" }]) } });
+clips.add("reachForwardL", { tracks: { "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 70, ease: "snap" }] } }); // the same with the left arm: a handle on his left side
+clips.add("pushArms", { tracks: { "R.shoulderPitch": [{ f: 0, v: 78 }], "L.shoulderPitch": [{ f: 0, v: 78 }] } }); // both hands on something heavy (add runLeaning first: this one keeps the legs)
 clips.add("reachForward", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 62, ease: "snap" }] } }); // arm held forward and down, as in S24
 // acting poses for close-ups (owner's reference, 2026-12-20): hold an object out with both hands, look down at it, bend to pick up
 clips.add("holdOut", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 5, v: 50, ease: "backOut" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 5, v: -12, ease: "smooth" }]) } });

@@ -2357,7 +2357,7 @@ def FRIDGE(x, z, open_=0.0, w=5.4, h=10.4, d=3.0):
     a = math.radians(open_); hx, hz = x - w / 2, z + d / 2 + 0.2; cx, cz = hx + math.cos(a) * w / 2, hz + math.sin(a) * w / 2; rot = lambda u, v: (hx + math.cos(a) * u - math.sin(a) * v, hz + math.sin(a) * u + math.cos(a) * v)
     D_ = lambda u, v, yy, s, c, **kw: P("box", [round(rot(u, v)[0], 3), yy, round(rot(u, v)[1], 3)], s, c, rotY=-open_, **kw)
     it += [D_(w / 2, 0, h / 2, [w, h, 0.45], MINT, rough=0.3), D_(w / 2, 0.24, h * 0.66, [w - 0.1, 0.12, 0.05], MINT2), D_(w - 0.7, 0.55, h * 0.5, [0.3, 2.4, 0.35], CHROME, metal=0.9, rough=0.2)]
-    if open_ < 40: it += [D_(1.4, 0.3, 7.8, [1.3, 1.6, 0.06], "#fffaf0"), D_(1.4, 0.34, 8.6, [0.4, 0.4, 0.1], "#e8402c"), D_(2.8, 0.3, 6.6, [0.9, 0.9, 0.08], "#f0b030")]
+    if open_ < 90: it += [D_(1.4, 0.3, 7.8, [1.3, 1.6, 0.06], "#fffaf0"), D_(1.4, 0.34, 8.6, [0.4, 0.4, 0.1], "#e8402c"), D_(2.8, 0.3, 6.6, [0.9, 0.9, 0.08], "#f0b030")]
     return it
 def SLICE(x, y, z, yaw=0): return [P("cyl", [x, y, z], [0.95, 0.22], "#ffcc50", segments=3, rotY=yaw, flat=True), P("cyl", [x, y + 0.16, z], [0.24, 0.1], "#c8382a"), P("cyl", [x + 0.25, y + 0.16, z + 0.3], [0.18, 0.1], "#c8382a")]
 def KITCHEN(*extra): return [props(ROOM()), {"type": "lamp", "pos": [-5, 8, 11], "light": 9, "reach": 24, "color": "#a0b8f0"}] + list(extra)
@@ -2451,12 +2451,26 @@ def SWING(x, z, a0, a1, f0, f1, *more, w=5.4, d=3.0, ease="easeOutQuad", amount=
     all_ = FRIDGE(x, z, a1); body, door = LAIR(x, z) + (SPILL(x, z) if spill is None else TUMBLE(SPILL(x, z), spill) if spill >= 0 else []) if lair else all_[:21], all_[21:]; hinge = [round(x - w / 2, 3), 0, round(z + d / 2 + 0.2, 3)]
     door += RIME(x, z, a1, amount=amount) if amount else []; an = {"f0": f0, "f1": f1, "about": hinge, "from": {"rot": [0, a1 - a0, 0]}, "to": {"rot": [0, 0, 0]}, "ease": ease}
     return body + [dict(i, anim=an, noCollide=True) for i in door + list(more)]
-def RATTLE(x, z, *hits):
-    """the closed door jumps ajar for 2 frames on every knock"""
-    all_ = FRIDGE(x, z, 0); it = all_[:21]; t = 0
-    for h in hits:
-        it += [dict(i, show=[t, h]) for i in all_[21:]] + [dict(i, show=[h, h + 3], noCollide=True) for i in FRIDGE(x, z, 5)[21:]]; t = h + 3
-    return it + [dict(i, show=[t, 10 ** 6]) for i in all_[21:]]
+def RATTLE(x, z, *hits, deg=5, light=False):
+    """the closed door is hit from inside: on every knock it jumps ajar for 3 frames, the whole fridge hops, cold light flashes out of the gap"""
+    it = []; t = 0; closed = FRIDGE(x, z, 0)
+    hop = lambda k: [dict(i, pos=[i["pos"][0] + 0.07 * (-1) ** k, i["pos"][1], i["pos"][2] + 0.05]) for i in FRIDGE(x, z, deg)[:21] + FRIDGE(x, z, deg)[21:]]
+    for k, h in enumerate(hits):
+        it += [dict(i, show=[t, h]) for i in closed] + [dict(i, show=[h, h + 3], noCollide=True) for i in hop(k)]; t = h + 3
+        if light: it += [P("box", [x + 2.8, 5.3, z + 1.95], [0.34, 9.9, 0.12], "#c8f6ff", glow=3.4, noShadow=True, noCollide=True, show=[h, h + 4])]
+    return it + [dict(i, show=[t, 10 ** 6]) for i in closed]
+def FLIP(fn, f0, f1, ease=lambda t: t * t * (3 - 2 * t)):
+    """one drawn pose per frame: fn(0..1) -> items. For limbs that bend while they move"""
+    out = []
+    for f in range(f0, f1 + 1): out += [dict(i, show=[f if f > f0 else 0, f + 1 if f < f1 else 10 ** 6]) for i in fn(ease((f - f0) / (f1 - f0)))]
+    return out
+def MIX(a, b, t): return [a[i] + (b[i] - a[i]) * t for i in range(3)]
+def CURVE(a, m, b, t): return MIX(MIX(a, m, t), MIX(m, b, t), t)
+def REACH(t):
+    """the long arm: from the edge of the door, up and over, down over his hair"""
+    S0 = [2.5, 5.6, -0.2]; H = CURVE([3.0, 7.4, 3.4], [3.6, 9.6, 6.4], [-0.4, 8.6, 9.2], t); E = CURVE([3.0, 5.9, 1.4], [3.3, 7.6, 3.0], [3.6, 9.9, 4.4], t); M = MIX(S0, E, 0.5); M = [M[0] + 0.2, M[1] - 0.5 * t, M[2]]
+    to = MIX([-0.3, 0.1, 0.3], [-0.5, -0.3, 0.25], t)
+    return [LIMB(S0, M, 0.6), LIMB(M, E, 0.6), LIMB(E, H, 0.5), P("box", E, [0.75, 0.75, 0.75], SKIN2, noCollide=True)] + HAND(H, to, 1.15)
 def COMING(items, off, f0, f1, ease="easeInOutSine"): return [dict(i, anim={"f0": f0, "f1": f1, "from": {"pos": list(off)}, "to": {"pos": [0, 0, 0]}, "ease": ease}) for i in items]
 DARKSKIN = "#7c8e9a"
 def LAIR(x, z=0.0, w=5.4, h=10.4, d=3.0):
@@ -2536,25 +2550,33 @@ def WASHROOM():
     it += [P("cyl", [-6 + k * 2.3, 10.4, -4.3], [0.55, 1.5], ("#e8504a", "#4a90d8", "#f0c040", "#6ac080")[k % 4]) for k in range(6)]
     return it + CEIL("#587880", "#38505a", -2.0)
 def WASH(*extra): return [props(WASHROOM()), {"type": "lamp", "pos": [-5, 9, 9], "light": 20, "reach": 24, "color": "#c8e0f8"}] + list(extra)
-def WBEAST(): return [LIMB([0.5, 1.2, 0.9], [0.8, 2.2, 0.95], 0.5, DARKSKIN), LIMB([0.6, 1.15, 0.95], [1.9, 1.15, 1.05], 0.3, DARKSKIN), LIMB([1.9, 1.15, 1.05], [2.3, 2.0, 1.12], 0.26, SKIN2)] + HEAD(0.95, 2.95, 0.6, 0.72, -14) + HAND([2.3, 2.1, 1.15], (-0.12, 0.05, 0.12), 0.5)
+def WBEAST(taps=(), turn=None):
+    """IT, folded into the drum: the head rolls over on its neck, the hand hits the glass on every tap"""
+    arm, head, hand = [LIMB([0.5, 1.2, 0.9], [0.8, 2.2, 0.95], 0.5, DARKSKIN), LIMB([0.6, 1.15, 0.95], [1.9, 1.15, 1.05], 0.3, DARKSKIN), LIMB([1.9, 1.15, 1.05], [2.3, 2.0, 1.12], 0.26, SKIN2)], HEAD(0.95, 2.95, 0.6, 0.72, -14), HAND([2.3, 2.1, 1.15], (-0.12, 0.05, 0.12), 0.5)
+    if turn: head = [dict(i, anim={"f0": turn[0], "f1": turn[1], "about": [0.8, 2.2, 0.6], "from": {"rot": [0, 0, turn[2]]}, "to": {"rot": [0, 0, 0]}, "ease": "easeInOutSine"}) for i in head]
+    out = []; t = 0
+    for h in taps:
+        out += [dict(i, show=[t, h]) for i in hand] + [dict(i, show=[h, h + 3], pos=[i["pos"][0] - 0.12, i["pos"][1] + 0.22, i["pos"][2] + 0.3]) for i in hand]; t = h + 3
+    return arm + head + out + [dict(i, show=[t, 10 ** 6]) for i in hand]
 def peek(x, y, z, s=0.5, tilt=-10): return HEAD(x, y, z, s, tilt)
 
-# 1. the hook: his face up close, the grin filling the fridge behind him
+# 1. the hook: only a closed fridge, and something knocking from the inside
 ORDER = [sent("if"), sent("mine"), sent("sweetie", "it's"), sent("that"), sent("my"), sent("so"), sent("a"), sent("nope"), sent("i", "slammed"), sent("the"), sent("then"), sent("from"), sent("okay"), sent("i", "ran"), sent("she"), sent("sweetie", "she")]
 dur = lambda a, b: round(_W[b]["t"] * 30) - round(_W[a]["t"] * 30)
 def span(i): a = ORDER[i]; return a, (dur(a, ORDER[i + 1]) if i + 1 < len(ORDER) else dur(a, len(_W) - 1) + 24)
 a, n = span(0); at(a)
-S("hook", a, D, [K(-1.6, 9.6, 14, "scream")], CAM(((0.0, 5.0, 17.4), (-1.0, 5.6, 7.0)), ((-0.2, 5.0, 16.0), (-0.9, 5.7, 7.0)), at_=(-1, 5.6, 7)),
-  vfx=KITCHEN(props(LAIR(1.0), SPILL(1.0), FRIDGE(1.0, 0.0, 118)[21:], RIME(1.0, 0.0, 118, amount=0.9), BEAST(1.0, (0.9, 7.3, 2.7), 1.45, -12, left=9.0, right=4.4, turn=(0, 78, 17))), dict(COLD(1.0, -0.9), light=7, reach=12), MIST(1.0, 2.2), FACELIGHT(1.6, 5.0, 6.6, 9), KLIGHT(-3.8, 12.6)), sfx=[snd("riser_fear", at=0, gain=-6)], dress=False)
+HK = [2, 10, lf(a + 3), lf(a + 3) + 8, lf(a + 9) + 2, n - 9]
+S("hook", a, D, [K(-1.1, 9.4, 14, "nervous", [AT("gasp", HK[4])], faces=[(a + 9, "scream")])], CAM(((1.5, 5.0, 18.4), (-0.1, 5.6, 3.0)), ((1.1, 5.1, 16.6), (-0.3, 5.7, 3.0)), at_=(-0.6, 5.4, 7), shake=[{"f0": f, "f1": f + 6, "ampDeg": [0.5 + 0.12 * k, 0.5 + 0.12 * k], "mode": "alt"} for k, f in enumerate(HK)]),
+  vfx=KITCHEN(props(RATTLE(1.4, 0.0, *HK, deg=10, light=True)), MIST(1.4, 2.2, op=0.16), FACELIGHT(0.4, 5.4, 13.4, 7), KLIGHT(-3.4, 13.0), KLIGHT(2.6, 7.0, 7)), sfx=[snd("knock", at=f, gain=12) for f in HK] + [snd("rumble", at=0, gain=-10)], dress=False)
 def SHAKE(*fs, a=0.4): return [{"f0": f, "f1": f + 6, "ampDeg": [a, a], "mode": "alt"} for f in fs]
 # 2. mine knocked last night
 a, n = span(1); at(a); KN = round((_W[a + 3]["end"] - _W[a]["t"]) * 30) + 3
-S("knock", a, D, [K(-2.0, 6.0, 30, "nervous", [AT("tiptoe", 0)])], CAM(((-0.6, 5.0, 17.4), (-0.4, 5.0, 2.0)), ((-0.3, 5.0, 15.2), (0.0, 5.2, 2.0)), shake=SHAKE(KN, KN + 8)),
+S("knock", a, D, [K(-2.0, 6.0, 30, "nervous", [AT("gasp", KN + 1)], faces=[(a + 3, "worried")])], CAM(((-0.6, 5.0, 17.4), (-0.4, 5.0, 2.0)), ((-0.3, 5.0, 15.2), (0.0, 5.2, 2.0)), shake=SHAKE(KN, KN + 8)),
   vfx=KITCHEN(props(RATTLE(1.6, 0.0, KN, KN + 8)), KLIGHT(-3.4, 10.0)), sfx=[snd("knock", at=KN, gain=15), snd("knock", at=KN + 8, gain=15)], dress=False)
 # 3. "sweetie? it's cold in here": he listens at the door, frost creeping round its edge
 a, n = span(2); at(a)
 S("voice", a, D, [K(-1.7, 4.6, 34, "worried", look=[0.04, 0])], CAM(((0.6, 5.2, 14.6), (-0.4, 5.0, 3.0)), ((0.0, 5.2, 11.8), (-0.8, 5.0, 3.0)), fov=NORMAL),
-  vfx=KITCHEN(FRIDGEP(1.8, 0.0, 0, RIME(1.8, 0.0, 0, grow=n - 14), SNOWGROUND(1.8, 2.2)), MIST(1.8, 2.6), KLIGHT(-3.6, 9.0), FACELIGHT(-0.6, 6.5, 4.2, 4)), sfx=[snd("hiss", at=2, gain=-14)], dress=False)
+  vfx=KITCHEN(FRIDGEP(1.8, 0.0, 0, RIME(1.8, 0.0, 0, grow=n - 14)), MIST(1.8, 2.6), KLIGHT(-3.6, 9.0), FACELIGHT(-0.6, 6.5, 4.2, 4)), sfx=[snd("hiss", at=2, gain=-14)], dress=False)
 # 4. that was my mom's voice
 a, n = span(3); at(a)
 S("face", a, D, [K(-0.4, 7.6, 4, "nervous", faces=[(a + 3, "worried")])], FACE(-0.4, 7.6, dist=7.6),
@@ -2567,17 +2589,16 @@ S("asleep", a, D, [MOMLIE()], CAM(((3.2, 9.6, 12.4), (-0.8, 4.2, -0.5)), ((1.6, 
 a, n = span(5); at(a)
 GRIP = [q for k in range(4) for q in (LIMB([3.5, 8.5 - k * 0.55, 3.1], [3.2, 8.45 - k * 0.55, 4.05], 0.26), LIMB([3.2, 8.45 - k * 0.55, 4.05], [2.1, 8.2 - k * 0.55, 3.8], 0.2), LIMB([2.1, 8.2 - k * 0.55, 3.8], [1.85, 8.1 - k * 0.55, 3.85], 0.12, VOID))]
 OP = lf(a + 2)
-S("crack", a, D, [K(0.0, 6.0, 40, "nervous", [AT("reachForward", max(0, OP - 5))])], CAM(((5.4, 5.4, 16.0), (1.4, 5.4, 3.0)), ((5.2, 5.8, 12.6), (2.0, 6.0, 3.0))),
-  vfx=KITCHEN(props(SWING(0.8, 0.0, 0, 22, OP, OP + 16, spill=-1), [dict(q, pop=lf(a + 4) + 3 + 4 * (k // 3)) for k, q in enumerate(GRIP)], BEAST(0.8, (2.1, 7.0, 0.7), 0.75, -8, left=None, right=0)), dict(COLD(2.6, 0.9), light=13), MIST(2.0, 2.6), FACELIGHT(4.6, 7.6, 6.4, 7), KLIGHT(-1.6, 9.6)), sfx=[snd("rope_creak", at=OP, gain=-6), snd("riser_fear", at=lf(a + 4), gain=-10)], dress=False)
+S("crack", a, D, [K(0.7, 4.3, 100, "nervous", [AT("reachForwardL", 0), AT("tiptoe", OP), AT("reachForwardL", OP + 1), AT("standStill", OP + 17), AT("reachForwardL", OP + 18)], path=[{"f": OP, "pos": [0.7, 4.3]}, {"f": OP + 16, "pos": [0.2, 5.9]}])], CAM(((5.4, 5.4, 16.0), (1.4, 5.4, 3.0)), ((5.2, 5.8, 12.6), (2.0, 6.0, 3.0))),
+  vfx=KITCHEN(props(SWING(0.8, 0.0, 0, 22, OP, OP + 16, spill=-1), [dict(q, pop=lf(a + 4) + 3 + 4 * (k // 3)) for k, q in enumerate(GRIP)]), dict(COLD(2.6, 0.9), light=13), MIST(2.0, 2.6), FACELIGHT(4.6, 7.6, 6.4, 7), KLIGHT(-1.6, 9.6)), sfx=[snd("rope_creak", at=OP, gain=-6), snd("riser_fear", at=lf(a + 4), gain=-10)], dress=False)
 # 7. a hand came out. way too long
 a, n = span(6); at(a)
-ARM = [LIMB([2.2, 5.6, 0.0], [3.2, 6.6, 1.6], 0.6), LIMB([3.2, 6.6, 1.6], [3.6, 9.9, 4.4], 0.6), LIMB([3.6, 9.9, 4.4], [-0.1, 8.7, 8.9], 0.5), P("box", [3.6, 9.9, 4.4], [0.75, 0.75, 0.75], SKIN2, noCollide=True)] + HAND([-0.4, 8.6, 9.2], (-0.5, -0.3, 0.25), 1.15)
 S("hand", a, D, [K(-1.5, 10.0, 14, "scream", [AT("gasp", 0)])], CAM(((0.8, 5.2, 19.0), (0.3, 5.4, 4.0)), ((0.2, 5.4, 16.4), (0.0, 5.6, 4.0))),
-  vfx=KITCHEN(props(SWING(0.8, 0.0, 22, 74, 0, 8, ease="easeOutCubic", spill=2), BEAST(0.8, (1.3, 7.0, 2.3), 1.05, -14, left=None, right=0, turn=(8, 60, 20))), props(COMING(ARM, (-1.4, -1.2, -7.2), 5, lf(a + 6) + 4)), dict(COLD(1.4, -0.9), light=7, reach=12), MIST(1.6, 2.4), FACELIGHT(2.6, 5.6, 8.6, 10), KLIGHT(-3.8, 10.6)), sfx=[snd("riser_burst", at=0, gain=-6)], dress=False)
+  vfx=KITCHEN(props(SWING(0.8, 0.0, 22, 40, 0, 10, ease="easeOutCubic", spill=-1)), props(FLIP(REACH, 2, lf(a + 6) + 6)), dict(COLD(1.4, -0.9), light=7, reach=12), MIST(1.6, 2.4), FACELIGHT(2.6, 5.6, 8.6, 10), KLIGHT(-3.8, 10.6)), sfx=[snd("riser_burst", at=0, gain=-6)], dress=False)
 # 8. "nope"
 a, n = span(7); at(a)
-S("nope", a, D, [K(-1.5, 10.0, 6, "deadpan")], FACE(-0.9, 10.0, dist=9.6, push=0.5),
-  vfx=KITCHEN(props(SWING(0.8, 0.0, 74, 74, 0, 1), BEAST(0.8, (1.3, 7.0, 2.3), 1.05, -14, left=None, right=0, turn=(0, 28, -9)), ARM), dict(COLD(1.4, -0.9), light=7, reach=12), MIST(1.6, 2.4), FACELIGHT(2.6, 5.6, 8.6, 10), KLIGHT(-3.8, 14.0)), dress=False)
+S("nope", a, D, [K(-1.5, 10.0, 6, "blank")], FACE(-0.9, 10.0, dist=9.6, push=0.5),
+  vfx=KITCHEN(props(SWING(0.8, 0.0, 40, 74, 0, 9, ease="easeOutCubic", spill=3), BEAST(0.8, (1.3, 7.0, 2.3), 1.05, -14, left=None, right=0, turn=(3, 20, -46))), props(REACH(1.0)), dict(COLD(1.4, -0.9), light=7, reach=12), MIST(1.6, 2.4), FACELIGHT(2.6, 5.6, 8.6, 10), KLIGHT(-3.8, 14.0)), sfx=[snd("riser_burst", at=0, gain=-8)], dress=False)
 # 9. I slammed it. taped it: both hands on the door, then every strip goes on with a slap of his arm
 a, n = span(8); at(a); b_ = a + 5; n = dur(a, b_); HIT = [lf(a + 3) - 5 + 8 * k for k in range(4)]
 STRIPS = [(5.6, 24), (5.6, -24), (7.6, 8), (3.4, -8)]
@@ -2586,31 +2607,31 @@ def STRIP(x, z, k, f=None):
 TAPED = lambda x, z: [STRIP(x, z, k) for k in range(4)]
 S("tape", a, D, [K(-3.0, 4.9, 116, "grittedAngry", [AT("hammerHit", -1)] + [AT(("tapeR", "tapeL")[k % 2], HIT[k]) for k in range(4)])],
   CAM(((8.0, 5.8, 12.4), (-0.6, 5.2, 3.0)), ((6.6, 5.6, 11.0), (-0.5, 5.3, 3.0)), shake=SHAKE(3, *[h + 4 for h in HIT], a=0.3)),
-  vfx=KITCHEN(props(SWING(1.4, 0.0, 52, 0, 0, 4, ease="easeInQuad"), [dict(i, show=[0, 5]) for i in BEAST(1.4, (1.7, 7.2, 0.6), 0.95, -14, left=None, right=None)], [STRIP(1.4, 0.0, k, HIT[k] + 4) for k in range(4)]), KLIGHT(1.6, 8.0, 12), FACELIGHT(5.6, 6.0, 7.4, 8)),
+  vfx=KITCHEN(props(SWING(1.4, 0.0, 70, 0, 0, 4, ease="easeInQuad"), [dict(i, show=[0, 5]) for i in BEAST(1.4, (1.7, 7.2, 0.6), 0.95, -14, left=None, right=None)], [STRIP(1.4, 0.0, k, HIT[k] + 4) for k in range(4)]), KLIGHT(1.6, 8.0, 12), FACELIGHT(5.6, 6.0, 7.4, 8)),
   sfx=[snd("boom", at=4, gain=-6)] + [snd("snap", at=h + 4, gain=-6) for h in HIT], dress=False)
 # 10. pushed the table against it. the knocking stopped: he shoves, then turns to us
 a = b_; at(a); T_ = lf(ORDER[9]); n = dur(a, ORDER[10])
-S("push", a, D, [K(-6.0, 4.5, None, "grittedAngry", [AT("runLeaning", 0), AT("standStill", T_ - 1), AT("walk", T_), AT("standStill", T_ + 7), AT("shrugOut", T_ + 9)], faces=[(ORDER[9], "smug")], path=[{"f": 0, "pos": [-6.4, 4.5]}, {"f": T_ - 3, "pos": [-4.3, 4.5]}, {"f": T_ + 7, "pos": [-4.3, 6.4]}])],
-  CAM(((-0.2, 5.8, 17.6), (-1.2, 4.8, 3.0)), ((-1.7, 5.4, 16.2), (-2.5, 4.7, 3.4)), shake=SHAKE(T_ - 4)),
-  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, RIME(1.4, 0.0, 0, amount=1), TAPED(1.4, 0.0), SPILL(1.4), [dict(t, anim={"f0": 0, "f1": T_ - 3, "from": {"pos": [-2.1, 0, 0]}, "to": {"pos": [0, 0, 0]}, "ease": "linear"}) for t in TABLE(1.4, 4.4)]), KLIGHT(-4.4, 10.4)),
-  sfx=[snd("thud", at=T_ - 4, gain=-4), snd("clock_tick", at=T_ + 8, gain=-8), snd("clock_tick", at=T_ + 38, gain=-8)], dress=False)
+S("push", a, D, [K(-9.7, 4.5, None, "grittedAngry", [AT("runLeaning", 0), AT("pushArms", 1), AT("standStill", T_ - 1), AT("walk", T_), AT("standStill", T_ + 7), AT("shrugOut", T_ + 9)], faces=[(ORDER[9], "smug")], path=[{"f": 0, "pos": [-9.7, 4.5]}, {"f": T_ - 3, "pos": [-5.2, 4.5]}, {"f": T_ + 7, "pos": [-4.6, 6.4]}])],
+  CAM(((-2.4, 5.8, 18.4), (-3.4, 4.8, 3.0)), ((-1.7, 5.4, 16.2), (-2.5, 4.7, 3.4)), shake=SHAKE(T_ - 4)),
+  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, RIME(1.4, 0.0, 0, amount=1), TAPED(1.4, 0.0), SPILL(1.4), [dict(t, anim={"f0": 0, "f1": T_ - 3, "from": {"pos": [-4.5, 0, 0]}, "to": {"pos": [0, 0, 0]}, "ease": "linear"}) for t in TABLE(1.4, 4.4)]), KLIGHT(-4.4, 10.4)),
+  sfx=[snd("rope_creak", at=2, gain=-10), snd("thud", at=T_ - 4, gain=-4), snd("clock_tick", at=T_ + 8, gain=-8), snd("clock_tick", at=T_ + 38, gain=-8)], dress=False)
 # 11. then I heard it again. knock. knock
 a, n = span(10); at(a)
-S("again", a, D, [K(-0.3, 8.0, -16, "neutralTalk", faces=[(a + 4, "worried"), (a + 5, "nervous")])], FACE(-0.3, 8.0, dist=8.4, side=-0.5, push=1.8),
+S("again", a, D, [K(-0.3, 8.0, -16, "neutralTalk", [AT("gasp", lf(a + 6) + 1)], faces=[(a + 4, "worried"), (a + 5, "nervous")])], FACE(-0.3, 8.0, dist=8.4, side=-0.5, push=1.8),
   vfx=KITCHEN(FRIDGEP(2.8, -0.6, 0, RIME(2.8, -0.6, 0, amount=1), TAPED(2.8, -0.6), SPILL(2.8, -0.6)), KLIGHT(-3.2, 11.4)), sfx=[snd("knock", at=lf(a + 5), gain=9), snd("knock", at=lf(a + 6), gain=9)], dress=False)
 # 12. from inside the washing machine
 a, n = span(11); at(a)
-S("washer", a, D, [K(-4.0, 2.7, 40, "scream", [AT("gasp", 0)])], CAM(((-0.9, 4.8, 15.6), (-1.1, 4.0, 0.6)), ((0.9, 3.4, 8.4), (1.0, 3.0, 0.6)), at_=(1.0, 3.0, 1.0)),
-  vfx=WASH(props(WBEAST()), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.6, 9.0)), sfx=[snd("boom", at=4, gain=-9), snd("knock", at=n - 14, gain=8), snd("knock", at=n - 6, gain=8)], dress=False)
+S("washer", a, D, [K(-4.9, 3.0, 44, "scream", [AT("gasp", 0)])], CAM(((-1.2, 4.8, 16.2), (-1.5, 4.0, 0.6)), ((1.3, 3.4, 8.2), (1.1, 3.0, 0.6)), at_=(1.0, 3.0, 1.0)),
+  vfx=WASH(props(WBEAST((n - 14, n - 6), (4, n - 16, 34))), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.6, 9.0)), sfx=[snd("boom", at=4, gain=-9), snd("knock", at=n - 14, gain=8), snd("knock", at=n - 6, gain=8)], dress=False)
 # 13. "okay. new plan"
 a, n = span(12); at(a)
 S("plan", a, D, [K(-1.9, 7.0, 6, "angryTalk", [AT("pointUp", lf(a + 1))], say=True)], FACE(-1.2, 7.0, dist=9.6),
-  vfx=WASH(props(WBEAST()), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.0, 10.8)), sfx=[snd("whoosh_quick", at=lf(a + 1), gain=-8)], dress=False)
+  vfx=WASH(props(WBEAST((), (2, 26, 22))), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.0, 10.8)), sfx=[snd("whoosh_quick", at=lf(a + 1), gain=-8)], dress=False)
 # 14. I ran upstairs and woke up mom
 a, n = span(13); at(a)
 WK = lf(a + 4)
 def SHAKEN(v, f): return dict(v, items=[q for i in v["items"] for q in ([dict(i, show=[0, f]), dict(i, pos=[i["pos"][0], i["pos"][1] + 0.08, i["pos"][2]], show=[f, 10 ** 6], bob=[0.08, 6])] if i["pos"][1] >= 2.95 and i["pos"][0] > -1.2 and abs(i["pos"][2] + 0.5) < 0.01 else [i])]) if v["type"] == "props" else v
-S("run", a, D, [K(8.4, 6.0, None, "scream", [AT("walk", 0), AT("reachForward", WK - 2), AT("tremble", WK + 3)], path=[{"f": 0, "pos": [8.4, 6.0]}, {"f": WK - 4, "pos": [2.3, 5.0]}, {"f": WK + 1, "pos": [1.7, 4.3]}]), MOMLIE()], CAM(((3.4, 7.6, 17.0), (0.6, 4.6, 1.0)), ((-0.6, 7.8, 12.8), (-0.4, 4.0, 1.0))),
+S("run", a, D, [K(8.4, 6.0, None, "scream", [AT("walk", 0), AT("reachForward", WK - 2), AT("standStill", WK + 1), AT("reachForward", WK + 2), AT("tremble", WK + 3)], path=[{"f": 0, "pos": [8.4, 6.0]}, {"f": WK - 4, "pos": [2.3, 5.0]}, {"f": WK + 1, "pos": [1.7, 4.3]}]), MOMLIE()], CAM(((3.4, 7.6, 17.0), (0.6, 4.6, 1.0)), ((-0.6, 7.8, 12.8), (-0.4, 4.0, 1.0))),
   vfx=[SHAKEN(v, WK) for v in BED(FACELIGHT(-2.4, 6.6, 1.0, 5), KLIGHT(1.6, 9.0))], sfx=[snd("whoosh_quick", at=2, gain=-8), snd("thud", at=WK, gain=-10)], dress=False)
 # 15. she opened one eye and smiled: from above the blanket, looking down at her
 a, n = span(14); at(a)
@@ -2618,7 +2639,8 @@ S("smile", a, D, [MOMLIE("happyArcs", [(a + 1, "oneEye"), (a + 5, "bigHappy")])]
   vfx=BED(FACELIGHT(-0.6, 6.4, 0.8, 5)), sfx=[snd("riser_fear", at=0, gain=-7)], dress=False)
 # 16. "sweetie," she said. "why is it so cold in here?": it was never mom. The long arms come out of the bed
 a, n = span(15); END = 24; at(a); MX, MZ = 2.0, -0.6
-ARMS = [LIMB([MX - 1.7, 5.2, -0.2], [-0.7, 10.6, 1.2], 0.55), LIMB([-0.7, 10.6, 1.2], [-1.1, 8.6, 4.2], 0.45)] + HAND([-1.1, 8.4, 4.4], (0.1, -0.3, 0.35), 1.1) + [LIMB([MX + 1.7, 5.2, -0.2], [4.4, 9.8, 1.0], 0.55), LIMB([4.4, 9.8, 1.0], [2.9, 6.0, 4.4], 0.45)] + HAND([2.8, 5.8, 4.6], (-0.35, -0.2, 0.4), 1.1)
+UNFOLD = lambda items, sd, f0, f1: [dict(i, anim={"f0": f0, "f1": f1, "about": [MX + sd * 1.7, 5.2, -0.2], "from": {"rot": [0, 0, -sd * 150]}, "to": {"rot": [0, 0, 0]}, "ease": "easeInOutSine"}, bob=[0.1, 46, 0.2 * sd]) for i in items]
+ARMS = UNFOLD([LIMB([MX - 1.7, 5.2, -0.2], [-0.7, 10.6, 1.2], 0.55), LIMB([-0.7, 10.6, 1.2], [-1.1, 8.6, 4.2], 0.45)] + HAND([-1.1, 8.4, 4.4], (0.1, -0.3, 0.35), 1.1), -1, lf(a + 1) + 4, lf(a + 3) + 6) + UNFOLD([LIMB([MX + 1.7, 5.2, -0.2], [4.4, 9.8, 1.0], 0.55), LIMB([4.4, 9.8, 1.0], [2.9, 6.0, 4.4], 0.45)] + HAND([2.8, 5.8, 4.6], (-0.35, -0.2, 0.4), 1.1), 1, lf(a + 1) + 14, lf(a + 3) + 16)
 S("cold", a, D, [CHAR("momcold", MX, MZ, -6, "hollowShock", talk=True, y=-0.6, lean=6, blink=False, scale=1.65), K(-0.7, 5.6, 14, "scream")],
   CAM(((1.0, 5.4, 18.0), (0.8, 5.8, 1.0)), ((0.7, 5.8, 13.6), (0.9, 6.2, 0.4)), at_=(MX, 6.6, 0.2)),
   vfx=BED(props(ARMS, WALLRIME(2.6, 6.0, lf(a + 3)), [ICICLE([-3.6 + k * 0.62, 2.0, 1.95], 0.4 + 0.5 * ((k * 7) % 5) / 5, 0.12) for k in range(14)]), MIST(1.6, 4.2, 4.2, 10, 0.1, 2.0), FACELIGHT(1.6, 5.6, 4.0, 8), KLIGHT(-1.6, 9.6)), sfx=[snd("hiss", at=0, gain=-10), snd("boom", at=lf(a + 6), gain=-8)], dress=False)

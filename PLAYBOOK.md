@@ -16,6 +16,7 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - Escalate: rule -> Klerk breaks it -> worse -> his fix makes it worse still -> twist. Loop on "Because...".
 - Klerk says some lines himself in the scene, with reactions and close-ups. His face is big, above all in the first 3 s.
 - **The small details matter (owner, 2026-12-23).** Go through the script verb by verb: everything Klerk says he does must be SEEN HAPPENING on that word, done by him: "taped it" = his arm slaps every strip on; "opened it" = the door swings; "a hand came out" = it comes out; "one eye" = one eye. Nothing is already done when the shot starts, nothing moves by itself. Check this list at the stills stage, before the voice.
+- **Continuity (owner, 2026-12-23).** Put the last frame of every shot next to the first frame of the next one: a door that was open is still open, a monster that was there is still there, spilled food stays on the floor and is not there before it fell out. A creature is never a loose head in front of furniture: it has a body that fits the space, it broke what was in the way, and it moves.
 - **No cow** as a recurring sidekick (owner, 2026-12-22).
 - ~30 s; about 40 s allowed for the stronger story (pace.py limits are written for 30 s: 12-14 shots, 65-80 words; scale with care and say so).
 - First frame already shows the impossible thing with Klerk in it, something large moving near the camera. Made-up stories have no skydive.

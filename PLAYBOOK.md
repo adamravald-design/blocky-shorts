@@ -22,6 +22,7 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - **Gestures on block hands (campfire, 2026-12-23).** Never a raised single finger: on a block hand it reads as a rude sign; use the closed hand in front of the mouth (`shush`, `shushUp`). `R.shoulderSwing` carries an arm across the body. A hand near the face must leave the eyes free. No `hollowShock` in close shots: it looks like sunglasses.
 - **Things in hands (campfire).** A flame on a torch: `"follow": <actor>, "torch": true, "halo": false`; `propUntil` lets go of the prop. Never place an effect beside a swinging arm by hand.
 - **Timing trap (campfire).** In _shots.py take local times (`T(..)`, `lf(..)`) only AFTER the shot's own `cue(..)`; before it they count from the previous shot and everything lands late, sounds too. Always look at a strip of every shot with its captions: does the thing happen on its word?
+- **A pan along faces must stop on each one** (hold ~13 frames, whip 5): a camera that never stops is motion-blurred all the way and the eyes become slits.
 - **Fire close to the camera**: no sparks, `flames=False` or low `gain`, or it washes the faces out. Ground fog sprites must float fully above the floor or they show a straight edge. Shots that look back toward the camera side need forest there too.
 - **No cow** as a recurring sidekick (owner, 2026-12-22).
 - ~30 s; about 40 s allowed for the stronger story (pace.py limits are written for 30 s: 12-14 shots, 65-80 words; scale with care and say so).

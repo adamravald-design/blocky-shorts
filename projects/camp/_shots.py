@@ -146,9 +146,16 @@ a = cue(11)
 S("five", a, D, [SIT("kit", "nervous", [AT("pointSelf", 2)], talk=True) | {"faces": [{"f": 0, "v": "nervous"}, {"f": 16, "v": "worried"}]}], CAM(((-0.5, 5.0, -2.6), (0.0, 3.8, 5.0)), ((-0.4, 4.9, -1.4), (0.0, 3.9, 5.0)), fov=NORMAL, ap=0.004, at_=(0, 3.8, 5)),
   vfx=CAMP(props([dict(i, rotY=180) for i in NUM(0.0, 5.5, 5.0, "5", "#ff3a2a", 1.3, pop=2)]), FACELAMP(-0.6, 4.4, 0.6, 9), sparks=0, flames=False, light=44), sfx=[FIRESND(-20), snd("boom", at=2, gain=-10)], dress=False)
 # ---- 7. "I knew every face. every name.": along the four faces, a name tag on each
-a = cue(12); n = T(14); tg = [2, round(n * 0.24), round(n * 0.5), round(n * 0.76)]
+a = cue(12); n = T(14); _st = [0, round(n * 0.26), round(n * 0.51), round(n * 0.76)]; tg = [1] + [f - 1 for f in _st[1:]]   # the camera STOPS on every face (a pan that never stops smears the eyes), five frames of whip between
+_FC = [((0.6, 4.9, 3.6), (-4.6, 4.1, -0.7)), ((0.3, 4.9, 3.6), (-2.5, 4.2, -4.6)), ((-0.3, 4.9, 3.6), (2.5, 4.2, -4.6)), ((-0.6, 4.9, 3.6), (4.6, 4.1, -0.7))]
+def _faces():
+    ks = []
+    for k, (p, t) in enumerate(_FC):
+        end = _st[k + 1] - 5 if k < 3 else n - 1; near = [round(p[i] + (t[i] - p[i]) * 0.05, 3) for i in range(3)]   # a slow push while it looks
+        ks += [{"f": _st[k], "pos": list(p), "target": list(t), **({"ease": "easeInOutQuad"} if k else {})}, {"f": end, "pos": near, "target": list(t), "ease": "linear"}]
+    return {"fov": NORMAL, "keys": ks}
 TAG = lambda x, y, z, t, f, yaw: [P("text", [x, y, z], [0.62, 0, 0.12], "#ffffff", text=t, glow=0.9, rotY=yaw, noShadow=True, noCollide=True, pop=f)]
-S("faces", a, D, FRIENDS("dotSmile"), DOF(path([((0.6, 4.9, 3.6), (-4.6, 4.1, -0.7)), ((0.3, 4.9, 3.6), (-2.5, 4.2, -4.6)), ((-0.3, 4.9, 3.6), (2.5, 4.2, -4.6)), ((-0.6, 4.9, 3.6), (4.6, 4.1, -0.7))], NORMAL), 0.002, maxblur=0.005, at=(0, 4, -4)),
+S("faces", a, D, FRIENDS("dotSmile"), DOF(_faces(), 0.002, maxblur=0.005, at=(0, 4, -4)),
   vfx=CAMP(props(FSTICKS(), TAG(-4.4, 5.3, -0.4, "MIA", tg[0], 50), TAG(-2.4, 5.6, -4.5, "LEO", tg[1], 18), TAG(2.4, 5.6, -4.5, "ZOE", tg[2], -18), TAG(4.4, 5.3, -0.4, "MAX", tg[3], -50)), size=1.3, sparks=0, light=50, gain=0.6), sfx=[FIRESND()] + [snd("pop_soft", at=f, gain=-3) for f in tg], dress=False)
 # ---- 8. "I couldn't remember who didn't come": past two of them; their heads tip together, he does not see it
 a = cue(14)

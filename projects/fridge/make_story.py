@@ -2324,15 +2324,19 @@ for _n in ("DUNE", "MOUNTAIN", "ROCKFACE", "QUARRY"):
     if _n in globals(): globals()[_n] = ASSET(globals()[_n], terrain=True)
 
 
-# ==== fridge: "If your fridge knocks at 3 a.m., don't let it out." Rule series (script 2026-12-23). OPENING STILLS: three choices.
+# ==== fridge: "If your fridge knocks at 3 a.m., don't let it out." Rule series (script 2026-12-23). Opening C (owner, 2026-12-23). Word times are placeholders until the voice is recorded.
 # World: Klerk's kitchen at 3 a.m.: warm yellow walls, checkered floor, red cabinets, a night window, and one tall mint fridge.
 SCENES["kitchen"] = dict(set="nightField", setParams={"ground": {"dark": "#c8b8a0", "light": "#e0d0b8", "straw": "#e0d0b8", "strawCount": 0, "repeat": 60}, "houses": {"count": 0}, "groundY": -0.3}, look="DAY_SUN", lookOverrides={}, shadow={"focus": [0, 0, 2], "extent": 26})
-D = PREMIUM("kitchen", "inside", post={"exposure": 1.05, "grade": {"saturation": 1.05}}, lights={"hemi": {"sky": "#5a78b8", "ground": "#241c28", "intensity": 0.55}, "key": {"color": "#8aa8e8", "intensity": 0.8, "from": [-0.5, 0.6, 0.6], "shadow": True}}, env={"intensity": 0.25}, fog={"color": "#101830", "density": 0.004}, sky={"top": "#1a2450", "horizon": "#2a3870", "haze": "#3a4a80", "cloudCover": 0.0})
+D = PREMIUM("kitchen", "inside", post={"exposure": 1.38, "grade": {"saturation": 1.05}}, lights={"hemi": {"sky": "#5a78b8", "ground": "#241c28", "intensity": 1.05}, "key": {"color": "#9ab4f0", "intensity": 1.3, "from": [-0.5, 0.6, 0.6], "shadow": True}}, env={"intensity": 0.25}, fog={"color": "#101830", "density": 0.004}, sky={"top": "#1a2450", "horizon": "#2a3870", "haze": "#3a4a80", "cloudCover": 0.0})
 MINT, MINT2, CHROME = "#8fd8c4", "#72c4b0", "#e8eef4"
+def CEIL(c, beam, lampx=0.0):
+    """a ceiling with beams and an unlit hanging lamp, so the top of the frame belongs to the room"""
+    it = [P("box", [0, 16.3, 4], [30, 0.5, 20], c, noShadow=True)] + [P("box", [0, 15.8, z], [30, 0.8, 0.9], beam, noShadow=True, tex={"kind": "wood", "tile": 3}) for z in (-3.2, 1.4, 6.0)]
+    return it + [P("cyl", [lampx, 14.4, 0.6], [0.06, 3.2], "#1c1c22", noShadow=True), P("cyl", [lampx, 12.7, 0.6], [0.5, 1.0, 1.5], "#e8d8b0", noShadow=True), P("ball", [lampx, 12.2, 0.6], [0.45], "#5a5a68", noShadow=True)]
 def ROOM():
     it = [P("box", [i * 3.0 - 12, 0.02, j * 3.0 - 3], [3.0, 0.1, 3.0], "#f4ead8" if (i + j) % 2 else "#d8584c", rough=0.45) for i in range(9) for j in range(9)]
     it += [P("box", [0, 18, -5.2], [30, 36, 0.6], "#f6c968", tex={"kind": "grit", "tile": 5, "strength": 0.7}), P("box", [0, 0.6, -4.8], [30, 1.2, 0.3], "#fff4e0")]
-    it += [P("box", [s * 11.5, 18, 4], [0.6, 36, 20], "#eeb858") for s in (-1, 1)]
+    it += [P("box", [s * 11.5, 18, 4], [0.6, 36, 20], "#eeb858", noShadow=True) for s in (-1, 1)]
     for s in (-1, 1):                                                              # cabinets, counter, wall cupboards, tiles
         x = s * 7.4
         it += [P("box", [x, 1.7, -3.4], [7.6, 3.4, 3.0], "#c84a40", tex={"kind": "wood", "tile": 3}), P("box", [x, 3.55, -3.3], [7.9, 0.35, 3.3], "#fff4e0", rough=0.3)]
@@ -2342,7 +2346,7 @@ def ROOM():
     it += [P("box", [-7.6, 7.6, -4.8], [4.6, 2.0, 0.3], "#fff4e0"), P("box", [-7.6, 7.6, -4.62], [4.0, 1.5, 0.1], "#1c2a5c", glow=0.3), P("ball", [-8.6, 7.8, -4.55], [0.34], "#fff4d0", glow=1.0)]
     it += [P("cyl", [6.2, 4.1, -3.0], [0.55, 0.8], "#f0a030"), P("cyl", [8.4, 4.0, -3.0], [0.45, 0.6], "#5a9ad0"), P("ball", [7.3, 4.1, -2.6], [0.4], "#e8402c"), P("box", [-6.0, 3.95, -2.8], [1.8, 0.35, 1.8], "#e0b878")]
     it += [P("cyl", [7.6, 7.7, -4.75], [1.2, 0.25], "#fffaf0", rotX=90, segments=40), P("box", [8.0, 7.7, -4.55], [0.8, 0.14, 0.06], "#1c1c22"), P("box", [7.6, 8.15, -4.55], [0.12, 0.9, 0.06], "#1c1c22")]
-    return it
+    return it + CEIL("#a87840", "#5a3a28", -4.2)
 def FRIDGE(x, z, open_=0.0, w=5.4, h=10.4, d=3.0):
     """a tall round-cornered mint fridge; open_ = how far the door stands open, degrees. Cold light and food inside"""
     it = [P("box", [x, h / 2, z - d / 2 + 0.15], [w, h, 0.3], MINT2), P("box", [x - w / 2 + 0.15, h / 2, z], [0.3, h, d], MINT), P("box", [x + w / 2 - 0.15, h / 2, z], [0.3, h, d], MINT),
@@ -2356,7 +2360,7 @@ def FRIDGE(x, z, open_=0.0, w=5.4, h=10.4, d=3.0):
     if open_ < 40: it += [D_(1.4, 0.3, 7.8, [1.3, 1.6, 0.06], "#fffaf0"), D_(1.4, 0.34, 8.6, [0.4, 0.4, 0.1], "#e8402c"), D_(2.8, 0.3, 6.6, [0.9, 0.9, 0.08], "#f0b030")]
     return it
 def SLICE(x, y, z, yaw=0): return [P("cyl", [x, y, z], [0.95, 0.22], "#ffcc50", segments=3, rotY=yaw, flat=True), P("cyl", [x, y + 0.16, z], [0.24, 0.1], "#c8382a"), P("cyl", [x + 0.25, y + 0.16, z + 0.3], [0.18, 0.1], "#c8382a")]
-def KITCHEN(*extra): return [props(ROOM()), {"type": "lamp", "pos": [-5, 8, 11], "light": 5, "reach": 20, "color": "#8aa8e0"}] + list(extra)
+def KITCHEN(*extra): return [props(ROOM()), {"type": "lamp", "pos": [-5, 8, 11], "light": 9, "reach": 24, "color": "#a0b8f0"}] + list(extra)
 def COLD(x, z): return {"type": "lamp", "pos": [x, 5, z], "light": 34, "reach": 17, "color": "#b8f0ff"}
 
 SKIN, SKIN2, VOID, TOOTH = "#c4d4da", "#98acb8", "#06030a", "#f6f0d8"
@@ -2385,22 +2389,128 @@ def HEAD(x, y, z, s=1.0, tilt=14):
 def FACELIGHT(x, y, z, l=7): return {"type": "lamp", "pos": [x, y, z], "light": l, "reach": 7, "color": "#d8f4ff"}
 def KLIGHT(x, z, l=6): return {"type": "lamp", "pos": [x, 3.0, z], "light": l, "reach": 8, "color": "#a8d8ff"}
 
-# A. he holds the door with his back; a long hand is already curling over him
-S("a_hold", 0, D, [KIT(-0.2, 4.8, 6, "scream", clips=[AT("floatTied", -20)], talk=None)],
-  DOF(path([((0.4, 4.6, 17.0), (0.2, 5.6, 3.0))] * 2, WIDE), 0.004, at=(0, 5, 4.8), maxblur=0.005),
-  vfx=KITCHEN(props(FRIDGE(0.4, 0.6, 26), [LIMB([3.0, 9.6, 0.4], [4.4, 9.9, 3.2], 0.6), LIMB([4.4, 9.9, 3.2], [1.5, 8.6, 5.0], 0.5)], HAND([1.4, 8.5, 5.1], (-0.55, -0.1, 0.3), 1.25), HEAD(3.9, 7.6, 1.6, 0.8, -24)), COLD(3.4, 2.4), FACELIGHT(3.6, 6.4, 4.4), KLIGHT(-2.4, 8.0)), dress=False)
-# B. behind you: it folds out of the fridge, the arm reaching past his shoulder
-S("b_out", 8, D, [KIT(2.0, 9.0, -10, "scream", clips=[AT("floatTied", -20)], talk=None)],
-  DOF(path([((0.2, 4.9, 18.6), (0.0, 5.3, 4.0))] * 2, WIDE), 0.004, at=(0, 5.6, 5), maxblur=0.006),
-  vfx=KITCHEN(props(FRIDGE(-1.8, 0.0, 112), [LIMB([-1.8, 2.0, 0.4], [-1.6, 6.2, 1.2], 1.0, SKIN2)], HEAD(-1.0, 8.0, 3.0, 1.15, 20),
-                    [LIMB([-1.6, 6.4, 1.4], [-4.0, 6.8, 3.0], 0.65), LIMB([-4.0, 6.8, 3.0], [-2.6, 3.6, 5.4], 0.55)], HAND([-2.6, 3.5, 5.5], (0.3, -0.2, 0.6), 1.1),
-                    [LIMB([-1.2, 6.4, 1.4], [2.0, 9.4, 4.4], 0.65), LIMB([2.0, 9.4, 4.4], [3.3, 7.4, 8.0], 0.5)], HAND([3.3, 7.3, 8.1], (-0.3, -0.35, 0.3), 0.95)), COLD(-1.8, 2.0), FACELIGHT(-1.0, 6.2, 5.6), KLIGHT(3.6, 12.0)), dress=False)
-# C. his face up close; behind him the grin fills the fridge
-S("c_grin", 16, D, [KIT(-1.6, 9.6, 14, "scream", talk=None)],
-  DOF(path([((0.0, 5.0, 17.4), (0.2, 5.3, 5.0))] * 2, WIDE), 0.004, at=(-1, 5.6, 7), maxblur=0.008),
-  vfx=KITCHEN(props(FRIDGE(1.0, 0.0, 118), HEAD(1.0, 6.9, 1.4, 1.75, -12), HAND([-1.3, 9.2, 1.9], (-0.1, -0.2, 0.4), 1.2), HAND([3.4, 4.0, 2.0], (0.1, -0.2, 0.5), 1.2)), COLD(1.0, 2.6), FACELIGHT(1.0, 4.2, 4.6, 10), KLIGHT(-3.8, 12.6)), dress=False)
+
+_W = json.load(open(os.path.join(HERE, "words.json")))["words"]
+SENT = [0] + [i + 1 for i, w in enumerate(_W[:-1]) if w["w"][-1] in ".?!"]           # first word of every sentence
+def sent(*first):
+    """word index of the sentence that starts with these words"""
+    low = [w["w"].lower().strip(".,?!") for w in _W]
+    return next(i for i in SENT if low[i:i + len(first)] == list(first))
+def CAM(a, b, fov=WIDE, ap=0.004, at_=None, shake=None):
+    return DOF(path([a, b], fov, ease="easeInOutSine", shake=shake), ap, at=at_, maxblur=0.006)
+def FACE(x, z, y=4.3, dist=8.6, side=0.4, push=1.0): return CAM(((x + side, y + 0.7, z + dist), (x, y - 0.2, z)), ((x + side * 0.6, y + 0.7, z + dist - push), (x, y, z)), fov=NORMAL, at_=(x, 4.9, z))
+def K(x, z, yaw=0, face="neutralTalk", clips=(), faces=(), say=False, **kw): return KIT(x, z, yaw, face, faces, list(clips), talk=True if say else None, **kw)
+def FRIDGEP(x=0.4, z=0.0, open_=0.0, *extra): return props(FRIDGE(x, z, open_), *extra)
+def FROST(x, y, z, n=26, seed=3, r=(3.0, 5.0)):
+    rr = __import__("random").Random(seed)
+    return [P("ball", [x + rr.uniform(-r[0], r[0]), y + rr.uniform(-r[1], r[1]), z + rr.uniform(0, 0.6)], [rr.uniform(0.03, 0.08)], "#e8f8ff", glow=1.0, noShadow=True, noCollide=True) for _ in range(n)]
+def TAPE(x, z):
+    z_ = z + 1.95
+    return [P("box", [x, y, z_], [6.0, 0.6, 0.06], "#d8b860", rotZ=r, noCollide=True) for y, r in ((7.4, 28), (7.4, -28), (4.6, 6), (2.6, -9))]
+def TABLE(x, z):
+    return [P("box", [x, 2.7, z], [5.6, 0.35, 2.6], "#a86a38", tex={"kind": "wood", "tile": 3})] + [P("box", [x + a, 1.3, z + b], [0.3, 2.6, 0.3], "#8a5228") for a in (-2.5, 2.5) for b in (-1.0, 1.0)]
+def BEDROOM():
+    it = [P("box", [0, 0.02, 3], [28, 0.1, 20], "#8a5c40", tex={"kind": "wood", "tile": 4}), P("box", [0, 18, -5.2], [30, 36, 0.6], "#6a6aa8", tex={"kind": "grit", "tile": 5, "strength": 0.7})]
+    it += [P("box", [s * 11.5, 18, 4], [0.6, 36, 20], "#5c5c98", noShadow=True) for s in (-1, 1)]
+    it += [P("box", [0, 1.0, -0.5], [11.4, 1.2, 5.0], "#6a3c28", tex={"kind": "wood", "tile": 3}), P("box", [0, 2.05, -0.5], [11.0, 0.9, 4.7], "#f4f0e8"), P("box", [-5.9, 2.9, -0.5], [0.5, 4.2, 5.2], "#6a3c28"),
+           P("box", [-3.6, 2.8, -0.6], [2.6, 0.6, 3.0], "#ffffff")]
+    it += [P("box", [6.6, 8.6, -4.8], [4.2, 4.6, 0.3], "#fff4e0"), P("box", [6.6, 8.6, -4.62], [3.6, 4.0, 0.1], "#22346a", glow=0.35), P("ball", [7.4, 9.6, -4.5], [0.55], "#fff4d0", glow=1.1),
+           P("box", [6.6, 8.6, -4.5], [0.15, 4.0, 0.05], "#fff4e0")] + [P("box", [6.6 + s * 2.6, 8.6, -4.5], [0.9, 5.4, 0.25], "#c85a78") for s in (-1, 1)]
+    it += [P("box", [-8.6, 1.4, -3.6], [2.4, 2.8, 2.0], "#6a3c28"), P("cyl", [-8.6, 3.3, -3.6], [0.2, 1.0], "#c8a060"), P("cyl", [-8.6, 4.2, -3.6], [0.6, 1.0, 1.0], "#f0c890"),
+           P("box", [-3.0, 8.4, -4.82], [2.2, 2.8, 0.2], "#d8b040"), P("box", [-3.0, 8.4, -4.68], [1.8, 2.4, 0.1], "#8ac0d8"), P("box", [1.0, 9.0, -4.82], [1.8, 2.0, 0.2], "#d8b040"), P("box", [1.0, 9.0, -4.68], [1.4, 1.6, 0.1], "#f0a8b8")]
+    it += [P("box", [1.5, 0.12, 5.0], [8.0, 0.12, 4.0], "#c85a5a", rough=0.9)]
+    return it + CEIL("#54548c", "#3a3a68", 2.0)
+BLANKET = lambda: [P("box", [2.1, 3.0, -0.5], [6.2, 1.7, 4.85], "#4a86b8", tex={"kind": "fabric", "tile": 3, "strength": 0.8}), P("box", [-0.95, 3.05, -0.5], [0.9, 1.75, 4.9], "#f4f0e8")]
+def BED(*extra): return [props(BEDROOM(), BLANKET()), {"type": "lamp", "pos": [6, 9, 4], "light": 26, "reach": 26, "color": "#a8c4ff"}, {"type": "lamp", "pos": [-5, 8, 8], "light": 14, "reach": 20, "color": "#ffc890"}] + list(extra)
+def MOMLIE(face="happyArcs", faces=()): return CHAR("mom", 2.6, -0.5, 90, face, faces, y=3.05, lean=-86, contactShadow=0.0, blink=False)
+def WASHROOM():
+    it = [P("box", [i * 3.0 - 12, 0.02, j * 3.0 - 3], [3.0, 0.1, 3.0], "#d8e4e4" if (i + j) % 2 else "#6a8a98", rough=0.4) for i in range(9) for j in range(9)]
+    it += [P("box", [0, 18, -5.2], [30, 36, 0.6], "#7aa0a8", tex={"kind": "grit", "tile": 5, "strength": 0.7})] + [P("box", [s * 11.5, 18, 4], [0.6, 36, 20], "#6c9098", noShadow=True) for s in (-1, 1)]
+    X, Z = 1.0, -1.4
+    it += [P("box", [X, 3.1, Z], [6.0, 6.2, 4.0], "#eef2f4", rough=0.25), P("box", [X, 5.6, Z + 2.05], [5.6, 0.9, 0.12], "#c8d4dc"), P("cyl", [X - 1.9, 5.6, Z + 2.15], [0.3, 0.2], "#2a2a30", rotX=90),
+           P("box", [X + 1.4, 5.6, Z + 2.15], [1.6, 0.5, 0.1], "#40e0b0", glow=0.9), P("cyl", [X, 2.7, Z + 2.05], [2.3, 0.3], "#aab6c0", rotX=90, metal=0.9, rough=0.25, segments=48),
+           P("cyl", [X, 2.7, Z + 2.12], [1.9, 0.3], "#101c28", rotX=90, segments=48, rough=0.15)]
+    it += [P("box", [-6.6, 2.4, -2.6], [4.0, 4.8, 3.6], "#dce4e8"), P("box", [6.8, 0.9, -2.4], [3.0, 1.8, 2.6], "#c8904a", tex={"kind": "wood", "tile": 2}), P("box", [6.8, 2.1, -2.4], [2.6, 0.9, 2.2], "#e8704a"),
+           P("box", [6.2, 2.7, -2.0], [1.4, 0.6, 1.2], "#f4f0e8"), P("box", [0, 9.4, -4.3], [18, 0.35, 1.6], "#c8904a")]
+    it += [P("cyl", [-6 + k * 2.3, 10.4, -4.3], [0.55, 1.5], ("#e8504a", "#4a90d8", "#f0c040", "#6ac080")[k % 4]) for k in range(6)]
+    return it + CEIL("#587880", "#38505a", -2.0)
+def WASH(*extra): return [props(WASHROOM()), {"type": "lamp", "pos": [-5, 9, 9], "light": 20, "reach": 24, "color": "#c8e0f8"}] + list(extra)
+def peek(x, y, z, s=0.5, tilt=-10): return HEAD(x, y, z, s, tilt)
+
+# 1. the hook: his face up close, the grin filling the fridge behind him
+ORDER = [sent("if"), sent("mine"), sent("sweetie", "it's"), sent("that"), sent("my"), sent("so"), sent("a"), sent("nope"), sent("i", "slammed"), sent("the"), sent("then"), sent("from"), sent("okay"), sent("i", "ran"), sent("she"), sent("sweetie", "she")]
+dur = lambda a, b: round(_W[b]["t"] * 30) - round(_W[a]["t"] * 30)
+def span(i): a = ORDER[i]; return a, (dur(a, ORDER[i + 1]) if i + 1 < len(ORDER) else dur(a, len(_W) - 1) + 24)
+a, n = span(0); at(a)
+S("hook", a, D, [K(-1.6, 9.6, 14, "scream")], CAM(((0.0, 5.0, 17.4), (-1.0, 5.6, 7.0)), ((-0.2, 5.0, 16.0), (-0.9, 5.7, 7.0)), at_=(-1, 5.6, 7)),
+  vfx=KITCHEN(FRIDGEP(1.0, 0.0, 118, HEAD(1.0, 6.9, 1.4, 1.75, -12), HAND([-1.3, 9.2, 1.9], (-0.1, -0.2, 0.4), 1.2), HAND([3.4, 4.0, 2.0], (0.1, -0.2, 0.5), 1.2), FROST(1.0, 6, 2.0)), COLD(1.0, 2.6), FACELIGHT(1.0, 4.2, 4.6, 10), KLIGHT(-3.8, 12.6)), sfx=[snd("riser_fear", at=0, gain=-6)], dress=False)
+def SHAKE(*fs, a=0.4): return [{"f0": f, "f1": f + 6, "ampDeg": [a, a], "mode": "alt"} for f in fs]
+# 2. mine knocked last night
+a, n = span(1); at(a)
+S("knock", a, D, [K(-2.0, 6.0, 30, "nervous", [AT("tiptoe", 0)])], CAM(((-0.6, 5.0, 17.4), (-0.4, 5.0, 2.0)), ((-0.3, 5.0, 15.2), (0.0, 5.2, 2.0)), shake=SHAKE(6, 20)),
+  vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0), KLIGHT(-3.4, 10.0)), sfx=[snd("thud", at=6, gain=-6), snd("thud", at=20, gain=-6)], dress=False)
+# 3. "sweetie? it's cold in here": he listens at the door, frost creeping round its edge
+a, n = span(2); at(a)
+S("voice", a, D, [K(-1.7, 4.6, 34, "worried", look=[0.04, 0])], CAM(((0.6, 5.2, 14.6), (-0.4, 5.0, 3.0)), ((0.0, 5.2, 11.8), (-0.8, 5.0, 3.0)), fov=NORMAL),
+  vfx=KITCHEN(FRIDGEP(2.2, 0.0, 4, FROST(-0.4, 5.2, 2.0, 60, 5, (0.5, 4.8)), FROST(2.2, 10.5, 1.8, 40, 6, (2.7, 0.4))), KLIGHT(-3.6, 9.0), FACELIGHT(-0.6, 6.5, 4.2, 4)), sfx=[snd("hiss", at=2, gain=-14)], dress=False)
+# 4. that was my mom's voice
+a, n = span(3); at(a)
+S("face", a, D, [K(-0.4, 7.6, 4, "nervous", faces=[(a + 3, "worried")])], FACE(-0.4, 7.6, dist=7.6),
+  vfx=KITCHEN(FRIDGEP(2.6, -0.5, 0), KLIGHT(-3.0, 11.0)), sfx=[snd("rumble", at=0, gain=-12)], dress=False)
+# 5. my mom was asleep upstairs
+a, n = span(4); at(a)
+S("asleep", a, D, [MOMLIE()], CAM(((3.2, 9.6, 12.4), (-0.8, 4.2, -0.5)), ((1.6, 8.8, 9.6), (-1.6, 4.0, -0.5))),
+  vfx=BED(FACELIGHT(-2.4, 6.6, 1.0, 5)), sfx=[snd("snore", at=4, gain=-8)], dress=False)
+# 6. so I opened it. just a crack: long fingers are already round the edge
+a, n = span(5); at(a)
+GRIP = [q for k in range(4) for q in (LIMB([3.5, 8.5 - k * 0.55, 3.1], [3.2, 8.45 - k * 0.55, 4.05], 0.26), LIMB([3.2, 8.45 - k * 0.55, 4.05], [2.1, 8.2 - k * 0.55, 3.8], 0.2), LIMB([2.1, 8.2 - k * 0.55, 3.8], [1.85, 8.1 - k * 0.55, 3.85], 0.12, VOID))]
+S("crack", a, D, [K(0.0, 6.0, 40, "nervous", [AT("reachForward", 4)])], CAM(((5.4, 5.4, 16.0), (1.4, 5.4, 3.0)), ((5.2, 5.8, 12.6), (2.0, 6.0, 3.0))),
+  vfx=KITCHEN(FRIDGEP(0.8, 0.0, 22, GRIP, peek(2.75, 6.6, 0.6, 0.6, -8)), COLD(2.6, 1.0), FACELIGHT(3.9, 7.4, 5.4, 6), KLIGHT(-1.6, 9.6)), sfx=[snd("rope_creak", at=8, gain=-6), snd("riser_fear", at=lf(a + 4), gain=-10)], dress=False)
+# 7. a hand came out. way too long
+a, n = span(6); at(a)
+ARM = [LIMB([3.0, 5.6, 0.8], [4.1, 8.9, 4.6], 0.6), LIMB([4.1, 8.9, 4.6], [1.0, 8.0, 7.8], 0.5)] + HAND([0.7, 7.9, 8.0], (-0.5, -0.25, 0.3), 1.2)
+S("hand", a, D, [K(-1.5, 10.0, 14, "scream", [AT("gasp", 0)])], CAM(((0.8, 5.2, 19.0), (0.3, 5.4, 4.0)), ((0.2, 5.4, 16.4), (0.0, 5.6, 4.0))),
+  vfx=KITCHEN(FRIDGEP(0.8, 0.0, 74, peek(1.9, 6.9, 1.9, 1.0, -14)), props(ARM), COLD(2.2, 2.0), FACELIGHT(2.4, 6.0, 9.6, 7), KLIGHT(-3.8, 10.6)), sfx=[snd("riser_burst", at=0, gain=-6)], dress=False)
+# 8. "nope"
+a, n = span(7); at(a)
+S("nope", a, D, [K(-0.6, 6.4, 6, "angryFrown", say=True)], FACE(-0.6, 6.4, dist=7.4, push=0.4),
+  vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0), KLIGHT(-3.4, 10.0)), sfx=[snd("boom", at=1, gain=-6)], dress=False)
+# 9. I slammed it. taped it. pushed the table against it
+a, n = span(8); at(a)
+S("barricade", a, D, [K(-4.3, 4.5, 76, "grittedAngry", [AT("reachForward", -6), AT("runLeaning", 0)])], CAM(((0.4, 6.2, 19.0), (-0.8, 4.8, 3.0)), ((-0.4, 5.8, 17.2), (-1.0, 4.8, 3.0)), shake=SHAKE(2, lf(a + 5))),
+  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, TAPE(1.4, 0.0), TABLE(1.4, 4.4)), KLIGHT(-4.4, 9.4)), sfx=[snd("thud", at=2, gain=-6), snd("chop", at=lf(a + 3), gain=-8), snd("thud", at=lf(a + 5), gain=-4)], dress=False)
+# 10. the knocking stopped
+a, n = span(9); at(a)
+S("quiet", a, D, [K(-1.4, 8.2, 12, "smug", [AT("shrugOut", 6)])], CAM(((0.4, 5.2, 18.6), (0.0, 4.6, 3.0)), ((0.2, 5.2, 17.4), (-0.1, 4.6, 3.0))),
+  vfx=KITCHEN(FRIDGEP(1.8, 0.0, 0, TAPE(1.8, 0.0), TABLE(1.8, 4.2)), KLIGHT(-3.8, 11.4)), sfx=[snd("clock_tick", at=4, gain=-8), snd("clock_tick", at=34, gain=-8)], dress=False)
+# 11. then I heard it again. knock. knock
+a, n = span(10); at(a)
+S("again", a, D, [K(-0.3, 8.0, -16, "neutralTalk", faces=[(a + 4, "worried"), (a + 5, "nervous")])], FACE(-0.3, 8.0, dist=8.4, side=-0.5, push=1.8),
+  vfx=KITCHEN(FRIDGEP(2.8, -0.6, 0, TAPE(2.8, -0.6)), KLIGHT(-3.2, 11.4)), sfx=[snd("thud", at=lf(a + 5), gain=-5), snd("thud", at=lf(a + 6), gain=-5)], dress=False)
+# 12. from inside the washing machine
+a, n = span(11); at(a)
+S("washer", a, D, [K(-2.6, 6.4, 24, "scream")], CAM(((-0.4, 4.6, 16.0), (-0.4, 4.0, 0.6)), ((0.9, 3.4, 8.6), (1.0, 2.9, 0.6)), at_=(1.0, 3.0, 1.0)),
+  vfx=WASH(props(HEAD(1.0, 2.75, 0.6, 0.78, -14), HAND([2.3, 2.0, 1.1], (-0.1, -0.1, 0.3), 0.55)), FACELIGHT(1.0, 3.4, 3.4, 6), KLIGHT(-4.6, 9.0)), sfx=[snd("boom", at=4, gain=-9)], dress=False)
+# 13. "okay. new plan"
+a, n = span(12); at(a)
+S("plan", a, D, [K(-0.6, 7.0, 6, "angryTalk", [AT("pointUp", lf(a + 1))], say=True)], FACE(-0.6, 7.0, dist=8.2),
+  vfx=WASH(KLIGHT(-3.4, 10.4)), sfx=[snd("whoosh_quick", at=lf(a + 1), gain=-8)], dress=False)
+# 14. I ran upstairs and woke up mom
+a, n = span(13); at(a)
+S("run", a, D, [K(8.0, 4.8, None, "scream", [AT("walk", 0), AT("tremble", 34)], path=[{"f": 0, "pos": [8.0, 6.0]}, {"f": 34, "pos": [2.0, 4.6]}]), MOMLIE()], CAM(((3.4, 7.6, 17.0), (0.6, 4.6, 1.0)), ((0.6, 7.6, 12.6), (-0.2, 4.0, 1.0))),
+  vfx=BED(FACELIGHT(-2.4, 6.6, 1.0, 5), KLIGHT(1.6, 9.0)), sfx=[snd("whoosh_quick", at=2, gain=-8), snd("thud", at=34, gain=-10)], dress=False)
+# 15. she opened one eye and smiled: from above the blanket, looking down at her
+a, n = span(14); at(a)
+S("smile", a, D, [MOMLIE("happyArcs", [(a + 2, "smug"), (a + 5, "bigHappy")])], CAM(((1.0, 10.4, -0.5), (-2.0, 3.6, -0.5)), ((-0.2, 8.6, -0.5), (-2.2, 3.6, -0.5)), fov=NORMAL, ap=0.002),
+  vfx=BED(FACELIGHT(-0.6, 6.4, 0.8, 5)), sfx=[snd("riser_fear", at=0, gain=-7)], dress=False)
+# 16. "sweetie," she said. "why is it so cold in here?": it was never mom. The long arms come out of the bed
+a, n = span(15); END = 24; at(a); MX, MZ = 2.0, -0.6
+ARMS = [LIMB([MX - 1.7, 5.2, -0.2], [-0.7, 10.6, 1.2], 0.55), LIMB([-0.7, 10.6, 1.2], [-1.1, 8.6, 4.2], 0.45)] + HAND([-1.1, 8.4, 4.4], (0.1, -0.3, 0.35), 1.1) + [LIMB([MX + 1.7, 5.2, -0.2], [4.4, 9.8, 1.0], 0.55), LIMB([4.4, 9.8, 1.0], [2.9, 6.0, 4.4], 0.45)] + HAND([2.8, 5.8, 4.6], (-0.35, -0.2, 0.4), 1.1)
+S("cold", a, D, [CHAR("momcold", MX, MZ, -6, "hollowShock", talk=True, y=-0.6, lean=6, blink=False, scale=1.65), K(-0.7, 5.6, 14, "scream")],
+  CAM(((1.0, 5.4, 18.0), (0.8, 5.8, 1.0)), ((0.7, 5.8, 13.6), (0.9, 6.2, 0.4)), at_=(MX, 6.6, 0.2)),
+  vfx=BED(props(ARMS, FROST(1.6, 7.0, 1.8, 22, 9, (3.4, 3.6))), FACELIGHT(1.6, 5.6, 4.0, 8), KLIGHT(-1.6, 9.6)), sfx=[snd("hiss", at=0, gain=-10), snd("boom", at=lf(a + 6), gain=-8)], dress=False)
 
 for s_ in shots: s_.setdefault("shadow", {"focus": [0, 0, 3], "extent": 24})
-story = {"audio": "audio/fridge.wav", "hook": {"text": "DON'T LET IT OUT", "highlight": "OUT", "y": 0.1, "frames": 999}, "names": [], "sfx": [], "endHoldFrames": 10, "shots": shots}
+story = {"audio": "audio/fridge.wav", "hook": {"text": "DON'T LET IT OUT", "highlight": "OUT", "y": 0.1}, "names": [], "sfx": [], "endHoldFrames": END, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

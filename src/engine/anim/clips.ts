@@ -339,6 +339,10 @@ clips.add("floatPanic", bake(40, (f) => {  // swimming in the air: arms windmill
   return { ...about(th, C + 0.3 * Math.sin(a), 0), bank: 12 * Math.sin(a + 0.9), ...pair("shoulderPitch", 100 + 70 * Math.sin(a * 2), 100 - 70 * Math.sin(a * 2)), ...pair("shoulderRoll", 38 + 14 * Math.cos(a * 2), 38 - 14 * Math.cos(a * 2)), ...pair("hipPitch", 48 * Math.sin(a * 2), -48 * Math.sin(a * 2)), headPitch: -8, headRoll: 9 * Math.sin(a * 2) };
 }, true));
 clips.add("hugTight", bake(24, (f) => { const a = (f / 24) * Math.PI * 2; return { ...pair("shoulderPitch", 84), ...pair("shoulderRoll", 6), torsoPitch: 8, headPitch: -6, headRoll: 8, ...pair("hipPitch", 20 + 26 * Math.sin(a * 2), 20 - 26 * Math.sin(a * 2)), ...pair("hipRoll", 10) }; }, true));   // arms round something big in front
+// ---- round the campfire (2026-12-23): sitting on a log (seat about 1.15 high), knees bent toward the fire. Layer arm clips on top
+clips.add("sitLog", bake(60, (f) => { const a = (f / 60) * Math.PI * 2; return { rootY: -0.45, torsoPitch: 5 + 1.2 * Math.sin(a), ...pair("hipPitch", 62, 64), "R.shoulderPitch": 52 + 1.5 * Math.sin(a), "R.shoulderRoll": -4, "L.shoulderPitch": 40, "L.shoulderRoll": -8, headPitch: 2 + 1.5 * Math.sin(a) }; }, true));   // right hand holds the marshmallow stick
+clips.add("holdPhone", { tracks: { "R.shoulderPitch": [{ f: 0, v: 40 }, { f: 5, v: 104, ease: "backOut" }], "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 5, v: 30, ease: "smooth" }], headPitch: [{ f: 0, v: 0 }, { f: 5, v: -14, ease: "smooth" }] } });   // a selfie from above: right arm up and out to the lens, face lifted
+clips.add("headTip", { tracks: { headRoll: [{ f: 0, v: 0 }, { f: 10, v: 24, ease: "sine" }] } });   // all heads tip the same way at once
 clips.add("lookDown", { tracks: { headPitch: [{ f: 0, v: 0 }, { f: 8, v: 26, ease: "smooth" }] } });
 clips.add("bobAlong", bake(60, (f) => ({ rootY: drift(f) }), true));
 clips.add("lookUp", { tracks: { headPitch: [{ f: 0, v: 0 }, { f: 7, v: -34, ease: "smooth" }] } });

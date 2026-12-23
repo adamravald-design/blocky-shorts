@@ -2463,7 +2463,10 @@ def BEDROOM():
     it += [P("box", [1.5, 0.12, 5.0], [8.0, 0.12, 4.0], "#c85a5a", rough=0.9)]
     return it + CEIL("#54548c", "#3a3a68", 2.0)
 BLANKET = lambda: [P("box", [2.1, 3.0, -0.5], [6.2, 1.7, 4.85], "#4a86b8", tex={"kind": "fabric", "tile": 3, "strength": 0.8}), P("box", [-0.95, 3.05, -0.5], [0.9, 1.75, 4.9], "#f4f0e8")]
-def BED(*extra): return [props(BEDROOM(), BLANKET()), {"type": "lamp", "pos": [6, 9, 4], "light": 26, "reach": 26, "color": "#a8c4ff"}, {"type": "lamp", "pos": [-5, 8, 8], "light": 14, "reach": 20, "color": "#ffc890"}] + list(extra)
+def BEDSET():
+    """mom lies in the bed on purpose, so the bed itself is left out of the no-trespassing check (Klerk's distance was checked with it in, 2026-12-23)"""
+    return [dict(i, noCollide=True) if abs(i["pos"][0]) < 6.2 and i["pos"][1] < 3.3 and -0.7 < i["pos"][2] < -0.4 else i for i in BEDROOM() + BLANKET()]
+def BED(*extra): return [props(BEDSET()), {"type": "lamp", "pos": [6, 9, 4], "light": 26, "reach": 26, "color": "#a8c4ff"}, {"type": "lamp", "pos": [-5, 8, 8], "light": 14, "reach": 20, "color": "#ffc890"}] + list(extra)
 def MOMLIE(face="happyArcs", faces=()): return CHAR("mom", 2.6, -0.5, 90, face, faces, y=3.05, lean=-86, contactShadow=0.0, blink=False)
 def WASHROOM():
     it = [P("box", [i * 3.0 - 12, 0.02, j * 3.0 - 3], [3.0, 0.1, 3.0], "#d8e4e4" if (i + j) % 2 else "#6a8a98", rough=0.4) for i in range(9) for j in range(9)]
@@ -2519,8 +2522,8 @@ S("nope", a, D, [K(-0.6, 6.4, 6, "angryFrown", say=True)], FACE(-0.6, 6.4, dist=
   vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0, RIME(1.6, 0.0, 0, amount=1)), KLIGHT(-3.4, 10.0)), sfx=[snd("boom", at=1, gain=-6)], dress=False)
 # 9. I slammed it. taped it. pushed the table against it
 a, n = span(8); at(a)
-S("barricade", a, D, [K(-4.3, 4.5, 76, "grittedAngry", [AT("reachForward", -6), AT("runLeaning", 0)])], CAM(((0.4, 6.2, 19.0), (-0.8, 4.8, 3.0)), ((-0.4, 5.8, 17.2), (-1.0, 4.8, 3.0)), shake=SHAKE(2, lf(a + 5))),
-  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, RIME(1.4, 0.0, 0, amount=1), TAPE(1.4, 0.0), TABLE(1.4, 4.4)), KLIGHT(-4.4, 9.4)), sfx=[snd("thud", at=2, gain=-6), snd("chop", at=lf(a + 3), gain=-8), snd("thud", at=lf(a + 5), gain=-4)], dress=False)
+S("barricade", a, D, [K(-5.8, 4.5, 76, "grittedAngry", [AT("reachForward", -6), AT("runLeaning", 0)], path=[{"f": 0, "pos": [-5.8, 4.5]}, {"f": lf(a + 8), "pos": [-4.3, 4.5]}])], CAM(((0.4, 6.2, 19.0), (-0.8, 4.8, 3.0)), ((-0.4, 5.8, 17.2), (-1.0, 4.8, 3.0)), shake=SHAKE(2, lf(a + 5))),
+  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, RIME(1.4, 0.0, 0, amount=1), [dict(t, pop=lf(a + 3) + 5 * k) for k, t in enumerate(TAPE(1.4, 0.0))], [dict(t, anim={"f0": 0, "f1": lf(a + 8), "from": {"pos": [-1.5, 0, 0]}, "to": {"pos": [0, 0, 0]}, "ease": "easeOutQuad"}) for t in TABLE(1.4, 4.4)]), KLIGHT(-4.4, 9.4)), sfx=[snd("thud", at=2, gain=-6), snd("snap", at=lf(a + 3), gain=-8), snd("snap", at=lf(a + 3) + 5, gain=-8), snd("snap", at=lf(a + 3) + 10, gain=-9), snd("thud", at=lf(a + 5), gain=-4)], dress=False)
 # 10. the knocking stopped
 a, n = span(9); at(a)
 S("quiet", a, D, [K(-1.4, 8.2, 12, "smug", [AT("shrugOut", 6)])], CAM(((0.4, 5.2, 18.6), (0.0, 4.6, 3.0)), ((0.2, 5.2, 17.4), (-0.1, 4.6, 3.0))),

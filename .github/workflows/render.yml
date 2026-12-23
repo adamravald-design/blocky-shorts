@@ -93,8 +93,10 @@ jobs:
           printf -v NAME "chunk_%03d.mp4" "$I"
           mkdir -p out
           echo "frames $A-$B"
-          npx remotion render src/index.ts Final "out/$NAME" --props=props.json --frames=$A-$B \
-            --gl=swangle --muted --crf=16 --concurrency=$(nproc) --timeout=900000 --log=warn
+          # a browser can hang for ever (campfire, 2026-12-23: one piece stood still for 75 min): stop it and try once more
+          go() { timeout -k 30 50m npx remotion render src/index.ts Final "out/$NAME" --props=props.json --frames=$A-$B \
+            --gl=swangle --muted --crf=16 --concurrency=$(nproc) --timeout=900000 --log=warn; }
+          go || { echo "::warning::piece $I failed or hung, trying again"; rm -f "out/$NAME"; go; }
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.chunk.idx }}

@@ -2401,11 +2401,53 @@ def CAM(a, b, fov=WIDE, ap=0.004, at_=None, shake=None):
 def FACE(x, z, y=4.3, dist=8.6, side=0.4, push=1.0): return CAM(((x + side, y + 0.7, z + dist), (x, y - 0.2, z)), ((x + side * 0.6, y + 0.7, z + dist - push), (x, y, z)), fov=NORMAL, at_=(x, 4.9, z))
 def K(x, z, yaw=0, face="neutralTalk", clips=(), faces=(), say=False, **kw): return KIT(x, z, yaw, face, faces, list(clips), talk=True if say else None, **kw)
 def FRIDGEP(x=0.4, z=0.0, open_=0.0, *extra): return props(FRIDGE(x, z, open_), *extra)
-def FROST(x, y, z, n=26, seed=3, r=(3.0, 5.0)):
-    rr = __import__("random").Random(seed)
-    return [P("ball", [x + rr.uniform(-r[0], r[0]), y + rr.uniform(-r[1], r[1]), z + rr.uniform(0, 0.6)], [rr.uniform(0.03, 0.08)], "#e8f8ff", glow=1.0, noShadow=True, noCollide=True) for _ in range(n)]
+ICE1, ICE2, ICE3 = "#f2fbff", "#cdeefb", "#a4dcf4"
+def DOORMAP(x, z, open_=0.0, w=5.4, d=3.0):
+    """(u across the door 0..w, y, v out of its face) -> a world position"""
+    a = math.radians(open_); hx, hz = x - w / 2, z + d / 2 + 0.2
+    return lambda u, y, v: [round(hx + math.cos(a) * u - math.sin(a) * v, 3), round(y, 3), round(hz + math.sin(a) * u + math.cos(a) * v, 3)]
+def FERN(out, at_, yaw, rr, u, y, ang, L, wd, t0, speed, v, box, depth=0):
+    """one frost feather on a flat face: a stem in short pieces that bends a little, barbs at 60 degrees that carry their own barbs"""
+    n = max(3, int(L / 0.24)); seg = L / n
+    for k in range(n):
+        u2, y2 = u + math.cos(ang) * seg, y + math.sin(ang) * seg
+        if not (box[0] < u2 < box[1] and box[2] < y2 < box[3]): return
+        f = k / n; t = t0 + (k * seg) / speed; w_ = wd * (1 - 0.75 * f)
+        out.append(P("box", at_((u + u2) / 2, (y + y2) / 2, v + rr.uniform(0, 0.02)), [round(seg * 1.15, 3), round(w_, 3), 0.05], (ICE1, ICE2)[k % 3 == 2], rotY=yaw, rotZ=round(math.degrees(ang), 1), order="YXZ", rough=0.2, glow=0.22, noCollide=True, noShadow=True, **({} if t0 is None or speed > 900 else {"pop": int(t)})))
+        if depth < 2 and k > 0:
+            for sd in (-1, 1): FERN(out, at_, yaw, rr, u2, y2, ang + sd * math.radians(58 + rr.uniform(-6, 6)), L * (0.46 if depth == 0 else 0.4) * (1 - 0.8 * f) * rr.uniform(0.75, 1.1), wd * 0.62, t + 1, speed, v + 0.012, box, depth + 1)
+        u, y = u2, y2; ang += rr.uniform(-0.09, 0.09)
+def ICICLE(pos, L, r=0.11, c=ICE2): return P("cyl", [pos[0], pos[1] - L / 2, pos[2]], [r, round(L, 3), 0.012], c, rough=0.1, glow=0.2, segments=6, flat=True, noCollide=True)
+def RIME(x, z, open_=0.0, grow=None, seed=4, amount=1.0, w=5.4, h=10.4):
+    """the frozen fridge door: a thick icy crust round its rim, feathers creeping in from it, icicles on the ledges. grow = frames until it has covered the door (None: already there)"""
+    rr = __import__("random").Random(seed); at_ = DOORMAP(x, z, open_); it = []; box = (0.02, w - 0.02, 0.05, h - 0.02); v = 0.26; sp = 9999 if grow is None else 3.0 * amount / max(grow, 1) * 1.15
+    pop = lambda t: {} if grow is None else {"pop": int(t)}
+    rim = [(0.0, y / 10, 0.0) for y in range(2, 104, 3)] + [(w, y / 10, math.pi) for y in range(2, 104, 3)] + [(u / 10, h, -math.pi / 2) for u in range(1, 54, 3)] + [(u / 10, 0.1, math.pi / 2) for u in range(1, 54, 3)]
+    for u, y, a in rim:                                                          # crust: overlapping chips, thick at the rim
+        for k in range(2):
+            d_ = rr.uniform(0, 0.26) * amount + k * 0.12; s_ = rr.uniform(0.16, 0.36) * (1 - 0.3 * k)
+            it.append(P("box", at_(min(max(u + math.cos(a) * d_, 0.05), w - 0.05), min(max(y + math.sin(a) * d_ + rr.uniform(-0.1, 0.1), 0.1), h - 0.02), v - 0.02 + 0.03 * (1 - k)), [round(s_, 3), round(s_ * rr.uniform(0.6, 1.0), 3), 0.14 - 0.04 * k], (ICE1, ICE2, ICE1)[rr.randrange(3)], rotY=-open_, rotZ=rr.uniform(0, 90), order="YXZ", rough=0.35, glow=0.12, noCollide=True, noShadow=True, **pop(rr.uniform(0, 8))))
+    starts = [(0.05, 9.9, -42, 3.4), (0.05, 8.0, 8, 2.1), (0.05, 6.3, -12, 2.5), (0.05, 4.3, 14, 2.6), (0.05, 2.2, 6, 2.2), (0.1, 0.4, 48, 3.2), (w - 0.05, 9.9, 222, 3.0), (w - 0.05, 7.9, 176, 1.9), (w - 0.05, 3.4, 170, 2.2), (w - 0.1, 0.4, 130, 3.0), (2.0, 10.3, -84, 1.9), (3.6, 10.3, -96, 1.6), (2.7, 0.15, 92, 2.0)]
+    for u, y, a, L in starts: FERN(it, at_, -open_, rr, u, y, math.radians(a + rr.uniform(-6, 6)), L * amount, 0.12, 2 + rr.uniform(0, 5), sp, v + 0.03, box)
+    for k in range(8): it.append(dict(ICICLE(at_(0.4 + k * 0.64 + rr.uniform(-0.25, 0.25), h * 0.66 - 0.02, 0.36), rr.choice([0.25, 0.4, 0.6, 1.1]) * amount, rr.uniform(0.06, 0.12)), **pop(10 + rr.uniform(0, 14))))
+    for k in range(12): it.append(dict(ICICLE([x - w / 2 + 0.2 + k * 0.46, h - 0.25, z + 1.98] if open_ > 40 else at_(0.2 + k * 0.45, h - 0.1, 0.36), rr.choice([0.3, 0.5, 0.8, 1.4]) * amount, rr.uniform(0.08, 0.16)), **pop(6 + rr.uniform(0, 12))))
+    return it
+def SNOWGROUND(x, z, r=3.4, seed=8, n=26):
+    """frost spilled on the floor in front of the door"""
+    rr = __import__("random").Random(seed); it = []
+    for k in range(n):
+        a = rr.uniform(0, math.pi); q = r * rr.random() ** 0.7; s_ = 0.9 * (1 - q / (r * 1.25))
+        it.append(P("cyl", [x + math.cos(a) * q * 1.1, 0.1 + 0.004 * k, z + math.sin(a) * q * 0.7], [round(max(0.18, s_), 3), 0.05], (ICE1, ICE2)[k % 2], segments=6, flat=True, rotY=rr.uniform(0, 60), rough=0.4, noCollide=True, noShadow=True))
+    return it
+def MIST(x, z, w=3.2, n=9, op=0.22, size=2.6): return {"type": "groundfog", "area": [x - w, z - 0.6, x + w, z + 2.8], "count": n, "size": size, "opacity": op, "color": "#dff4ff", "y": 0.7}
+def WALLRIME(x, y, t0, seed=5):
+    """frost bursting over the bedroom wall from behind her, one ring of feathers"""
+    rr = __import__("random").Random(seed); it = []; at_ = lambda u, y_, v: [round(u, 3), round(y_, 3), round(-4.85 + v, 3)]
+    for k in range(13):
+        a = math.radians(-20 + k * 220 / 12 + rr.uniform(-5, 5)); FERN(it, at_, 0, rr, x + math.cos(a) * 1.2, y + math.sin(a) * 1.2, a, rr.uniform(5.5, 8.0), 0.17, t0 + rr.uniform(0, 5), 0.17, 0.05 + 0.01 * (k % 3), (-11, 11, 2, 15.5))
+    return it
 def TAPE(x, z):
-    z_ = z + 1.95
+    z_ = z + 2.12
     return [P("box", [x, y, z_], [6.0, 0.6, 0.06], "#d8b860", rotZ=r, noCollide=True) for y, r in ((7.4, 28), (7.4, -28), (4.6, 6), (2.6, -9))]
 def TABLE(x, z):
     return [P("box", [x, 2.7, z], [5.6, 0.35, 2.6], "#a86a38", tex={"kind": "wood", "tile": 3})] + [P("box", [x + a, 1.3, z + b], [0.3, 2.6, 0.3], "#8a5228") for a in (-2.5, 2.5) for b in (-1.0, 1.0)]
@@ -2443,7 +2485,7 @@ dur = lambda a, b: round(_W[b]["t"] * 30) - round(_W[a]["t"] * 30)
 def span(i): a = ORDER[i]; return a, (dur(a, ORDER[i + 1]) if i + 1 < len(ORDER) else dur(a, len(_W) - 1) + 24)
 a, n = span(0); at(a)
 S("hook", a, D, [K(-1.6, 9.6, 14, "scream")], CAM(((0.0, 5.0, 17.4), (-1.0, 5.6, 7.0)), ((-0.2, 5.0, 16.0), (-0.9, 5.7, 7.0)), at_=(-1, 5.6, 7)),
-  vfx=KITCHEN(FRIDGEP(1.0, 0.0, 118, HEAD(1.0, 6.9, 1.4, 1.75, -12), HAND([-1.3, 9.2, 1.9], (-0.1, -0.2, 0.4), 1.2), HAND([3.4, 4.0, 2.0], (0.1, -0.2, 0.5), 1.2), FROST(1.0, 6, 2.0)), COLD(1.0, 2.6), FACELIGHT(1.0, 4.2, 4.6, 10), KLIGHT(-3.8, 12.6)), sfx=[snd("riser_fear", at=0, gain=-6)], dress=False)
+  vfx=KITCHEN(FRIDGEP(1.0, 0.0, 118, RIME(1.0, 0.0, 118, amount=0.9), HEAD(1.0, 6.9, 1.4, 1.75, -12), HAND([-1.3, 9.2, 1.9], (-0.1, -0.2, 0.4), 1.2), HAND([3.4, 4.0, 2.0], (0.1, -0.2, 0.5), 1.2)), COLD(1.0, 2.6), MIST(1.0, 2.2), FACELIGHT(1.0, 4.2, 4.6, 10), KLIGHT(-3.8, 12.6)), sfx=[snd("riser_fear", at=0, gain=-6)], dress=False)
 def SHAKE(*fs, a=0.4): return [{"f0": f, "f1": f + 6, "ampDeg": [a, a], "mode": "alt"} for f in fs]
 # 2. mine knocked last night
 a, n = span(1); at(a)
@@ -2452,11 +2494,11 @@ S("knock", a, D, [K(-2.0, 6.0, 30, "nervous", [AT("tiptoe", 0)])], CAM(((-0.6, 5
 # 3. "sweetie? it's cold in here": he listens at the door, frost creeping round its edge
 a, n = span(2); at(a)
 S("voice", a, D, [K(-1.7, 4.6, 34, "worried", look=[0.04, 0])], CAM(((0.6, 5.2, 14.6), (-0.4, 5.0, 3.0)), ((0.0, 5.2, 11.8), (-0.8, 5.0, 3.0)), fov=NORMAL),
-  vfx=KITCHEN(FRIDGEP(2.2, 0.0, 4, FROST(-0.4, 5.2, 2.0, 60, 5, (0.5, 4.8)), FROST(2.2, 10.5, 1.8, 40, 6, (2.7, 0.4))), KLIGHT(-3.6, 9.0), FACELIGHT(-0.6, 6.5, 4.2, 4)), sfx=[snd("hiss", at=2, gain=-14)], dress=False)
+  vfx=KITCHEN(FRIDGEP(1.8, 0.0, 0, RIME(1.8, 0.0, 0, grow=n - 14), SNOWGROUND(1.8, 2.2)), MIST(1.8, 2.6), KLIGHT(-3.6, 9.0), FACELIGHT(-0.6, 6.5, 4.2, 4)), sfx=[snd("hiss", at=2, gain=-14)], dress=False)
 # 4. that was my mom's voice
 a, n = span(3); at(a)
 S("face", a, D, [K(-0.4, 7.6, 4, "nervous", faces=[(a + 3, "worried")])], FACE(-0.4, 7.6, dist=7.6),
-  vfx=KITCHEN(FRIDGEP(2.6, -0.5, 0), KLIGHT(-3.0, 11.0)), sfx=[snd("rumble", at=0, gain=-12)], dress=False)
+  vfx=KITCHEN(FRIDGEP(2.6, -0.5, 0, RIME(2.6, -0.5, 0, amount=1)), KLIGHT(-3.0, 11.0)), sfx=[snd("rumble", at=0, gain=-12)], dress=False)
 # 5. my mom was asleep upstairs
 a, n = span(4); at(a)
 S("asleep", a, D, [MOMLIE()], CAM(((3.2, 9.6, 12.4), (-0.8, 4.2, -0.5)), ((1.6, 8.8, 9.6), (-1.6, 4.0, -0.5))),
@@ -2465,28 +2507,28 @@ S("asleep", a, D, [MOMLIE()], CAM(((3.2, 9.6, 12.4), (-0.8, 4.2, -0.5)), ((1.6, 
 a, n = span(5); at(a)
 GRIP = [q for k in range(4) for q in (LIMB([3.5, 8.5 - k * 0.55, 3.1], [3.2, 8.45 - k * 0.55, 4.05], 0.26), LIMB([3.2, 8.45 - k * 0.55, 4.05], [2.1, 8.2 - k * 0.55, 3.8], 0.2), LIMB([2.1, 8.2 - k * 0.55, 3.8], [1.85, 8.1 - k * 0.55, 3.85], 0.12, VOID))]
 S("crack", a, D, [K(0.0, 6.0, 40, "nervous", [AT("reachForward", 4)])], CAM(((5.4, 5.4, 16.0), (1.4, 5.4, 3.0)), ((5.2, 5.8, 12.6), (2.0, 6.0, 3.0))),
-  vfx=KITCHEN(FRIDGEP(0.8, 0.0, 22, GRIP, peek(2.75, 6.6, 0.6, 0.6, -8)), COLD(2.6, 1.0), FACELIGHT(3.9, 7.4, 5.4, 6), KLIGHT(-1.6, 9.6)), sfx=[snd("rope_creak", at=8, gain=-6), snd("riser_fear", at=lf(a + 4), gain=-10)], dress=False)
+  vfx=KITCHEN(FRIDGEP(0.8, 0.0, 22, RIME(0.8, 0.0, 22, amount=1), GRIP, peek(2.75, 6.6, 0.6, 0.6, -8)), COLD(2.6, 1.0), MIST(2.0, 2.6), FACELIGHT(3.9, 7.4, 5.4, 6), KLIGHT(-1.6, 9.6)), sfx=[snd("rope_creak", at=8, gain=-6), snd("riser_fear", at=lf(a + 4), gain=-10)], dress=False)
 # 7. a hand came out. way too long
 a, n = span(6); at(a)
 ARM = [LIMB([3.0, 5.6, 0.8], [4.1, 8.9, 4.6], 0.6), LIMB([4.1, 8.9, 4.6], [1.0, 8.0, 7.8], 0.5)] + HAND([0.7, 7.9, 8.0], (-0.5, -0.25, 0.3), 1.2)
 S("hand", a, D, [K(-1.5, 10.0, 14, "scream", [AT("gasp", 0)])], CAM(((0.8, 5.2, 19.0), (0.3, 5.4, 4.0)), ((0.2, 5.4, 16.4), (0.0, 5.6, 4.0))),
-  vfx=KITCHEN(FRIDGEP(0.8, 0.0, 74, peek(1.9, 6.9, 1.9, 1.0, -14)), props(ARM), COLD(2.2, 2.0), FACELIGHT(2.4, 6.0, 9.6, 7), KLIGHT(-3.8, 10.6)), sfx=[snd("riser_burst", at=0, gain=-6)], dress=False)
+  vfx=KITCHEN(FRIDGEP(0.8, 0.0, 74, RIME(0.8, 0.0, 74, amount=1), peek(1.9, 6.9, 1.9, 1.0, -14)), props(ARM), COLD(2.2, 2.0), MIST(1.6, 2.4), FACELIGHT(2.4, 6.0, 9.6, 7), KLIGHT(-3.8, 10.6)), sfx=[snd("riser_burst", at=0, gain=-6)], dress=False)
 # 8. "nope"
 a, n = span(7); at(a)
 S("nope", a, D, [K(-0.6, 6.4, 6, "angryFrown", say=True)], FACE(-0.6, 6.4, dist=7.4, push=0.4),
-  vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0), KLIGHT(-3.4, 10.0)), sfx=[snd("boom", at=1, gain=-6)], dress=False)
+  vfx=KITCHEN(FRIDGEP(1.6, 0.0, 0, RIME(1.6, 0.0, 0, amount=1)), KLIGHT(-3.4, 10.0)), sfx=[snd("boom", at=1, gain=-6)], dress=False)
 # 9. I slammed it. taped it. pushed the table against it
 a, n = span(8); at(a)
 S("barricade", a, D, [K(-4.3, 4.5, 76, "grittedAngry", [AT("reachForward", -6), AT("runLeaning", 0)])], CAM(((0.4, 6.2, 19.0), (-0.8, 4.8, 3.0)), ((-0.4, 5.8, 17.2), (-1.0, 4.8, 3.0)), shake=SHAKE(2, lf(a + 5))),
-  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, TAPE(1.4, 0.0), TABLE(1.4, 4.4)), KLIGHT(-4.4, 9.4)), sfx=[snd("thud", at=2, gain=-6), snd("chop", at=lf(a + 3), gain=-8), snd("thud", at=lf(a + 5), gain=-4)], dress=False)
+  vfx=KITCHEN(FRIDGEP(1.4, 0.0, 0, RIME(1.4, 0.0, 0, amount=1), TAPE(1.4, 0.0), TABLE(1.4, 4.4)), KLIGHT(-4.4, 9.4)), sfx=[snd("thud", at=2, gain=-6), snd("chop", at=lf(a + 3), gain=-8), snd("thud", at=lf(a + 5), gain=-4)], dress=False)
 # 10. the knocking stopped
 a, n = span(9); at(a)
 S("quiet", a, D, [K(-1.4, 8.2, 12, "smug", [AT("shrugOut", 6)])], CAM(((0.4, 5.2, 18.6), (0.0, 4.6, 3.0)), ((0.2, 5.2, 17.4), (-0.1, 4.6, 3.0))),
-  vfx=KITCHEN(FRIDGEP(1.8, 0.0, 0, TAPE(1.8, 0.0), TABLE(1.8, 4.2)), KLIGHT(-3.8, 11.4)), sfx=[snd("clock_tick", at=4, gain=-8), snd("clock_tick", at=34, gain=-8)], dress=False)
+  vfx=KITCHEN(FRIDGEP(1.8, 0.0, 0, RIME(1.8, 0.0, 0), TAPE(1.8, 0.0), TABLE(1.8, 4.2)), KLIGHT(-3.8, 11.4)), sfx=[snd("clock_tick", at=4, gain=-8), snd("clock_tick", at=34, gain=-8)], dress=False)
 # 11. then I heard it again. knock. knock
 a, n = span(10); at(a)
 S("again", a, D, [K(-0.3, 8.0, -16, "neutralTalk", faces=[(a + 4, "worried"), (a + 5, "nervous")])], FACE(-0.3, 8.0, dist=8.4, side=-0.5, push=1.8),
-  vfx=KITCHEN(FRIDGEP(2.8, -0.6, 0, TAPE(2.8, -0.6)), KLIGHT(-3.2, 11.4)), sfx=[snd("thud", at=lf(a + 5), gain=-5), snd("thud", at=lf(a + 6), gain=-5)], dress=False)
+  vfx=KITCHEN(FRIDGEP(2.8, -0.6, 0, RIME(2.8, -0.6, 0, amount=1), TAPE(2.8, -0.6)), KLIGHT(-3.2, 11.4)), sfx=[snd("thud", at=lf(a + 5), gain=-5), snd("thud", at=lf(a + 6), gain=-5)], dress=False)
 # 12. from inside the washing machine
 a, n = span(11); at(a)
 S("washer", a, D, [K(-2.6, 6.4, 24, "scream")], CAM(((-0.4, 4.6, 16.0), (-0.4, 4.0, 0.6)), ((0.9, 3.4, 8.6), (1.0, 2.9, 0.6)), at_=(1.0, 3.0, 1.0)),
@@ -2508,7 +2550,7 @@ a, n = span(15); END = 24; at(a); MX, MZ = 2.0, -0.6
 ARMS = [LIMB([MX - 1.7, 5.2, -0.2], [-0.7, 10.6, 1.2], 0.55), LIMB([-0.7, 10.6, 1.2], [-1.1, 8.6, 4.2], 0.45)] + HAND([-1.1, 8.4, 4.4], (0.1, -0.3, 0.35), 1.1) + [LIMB([MX + 1.7, 5.2, -0.2], [4.4, 9.8, 1.0], 0.55), LIMB([4.4, 9.8, 1.0], [2.9, 6.0, 4.4], 0.45)] + HAND([2.8, 5.8, 4.6], (-0.35, -0.2, 0.4), 1.1)
 S("cold", a, D, [CHAR("momcold", MX, MZ, -6, "hollowShock", talk=True, y=-0.6, lean=6, blink=False, scale=1.65), K(-0.7, 5.6, 14, "scream")],
   CAM(((1.0, 5.4, 18.0), (0.8, 5.8, 1.0)), ((0.7, 5.8, 13.6), (0.9, 6.2, 0.4)), at_=(MX, 6.6, 0.2)),
-  vfx=BED(props(ARMS, FROST(1.6, 7.0, 1.8, 22, 9, (3.4, 3.6))), FACELIGHT(1.6, 5.6, 4.0, 8), KLIGHT(-1.6, 9.6)), sfx=[snd("hiss", at=0, gain=-10), snd("boom", at=lf(a + 6), gain=-8)], dress=False)
+  vfx=BED(props(ARMS, WALLRIME(2.6, 6.0, lf(a + 3)), [ICICLE([-3.6 + k * 0.62, 2.0, 1.95], 0.4 + 0.5 * ((k * 7) % 5) / 5, 0.12) for k in range(14)]), MIST(1.6, 4.2, 4.2, 10, 0.1, 2.0), FACELIGHT(1.6, 5.6, 4.0, 8), KLIGHT(-1.6, 9.6)), sfx=[snd("hiss", at=0, gain=-10), snd("boom", at=lf(a + 6), gain=-8)], dress=False)
 
 for s_ in shots: s_.setdefault("shadow", {"focus": [0, 0, 3], "extent": 24})
 story = {"audio": "audio/fridge.wav", "hook": {"text": "DON'T LET IT OUT", "highlight": "OUT", "y": 0.1}, "names": [], "sfx": [], "endHoldFrames": END, "shots": shots}

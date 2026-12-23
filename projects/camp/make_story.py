@@ -2527,9 +2527,9 @@ a = cue(23)
 S("cheese", a, D, GROUP("dotSmile") + [SELFIE("nervous", talk=None)], path([(PC, PT), (PC, PT)], PF), vfx=CAMP(props(GSTICKS(), HUD(PC, PT, PF, CORNERS + FACEBOX(pop=10))), FACELAMP(0.6, 7.4, 13.4, 40, reach=16)), sfx=[FIRESND(-22), snd("click", at=10, gain=-8)], dress=False)
 for x in shots[-1]["actors"][:4]: x["faces"] = [{"f": 0, "v": "dotSmile"}, {"f": 1, "v": "bigHappy"}]
 # ---- 14. "all of them. at the same time. in the same voice.": the grins stay, the heads tip together
-a = cue(24); t1, t2 = T(25), T(26)
-S("same", a, D, [CHAR(w, x, z, yw, "bigHappy", (), [AT("standStill", 0), AT("headTip", t1), AT("headTipBack", t2)], blink=False) for w, x, z, yw in (("mia", -3.8, 5.4, 14), ("leo", -2.15, 3.1, 6), ("zoe", 2.15, 3.1, -4), ("max", 3.8, 5.4, -12))] + [K(-0.2, 11.0, 14, "nervous", [AT("standStill", 0)], talk=None, look=[0.05, 0.0])],
-  CAM(((0.7, 8.2, 21.0), (0.1, 3.3, 5.0)), ((0.5, 7.8, 19.4), (0.0, 3.5, 5.0)), fov=NORMAL, ap=0.002, at_=(0, 4.4, 8)), vfx=CAMP(FACELAMP(0.0, 6.4, 9.0, 22, reach=11), FACELAMP(1.4, 5.4, 14.6, 16, reach=9)), sfx=[FIRESND(-22), snd("rope_creak", at=t1, gain=-12), snd("rope_creak", at=t2, gain=-10), snd("riser_fear", at=0, gain=-12)], dress=False)
+a = cue(24); t1, t2 = T(25), T(26); _h = _rot(0, 0, -KS[2])(-1.75 - KS[0], 11.05 - KS[1]); _h = _rot(-0.2, 11.0, 14)(*_h); _ph14 = (round(_h[0], 3), 5.1, round(_h[1], 3), 4 - KS[2] + 14, -8)   # the phone is still in his hand, as in shot 12
+S("same", a, D, [CHAR(w, x, z, yw, "bigHappy", (), [AT("standStill", 0), AT("headTip", t1), AT("headTipBack", t2)], blink=False) for w, x, z, yw in (("mia", -3.8, 5.4, 14), ("leo", -2.15, 3.1, 6), ("zoe", 2.15, 3.1, -4), ("max", 3.8, 5.4, -12))] + [K(-0.2, 11.0, 14, "nervous", [AT("standStill", 0), AT("holdPhone", -10)], talk=None, look=[0.05, 0.0])],
+  CAM(((0.7, 8.2, 21.0), (0.1, 3.3, 5.0)), ((0.5, 7.8, 19.4), (0.0, 3.5, 5.0)), fov=NORMAL, ap=0.002, at_=(0, 4.4, 8)), vfx=CAMP(props(PHONEP(*_ph14)), FACELAMP(0.0, 6.4, 9.0, 22, reach=11), FACELAMP(1.4, 5.4, 14.6, 16, reach=9)), sfx=[FIRESND(-22), snd("rope_creak", at=t1, gain=-12), snd("rope_creak", at=t2, gain=-10), snd("riser_fear", at=0, gain=-12)], dress=False)
 # ---- 15. "flash."
 a = cue(27); FL = 3
 S("flash", a, D, GROUP("bigHappy", [AT("headTip", -20)]) + [SELFIE("nervous", talk=None)], path([(PC, PT), (PC, PT)], PF), vfx=CAMP(props(GSTICKS(), HUD(PC, PT, PF, CORNERS + FACEBOX() + [(0, 0, 2.2, 2.2, "#ffffff", 1.6, {"show": [FL, FL + 4]})])), FACELAMP(0.6, 7.4, 13.4, 40, reach=16), {"type": "lamp", "pos": [0.28, 7.5, 13.8], "light": 170, "reach": 34, "color": "#eef4ff", "flicker": 0, "on": [FL, FL + 13]}), sfx=[snd("camera_shutter", at=FL - 1, gain=4)], dress=False)
@@ -2541,8 +2541,8 @@ S("look", a, D, [CHAR(w, *DP[w], "bigHappy", (), [AT("standStill", 0), AT("headT
 BZ = [(0, 0.97, 2.0, 0.07, "#000000", 0), (0, -0.96, 2.0, 0.085, "#000000", 0), (-0.97, 0, 0.07, 2.0, "#000000", 0), (0.97, 0, 0.07, 2.0, "#000000", 0)]
 STILL_ = lambda v: [dict(x, hold=20) if x["type"] in ("flame", "lamp", "embers", "groundfog", "steam") else x for x in v]
 PHOTO = lambda C, T0, f, items, *more: STILL_(CAMP(props(GSTICKS(), HUD(C, T0, f, items + BZ)), {"type": "lamp", "pos": [0.28, 7.5, 13.8], "light": 85, "reach": 34, "color": "#eef4ff", "flicker": 0}, *more))
-STB = [PROJ(PC, PT, PF, p) for p in list(TIPS.values()) + [(1.75, 4.6, 11.0)]]; f1, f2, f3 = T(29), T(30), T(31)
-a = cue(29); E_ = 9999
+STB = [PROJ(PC, PT, PF, p) for p in list(TIPS.values()) + [(1.75, 4.6, 11.0)]]
+a = cue(29); E_ = 9999; f1, f2, f3 = T(29) + 3, T(30), T(31)   # after cue(): local times count from the shot that is open
 S("photo", a, D, [SELFIE("nervous", talk=None, blink=False)], path([(PC, PT), (PC, PT)], PF), vfx=PHOTO(PC, PT, PF, BRACKET(*PROJ(PC, PT, PF, (-5.6, 2.6, -6.6)), 0.34, 0.17, show=[f1, f2]) + BRACKET(*PROJ(PC, PT, PF, (0, 2.3, 0)), 0.24, 0.15, show=[f2, f3]) + [q for k, (u, v) in enumerate(STB) for q in BRACKET(u, v, 0.11, 0.062, show=[f3 + 3 * k, E_])]), sfx=[snd("click", at=f, gain=-4) for f in (f1, f2)] + [snd("click", at=f3 + 3 * k, gain=-6) for k in range(5)], dress=False)
 # ---- 18. "and only me.": closer on the photo
 a = cue(32); P2, T2, F2 = (0.3, 6.6, 15.8), (0.05, 4.0, 5.0), 33; O_ = T(32, "only")

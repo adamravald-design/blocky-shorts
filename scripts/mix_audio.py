@@ -16,6 +16,7 @@ SR = 48000
 ap = argparse.ArgumentParser()
 ap.add_argument("narration"); ap.add_argument("words"); ap.add_argument("out")
 ap.add_argument("--music"); ap.add_argument("--bed", action="store_true", help="add the synthesised pad (off by default: owner 2026-12-21, no music)"); ap.add_argument("--sounds"); ap.add_argument("--bed-db", type=float, default=7.0); ap.add_argument("--sfx-dir", default="sfx"); ap.add_argument("--tail", type=float, default=0.0, help="seconds the last sounds may ring on after the narration")
+ap.add_argument("--duck", type=float, default=0.0, help="dB the effects dip while somebody speaks")
 a = ap.parse_args()
 
 def load(path):
@@ -78,6 +79,9 @@ if a.sounds:
         else:
             c = clip(s["type"]); w = c * (ONE_SHOT_PEAK / max(1e-6, np.abs(c).max())) * g
         w = w[: n - i0]; fx[i0:i0 + len(w)] += w; count += 1
+if a.duck:                                           # effects make room for the words and come back in the pauses
+    k = int(0.05 * SR); e = np.sqrt(np.convolve(voice ** 2, np.ones(k) / k, "same")); e = np.clip((20 * np.log10(e + 1e-6) + 34) / 14, 0, 1)
+    k = int(0.09 * SR); e = np.convolve(e, np.hanning(k) / np.hanning(k).sum(), "same"); fx = (np.tanh(fx / 0.45) * 0.45 * 10 ** (-a.duck * e / 20)).astype(np.float32)
 fx = np.tanh(fx / 0.45) * 0.45                       # loud effects are squashed instead of pulling the whole mix down
 mix = voice + bed + fx
 over = np.abs(mix) > 0.7                              # untouched below 0.7; only the rare peaks above it are rounded off, so the voice keeps its level

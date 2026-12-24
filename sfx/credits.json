@@ -326,5 +326,61 @@
   "source": "synth",
   "kind": "oneshot",
   "seconds": 1.3
+ },
+ "m_step": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_step2": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_neck": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_click": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_breath": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_claw": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_jaw": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "m_scream": {
+  "title": "creature sound, layered by scripts/sfx_monster.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
  }
 }

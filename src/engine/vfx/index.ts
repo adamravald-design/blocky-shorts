@@ -323,8 +323,9 @@ vfx.add("steam", (p, seed) => {
     update: (f) => {
       for (const q of puffs) {
         const u = (((f / period) * q.k + q.ph) % 1 + 1) % 1;
-        q.s.position.set(at[0] + q.x * (1 + u), at[1] + u * rise, at[2] + q.z * (1 + u));
-        q.s.scale.setScalar(size * (fine ? 0.6 + 1.5 * u : 0.5 + u));
+        if (p.to) { const w = u * u, k = 1 - w; q.s.position.set(at[0] + (p.to[0] - at[0]) * w + q.x * k, at[1] + (p.to[1] - at[1]) * w + rise * u * k, at[2] + (p.to[2] - at[2]) * w + q.z * k); }   // sucked away toward a point
+        else q.s.position.set(at[0] + q.x * (1 + u), at[1] + u * rise, at[2] + q.z * (1 + u));
+        q.s.scale.setScalar(size * (fine ? (p.to ? 1.2 - 0.5 * u : 0.6 + 1.5 * u) : 0.5 + u));
         if (fine) q.s.material.rotation = (q.ph - 0.5) * 1.6 + (q.k - 1) * u * 1.8;
         q.s.material.opacity = (p.opacity ?? 0.3) * (fine ? 1.35 * Math.min(1, u * 5) * (1 - u) : Math.sin(Math.PI * u));
       }

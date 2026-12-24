@@ -40,11 +40,12 @@ export const actorSpec = z.object({
   /** flying gear on the limbs: a feathered wing along each arm and a small one on each foot; tail = colour of a plane's tail behind the feet */
   wings: z.object({ span: z.number().min(1).max(12), color: z.string().optional(), color2: z.string().optional(), arm: z.string().optional(), feet: z.boolean().optional(), tail: z.string().optional(), show: z.tuple([z.number(), z.number()]).optional() }).strict().optional(),
   /** item carried in the right hand */
-  prop: z.enum(["spear", "katana", "hammer", "bread", "mug", "torch", "crutches"]).optional(),
+  prop: z.enum(["spear", "katana", "hammer", "bread", "mug", "torch", "crutches", "pan"]).optional(),
   propColor: z.string().optional(),
   /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
   propAngle: z.number().optional(),
   propUntil: z.number().optional(),   // local frame the held prop leaves the hand
+  tint: z.object({ color: z.string(), keys: z.array(z.array(z.number())) }).optional(),   // the face turns this colour: keys [[frame, 0..1], ...]
 }).strict();
 
 export const shotSpec = z.object({

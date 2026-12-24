@@ -19,7 +19,7 @@ import { buildCrowd } from "../avatar/crowd";
 import { vfx } from "../vfx";
 import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
 import "../vfx/fireworks";
-import { heaveAt, type Heave } from "../vfx/giant";   // the sleeping giant and the breathing ground
+import { heaveAt, keyed, type Heave } from "../vfx/giant";   // the sleeping giant and the breathing ground
 import "../vfx/stalker";     // the thing that hunts giants, the sky full of eyes, stars and moon
 import "../vfx/float";       // weightless things, ropes, clock hands
 import "../vfx/landscape";   // the world below the sky-dive
@@ -106,6 +106,11 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       g.traverse((o) => { o.castShadow = true; }); g.name = "held";
       hand.add(g);
     }
+    if (a.prop === "pan") {   // a cast-iron frying pan held by its handle, sticking out forward; "propUntil" lets it fly
+      const hand = av.handAnchor("R"), g = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: "#2c2c32", roughness: 0.4, metalness: 0.6 }), put = (geo: THREE.BufferGeometry, m: THREE.Material, z: number, y = 0) => { const b = new THREE.Mesh(geo, m); b.position.set(0, y, z); b.castShadow = true; g.add(b); };
+      put(new THREE.BoxGeometry(0.26, 0.16, 1.25), new THREE.MeshStandardMaterial({ color: "#7a4c2a", roughness: 0.8 }), 0.35, -0.1); put(new THREE.CylinderGeometry(1.0, 0.84, 0.26, 40), iron, 1.85, -0.1); put(new THREE.CylinderGeometry(0.84, 0.84, 0.03, 40), new THREE.MeshStandardMaterial({ color: "#4a4a52", roughness: 0.35, metalness: 0.6 }), 1.85, 0.04);
+      g.rotation.x = THREE.MathUtils.degToRad(a.propAngle ?? 10); g.name = "held"; hand.add(g);
+    }
     if (a.prop === "crutches") for (const s of ["L", "R"] as const) {
       const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: a.propColor ?? "#a8713f", roughness: 0.75 });
       const put = (geo: THREE.BufferGeometry, y: number) => { const b = new THREE.Mesh(geo, m); b.position.y = y; b.castShadow = true; g.add(b); };
@@ -177,6 +182,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
         const t = a.rise && c.clip === "climb" ? (climbed / CLIMB) * 20 : path && STRIDE[c.clip] ? (dist / STRIDE[c.clip]) * (clips.get(c.clip).period ?? 20) : local - c.at;
         Object.assign(pose, evalClip(c.clip, t));
       }
+      if (a.tint) av.setTint(a.tint.color, keyed(a.tint.keys, local));
       const k = Math.ceil(local);                                   // faces change on whole frames
       const word = (a.talk ?? []).find(([f0, f1]) => k >= f0 && k < f1);
       const mouth = word ? TALK[(Math.floor((k - word[0]) / 3) + (word[1] - word[0] > 9 ? 0 : 1)) % TALK.length] : undefined;

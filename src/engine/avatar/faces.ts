@@ -3,7 +3,7 @@
 // line width 0.022. A face is a combination of eyes + brows + mouth; expressions are named combinations.
 export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "oneOpen";
 export type Brows = "none" | "angry" | "worried" | "oneArch";
-export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy";
+export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "puff" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy";
 export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean };
 /** per-frame changes laid over an expression: a talking mouth, a blink, where the eyes look */
 export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number] };
@@ -31,6 +31,8 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   eyesClosedTalk: { eyes: "lines", mouth: "smallD" },
   oneEye: { eyes: "oneOpen", mouth: "smileU" }, // one eye opens first (waking up)
   mouthSmall: { eyes: "open", mouth: "o" },
+  holdBreath: { eyes: "open", brows: "worried", mouth: "puff" }, // cheeks blown up, lips pressed together
+  holdTight: { eyes: "lines", brows: "worried", mouth: "puff" },
 };
 
 const INK = "#0b0b0b";
@@ -113,6 +115,11 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
     case "smallD": openD(0.24, 0.14); break;
     case "bigD": openD(0.38, 0.22); break;
     case "frown": g.beginPath(); g.moveTo(P(mx - 0.08), P(my + 0.03)); g.quadraticCurveTo(P(mx), P(my - 0.05), P(mx + 0.08), P(my + 0.03)); g.stroke(); break;
+    case "puff": {   // two round cheeks full of air and a tiny tight mouth between them
+      for (const sx of [-1, 1]) { const cx = mx + sx * 0.25, cy = my - 0.045, q = g.createRadialGradient(P(cx - 0.03), P(cy - 0.045), 0, P(cx), P(cy), P(0.155)); q.addColorStop(0, "rgba(255,214,196,0.95)"); q.addColorStop(0.6, "rgba(244,140,120,0.8)"); q.addColorStop(1, "rgba(206,84,72,0.55)");
+        g.fillStyle = q; g.beginPath(); g.arc(P(cx), P(cy), P(0.155), 0, Math.PI * 2); g.fill(); g.lineWidth = lw * 0.75; g.beginPath(); g.arc(P(cx), P(cy), P(0.155), sx < 0 ? Math.PI * 0.18 : Math.PI * 0.18, sx < 0 ? Math.PI * 0.95 : Math.PI * 0.82); g.stroke(); }
+      g.lineWidth = lw; g.fillStyle = INK; line([[mx - 0.045, my + 0.004], [mx - 0.018, my - 0.014], [mx + 0.018, my + 0.01], [mx + 0.045, my - 0.006]]); break;
+    }
     case "dash": line([[mx - 0.05, my], [mx + 0.05, my]]); break;
     case "wavy": g.beginPath(); g.moveTo(P(mx), P(my)); g.quadraticCurveTo(P(mx + 0.03), P(my - 0.02), P(mx + 0.05), P(my)); g.quadraticCurveTo(P(mx + 0.08), P(my + 0.02), P(mx + 0.1), P(my)); g.stroke(); break;
     case "smirk": g.beginPath(); g.moveTo(P(mx - 0.07), P(my + 0.01)); g.quadraticCurveTo(P(mx + 0.02), P(my + 0.04), P(mx + 0.09), P(my - 0.035)); g.stroke(); break;

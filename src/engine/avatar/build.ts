@@ -174,8 +174,12 @@ export class Avatar {
     if (key === this.expression) return;
     this.expression = key;
     this.headMat.map = headTexture(this.def.skin, name, opts);
+    if (this.headMat.emissiveMap) this.headMat.emissiveMap = this.headMat.map;
     this.headMat.needsUpdate = true;
   }
+
+  /** colour the face (a held breath): t = 0..1 toward the colour, the cheeks swell a little with it */
+  setTint(color: string, t: number) { this.headMat.color.set("#ffffff").lerp(new THREE.Color(color).multiplyScalar(1.9), t); if (this.headMat.map && this.headMat.emissiveMap !== this.headMat.map) { this.headMat.emissiveMap = this.headMat.map; this.headMat.needsUpdate = true; } this.headMat.emissive.set(color).multiplyScalar(0.55 * t); this.head.scale.set(1 + 0.07 * t, 1, 1 + 0.05 * t); }
 
   /** apply a pose (degrees). Missing channels are 0 = rest. */
   setPose(p: Pose) {

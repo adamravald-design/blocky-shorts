@@ -84,8 +84,22 @@ function skull(p: Record<string, any>) {
   T.forEach((_, i) => rows.setColorAt(i, new THREE.Color("#f0e8d2").lerp(new THREE.Color("#8a6a3a"), r() * r() * 0.9))); group.add(rows);
   // drool between the jaws, wet strings of hair
   const wet = new THREE.MeshStandardMaterial({ color: "#cfd4d8", roughness: 0.08, transparent: true, opacity: 0.6 }), strings = [-0.42, -0.2, 0.07, 0.31, 0.5].map((x, i) => { const s = part(new THREE.Mesh(new THREE.CylinderGeometry(0.006 * S, 0.0035 * S, 1, 6), wet)); s.userData.x = x; s.userData.k = 0.7 + 0.25 * (i % 2); group.add(s); return s; });
-  const hairs: THREE.Vector3[][] = []; for (let k = 0; k < 46; k++) { const a = (k / 46) * Math.PI * 2, y0 = 0.62 + 0.25 * r(), side = Math.cos(a), zz = Math.sin(a); if (zz > 0.55 && Math.abs(side) < 0.6) continue; const q = Math.sqrt(Math.max(0, 1 - y0 ** 2.3)), L = 0.9 + 1.1 * r(); hairs.push([0, 0.25, 0.6, 1].map((t) => new THREE.Vector3((side * (q * wx + 0.08 + 0.05 * Math.sin(t * 5 + k))) * S / 2, (y0 - L * t * (0.5 + 0.5 * t)) * S / 2, (zz * (q * dz + 0.04) - 0.06 * t) * S / 2))); }
-  const black = new THREE.MeshStandardMaterial({ color: "#0b0a0e", roughness: 0.3 }); hairs.forEach((h, k) => group.add(part(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h), 18, (0.006 + 0.006 * ((k * 7) % 5) / 5) * S, 5), black))));
+  // hair: long thin wet strands. Every frame each one slides down over the skull and then hangs free, however the head is turned
+  const black = new THREE.MeshStandardMaterial({ color: "#08070b", roughness: 0.34, side: THREE.DoubleSide }), NP = 16, NR = 4, hairs: { x: number; y: number; z: number; L: number; w: number; k: number }[] = [];
+  for (let k = 0; k < 190; k++) { const a = r() * Math.PI * 2, y0 = 0.3 + 0.66 * Math.sqrt(r()), L = 0.9 + 1.7 * r() * r(), w = 0.0045 + 0.0065 * r(), side = Math.cos(a), zz = Math.sin(a), q = Math.pow(Math.max(0, 1 - y0 ** 2.3), 1 / 2.3); if (zz > 0.3 && y0 < 0.86) continue; hairs.push({ x: side * q * wx, y: y0, z: zz * q * dz, L, w, k }); }
+  const hg = new THREE.BufferGeometry(), hp = new Float32Array(hairs.length * NP * NR * 3), hn = new Float32Array(hp.length), hi: number[] = [];
+  hairs.forEach((_, h) => { for (let i = 0; i < NP - 1; i++) for (let j = 0; j < NR; j++) { const A0 = (h * NP + i) * NR + j, B0 = (h * NP + i) * NR + ((j + 1) % NR); hi.push(A0, A0 + NR, B0, B0, A0 + NR, B0 + NR); } });
+  hg.setAttribute("position", new THREE.BufferAttribute(hp, 3)); hg.setAttribute("normal", new THREE.BufferAttribute(hn, 3)); hg.setIndex(hi); const hm = part(new THREE.Mesh(hg, black)); hm.frustumCulled = false; group.add(hm);
+  const IQ = new THREE.Quaternion(), G0 = new THREE.Vector3(), p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), d0 = new THREE.Vector3(), u0 = new THREE.Vector3(), v0 = new THREE.Vector3();
+  const hang = (f: number) => { IQ.copy(group.quaternion).invert(); let o = 0;
+    for (const h of hairs) { const st = h.L / (NP - 1); p0.set(h.x, h.y, h.z); G0.set(0.10 * Math.sin(f * 0.09 + h.k), -1, 0.10 * Math.cos(f * 0.07 + h.k * 1.3)).applyQuaternion(IQ).normalize();
+      for (let i = 0; i < NP; i++) { const t = i / (NP - 1);
+        p1.copy(p0).addScaledVector(G0, st); p1.x += Math.sin(i * 0.8 + h.k) * 0.012; p1.z += Math.cos(i * 0.7 + h.k * 2) * 0.012;
+        const F = Math.abs(p1.x / wx) ** 2.3 + Math.abs(p1.y) ** 2.3 + Math.abs(p1.z / dz) ** 2.3; if (F < 1.06) { const m = Math.pow(1.06 / Math.max(F, 0.05), 1 / 2.3); p1.multiplyScalar(m); d0.subVectors(p1, p0); if (d0.length() > st) p1.copy(p0).addScaledVector(d0.normalize(), st); }
+        d0.subVectors(p1, p0).normalize(); u0.set(d0.z, 0.3, -d0.x).cross(d0).normalize(); v0.crossVectors(d0, u0); const w = h.w * (1 - 0.85 * t);
+        for (let j = 0; j < NR; j++) { const an = (j / NR) * Math.PI * 2, c = Math.cos(an), s2 = Math.sin(an), nx = u0.x * c + v0.x * s2, ny = u0.y * c + v0.y * s2, nz = u0.z * c + v0.z * s2; hn[o] = nx; hp[o++] = ((p0.x + nx * w) * S) / 2; hn[o] = ny; hp[o++] = ((p0.y + ny * w) * S) / 2; hn[o] = nz; hp[o++] = ((p0.z + nz * w) * S) / 2; }
+        p0.copy(p1); } }
+    hg.attributes.position.needsUpdate = hg.attributes.normal.needsUpdate = true; };
   const zAt = (x: number, y: number) => dz * Math.pow(Math.max(0, 1 - Math.abs(x) ** 2.3 - Math.abs(y) ** 2.3), 1 / 2.3), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   let was = -1;
   const update = (f: number) => {
@@ -96,7 +110,7 @@ function skull(p: Record<string, any>) {
     rows.instanceMatrix.needsUpdate = true;
     for (const d of strings) { const x = d.userData.x as number, h = gap(x, o), my = smile(x) + drop(o), L = Math.max(0.01, 2 * h * d.userData.k); d.visible = o > 0.12; d.scale.y = (L * S) / 2; d.position.set((x * wx * 0.86 * S) / 2, ((my + h - L / 2) * S) / 2, ((zAt(x, my) - 0.05) * S) / 2); }
   };
-  return { group, update };
+  return { group, update, hang };
 }
 
 vfx.add("stalker", (p) => {
@@ -105,14 +119,14 @@ vfx.add("stalker", (p) => {
   const fingers = [0, 1].flatMap((k) => [0, 1, 2, 3, 4].map((j) => limb(40, 10, 0.4, 13, 20 + k * 5 + j, ["#1c181e", "#4a4044"]))); g.add(neck.mesh); if (all) g.add(torso.mesh, ...arms.map((a) => a.mesh), ...legs.map((a) => a.mesh), ...fingers.map((a) => a.mesh));
   const u = S / 34, v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), body = p.body ?? [[0, 0, 90, -40]], hands: K[] = p.hands ?? [[[0, -40, 0, 0]], [[0, 40, 0, 0]]], feet: K[] = p.feet ?? [[[0, -26, -46, -70]], [[0, 26, -46, -70]]];
   const update = (f: number) => {
-    H.update(f); const h = V(p.head, f), b = V(body, f), sway = Math.sin(f * 0.07) * 0.6 * u; h.y += sway; H.group.position.copy(h); H.group.rotation.set(R(keyed(p.look, f, 1)), R(keyed(p.look, f, 2)), R(keyed(p.look, f, 3)), "YXZ");
+    H.update(f); const h = V(p.head, f), b = V(body, f), sway = Math.sin(f * 0.07) * 0.6 * u; h.y += sway; H.group.position.copy(h); H.group.rotation.set(R(keyed(p.look, f, 1)), R(keyed(p.look, f, 2)), R(keyed(p.look, f, 3)), "YXZ"); H.hang(f);
     const back = v3(0, 0.1, -0.62).applyEuler(H.group.rotation).multiplyScalar(S / 2), n0 = h.clone().add(back), away = v3(0, 0.25, -1).applyEuler(H.group.rotation).normalize(), D = n0.distanceTo(b);
     neck.shape([[n0, 5.2 * u], [n0.clone().addScaledVector(away, D * 0.22), 3.9 * u], [n0.clone().lerp(b, 0.55).add(v3(0, D * 0.2, 0)), 4.4 * u], [b.clone().add(v3(0, 6 * u, 0)), 7 * u], [b, 9 * u]]);
     if (!all) return;
     const hip = V(feet[0], f).add(V(feet[1], f)).multiplyScalar(0.5); hip.set(THREE.MathUtils.lerp(b.x, hip.x, 0.7), b.y * 0.52 + hip.y * 0.48, hip.z);
-    torso.shape([[b.clone().add(v3(0, 5 * u, 2 * u)), 6 * u], [b.clone().add(v3(0, -4 * u, -2 * u)), 15 * u], [b.clone().lerp(hip, 0.45), 11 * u], [b.clone().lerp(hip, 0.75), 6.4 * u], [hip, 9 * u]]);
+    torso.shape([[b.clone().add(v3(0, 5 * u, 2 * u)), 6 * u], [b.clone().add(v3(0, -4 * u, -2 * u)), 11.5 * u], [b.clone().lerp(hip, 0.45), 8.4 * u], [b.clone().lerp(hip, 0.75), 4.6 * u], [hip, 7 * u]]);
     [-1, 1].forEach((s, k) => {
-      const sh = b.clone().add(v3(s * 15 * u, 2 * u, 0)), w = V(hands[k], f), el = sh.clone().lerp(w, 0.46).add(v3(s * 15 * u, 17 * u, -9 * u)); arms[k].shape([[b.clone().add(v3(s * 6 * u, 1 * u, 0)), 6 * u], [sh, 5.4 * u], [el, 3.1 * u], [el.clone().lerp(w, 0.55), 2.7 * u], [w, 2.5 * u]]);
+      const sh = b.clone().add(v3(s * 13 * u, 3 * u, 0)), w = V(hands[k], f), el = sh.clone().lerp(w, 0.46).add(v3(s * 15 * u, 17 * u, -9 * u)); arms[k].shape([[b.clone().add(v3(s * 6 * u, 1 * u, 0)), 6 * u], [sh, 4.4 * u], [el, 2.5 * u], [el.clone().lerp(w, 0.55), 2.0 * u], [w, 2.2 * u]]);
       for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.42 + s * (j === 0 ? -0.5 : 0) * (k ? 1 : 1), dir = v3(Math.sin(a), 0, Math.cos(a)), L = (j === 0 || j === 4 ? 13 : 18) * u; fingers[k * 5 + j].shape([[w.clone(), 1.7 * u], [w.clone().addScaledVector(dir, L * 0.36).add(v3(0, 5.5 * u, 0)), 1.25 * u], [w.clone().addScaledVector(dir, L * 0.78).add(v3(0, 1.5 * u, 0)), 0.95 * u], [w.clone().addScaledVector(dir, L).add(v3(0, -4.5 * u, 0)), 0.12 * u]]); }
       const ft = V(feet[k], f), kn = hip.clone().lerp(ft, 0.45).add(v3(s * 12 * u, 6 * u, 16 * u)); legs[k].shape([[hip.clone().add(v3(s * 5 * u, 0, 0)), 7 * u], [kn, 3.8 * u], [kn.clone().lerp(ft, 0.6), 3 * u], [ft, 4 * u]]);
     });
@@ -125,9 +139,9 @@ vfx.add("skyeyes", (p) => {
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), q = fbm(x * 0.03, 1, z * 0.03), fold = Math.sin(x * 0.12 + q * 14); P.setY(i, q * 26 + 1.6 * fold + 34 * ((x / W) ** 2 + (z / D) ** 2) * -1); c.set("#141019").lerp(new THREE.Color("#3a2c38"), 0.5 + q); col.set([c.r, c.g, c.b], i * 3); }
   geo.computeVertexNormals(); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); const m = hide(); m.side = THREE.DoubleSide; const skin = part(new THREE.Mesh(geo, m)); skin.castShadow = false; g.add(skin); g.position.set(...((p.pos ?? [0, 120, -40]) as [number, number, number]));
   // the eye: a wet ball under two heavy lids, painted on one big sheet that fades out into the skin of the night
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { open: { value: 0 }, look: { value: new THREE.Vector2() }, pin: { value: 0 }, gain: { value: p.gain ?? 1 } },
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { seen: { value: 1 }, open: { value: 0 }, look: { value: new THREE.Vector2() }, pin: { value: 0 }, gain: { value: p.gain ?? 1 } },
     vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec2 q; uniform float open, gain, pin; uniform vec2 look;
+    fragmentShader: `varying vec2 q; uniform float open, gain, pin, seen; uniform vec2 look;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       float fb(vec2 p){ return 0.5*n(p) + 0.25*n(p*2.1) + 0.125*n(p*4.3) + 0.0625*n(p*8.7); }
       void main(){
@@ -141,12 +155,12 @@ vfx.add("skyeyes", (p) => {
         c *= 0.06 + 0.94 * smoothstep(0.0, 0.42, up - q.y); c *= 0.55 + 0.45 * smoothstep(0., 0.10, q.y - lo); c += vec3(0.85, 0.92, 1.) * (0.9 * smoothstep(0.055, 0.035, length((q - look * 0.5 - vec2(-0.13, 0.17)) * vec2(1., 1.25))) + 0.25 * smoothstep(0.03, 0.0, abs(q.y - lo - 0.02)) * step(lo, q.y));
         // the lids: folds that follow the slit, wet rims, dark skin round them
         float o = -e, k = fb(q * 7.), fold = 0.5 + 0.5 * sin(pow(max(o, 0.), 0.7) * 34. + 3. * k + 1.5 * abs(q.x)); vec3 s = mix(vec3(0.030, 0.026, 0.036), vec3(0.150, 0.120, 0.135), pow(fold, 2.) * (0.3 + 0.7 * k)); s = mix(s, vec3(0.30, 0.09, 0.08), smoothstep(0.045, 0.0, o)); s += vec3(0.30, 0.34, 0.44) * pow(fold, 6.) * smoothstep(0.45, 0., o) * 0.10;
-        float edge = length(q * vec2(0.74, 1.05)), alpha = max(smoothstep(-0.004, 0.006, e), smoothstep(1.15, 0.5, edge + 0.35 * k)); gl_FragColor = vec4(mix(s, c * gain, smoothstep(-0.004, 0.006, e)), alpha);
+        float edge = length(q * vec2(0.74, 1.05)), alpha = max(smoothstep(-0.004, 0.006, e), smoothstep(1.15, 0.5, edge + 0.35 * k)); gl_FragColor = vec4(mix(s, c * gain, smoothstep(-0.004, 0.006, e)), alpha * seen);
         #include <colorspace_fragment>
       }` });
   const eye = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.6), mat), main = p.main ?? [0, -20, 60]; eye.scale.setScalar(main[2]); eye.position.set(main[0], p.drop ?? -70, main[1]); eye.userData.decor = true; eye.renderOrder = 5; g.add(eye);
   const target = new THREE.Vector3(...((p.target ?? [0, 4, 0]) as [number, number, number]));
-  const update = (f: number) => { mat.uniforms.open.value = keyed(p.open ?? [[0, 1]], f); mat.uniforms.pin.value = keyed(p.pin, f); mat.uniforms.look.value.set(keyed(p.gaze, f, 1), keyed(p.gaze, f, 2)); eye.lookAt(target); };
+  const update = (f: number) => { mat.uniforms.open.value = keyed(p.open ?? [[0, 1]], f); mat.uniforms.pin.value = keyed(p.pin, f); mat.uniforms.seen.value = keyed(p.seen ?? [[0, 1]], f); mat.uniforms.look.value.set(keyed(p.gaze, f, 1), keyed(p.gaze, f, 2)); eye.lookAt(target); };
   update(0); return { object: g, update };
 });
 
@@ -163,5 +177,10 @@ vfx.add("nightsky", (p) => {
           #include <colorspace_fragment>
         }` })); m.position.set(x, y, z); m.lookAt(0, 6, 20); m.userData.decor = true; m.renderOrder = -1; g.add(m);
   }
-  return { object: g, update: () => {} };
+  // stars big enough to count, each with the frame it goes out at: [[x, y, z, size, frame], ...]
+  const big = ((p.stars ?? []) as number[][]).map(([x, y, z, s, out], k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s * 6, s * 6), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { gain: { value: 1 } }, vertexShader: "varying vec2 q; void main(){ q = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `varying vec2 q; uniform float gain; void main(){ float r = length(q), a = pow(max(0., 1. - r), 5.) * 0.9 + smoothstep(0.13, 0.09, r) + 0.55 * pow(max(0., 1. - abs(q.x) * 16.), 2.) * pow(max(0., 1. - abs(q.y)), 2.) + 0.55 * pow(max(0., 1. - abs(q.y) * 16.), 2.) * pow(max(0., 1. - abs(q.x)), 2.); gl_FragColor = vec4(vec3(0.93, 0.96, 1.), min(1., a) * gain);
+      #include <colorspace_fragment>
+    }` })); m.position.set(x, y, z); m.lookAt(0, 4, 14); m.userData.decor = true; g.add(m); return { m, out, k }; });
+  return { object: g, update: (f: number) => { for (const { m, out, k } of big) (m.material as THREE.ShaderMaterial).uniforms.gain.value = f < out - 3 ? 0.82 + 0.18 * Math.sin(f * 0.35 + k * 2) : Math.max(0, 1.5 * (1 - (f - out + 3) / 4)); } };
 });

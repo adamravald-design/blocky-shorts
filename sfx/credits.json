@@ -382,5 +382,12 @@
   "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
   "source": "elevenlabs",
   "kind": "oneshot"
+ },
+ "sneeze": {
+  "title": "sneeze",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs speech, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
  }
 }

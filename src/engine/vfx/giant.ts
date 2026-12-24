@@ -91,6 +91,13 @@ function buildHead(p: Record<string, any>) {
     }
     return { a, ink };
   };
+  // "puff" 0..1: he holds his breath, both cheeks blown up like balloons and the lips pressed together
+  const BL = (x: number, y: number, f: number): V3 => {
+    const ax = Math.abs(x), k = f * G(ax - 16.5, y + 8.5, 6.8, 7.6), lipBand = f * Math.exp(-(((y + 14.4) / 4.4) ** 2)) * smooth(13.5, 9.5, ax);
+    return [Math.sign(x) * 5.2 * k - x * 0.52 * lipBand, 0.8 * k - 2.6 * lipBand * Math.min(1, (x / 9) ** 2), 10.5 * k + 3.4 * f * G(x, y + 14.2, 4.6, 2.6)];
+  };
+  const blow = new Float32Array(n * 3);
+  if (p.puff) for (let i = 0; i < n; i++) blow.set(BL(P0.getX(i), P0.getY(i), smooth(-0.1, 0.5, P0.getZ(i) / (D / 2))), i * 3);
   const shut = shape(0), wideOpen = shape(1), geo = base.clone(), pos = new THREE.BufferAttribute(shut.a.slice(), 3); geo.setAttribute("position", pos);
   paint(geo, 0.66, (i) => shut.ink[i] * 0.75); const colShut = (geo.attributes.color.array as Float32Array).slice();
   const g2 = base.clone(); g2.setAttribute("position", new THREE.BufferAttribute(wideOpen.a, 3)); paint(g2, 0.66, (i) => wideOpen.ink[i]); const colOpen = g2.attributes.color.array as Float32Array;
@@ -133,12 +140,14 @@ function buildHead(p: Record<string, any>) {
   im.castShadow = im.receiveShadow = true; im.userData.decor = true; im.frustumCulled = false; const chin = new THREE.Group(); chin.add(im); head.add(chin);
   for (const sx of [-1, 1]) { const ear = shade(new THREE.Mesh(paint(boulder(7, 15, 10, 2.6, 14, 0.12, 8 + sx), 0.6), skin())); ear.position.set(sx * (W / 2 + 0.8), 0, -1); ear.rotation.set(0, sx * 0.35, sx * -0.1); head.add(ear); }
 
-  let was = -1; const col = geo.attributes.color as THREE.BufferAttribute;
+  let was = -1, wasB = -1; const col = geo.attributes.color as THREE.BufferAttribute;
   const update = (f: number) => {
     const o = keyed(p.mouth, f), lid = keyed(p.eyes, f), b = keyed(p.brow, f), yaw = keyed(p.gaze, f, 1), pitch = keyed(p.gaze, f, 2), R = THREE.MathUtils.degToRad;
-    if (o !== was) {
-      was = o; const A = pos.array as Float32Array, C = col.array as Float32Array; for (let i = 0; i < A.length; i++) { A[i] = shut.a[i] + (wideOpen.a[i] - shut.a[i]) * o; C[i] = colShut[i] + (colOpen[i] - colShut[i]) * o; }
+    const bl = p.puff ? keyed(p.puff, f) : 0;
+    if (o !== was || bl !== wasB) {
+      was = o; wasB = bl; const A = pos.array as Float32Array, C = col.array as Float32Array; for (let i = 0; i < A.length; i++) { A[i] = shut.a[i] + (wideOpen.a[i] - shut.a[i]) * o + blow[i] * bl; C[i] = colShut[i] + (colOpen[i] - colShut[i]) * o; }
       pos.needsUpdate = col.needsUpdate = true; geo.computeVertexNormals(); chin.position.y = -3.4 * o;
+      if (p.puff) { const mm = new THREE.Matrix4(), t = new THREE.Vector3(); beard.forEach((b, i) => { mm.copy(b.m); t.setFromMatrixPosition(b.m); const d = BL(t.x, t.y, bl); t.x += d[0]; t.y += d[1]; t.z += d[2]; mm.setPosition(t); im.setMatrixAt(i, mm); }); im.instanceMatrix.needsUpdate = true; }
     }
     for (const x of eyes) { x.up.rotation.x = -R(THREE.MathUtils.lerp(-24, 30, lid)); x.low.rotation.x = -R(THREE.MathUtils.lerp(-24, -44, lid)); x.ball.rotation.set(R(pitch), R(yaw), 0, "YXZ"); x.ball.visible = lid > 0.02; x.glow.emissiveIntensity = 0.55 + 0.5 * lid; }
     for (const x of brows) x.m.position.y = x.y + 2.2 * b;

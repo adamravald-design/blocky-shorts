@@ -176,6 +176,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       const [x, z, dist, heading] = at(local), [lift, climbed] = rise(local);
       av.root.position.set(x, (a.y ?? 0) + lift, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
       if (a.propUntil !== undefined) { const held = av.root.getObjectByName("held"); if (held) held.visible = local < a.propUntil; }   // put down (a torch left in the fire)
+      const seen = a.show; if (seen) av.root.visible = blob.visible = local >= seen[0] && local < seen[1];   // "show": there only during those frames (snatched away)
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time

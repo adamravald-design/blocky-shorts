@@ -45,6 +45,7 @@ export const actorSpec = z.object({
   /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
   propAngle: z.number().optional(),
   propUntil: z.number().optional(),   // local frame the held prop leaves the hand
+  show: z.tuple([z.number(), z.number()]).optional(),   // local frames the actor is there at all (snatched away)
   tint: z.object({ color: z.string(), keys: z.array(z.array(z.number())) }).optional(),   // the face turns this colour: keys [[frame, 0..1], ...]
 }).strict();
 

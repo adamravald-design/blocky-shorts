@@ -1,0 +1,22 @@
+# Whole-channel study, 2026-12-24 (public channel pages: titles, view counts, first frames; no vidIQ credits)
+Learn the technique, never copy a story. 38 blocky-story channels, up to 48 newest shorts each. Found by search, so winners are over-represented.
+We cannot see anybody else's stayed-to-watch; views are the only yardstick.
+
+## What separates hits from flops INSIDE a channel (19 channels, against the channel's own average)
+- "nobody / everyone" in the title: x1.9, better in 8 of 10 channels. "In this town / world": x1.55, 7 of 8.
+- "deadly / banned / dangerous": x5.7, but only 2 channels. "Part 2": x0.4 (2 channels). "If ...": x0.7 (2 channels).
+- A named monster / giant / animal in the title: x0.55, worse in 2 of 3. "Never / don't": no difference.
+- Hits are a rule about something the viewer does or has: blinking 10M, standing up 9.4M, walking alone 8M, names 12M, being smart 15M, getting sick 8.4M.
+  Flops are about a place or a creature: volcano world 85K, giant octopus 5K, whale 5K, elevator 86K.
+- The first frame does not separate hits from flops (cannonanimates' flops open with the same whip as his 21M).
+
+## What nearly all of them share and we do not
+- Frame 0: the camera already flying or whipping through the world; hero small, from behind or not there.
+- One caption word ("in"), low. No second title on screen. Ours: title on top AND caption, Klerk front and centre, 4 of 4 videos.
+- First words are the rule. Then the hero is the exception to it ("mine was just a handle", "everyone ... except me", "the kid who could ...").
+
+## Growth
+- They found one format and repeated it. PagsuBloxx: 8K on short 1, 27K on 9, 380K on 12, 6.4M on 16. SensBlox: 0.2-1.3M per short until the first-person "I became a Roman soldier" and then the "In ..." rule stories.
+  cannonanimates: 150-310K rants, then the first "He could see one word above everyone's head" did 16M.
+- A format wears out: TeamDeam made 48 rules about names; older half median 3.2M, newer half 0.3M.
+- The format alone is no guarantee: many small channels with "In this town" titles sit at 1.5-5K, like us.

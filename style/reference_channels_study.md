@@ -21,3 +21,10 @@ We cannot see anybody else's stayed-to-watch; views are the only yardstick.
 - A format wears out: TeamDeam made 48 rules about names; older half median 3.2M, newer half 0.3M.
 - The format alone is no guarantee: many small channels with "In this town" titles sit at 1.5-5K, like us.
 - The niche is crowded: yawning, goodbyes, phone calls, sneezing, candles, unlocked doors all have 5+ versions, most at 1-30K. A bare rule is not enough; the second half (Klerk's exception and the twist) has to be ours.
+
+## Originality check, 2026-12-24 (YouTube search, 21 ideas; search shows a sample, so "not found" is not proof)
+- Taken many times, nearly always 1-30K views: last bite, counting stairs, shoes, scratching an itch, feet under the blanket, "I'm bored", snooze, echo, last to leave school, goodnight to the house,
+  dog talks once a year, houses walk, asleep at nine except me, raining dreams, one invisible day. The first idea that comes to mind is the one everybody has: always search first.
+- Fresh (no close match found): everything you said today is played out loud at midnight; the last sauna is not for people (Finnish sauna-elf legend); the sun is gone 51 days, today is day 52 (real polar night).
+- Few and small versions: somebody walks under the ice (<= 6K), the streets fold / roll up (<= 3K).
+- Snowman idea: the search failed, not checked.

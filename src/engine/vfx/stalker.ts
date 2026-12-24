@@ -2,6 +2,8 @@
 //   "stalker"  size: height of the head in studs. Everything can move: [[f, ...], ...] (linear with soft ends)
 //     head [[f, x, y, z], ...], look [[f, pitch, yaw, roll], ...] degrees (0 = looks along +z), mouth [[f, 0..1], ...]
 //     body [[f, x, y, z], ...] the shoulders; hands [[[f, x, y, z], ...], [[...]]] left and right; feet the same; parts: "all" | "head"
+//     quick [[f0, f1], ...]: he snaps there instead of creeping; idle 0..1: breathing and swaying. The movement itself is in alive.ts
+//     turn [yaw, x, y, z]: all of the above is then in his own frame (he faces his local +z), for walking sideways past the camera
 //     Light it from behind and below only: he is scary as an edge in the dark, not as a lit model.
 //   "skyeyes"  the sky is his skin: a dark ceiling at pos with one eye as big as the village, main [x, z, size]. open [[f, 0..1], ...], pin (pupil 0 round .. 1 slit), gaze [[f, x, y], ...], target
 //   "nightsky" stars and a moon with a halo: moon [x, y, z, radius], count, seed
@@ -11,8 +13,9 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { vfx } from "./index";
 import { fbm, keyed, noise, smooth } from "./giant";
 import { rng } from "../core/rng";
+import { alive, glide } from "./alive";
 
-type K = number[][]; const V = (k: K, f: number) => new THREE.Vector3(keyed(k, f, 1), keyed(k, f, 2), keyed(k, f, 3)), R = THREE.MathUtils.degToRad;
+type K = number[][]; const R = THREE.MathUtils.degToRad;
 const part = <T extends THREE.Mesh>(m: T): T => { m.castShadow = m.receiveShadow = true; m.userData.part = true; m.frustumCulled = false; return m; };
 const hide = () => new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.42, metalness: 0.05 });
 
@@ -28,7 +31,7 @@ function limb(rows: number, sides: number, knob: number, every: number, seed: nu
     for (let i = 0; i < rows; i++) {
       const s = i / (rows - 1), k = s * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(k)), rad = THREE.MathUtils.lerp(pts[a][1], pts[a + 1][1], smooth(0, 1, k - a));
       curve.getPoint(s, p); curve.getTangent(s, t); u.copy(up).addScaledVector(t, -up.dot(t)).normalize(); w.crossVectors(t, u);
-      const bone = knob * Math.pow(0.5 + 0.5 * Math.cos((i / every) * Math.PI * 2), 3), end = i === 0 || i === rows - 1 ? 0.02 : 1;
+      const bone = knob * Math.pow(0.5 + 0.5 * Math.cos((i / every) * Math.PI * 2), 3), q0 = Math.min(1, Math.min(i, rows - 1 - i) / 6), end = Math.max(0.02, Math.sqrt(1 - (1 - q0) ** 2));   // round ends, no flat lids
       for (let j = 0; j <= sides; j++) {
         const an = ((j % sides) / sides) * Math.PI * 2, back = Math.pow(Math.max(0, -Math.cos(an)), 2), r = end * rad * (1 + 0.3 * fbm(i * 0.22 + seed, Math.cos(an) * 1.6, Math.sin(an) * 1.6) + bone * (0.25 + 0.75 * back));
         const q = (i * (sides + 1) + j) * 3; pos[q] = p.x + (u.x * Math.cos(an) + w.x * Math.sin(an)) * r; pos[q + 1] = p.y + (u.y * Math.cos(an) + w.y * Math.sin(an)) * r; pos[q + 2] = p.z + (u.z * Math.cos(an) + w.z * Math.sin(an)) * r;
@@ -123,19 +126,21 @@ vfx.add("stalker", (p) => {
   const neck = limb(110, 22, 0.32, 7, 1, ink), torso = limb(90, 30, 0.2, 8, 2, ink), arms = [0, 1].map((k) => limb(120, 16, 0.28, 40, 5 + k, ink)), legs = [0, 1].map((k) => limb(100, 16, 0.3, 50, 9 + k, ink));
   const fingers = [0, 1].flatMap((k) => [0, 1, 2, 3, 4].map((j) => limb(40, 10, 0.4, 13, 20 + k * 5 + j, ["#1c181e", "#4a4044"]))); g.add(neck.mesh); if (all) g.add(torso.mesh, ...arms.map((a) => a.mesh), ...legs.map((a) => a.mesh), ...fingers.map((a) => a.mesh));
   const u = S / 34, v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), body = p.body ?? [[0, 0, 90, -40]], hands: K[] = p.hands ?? [[[0, -40, 0, 0]], [[0, 40, 0, 0]]], feet: K[] = p.feet ?? [[[0, -26, -46, -70]], [[0, 26, -46, -70]]];
+  const pose = alive({ head: p.head, look: p.look, body, hands, quick: p.quick, idle: p.idle }, u), at3 = (a: number[]) => v3(a[0], a[1], a[2]), G = (k: K, f: number) => v3(glide(k, f, 1), glide(k, f, 2), glide(k, f, 3));
   const update = (f: number) => {
-    H.update(f); const h = V(p.head, f), b = V(body, f), sway = Math.sin(f * 0.07) * 0.6 * u; h.y += sway; H.group.position.copy(h); H.group.rotation.set(R(keyed(p.look, f, 1)), R(keyed(p.look, f, 2)), R(keyed(p.look, f, 3)), "YXZ"); H.hang(f);
+    const P = pose(f), late = pose(f - 4); H.update(f); const h = at3(P.head), b = at3(P.body), pull = at3(P.pull); H.group.position.copy(h); H.group.rotation.set(R(P.look[0]), R(P.look[1]), R(P.look[2]), "YXZ"); H.hang(f);
     const back = v3(0, 0.1, -0.62).applyEuler(H.group.rotation).multiplyScalar(S / 2), n0 = h.clone().add(back), away = v3(0, 0.25, -1).applyEuler(H.group.rotation).normalize(), D = n0.distanceTo(b);
-    neck.shape([[n0, 5.2 * u], [n0.clone().addScaledVector(away, D * 0.22), 3.9 * u], [n0.clone().lerp(b, 0.55).add(v3(0, D * 0.2, 0)), 4.4 * u], [b.clone().add(v3(0, 6 * u, 0)), 7 * u], [b, 9 * u]]);
+    neck.shape([[n0, 5.2 * u], [n0.clone().addScaledVector(away, D * 0.22), 3.9 * u], [n0.clone().lerp(b, 0.55).add(v3(0, D * 0.2, 0)).addScaledVector(pull, -2.5), 4.4 * u], [b.clone().add(v3(0, 6 * u, 0)), 7 * u], [b, 9 * u]]);
     if (!all) return;
-    const hip = V(feet[0], f).add(V(feet[1], f)).multiplyScalar(0.5); hip.set(THREE.MathUtils.lerp(b.x, hip.x, 0.7), b.y * 0.52 + hip.y * 0.48, hip.z);
-    torso.shape([[b.clone().add(v3(0, 5 * u, 2 * u)), 6 * u], [b.clone().add(v3(0, -4 * u, -2 * u)), 11.5 * u], [b.clone().lerp(hip, 0.45), 8.4 * u], [b.clone().lerp(hip, 0.75), 4.6 * u], [hip, 7 * u]]);
+    const hip = G(feet[0], f).add(G(feet[1], f)).multiplyScalar(0.5); hip.set(THREE.MathUtils.lerp(b.x, hip.x, 0.7), b.y * 0.52 + hip.y * 0.48, hip.z);
+    torso.shape([[b.clone().add(v3(0, 5 * u, 2 * u)), 6 * u], [b.clone().add(v3(0, -4 * u, -2 * u)), (11.5 + 0.7 * P.breath) * u], [b.clone().lerp(hip, 0.45), 8.4 * u], [b.clone().lerp(hip, 0.75), 4.6 * u], [hip, 7 * u]]);
     [-1, 1].forEach((s, k) => {
-      const sh = b.clone().add(v3(s * 13 * u, 3 * u, 0)), w = V(hands[k], f), el = sh.clone().lerp(w, 0.46).add(v3(s * 15 * u, 17 * u, -9 * u)); arms[k].shape([[b.clone().add(v3(s * 6 * u, 1 * u, 0)), 6 * u], [sh, 4.4 * u], [el, 2.5 * u], [el.clone().lerp(w, 0.55), 2.0 * u], [w, 2.2 * u]]);
-      for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.42 + s * (j === 0 ? -0.5 : 0) * (k ? 1 : 1), dir = v3(Math.sin(a), 0, Math.cos(a)), L = (j === 0 || j === 4 ? 13 : 18) * u; fingers[k * 5 + j].shape([[w.clone(), 1.7 * u], [w.clone().addScaledVector(dir, L * 0.36).add(v3(0, 5.5 * u, 0)), 1.25 * u], [w.clone().addScaledVector(dir, L * 0.78).add(v3(0, 1.5 * u, 0)), 0.95 * u], [w.clone().addScaledVector(dir, L).add(v3(0, -4.5 * u, 0)), 0.12 * u]]); }
-      const ft = V(feet[k], f), kn = hip.clone().lerp(ft, 0.45).add(v3(s * 12 * u, 6 * u, 16 * u)); legs[k].shape([[hip.clone().add(v3(s * 5 * u, 0, 0)), 7 * u], [kn, 3.8 * u], [kn.clone().lerp(ft, 0.6), 3 * u], [ft, 4 * u]]);
+      const up = P.lift[k], sh = b.clone().add(v3(s * 13 * u, (3 + 0.6 * P.breath + 3 * up) * u, 0)), w = at3(P.hands[k]), wl = at3(late.hands[k]), el = sh.clone().lerp(wl, 0.46).add(v3(s * 15 * u, 17 * u, -9 * u)); arms[k].shape([[b.clone().add(v3(s * 6 * u, 1 * u, 0)), 6 * u], [sh, 4.4 * u], [el, 2.5 * u], [el.clone().lerp(w, 0.55), 2.0 * u], [w, 2.2 * u]]);
+      for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.42 + s * (j === 0 ? -0.5 : 0) * (k ? 1 : 1), dir = v3(Math.sin(a), 0, Math.cos(a)), L = (j === 0 || j === 4 ? 13 : 18) * (1 - 0.22 * up) * u, tap = (1 - up) * 2.6 * Math.pow(Math.max(0, Math.sin(f * 0.085 - j * 0.55 + k * 2.1)), 8), curl = (5 * up - tap) * u; fingers[k * 5 + j].shape([[w.clone(), 1.7 * u], [w.clone().addScaledVector(dir, L * 0.36).add(v3(0, 5.5 * u, 0)), 1.25 * u], [w.clone().addScaledVector(dir, L * 0.78).add(v3(0, 1.5 * u - 0.5 * curl, 0)), 0.95 * u], [w.clone().addScaledVector(dir, L).add(v3(0, -4.5 * u - curl, 0)), 0.12 * u]]); }
+      const ft = G(feet[k], f), kn = hip.clone().lerp(ft, 0.45).add(v3(s * 12 * u, 6 * u, 16 * u)); legs[k].shape([[hip.clone().add(v3(s * 5 * u, 0, 0)), 7 * u], [kn, 3.8 * u], [kn.clone().lerp(ft, 0.6), 3 * u], [ft, 4 * u]]);
     });
   };
+  if (p.turn) { g.rotation.y = R(p.turn[0]); g.position.set(p.turn[1] ?? 0, p.turn[2] ?? 0, p.turn[3] ?? 0); }
   update(0); return { object: g, update };
 });
 

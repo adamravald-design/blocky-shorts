@@ -1,5 +1,5 @@
 # Whole-channel study, 2026-12-24 (public channel pages: titles, view counts, first frames; no vidIQ credits)
-Learn the technique, never copy a story. 38 blocky-story channels, up to 48 newest shorts each. Found by search, so winners are over-represented.
+Learn the technique, never copy a story. 40 blocky-story channels, up to 48 newest shorts each. Found by search, so winners are over-represented.
 We cannot see anybody else's stayed-to-watch; views are the only yardstick.
 
 ## What separates hits from flops INSIDE a channel (19 channels, against the channel's own average)
@@ -20,3 +20,4 @@ We cannot see anybody else's stayed-to-watch; views are the only yardstick.
   cannonanimates: 150-310K rants, then the first "He could see one word above everyone's head" did 16M.
 - A format wears out: TeamDeam made 48 rules about names; older half median 3.2M, newer half 0.3M.
 - The format alone is no guarantee: many small channels with "In this town" titles sit at 1.5-5K, like us.
+- The niche is crowded: yawning, goodbyes, phone calls, sneezing, candles, unlocked doors all have 5+ versions, most at 1-30K. A bare rule is not enough; the second half (Klerk's exception and the twist) has to be ours.

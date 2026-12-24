@@ -35,3 +35,10 @@ We cannot see anybody else's stayed-to-watch; views are the only yardstick.
 - fridge: one very close ("Our fridge knocks at 3 AM", 12K), and mom's voice at 3 AM is a well-used trick (442K the biggest).
 - camp: several with one camper too many (1-12K; "One Too Many" 31K). Ours differs in the clues and the ending.
 - So a taken idea can still win on a big channel or with a better version; it is a handicap, not a verdict. Our best stayed % came from a common idea.
+
+## KirbyFloats (2026-12-24, sent by the owner: "a really well made short")
+- "If You Fall The Sand Takes You" 13M. Channel list (views): If We Stop The Sky Falls 17M, We Only Eat The Food She Cooks 17M, Everyone Has A Name On Their Arm 17M, The Road With Zero Turns 10M, It Reads The Books In Order 9.1M, We Have To Stay Perfectly Synced 6.1M. Small ones too: Our World Keeps Changing 81K, The Well Plays Tricks On You 36K.
+- What the hits share (from titles and public frames only, the videos were not watched): a rule the WHOLE town obeys with the body, and what happens if one person stops. Title = the rule, no hashtags, no emoji.
+- Look: people stay simple toys, the creature is detailed like a real animal: ribs, cracked skin, hanging hair, uneven horns, long thin limbs, very tall, calm, staring. That contrast is what is scary. Hundreds of small people give the scale. One small caption word, no title.
+- Our version: src/engine/vfx/stalker.ts (creature, eye in the sky, moon). Rules: eye holes swallow all light, light from below and behind, first only an outline, the face once and late, no stamps or cartoon eyes on it.
+- Originality check of "hiding" (2026-12-24, YouTube search): no hit for "the giant isn't sleeping, he's hiding". Close: Our Whole Village Holds Its Breath 15K, Every Night Our Town Holds Its Breath 58K, We All Live On A Sleeping Giant (And I've Got Hiccups) ~1K.

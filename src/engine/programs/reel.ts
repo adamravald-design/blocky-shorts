@@ -20,6 +20,7 @@ import { vfx } from "../vfx";
 import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
 import "../vfx/fireworks";
 import { heaveAt, type Heave } from "../vfx/giant";   // the sleeping giant and the breathing ground
+import "../vfx/stalker";     // the thing that hunts giants, the sky full of eyes, stars and moon
 import "../vfx/float";       // weightless things, ropes, clock hands
 import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
@@ -161,7 +162,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
   }
   // the ground itself moves (a village on a breathing giant): everything but the lights, the set and the giant rides on it
   const heave = spec.heave as Heave | undefined, deck = new THREE.Group(); deck.userData.deck = true;
-  if (heave) { deck.add(...[...actors.flatMap((a) => [a.av.root, a.blob]), ...fx.filter((_, k) => !["giant", "gianthand", "cloud", "landscape"].includes(spec.vfx![k].type) && !(spec.vfx![k] as Record<string, any>).still).map((v) => v.object), ...crowds.map((c) => c.object)]); scene.add(deck); }
+  if (heave) { deck.add(...[...actors.flatMap((a) => [a.av.root, a.blob]), ...fx.filter((_, k) => !["giant", "gianthand", "stalker", "skyeyes", "nightsky", "cloud", "landscape"].includes(spec.vfx![k].type) && !(spec.vfx![k] as Record<string, any>).still).map((v) => v.object), ...crowds.map((c) => c.object)]); scene.add(deck); }
   const dofSpec = (spec.camera as { dof?: { aperture: number; maxblur?: number; at?: [number, number, number] } }).dof;
   const stage: Stage = { scene, camera, post: dofSpec && look.post ? { ...look.post, dof: dofSpec } : look.post };
   const update = (local: number) => {

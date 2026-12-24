@@ -14,7 +14,7 @@ import { applySurface } from "../tex/surface";
 
 type V3 = [number, number, number];
 export type Heave = { amp?: number; period?: number; phase?: number; keys?: [number, number, number, number][] };
-const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const keyed = (k: number[][] | undefined, f: number, at = 1, dflt = 0) => {
   if (!k?.length) return dflt; if (f <= k[0][0]) return k[0][at];
   for (let i = 1; i < k.length; i++) if (f <= k[i][0]) return THREE.MathUtils.lerp(k[i - 1][at], k[i][at], smooth(k[i - 1][0], k[i][0], f));
@@ -26,11 +26,11 @@ export const heaveAt = (h: Heave | undefined, f: number): V3 => !h ? [0, 0, 0] :
 
 // value noise in space
 const hash = (x: number, y: number, z: number) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
-const noise = (x: number, y: number, z: number) => {
+export const noise = (x: number, y: number, z: number) => {
   const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), s = (t: number) => t * t * (3 - 2 * t), u = s(x - i), v = s(y - j), w = s(z - k), L = THREE.MathUtils.lerp;
   return L(L(L(hash(i, j, k), hash(i + 1, j, k), u), L(hash(i, j + 1, k), hash(i + 1, j + 1, k), u), v), L(L(hash(i, j, k + 1), hash(i + 1, j, k + 1), u), L(hash(i, j + 1, k + 1), hash(i + 1, j + 1, k + 1), u), v), w);
 };
-const fbm = (x: number, y: number, z: number) => (noise(x, y, z) + 0.5 * noise(x * 2.1, y * 2.1, z * 2.1) + 0.25 * noise(x * 4.3, y * 4.3, z * 4.3)) / 1.75 - 0.5;
+export const fbm = (x: number, y: number, z: number) => (noise(x, y, z) + 0.5 * noise(x * 2.1, y * 2.1, z * 2.1) + 0.25 * noise(x * 4.3, y * 4.3, z * 4.3)) / 1.75 - 0.5;
 
 const STONE = ["#bcb6a6", "#d8d0bd", "#989383"].map((c) => new THREE.Color(c)), GRASS = ["#7fae48", "#a0c858", "#628c38"].map((c) => new THREE.Color(c)), DARK = new THREE.Color("#2a201c");
 const skin = () => {

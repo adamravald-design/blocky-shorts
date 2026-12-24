@@ -271,7 +271,7 @@ S("sugar", at(66), U_, [FACES(KIT(0.0, 3.0, 0, "scream", (), [AT("pourOver", 0)]
 at(73); jp = lf(75); h2 = lf(80); L12 = fr(81) - fr(73); BR = (2.7, 2.4)
 S("barrel", at(73), U_, [FACES(KIT(-1.9, 3.4, 40, "nervous", (), [AT("gasp", jp + 3), AT("hic", h2)]), (0, "nervous"), (jp + 3, "scream"), (h2 - 6, "worried"), (h2, "scream"), (h2 + 7, "deadpan")), CHAR("gran", BR[0], BR[1], -24, "scream", clips=[AT("cheerLoop", jp)], rise=[[0, -3.9], [jp, -3.9], [jp + 5, 1.7], [jp + 11, 0.5], [10 ** 5, 0.5]], blink=False, contactShadow=0) | {"faces": [{"f": 0, "v": "scream"}, {"f": h2 + 2, "v": "deadpan"}]}],
   DOF(path([((0.6, 5.0, 17.6), (0.3, 4.6, 2.6)), ((0.5, 4.8, 14.4), (0.3, 4.6, 2.6))], WIDE, ease="easeOutSine", shake=[{"f0": jp, "f1": jp + 8, "ampDeg": [0.5, 0.4], "mode": "alt", "decay": 0.75}]), 0.004, at=(0, 4.4, 3), maxblur=0.005),
-  vfx=WORLD(12, [(-2, 3.4, 3), (2.7, 2.4, 4), (0.5, 11, 4)], lit=True) + [props(OPENCASK(*BR), TUMBLE([P("cyl", [BR[0], 3.36, BR[1]], [1.36, 0.2], "#a87444", tex=WOODS, segments=32, noCollide=True, soft=True)], jp, jp + 22, (4.2, 6.5, -3.0), (0.9, 0.5, 0.7), ease="out"), PUFF(BR[0], 3.4, BR[1], jp, 9, "#e8d8c0", 0.7, 2.4, 2.0, 18))], heave=BREATH, sfx=[snd("pop", at=jp, gain=2), snd("whoosh_short", at=jp, gain=-6), snd("pop_b", at=h2, gain=-2)], dress=False, allowTouch=[["gran", "CASK"]])
+  vfx=WORLD(12, [(-2, 3.4, 3), (2.7, 2.4, 4), (0.5, 11, 4)], lit=True) + [props(OPENCASK(*BR), TUMBLE([P("cyl", [BR[0], 3.36, BR[1]], [1.36, 0.2], "#a87444", tex=WOODS, segments=32, noCollide=True, soft=True)], jp, jp + 20, (10.5, 11.0, -3.0), (1.4, 0.5, 1.1), ease="linear"), PUFF(BR[0], 3.4, BR[1], jp, 9, "#e8d8c0", 0.7, 2.4, 2.0, 18))], heave=BREATH, sfx=[snd("pop", at=jp, gain=2), snd("whoosh_short", at=jp, gain=-6), snd("pop_b", at=h2, gain=-2)], dress=False, allowTouch=[["gran", "CASK"]])
 
 # ================================================================ the night: no more jokes until the pan
 def SKYPT(C, T, fov, u, v, dist=900):
@@ -331,7 +331,7 @@ S("smiled", at(119), I_, [], path([((0.3, 6.2, 1.0), (1.9, 6.7, -14)), ((1.0, 6.
 at(121); L20 = fr(122) - fr(121)
 S("hic", at(121), I_, [FACES(KIT(-1.7, 3.0, 4, "holdTight", (), [AT("handsOnMouth", -30), AT("hic", 1)], **KROOM), (0, "scream")) | {"tint": {"color": PURPLE, "keys": [[1, 1], [9, 0.25]]}}],
   path([((0.0, 5.3, 9.8), (-0.4, 5.4, 0)), ((0.0, 5.3, 9.4), (-0.3, 5.5, 0))], WIDE, ease="linear", shake=[{"f0": 8, "f1": L20 + 10, "ampDeg": [0.4, 0.4], "mode": "random"}]),
-  vfx=INWORLD(20, LAMPL(1.6, 9.0, -6.2, 60, 14, "#d8e4ff"), FACELIGHT(-0.6, 6.4, 8.8, 140, "#e6e2ff", 11), *WINL, ATWIN([[0, 1.5, 7.2, FZ + 1.6], [5, 1.5, 7.2, FZ + 1.6], [14, 1.3, 6.4, FZ + 2.7]], [[0, 2, -4, 18], [4, 2, -4, 18], [9, 2, -4, -8]], [[0, 0.9], [5, 0.9], [12, 1]])),
+  vfx=INWORLD(20, LAMPL(1.0, 8.4, -2.6, 70, 15, "#d8e4ff"), FACELIGHT(-0.6, 6.4, 8.8, 140, "#e6e2ff", 11), *WINL, ATWIN([[0, 1.5, 7.2, FZ + 1.6], [5, 1.5, 7.2, FZ + 1.6], [14, 1.3, 6.4, FZ + 2.7]], [[0, 2, -4, 18], [4, 2, -4, 18], [9, 2, -4, -8]], [[0, 0.9], [5, 0.9], [12, 1]])),
   sfx=[snd("pop_b", at=1, gain=0), snd("screech", at=9, gain=2)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
 # ---- 21. "I threw my frying pan": off the hook, back over the head, straight through the glass
 at(122); th = lf(123); rl = th + 11; L21 = fr(127) - fr(122); r21 = _r.Random(3)
@@ -340,7 +340,7 @@ SHARDS = [P("cyl", [HOLE[0] + r21.uniform(-1.5, 1.5), HOLE[1] + r21.uniform(-1.4
 def FLYPAN(a, b, f0, f1, turns=(1.5, 0.25, 0.5), ease="linear", **kw): return [dict(i, noCollide=True, show=[f0, f1 + 1], **kw) for i in TUMBLE([dict(j, pos=[j["pos"][0], j["pos"][1], j["pos"][2]]) for j in WALLPAN(*a)], f0, f1, tuple(b[k] - a[k] for k in range(3)), turns, ease)]
 S("throw", at(122), I_, [FACES(KIT(PX, PZ_, 176, "scream", (), [AT("stance", 0), AT("throwFar", th)], talk=None, blink=False, prop="pan", propUntil=rl), (0, "scream"))],
   path([((-1.6, 5.6, 11.4), (1.6, 5.8, -4)), ((-1.2, 5.8, 9.8), (1.9, 6.2, -4))], WIDE, ease="easeOutSine", shake=[{"f0": rl + 4, "f1": rl + 12, "ampDeg": [0.8, 0.6], "mode": "alt", "decay": 0.75}]),
-  vfx=[dict(v, items=[i for i in v["items"] if i.get("name") != "PAN"]) if v["type"] == "props" else v for v in INWORLD(21, LAMPL(-1.6, 9.0, -6.2, 50, 14, "#d8e4ff"), LAMPL(4.4, 8.0, 8.0, 210, 14, "#dfe2ff"), *WINL)] + [ATWIN([[0, -1.6, 6.6, FZ + 2.7], [rl, -1.6, 6.6, FZ + 2.4], [rl + 9, -1.2, 7.4, FZ + 1.0]], [[0, 2, 10, -8], [rl + 3, 2, 10, -8], [rl + 10, -6, 150, 0]], [[0, 1]]), props(FLYPAN((PX + 1.2, 6.0, PZ_ - 1.6), (3.6, 11.5, -30), rl, rl + 14), SHARDS)],
+  vfx=[dict(v, items=[i for i in v["items"] if i.get("name") != "PAN"]) if v["type"] == "props" else v for v in INWORLD(21, LAMPL(-1.0, 8.4, -2.6, 60, 15, "#d8e4ff"), LAMPL(4.4, 8.0, 8.0, 210, 14, "#dfe2ff"), *WINL)] + [ATWIN([[0, -1.6, 6.6, FZ + 2.7], [rl, -1.6, 6.6, FZ + 2.4], [rl + 9, -1.2, 7.4, FZ + 1.0]], [[0, 2, 10, -8], [rl + 3, 2, 10, -8], [rl + 10, -6, 150, 0]], [[0, 1]]), props(FLYPAN((PX + 1.2, 6.0, PZ_ - 1.6), (3.6, 11.5, -30), rl, rl + 14), SHARDS)],
   sfx=[snd("whoosh_short", at=th + 8, gain=0), snd("glass_break", at=rl + 5, gain=0)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
 # ---- 22. "as far as I could": the pan sails across the moon, high over the village
 at(127); L22 = fr(132) - fr(127); Q0, Q1 = (-3, 25, -14), (6, 33, 44)
@@ -351,7 +351,7 @@ at(132); L23 = fr(133) - fr(132); r23 = _r.Random(9)
 ROCKS23 = [P("ball", [r23.uniform(-9, 9), 0.1, 34 + r23.uniform(-5, 12)], [r23.uniform(0.5, 1.9), r23.uniform(0.4, 1.2), r23.uniform(0.5, 1.7)], ("#8a8c98", "#747684", "#9a9ca8")[k % 3], detail=2, flat=True, rotY=k * 40, noCollide=True) for k in range(26)] + [P("ball", [0.2, 0.3, 32], [2.9, 1.5, 2.3], "#8a8c98", detail=3, tex={"kind": "stone", "tile": 2}, noCollide=True)]
 _SP = SPARKS([0.3, 1.9, 31.4], 0, 46, 14); _SP = [_SP] if isinstance(_SP, dict) else _SP
 S("clang", at(132), H_, [], path([((3.4, 2.3, 21.5), (0.2, 2.8, 32)), ((3.0, 2.5, 22.6), (0.2, 3.0, 32))], WIDE, shake=IMPACT(0), ease="easeOutQuad"),
-  vfx=[GIANT(None, gaze=[[0, 0, 0]]), {**props(FAR), "still": True}, SKYN([-190, 330, 760, 90], count=900), props(ROCKS23, [dict(i, rock={"about": [0.3, 1.8, 31.4], "deg": 13, "period": 6, "both": True}, noCollide=True) for i in ROT_ITEMS([dict(i, rotX=(i.get("rotX", 0) + 12)) for i in WALLPAN(0.3, 2.75, 31.2, 1.25)], 0.3, 31.2, 180)]), LAMPL(5, 7, 24, 190, 26, "#c8d8ff"), *_SP],
+  vfx=[GIANT(None, gaze=[[0, 0, 0]]), {**props(FAR), "still": True}, SKYN([-190, 330, 760, 90], count=900), props(ROCKS23, [dict(i, rock={"about": [0.3, 1.5, 31.2], "deg": 17, "period": 7, "both": True, "decay": 12}, noCollide=True) for i in ROT_ITEMS(WALLPAN(0.3, 2.75, 31.2, 1.25), 0.3, 31.2, 180)]), LAMPL(5, 7, 24, 190, 26, "#c8d8ff"), *_SP],
   sfx=[snd("clang", at=0, gain=5), snd("boom", at=0, gain=-10)], dress=False, shadow={"focus": [0, 0, 32], "extent": 18})
 CALLOUT(132, "CLANG!", "stamp", y=0.15, rot=-7)
 # ---- 24. "And it ran after the pan": on all fours, over his belly and away, everybody watching from behind the fence
@@ -377,8 +377,8 @@ S("breatheout", at(139), V_, [CHAR(w, x, z, y_, "holdBreath", clips=[AT("breathe
 # ---- 26. "Except the giant. He looked at me and whispered: there are two": one long push-in, no cut
 at(142); gi = lf(144); lk = lf(146); m = [lf(151), lf(152), lf(153)]; L26 = fr(154) - fr(142)
 S("whisper", at(142), H_, [KIT(0.0, -30.5, 174, "worried", [], [AT("headTip", gi), AT("tremble", m[0])], talk=None)],
-  path([((3.8, 4.4, -16.0), (0.0, 14.5, -64)), ((1.8, 5.0, -23.0), (0.3, 16.0, -64))], WIDE, ease="easeInOutSine"),
-  vfx=NIGHT(27, [(0, -30, 4), (3, -20, 4)], heave=None, eyes=[[0, 1], [m[0] - 4, 0.86]], brow=1, gaze=[[0, 0, -24], [lk, 0, -24], [lk + 7, 0, 25], [m[2] + 8, 0, 25], [m[2] + 13, 0, -26]], nod=[[lk, 0], [lk + 9, 7]], lean=[[lk, 0], [m[0], 6]], mouth=[[m[0] - 3, 0], [m[0] + 2, 0.5], [m[1] - 1, 0.16], [m[1] + 2, 0.42], [m[2] - 1, 0.14], [m[2] + 3, 0.75], [m[2] + 10, 0.35], [m[2] + 14, 0.05]]) + [SKYN(count=300), RIM(1.5, -30, 230), LAMPL(-6, 10, -34, 540, 60, "#8fb0ff")], sfx=[snd("clock_tick", at=2, gain=-6), snd("clock_tick", at=gi, gain=-6), snd("rumble", at=m[0] - 4, gain=-12)], dress=False)
+  path([((3.8, 4.4, -16.0), (0.0, 13.0, -64)), ((1.8, 5.0, -23.0), (0.3, 11.6, -64))], WIDE, ease="easeInOutSine"),
+  vfx=NIGHT(27, [(0, -30, 4), (3, -20, 4)], heave=None, eyes=[[0, 1], [m[0] - 4, 0.86]], brow=1, gaze=[[0, 0, -24], [lk, 0, -24], [lk + 7, 0, 25], [m[2] + 8, 0, 25], [m[2] + 13, 0, -26]], nod=[[lk, 0], [lk + 9, 7]], lean=[[lk, 0], [m[0], 6]], mouth=[[m[0] - 3, 0], [m[0] + 3, 0.85], [m[0] + 10, 0.7], [m[1] - 3, 0.12], [m[1] + 3, 0.7], [m[1] + 10, 0.55], [m[2] - 3, 0.1], [m[2] + 4, 1], [m[2] + 14, 0.8], [m[2] + 22, 0.05]]) + [SKYN(count=300), RIM(1.5, -30, 230), LAMPL(0.5, 13.0, -41, 330, 27, "#9ab4ff"), LAMPL(-6, 10, -34, 540, 60, "#8fb0ff")], sfx=[snd("clock_tick", at=2, gain=-6), snd("clock_tick", at=gi, gain=-6), snd("rumble", at=m[0] - 4, gain=-12)], dress=False)
 # ---- 27. "And then, the sky blinked."
 at(154); op = lf(158) - 2; END = 16
 S("blink", at(154), H_, [KIT(0, 4, 180, "hollowShock", [], [AT("lookUp", 4), AT("gasp", op + 2)], talk=None)], path([((0.8, 2.6, 14.5), (0, 30, -30)), ((0.8, 2.6, 13.6), (0, 30, -30))], WIDE, ease="linear"),

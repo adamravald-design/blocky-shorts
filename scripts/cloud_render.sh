@@ -31,4 +31,9 @@ while :; do st=$(gh api "repos/$REPO/actions/runs/$R" --jq '.status+" "+(.conclu
 echo "$st"; [ "${st#* }" = success ] || exit 1
 A=$(gh api "repos/$REPO/actions/runs/$R/artifacts" --jq ".artifacts[] | select(.name==\"$P-video\") | .id")
 mkdir -p "$OUT"; gh api "repos/$REPO/actions/artifacts/$A/zip" > "$OUT/$P.zip"
-unzip -o -q "$OUT/$P.zip" -d "$OUT" && rm "$OUT/$P.zip" && echo "saved $OUT/$P.mp4"
+unzip -o -q "$OUT/$P.zip" -d "$OUT" && rm "$OUT/$P.zip"
+# the sound is laid in again here and measured: once the cloud's copy came back cut off at half length (hiding, 2026-12-24)
+ffmpeg -y -v error -i "$OUT/$P.mp4" -i "public/audio/$P.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart "$OUT/$P.full.mp4" && mv "$OUT/$P.full.mp4" "$OUT/$P.mp4"
+a=$(ffprobe -v error -select_streams a -show_entries stream=duration -of csv=p=0 "$OUT/$P.mp4"); v=$(ffprobe -v error -select_streams v -show_entries stream=duration -of csv=p=0 "$OUT/$P.mp4")
+python3 -c "import sys; sys.exit(0 if abs(float('$a') - float('$v')) < 0.5 else 1)" || { echo "sound $a s, picture $v s: not the same length"; exit 1; }
+echo "saved $OUT/$P.mp4 (sound $a s, picture $v s)"

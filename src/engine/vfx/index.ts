@@ -541,7 +541,7 @@ vfx.add("props", (p) => {
       if (it.bob) m.position.y += it.bob[0] * Math.sin(2 * Math.PI * (f / it.bob[1] + (it.bob[2] ?? 0)));
       if (it.sway) m.rotation.z = turn.z + THREE.MathUtils.degToRad(it.sway[0]) * Math.sin(2 * Math.PI * (f / it.sway[1] + (it.sway[2] ?? 0)));
       if (it.rock) {
-        const k = it.rock, w = 2 * Math.PI * (f / k.period + (k.phase ?? 0)), a1 = THREE.MathUtils.degToRad(k.deg), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(k.both ? a1 * 0.7 * Math.sin(w * 1.31 + 1) : 0, 0, a1 * Math.sin(w)));
+        const k = it.rock, w = 2 * Math.PI * (f / k.period + (k.phase ?? 0)), a1 = THREE.MathUtils.degToRad(k.deg) * (k.decay ? Math.exp(-Math.max(0, f) / k.decay) : 1), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(k.both ? a1 * 0.7 * Math.sin(w * 1.31 + 1) : 0, 0, a1 * Math.sin(w)));
         const c = new THREE.Vector3(...(k.about as [number, number, number])); m.position.sub(c).applyQuaternion(q).add(c);
         m.quaternion.premultiply(q);
       }

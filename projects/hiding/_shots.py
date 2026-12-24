@@ -313,7 +313,7 @@ S("purple", at(106), I_, [FACES(KIT(-0.2, 3.0, 0, "holdBreath", (), [AT("breathe
   path([C17, ((0.3, 5.1, 7.9), (0.0, 4.9, 1.6))], WIDE, ease="easeInOutSine"),
   vfx=INWORLD(17, FACELIGHT(1.6, 6.4, 8.6, 150, "#e6e2ff", 12), LAMPL(0, 8, -9, 130, 20, "#7aa0ff"), STALK(size=30, head=[[0, 0, 90, -60]], look=[[0, 0, 0, 0]], mouth=[[0, 0]], body=[[0, 20, 60, -70]], hands=[[[0, 26, 7.5, -16], [cl - 4, 26, 7.5, -16], [cl + 10, 6.5, 6.2, -14.5], [L17, -3, 5.8, -14]], [[0, 60, 3, -40]]], feet=[[[0, -14, -46, -130]], [[0, 26, -46, -130]]])),
   sfx=[snd("clock_tick", at=0, gain=-4), snd("clock_tick", at=cl, gain=-4), snd("creak", at=cl + 6, gain=-6)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
-CALLOUT(106, "10", "number", sub="SECONDS", y=0.14, dur=fr(108) - fr(106)); CALLOUT(108, "20", "number", sub="SECONDS", y=0.14)
+CALLOUT(106, "10", "number", sub="SECONDS", y=0.14, dur=fr(108) - fr(106) - 2); CALLOUT(108, "20", "number", sub="SECONDS", y=0.14)
 # ---- 18. "then it stopped at my window": he looks at us, it comes down behind him
 at(113); w0 = lf(115); L18 = fr(119) - fr(113); FZ = -13.6
 def ATWIN(head, look, mouth): return STALK(size=13.5, head=head, look=look, mouth=mouth, body=[[0, 3, 34, -46]], hands=[[[0, -7.6, 3.2, -9.2]], [[0, 8.2, 3.2, -9.4]]], feet=[[[0, -14, -46, -90]], [[0, 16, -46, -90]]])

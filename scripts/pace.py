@@ -18,7 +18,7 @@ def texts(o):
         for v in o: yield from texts(v)
 
 
-def check(shots, words, callouts, hook=None):
+def check(shots, words, callouts, hook=None, match_cuts=()):
     errors, hits, at, rows = [], [], 0, []
     for k, s in enumerate(shots):
         a, b = at / FPS, (at + s["frames"]) / FPS; at += s["frames"]; rows.append((s["id"], a, b)); last = k == len(shots) - 1
@@ -26,7 +26,8 @@ def check(shots, words, callouts, hook=None):
         if b - a < MIN_SHOT - 0.01 and not last: hits.append((s["id"], b - a))
         if not said or last: continue
         end = said[-1]
-        if not end["w"].rstrip("\"'”’)").endswith((".", "!", "?", ",", ":", ";", "…", "-", "—")): errors.append(f"{s['id']}: cuts in the middle of a sentence, after \"{end['w']}\"")
+        if s["id"] in match_cuts: pass                              # a deliberate cut on a movement (thrown here, flying there), inside one sentence
+        elif not end["w"].rstrip("\"'”’)").endswith((".", "!", "?", ",", ":", ";", "…", "-", "—")): errors.append(f"{s['id']}: cuts in the middle of a sentence, after \"{end['w']}\"")
         elif b - end["end"] < HOLD - 0.05: errors.append(f"{s['id']}: cuts {b - end['end']:.2f} s after \"{end['w']}\" (hold the picture {HOLD} s)")
         sign = max(texts([v for v in s.get("vfx", [])]), key=lambda t: len(t.split()), default="")
         if sign and not sign.isdigit() and sign.lower() not in SMALL and b - a < read_time(sign) - 0.05: errors.append(f"{s['id']}: the sign \"{sign}\" needs {read_time(sign):.1f} s, the shot is {b - a:.1f} s")
@@ -46,7 +47,7 @@ def check(shots, words, callouts, hook=None):
 
 if __name__ == "__main__":
     d = sys.argv[1]; f = json.load(open(f"{d}/final.json")); words = json.load(open(f"{d}/words.json"))["words"]; shots = f["shots"]["shots"]
-    errors, mean = check(shots, words, f.get("callouts", []), f.get("hook"))
+    errors, mean = check(shots, words, f.get("callouts", []), f.get("hook"), json.load(open(f"{d}/pace.json")).get("match_cuts", []) if os.path.exists(f"{d}/pace.json") else ())
     for e in errors: print("  PACE", e)
     print(f"pace: {len(errors)} errors, {len(shots)} shots, mean {mean:.2f} s, {len(f.get('callouts', []))} popups")
     if errors and os.environ.get("PACE") != "warn": print("slow it down before rendering: fewer shots, fewer popups, or more breath in the voice (old episodes: PACE=warn)"); sys.exit(1)

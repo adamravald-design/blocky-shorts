@@ -28,3 +28,10 @@ We cannot see anybody else's stayed-to-watch; views are the only yardstick.
 - Fresh (no close match found): everything you said today is played out loud at midnight; the last sauna is not for people (Finnish sauna-elf legend); the sun is gone 51 days, today is day 52 (real polar night).
 - Few and small versions: somebody walks under the ice (<= 6K), the streets fold / roll up (<= 3K).
 - Snowman idea: the search failed, not checked.
+
+## Were our own posted ideas taken? (YouTube search, 2026-12-24; upload dates not checked, so no claim about who was first)
+- gravity: yes, nearly word for word. 13+ others with "gravity turns off ... at noon / every day", 1.5-28K; ours 3K is normal for that group. "Gravity flips once a year" did 10M on BloxyRiddles.
+- mountain: the sleeping giant is common (10+ others, 5-100K; cannonanimates 2.3M). Ours 15K in two days.
+- fridge: one very close ("Our fridge knocks at 3 AM", 12K), and mom's voice at 3 AM is a well-used trick (442K the biggest).
+- camp: several with one camper too many (1-12K; "One Too Many" 31K). Ours differs in the clues and the ending.
+- So a taken idea can still win on a big channel or with a better version; it is a handicap, not a verdict. Our best stayed % came from a common idea.

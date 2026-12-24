@@ -16,6 +16,8 @@ import "./lib/dom_stub";   // first: the engine draws textures on canvases at im
 import fs from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
+import { MeshBVH, acceleratedRaycast } from "three-mesh-bvh";
+THREE.Mesh.prototype.raycast = acceleratedRaycast;   // also used for every member of an instanced mesh; falls back to the plain test where there is no tree
 import { Engine } from "../src/engine/Engine";
 import { buildShot, warp } from "../src/engine/programs/reel";
 import { castFile } from "../src/schema/cast";
@@ -330,6 +332,8 @@ for (const [si, spec] of file.shots.entries()) {
       if (cam.position.y > 40) continue;                 // an aerial view (the sky-dive) sees the whole world from far: not a background
       for (const t of targets) if ((t as { isInstancedMesh?: boolean }).isInstancedMesh) (t as THREE.InstancedMesh).boundingSphere = null;   // members move
       const live = targets.filter(visible);
+      // a search tree per detailed shape: the same hits as testing every triangle, hundreds of times faster. Rebuilt when the shape moved its points
+      for (const t of live) { const g = (t as THREE.Mesh).geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH }, pa = g.attributes.position as THREE.BufferAttribute; if (!pa || (g.index ? g.index.count : pa.count) < 600) continue; if (!g.boundsTree || g.userData.bvhAt !== pa.version) { g.boundsTree = new MeshBVH(g); g.userData.bvhAt = pa.version; } }
       // what stands on the ground right now: people, solid props (not decals), set pieces. Ground with something within
       // OPEN studs is a street, a yard, the road between the pullers; ground with nothing near is open expanse
       const occ = new Set<string>(), C = 2, key = (x: number, z: number) => `${Math.floor(x / C)},${Math.floor(z / C)}`;

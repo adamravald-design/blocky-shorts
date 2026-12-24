@@ -46,12 +46,15 @@ const crack = (x: number, y: number, z: number) => {
   return b - a;
 };
 const PALE = ["#a9a49c", "#77727a", "#ccc8be"].map((c) => new THREE.Color(c)), PIT = new THREE.Color("#050304"), RAW = new THREE.Color("#4a1614");
+type Carved = { a: Float32Array; c: Float32Array };
+let CARVED: { base: THREE.BufferGeometry; A: Carved; B: Carved } | undefined;   // the head is carved once at size 2 and scaled for every shot
 function skull(p: Record<string, any>) {
-  const S = p.size ?? 34, g0 = new THREE.BoxGeometry(2, 2, 2, 210, 230, 120); g0.deleteAttribute("uv"); g0.deleteAttribute("normal"); g0.clearGroups(); const base = mergeVertices(g0, 1e-4), P0 = base.attributes.position, n = P0.count, group = new THREE.Group();
-  const wx = 0.6, dz = 0.8; const N: [number, number, number][] = [];
-  for (let i = 0; i < n; i++) { const v = new THREE.Vector3().fromBufferAttribute(P0, i), k = Math.pow(Math.abs(v.x) ** 2.3 + Math.abs(v.y) ** 2.3 + Math.abs(v.z) ** 2.3, -1 / 2.3); N.push([v.x * k, v.y * k, v.z * k]); }
+  const S = p.size ?? 34, group = new THREE.Group(), wx = 0.6, dz = 0.8;
   const G = (x: number, y: number, a: number, b: number) => Math.exp(-((x / a) ** 2) - (y / b) ** 2);
   const smile = (x: number) => -0.52 + 0.9 * x * x, gap = (x: number, o: number) => (0.045 + 0.2 * o) * Math.sqrt(Math.max(0, 1 - (x / 0.74) ** 2)), drop = (o: number) => -0.13 * o;
+  const carve = () => {
+  const g0 = new THREE.BoxGeometry(2, 2, 2, 210, 230, 120); g0.deleteAttribute("uv"); g0.deleteAttribute("normal"); g0.clearGroups(); const base = mergeVertices(g0, 1e-4), P0 = base.attributes.position, n = P0.count; const N: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) { const v = new THREE.Vector3().fromBufferAttribute(P0, i), k = Math.pow(Math.abs(v.x) ** 2.3 + Math.abs(v.y) ** 2.3 + Math.abs(v.z) ** 2.3, -1 / 2.3); N.push([v.x * k, v.y * k, v.z * k]); }
   /** the face at (x, y): how far the skin stands out, and how dark or raw it is there */
   const face = (x: number, y: number, o: number) => {
     const ax = Math.abs(x), my = smile(x) + drop(o), h = gap(x, o), d = Math.abs(y - my); let z = 0;
@@ -67,13 +70,15 @@ function skull(p: Record<string, any>) {
     const a = new Float32Array(n * 3), c = new Float32Array(n * 3), q = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const [x, y, z] = N[i], f = smooth(0.05, 0.5, z), F = face(x, y, o), jaw = drop(o) * 1.5 * smooth(-0.45, -0.75, y), taper = 1 - 0.3 * smooth(-0.1, -1, y), split = 1 - smooth(0.01, 0.10, crack(x * 11 + 1.1 * fbm(x * 6, y * 6, z * 6), y * 8 + fbm(z * 5, x * 5, y * 5), z * 11)), r = 0.03 * fbm(x * 5, y * 5, z * 5) + 0.012 * fbm(x * 17, y * 17, z * 17) - 0.006 * split;
-      a.set([x * wx * taper * S / 2 * (1 + r), (y * 1.0 + jaw) * S / 2, (z * dz + f * F.z + r + 0.12 * smooth(0.2, -0.8, z) * smooth(-0.4, 0.6, y) * z) * S / 2], i * 3);
+      a.set([x * wx * taper * (1 + r), y * 1.0 + jaw, (z * dz + f * F.z + r + 0.12 * smooth(0.2, -0.8, z) * smooth(-0.4, 0.6, y) * z)], i * 3);
       const m = fbm(x * 4, y * 4, z * 4), vein = Math.pow(1 - Math.abs(2 * noise(x * 7 + 3, y * 7, z * 7) - 1), 9);
       q.copy(PALE[0]).lerp(m > 0 ? PALE[2] : PALE[1], Math.min(1, Math.abs(m) * 1.6)).lerp(new THREE.Color("#3a3038"), 0.45 * vein).lerp(new THREE.Color("#2a1a18"), 0.45 * split).lerp(RAW, f * F.raw * 0.75).lerp(PIT, f * F.pit).lerp(new THREE.Color("#17141a"), smooth(0.15, -0.35, z)); c.set([q.r, q.g, q.b], i * 3);
     }
     return { a, c };
   };
-  const A = shape(0), B = shape(1), geo = base.clone(), pos = new THREE.BufferAttribute(A.a.slice(), 3), col = new THREE.BufferAttribute(A.c.slice(), 3); geo.setAttribute("position", pos); geo.setAttribute("color", col);
+  return { base, A: shape(0), B: shape(1) };
+  };
+  CARVED ??= carve(); const { base } = CARVED, big = (k: Carved): Carved => ({ a: k.a.map((v) => (v * S) / 2), c: k.c }), A = big(CARVED.A), B = big(CARVED.B), geo = base.clone(), pos = new THREE.BufferAttribute(A.a.slice(), 3), col = new THREE.BufferAttribute(A.c.slice(), 3); geo.setAttribute("position", pos); geo.setAttribute("color", col);
   const m = hide(); m.roughness = 0.5; m.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace("#include <opaque_fragment>", "#include <opaque_fragment>\n gl_FragColor.rgb *= smoothstep(0.0018, 0.012, max(vColor.r, max(vColor.g, vColor.b)));"); };   // the holes swallow every light
   const mesh = part(new THREE.Mesh(geo, m)); group.add(mesh);
   // teeth: long, thin, crowded, none the same
@@ -135,9 +140,7 @@ vfx.add("stalker", (p) => {
 });
 
 vfx.add("skyeyes", (p) => {
-  const g = new THREE.Group(), [W, D] = p.span ?? [260, 220], geo = new THREE.PlaneGeometry(W * 1.6, D * 1.6, 120, 100).rotateX(Math.PI / 2), P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new THREE.Color();
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), q = fbm(x * 0.03, 1, z * 0.03), fold = Math.sin(x * 0.12 + q * 14); P.setY(i, q * 26 + 1.6 * fold + 34 * ((x / W) ** 2 + (z / D) ** 2) * -1); c.set("#141019").lerp(new THREE.Color("#3a2c38"), 0.5 + q); col.set([c.r, c.g, c.b], i * 3); }
-  geo.computeVertexNormals(); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); const m = hide(); m.side = THREE.DoubleSide; const skin = part(new THREE.Mesh(geo, m)); skin.castShadow = false; g.add(skin); g.position.set(...((p.pos ?? [0, 120, -40]) as [number, number, number]));
+  const g = new THREE.Group(); g.position.set(...((p.pos ?? [0, 120, -40]) as [number, number, number]));
   // the eye: a wet ball under two heavy lids, painted on one big sheet that fades out into the skin of the night
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { seen: { value: 1 }, open: { value: 0 }, look: { value: new THREE.Vector2() }, pin: { value: 0 }, gain: { value: p.gain ?? 1 } },
     vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",

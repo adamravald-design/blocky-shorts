@@ -5,7 +5,7 @@ set -euo pipefail
 P=$1; N=${2:-20}; S=${3:-1}; OUT=${4:-out}
 REPO=${REPO:-adamravald-design/blocky-shorts}
 # no render while anything trespasses (scripts/collide.ts): the committed final.json must pass
-if ! npx tsx scripts/collide.ts "projects/$P" > "/tmp/collide_$P.log" 2>&1; then
+if ! bash scripts/collide.sh "projects/$P" > "/tmp/collide_$P.log" 2>&1; then
   grep -v "DEPRECAT\|require(\"three\")\|trace-deprecation" "/tmp/collide_$P.log" | tail -25
   echo "collisions found: fix them before rendering (projects/$P/collisions.json)"; exit 1
 fi

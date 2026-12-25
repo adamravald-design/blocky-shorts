@@ -18,8 +18,9 @@ _Last update: 2026-12-25_
 ## Next step
 1. About 24 h after posting, the owner sends Studio screenshots of `hiding2`. Log them in videos.csv. Look at stayed %, seconds 4-8 and the window scene (27-31 s).
 2. High stayed % -> part 2 of the same story ("there are two", the eye in the sky). Low stayed % -> change only the opening next time. A drop in the middle -> cut that scene.
-3. **In work: `reflector`, "Never Lose Your Reflector At Night"** (idea and script approved 2026-12-25; full pitch in pitches/2026-12-25.md, script in projects/reflector/script.txt). Three opening frames A/B/C are built (`projects/reflector/_shots.py`; `words.json` and `public/audio/reflector.wav` are silent placeholders). WAITING: the owner picks one. Then world and shots -> stills -> voice. New asset: the giant's standing foot and leg, `src/engine/vfx/walker.ts` (`giantleg`).
-4. New ideas come from the coworker `.claude/agents/shorts-strategist.md` (free research: `scripts/yt_public.py`). Saved for later: "Never Stand In The Gap At The Bus Stop". Dropped: the sauna.
+3. **WAITING for the owner's OK: "Our Beach Closes At Six"** (pitches/2026-12-25-viewer.md, pitch A). After the OK: three opening frames, before anything else.
+   `reflector` is PAUSED: the owner asked if the foot was the danger, and the viewer check failed it (frame unclear, "reflector" is an unknown word, slow first 15 s). Kept for later: the giant foot `src/engine/vfx/walker.ts` (`giantleg`), the snow town at night in projects/reflector, the night-bus twist.
+4. New ideas come from the coworker `.claude/agents/shorts-strategist.md` (free research: `scripts/yt_public.py`). Saved for later: "Never Stand In The Gap At The Bus Stop", "Something Is Stealing Our Town". Dropped: the sauna.
 5. Spare ideas: midnight loudspeakers; campfire part 2. Search an idea on YouTube before pitching it.
 
 ## Things a new chat cannot guess

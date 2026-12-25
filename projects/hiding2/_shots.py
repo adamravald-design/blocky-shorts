@@ -128,7 +128,7 @@ S("purple", at(72), I_, [FACES(KIT(*K9, "holdBreath", (), [AT("armsOff", 0)], **
 CALLOUT(72, "10", "number", sub="SECONDS", y=0.14, dur=fr(74) - fr(72) - 1); CALLOUT(74, "20", "number", sub="SECONDS", y=0.14)
 # ---- 10. "Then it stopped at my window. And smiled. Hic.": steps, claws, the face from the side, all the teeth; the loaf shoots out of his mouth
 at(75); ww = lf(80); sm = lf(82) + 1; h2 = lf(83); LB = fr(84) - fr(75); SB = STOMPS([(0, 0.6), (lf(77) + 3, 1.0)]); K10 = (-2.0, 3.0, 12); FL = FACELOAF(*K10, MY + 0.17)
-SHOT_ = TUMBLE(FL, h2 + 1, h2 + 17, (4.6, 3.2, 8.4), (1.5, 0.75, 0), ease="linear")
+SHOT_ = TUMBLE(FL, h2 + 1, h2 + 17, (7.0, 1.5, 0.3), (0.5, 0.25, 1.25), ease="linear")         # across the room, past the face in the window, never into the lens
 S("window", at(75), I_, [FACES(KIT(*K10, "holdBreath", (), [AT("armsOff", 0), AT("hicOff", h2)], **KROOM), (0, "holdBreath"), (h2 - 1, "scream")) | {"y": 0.17, "tint": {"color": PURPLE, "keys": [[0, 1], [h2, 1], [h2 + 8, 0.25]]}}],
   path([((0.5, 5.4, 11.2), (0.3, 5.4, 0)), ((0.4, 5.4, 9.2), (0.2, 5.7, 0))], WIDE, ease="easeInOutSine", shake=SB["shake"] + [{"f0": h2 + 2, "f1": h2 + 30, "ampDeg": [0.55, 0.55], "mode": "random", "decay": 0.92}]),
   heave=SB["heave"], vfx=INWORLD(20, LAMPL(1.0, 8.4, -2.6, 70, 15, "#d8e4ff"), FACELIGHT(-0.6, 6.4, 8.8, 140, "#e6e2ff", 11), *WINL, props(CEILDUST([2, 10], 44), [dict(i, show=[-50, h2 + 1]) for i in FL], [dict(i, show=[h2 + 1, h2 + 17]) for i in SHOT_]), LAMPL(-4.0, 6.6, -7.8, 42, 8, "#b8c8ff"),

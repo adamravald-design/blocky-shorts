@@ -58,15 +58,15 @@ const soundFrames: number[] = (story.soundWords ?? []).map((s: { afterWord: numb
 });
 captions.sort((a, b) => a.f - b.f);
 
-// on-screen callouts (reference 3): { word, kind, text, sub?, color?, x?, y?, rot?, dur? (frames, default 45, cut short at the next shot), sound?, carry? (true = may run over the cut) }
+// on-screen callouts (reference 3): { word, kind, text, sub?, color?, x?, y?, rot?, dur? (frames, default 45, cut short at the next shot), lead?, sound?, carry? (true = may run over the cut) }
 // pop in on the word's first frame; each gets its own sound (number: pop_b, label: pop, stamp: thud, check: bell_pop, cross: thud)
 const CALLOUT_SOUND: Record<string, string> = { number: "pop_b", label: "pop", stamp: "thud", check: "bell_pop", cross: "thud" };
 const callouts = (story.callouts ?? []).map((c: any, k: number) => {
   checkWord(c.word);
   if (!CALLOUT_SOUND[c.kind]) throw new Error(`callouts[${k}]: unknown kind "${c.kind}". Known: ${Object.keys(CALLOUT_SOUND).join(", ")}`);
-  const f = frameOf(c.word), { word, dur, sound, ...rest } = c;
+  const f = frameOf(c.word) - (c.lead ?? 0), { word, dur, sound, lead, ...rest } = c;   // lead: frames it is already there before its word (8 = fully up on a cut)
   const snd = sound === undefined ? CALLOUT_SOUND[c.kind] : sound;
-  if (snd) { if (!SOUNDS.includes(snd) && !fs.existsSync(path.join("sfx", `${snd}.wav`))) throw new Error(`callouts[${k}]: unknown sound "${snd}"`); sounds.push({ t: f / FPS, type: snd, gain: c.kind === "stamp" ? -2 : -5 }); }
+  if (snd) { if (!SOUNDS.includes(snd) && !fs.existsSync(path.join("sfx", `${snd}.wav`))) throw new Error(`callouts[${k}]: unknown sound "${snd}"`); sounds.push({ t: Math.max(0, f / FPS), type: snd, gain: c.kind === "stamp" ? -2 : -5 }); }
   return { ...rest, f, until: f + (dur ?? 45) };
 });
 

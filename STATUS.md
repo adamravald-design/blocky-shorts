@@ -7,7 +7,7 @@ _Last update: 2026-12-25_
 
 | Video | Stayed to watch | Note |
 |---|---|---|
-| Never Wake The Mountain | 65.2 % (~15K views) | the winner so far: a giant and one rule |
+| Never Wake The Mountain | 66.7 % (~16.9K views) | the winner so far: a giant and one rule |
 | Gravity Turns Off At Noon | 60.2 % (~3.1K) | second wave of views after ~10 h |
 | If Your Fridge Knocks At 3 AM | 60.1 % (~1K at ~11 h) | first scary one |
 | If You Count One Friend Too Many | 59.9 % (~1.1K at ~4.5 h) | 60 s test |
@@ -18,8 +18,9 @@ _Last update: 2026-12-25_
 ## Next step
 1. About 24 h after posting, the owner sends Studio screenshots of `hiding2`. Log them in videos.csv. Look at stayed %, seconds 4-8 and the window scene (27-31 s).
 2. High stayed % -> part 2 of the same story ("there are two", the eye in the sky). Low stayed % -> change only the opening next time. A drop in the middle -> cut that scene.
-3. **`strong`: "I Get Twice As Strong Every Night"** (idea approved 2026-12-25, pitches/2026-12-25-ladder.md). Three opening frames sent (A Day 4 door, B Day 6 high five, C Day 11 truck, recommended); no pick yet. The owner wants every animation to sit, so the truck crash was made as a 3.5 s motion test (projects/strong shot c, `vfx/truck.ts`, clips `unmoved` and `crashDrive`). WAITING: OK on that motion and the pick. The other big actions get the same test before the voice. Then the exact script (projects/strong/script.txt is a draft). words.json and strong.wav are silent placeholders. Saved: the balloon story (pitches/2026-12-25-niche.md, second test) and "Tonight I Hold The Door" (pitches/2026-12-25-scary.md).
-   `reflector` is PAUSED: the owner asked if the foot was the danger, and the viewer check failed it (frame unclear, "reflector" is an unknown word, slow first 15 s). Kept for later: the giant foot `src/engine/vfx/walker.ts` (`giantleg`), the snow town at night in projects/reflector, the night-bus twist.
+3. **NOW: a new world, built like the winners.** The owner wants a start like the Mountain but another and much bigger world. Research done: `pitches/2026-12-25-breakdowns.md` (21 shorts taken apart, with a recipe for 75-90 s). WAITING: the owner's OK on the longer length; then ONE idea, checked against existing videos (transcripts too), then three opening frames.
+   Dropped: the town on one rope (`projects/rope`, several videos already tell it, and the world was too small); the giant rope `bigrope` and the clips `edgeHang`, `ropeCling`, `touchRope` stay usable.
+   Saved for later: `strong` ("I Get Twice As Strong Every Night"; second motion test of the truck with Klerk's own scream made, not approved; sounds in `sfx/truck_*.mp3`, `sfx/klerk_scream.mp3`), the balloon story (-niche.md), "Tonight I Hold The Door" (-scary.md), `reflector` (paused: frame unclear; giant foot `vfx/walker.ts`).
 4. New ideas come from the coworker `.claude/agents/shorts-strategist.md` (free research: `scripts/yt_public.py`). Saved for later: "Never Stand In The Gap At The Bus Stop", "Something Is Stealing Our Town". Dropped: the sauna.
 5. Spare ideas: midnight loudspeakers; campfire part 2. Search an idea on YouTube before pitching it.
 
@@ -33,7 +34,7 @@ _Last update: 2026-12-25_
 - Work and push straight to `main` of this repository: the cloud render runs from it. If the chat was given another branch, ask the owner once if `main` is fine.
 - The raw voice takes (`projects/*/audio/`) are not on GitHub. The finished sound of every video is (`public/audio/`).
 - Finished MP4s up to 2026-12-25 are in the repository `adamravald-design/xauusd-signals`, branch `claude/vibrant-euler-alr068`, folder `videos/`.
-- vidIQ: 2 credits left, renewed 2026-12-27. Ask before spending any.
+- vidIQ: 1,717 credits on 2026-12-25 (renewed 2027-01-25). Research calls cost 5-10. Ask before other spending. Its watch reports invent music: never trust them on sound.
 - Claude can measure sound but not hear it: always ask the owner to listen.
 
 ## What the owner cares about

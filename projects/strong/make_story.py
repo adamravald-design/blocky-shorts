@@ -2383,7 +2383,7 @@ def STREET(k0=0, near=True):
     for i in range(12): it += TREE((-1) ** i * (32 + 7 * (i % 3)), -8 - 9 * i, 5.0, 13, AUT[i % 4], seed=20 + i, count=2200)
     return it
 def SKYV(): return [{"type": "groundfog", "area": [-60, -190, 60, -120], "count": 14, "size": 26, "opacity": 0.10, "color": "#eef6fa", "y": 4}]
-def DAY(w, n, x=0.5, y=0.13): CALLOUT(w, f"DAY {n}", "number", x=x, y=y, dur=50)
+def DAY(w, n, x=0.5, y=0.13): CALLOUT(w, f"DAY {n}", "number", x=x, y=y, dur=58)["lead"] = 8
 
 # ---- A. DAY 4: he only wanted to open the door. It is in his hand; Mom stands in the hole
 at(0); hz = -6.0; f = hz + 5.0
@@ -2424,8 +2424,8 @@ S("b", at(1), D, [FACES(KIT(-0.95, 6.6, 6, clips=[AT("headGrab", -20)], talk=Non
   dress=False, shadow={"focus": [0, 0, 0], "extent": 30})
 DAY(1, 6)
 
-# ---- C. DAY 11: the truck hits him. The truck loses. MOTION TEST: 84 frames, contact at the shot's own frame 9, slow motion through the crumple
-HIT, SPD, CRUSH, LIFT, ZC = 9, 1.7, 4.1, 13, -0.7
+# ---- C. DAY 11: the truck hits him. The truck loses. MOTION TEST 2: he screams, the hit is at full speed, slow motion only while everything hangs in the air, then silence and \"Sorry.\"
+HIT, SPD, CRUSH, LIFT, ZC = 26, 1.5, 4.1, 13, -0.7
 def TRUCK_AT(f):
     """(z of the bumper, tail lift in degrees) at local frame f: the same formulas as src/engine/vfx/truck.ts"""
     t = f - HIT; C = 0 if t <= 0 else CRUSH * (1 - math.exp(-t * SPD / CRUSH)); u = min(1, max(0, (t - 20) / 5)); u = u * u * (3 - 2 * u)
@@ -2438,14 +2438,16 @@ def IN_CAB(y, s, n):
         z, a = TRUCK_AT(f); a = math.radians(a); ly, lz = y - 1.35, 3.3 - s
         ri.append([f, round(1.35 + ly * math.cos(a) - lz * math.sin(a), 3)]); pa.append({"f": f, "pos": [1.6, round(z - 3.3 + ly * math.sin(a) + lz * math.cos(a), 3)]})
     return pa, ri
-at(2); PA, RI = IN_CAB(3.9, 7.4, 90)
-S("c", at(2), D, [FACES(KIT(0, 0, 0, clips=[AT("unmoved", HIT - 12)], talk=None, blink=False), (0, "scream"), (8, "holdTight"), (30, "nervous"), (33, "worried"), (53, "nervous")),
-                  FACES(CHAR("smith", 1.6, PA[0]["pos"][1], 0, clips=[AT("crashDrive", HIT - 12)], scale=0.8, path=PA, rise=RI, contactShadow=0), (0, "scream"), (41, "hollowShock"))],
-  path([((5.6, 5.0, 12.2), (0.7, 5.0, -0.6)), ((4.6, 5.3, 11.2), (0.6, 5.0, -0.6))], NORMAL + 5, shake=[{"f0": 9, "f1": 21, "ampDeg": [0.9, 0.9], "mode": "alt", "decay": 0.72}, {"f0": 29, "f1": 37, "ampDeg": [0.3, 0.5], "mode": "alt", "decay": 0.7}]),
+at(2); PA, RI = IN_CAB(3.9, 7.4, 130); N_ = 118
+def K_(t, pos, tgt, ease=None): return {"u": round(t / (N_ - 1), 4), "pos": list(pos), "target": list(tgt), **({"ease": ease} if ease else {})}
+S("c", at(2), D, [FACES(KIT(0, 0, 0, clips=[AT("panicStand", 0), AT("unmoved", HIT - 12)], talk=None, blink=False), (0, "scream"), (HIT - 2, "holdTight"), (HIT + 21, "nervous"), (HIT + 25, "worried"), (HIT + 46, "nervous"), (HIT + 50, "mouthSmall"), (HIT + 56, "worried"), (HIT + 60, "mouthSmall"), (HIT + 64, "nervous")),
+                  FACES(CHAR("smith", 1.6, PA[0]["pos"][1], 0, clips=[AT("drive", 0), AT("crashDrive", HIT - 12)], scale=0.8, path=PA, rise=RI, contactShadow=0), (0, "scream"), (HIT + 32, "hollowShock"))],
+  {"fov": NORMAL + 5, "keys": [K_(0, (3.6, 3.7, 9.0), (0.75, 5.0, -1)), K_(HIT, (3.1, 3.4, 8.0), (0.65, 5.3, -1), "easeInQuad"), K_(HIT + 5, (4.7, 4.5, 11.6), (0.7, 5.3, -0.6), "easeOutCubic"), K_(HIT + 44, (4.5, 4.9, 11.0), (0.6, 5.0, -0.6), "linear"), K_(HIT + 62, (3.3, 4.9, 8.6), (0.45, 4.9, -0.4), "easeInOutQuad"), K_(N_ - 1, (3.1, 4.9, 8.2), (0.45, 4.9, -0.4), "linear")],
+   "shake": [{"f0": 0, "f1": HIT - 1, "ampDeg": [0.16, 0.22], "mode": "random"}, {"f0": HIT, "f1": HIT + 14, "ampDeg": [2.1, 2.4], "mode": "alt", "decay": 0.66}, {"f0": HIT + 21, "f1": HIT + 30, "ampDeg": [0.7, 1.1], "mode": "alt", "decay": 0.66}]},
   vfx=[props(STREET(1)), {"type": "truck", "hit": HIT, "speed": SPD, "z": ZC, "crush": CRUSH, "lift": LIFT, "driverX": 1.6},
-       DEBRIS([0, 6.4, -2.6], HIT + 1, 60, ("#dff2fb", "#bfe2f2", "#ffffff"), (0.08, 0.3), 0.34, 0.22, 0, 150, metal=0.2), DEBRIS([0, 2.6, 0.2], HIT, 26, ("#2f86d0", "#dfe3ea", "#22252e"), (0.12, 0.42), 0.36, 0.42, 0, 230, metal=0.5),
-       DEBRIS([0, 0.3, 0.6], HIT, 22, ("#3a3e4c", "#2a2d38"), (0.1, 0.34), 0.22, 0.34)] + SKYV(),
-  dress=False, shadow={"focus": [0, 0, 0], "extent": 30}, speed=[[9, 0.3], [24, 1]])
+       DEBRIS([0, 6.4, -2.6], HIT + 1, 60, ("#dff2fb", "#bfe2f2", "#ffffff"), (0.08, 0.3), 0.34, 0.26, 0, 150, metal=0.2), DEBRIS([0, 2.6, 0.2], HIT, 34, ("#2f86d0", "#dfe3ea", "#22252e"), (0.12, 0.46), 0.42, 0.46, 0, 230, metal=0.5),
+       DEBRIS([0, 0.3, 0.6], HIT, 30, ("#3a3e4c", "#2a2d38"), (0.1, 0.4), 0.26, 0.42)] + SKYV(),
+  dress=False, shadow={"focus": [0, 0, 0], "extent": 30}, speed=[[HIT + 3, 0.35], [HIT + 15, 1]])
 DAY(2, 11)
 shots[-1]["cue"] = at(2)
 story = {"audio": "audio/strong.wav", "names": ["Klerk"], "sfx": [], "endHoldFrames": 3, "callouts": CALLOUTS, "shots": shots}

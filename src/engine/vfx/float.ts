@@ -102,3 +102,17 @@ vfx.add("clock", (p) => {
   };
   update(0); return { object: g, update };
 });
+
+const CurveBase = THREE.Curve as unknown as new () => THREE.Curve<THREE.Vector3>;   // three's types hide this constructor
+// A giant laid rope: three fat strands really wound round each other. x, z, y0..y1, r (whole radius), turn (studs for one full twist), slip [[f, y], ...] moves it up or down
+vfx.add("bigrope", (p) => {
+  const g = new THREE.Group(), R = p.r ?? 1.1, y0 = p.y0 ?? 0, y1 = p.y1 ?? 120, turn = p.turn ?? 6.5, cols = (p.colors as string[]) ?? ["#ecd09a", "#dcb878", "#f4dcaa"], rs = R * 0.56, off = R * 0.52, n = Math.ceil(((y1 - y0) / turn) * 22);
+  for (let k = 0; k < 3; k++) {
+    class Helix extends CurveBase { getPoint(t: number, o = new THREE.Vector3()) { const y = y0 + (y1 - y0) * t, a = (y / turn + k / 3) * Math.PI * 2; return o.set(Math.cos(a) * off, y, Math.sin(a) * off); } getPointAt(t: number, o?: THREE.Vector3) { return this.getPoint(t, o); } getTangentAt(t: number, o?: THREE.Vector3) { return this.getTangent(t, o); } }
+    const geo = new THREE.TubeGeometry(new Helix(), n, rs, 16), P = geo.attributes.position, N = geo.attributes.normal, c = new Float32Array(P.count * 3), base = new THREE.Color(cols[k % cols.length]), dark = new THREE.Color("#8a5c2c"), q = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const d = Math.hypot(P.getX(i), P.getZ(i)), ring = i % 17, yarn = 0.5 + 0.5 * Math.cos((ring / 16) * Math.PI * 2 * 5 + Math.floor(i / 17) * 0.55); q.copy(base).lerp(dark, 0.8 * Math.pow(Math.max(0, 1 - (d - off * 0.6) / (R * 0.55)), 1.5) + 0.2 * yarn); c.set([q.r, q.g, q.b], i * 3); void N; }   // dark in the grooves, thin yarns along each strand
+    geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.part = true; g.add(m);
+  }
+  g.position.set(p.x ?? 0, 0, p.z ?? 0); const s = p.slip as number[][] | undefined;
+  return { object: g, update: (f) => { if (s) g.position.y = read(s, f, 1); } };
+});

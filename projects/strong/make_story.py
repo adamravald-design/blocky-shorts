@@ -2424,30 +2424,30 @@ S("b", at(1), D, [FACES(KIT(-0.95, 6.6, 6, clips=[AT("headGrab", -20)], talk=Non
   dress=False, shadow={"focus": [0, 0, 0], "extent": 30})
 DAY(1, 6)
 
-# ---- C. DAY 11: the truck hit him. The truck lost
-def TRUCK(x, z, lift=10, c="#2f86d0", c2="#1f62a4"):
-    """a delivery truck, nose towards the camera, its front folded round the thing it hit; tail in the air"""
-    a = math.radians(lift); pv = z - 1.0
-    def B(lx, ly, lz, s, col, rx=0, ry=0, rz=0, shape="box", **kw):                    # local: lz = distance behind the bumper; turned round the front axle
-        Y, Zb = ly * math.cos(a) + lz * math.sin(a), lz * math.cos(a) - ly * math.sin(a); return P(shape, [x + lx, Y, pv - Zb], s, col, rotX=rx + lift, rotY=ry, rotZ=rz, order="XYZ", **kw)
-    M = dict(metal=0.35, rough=0.3); it = []
-    for s in (-1, 1):                                                                  # the nose is bent back in the middle like a V
-        it += [B(s * 2.3, 2.9, 1.2, [3.7, 2.9, 3.8], c, ry=s * -30, **M), B(s * 2.2, 5.1, 1.6, [3.6, 0.25, 3.8], c2, ry=s * -30, rz=s * -24, **M), B(s * 2.7, 1.5, -0.7, [3.7, 0.9, 0.5], "#d8dce4", ry=s * -30, rz=-s * 6, metal=0.9, rough=0.2)]
-        it += [B(s * 3.2, 3.0, -0.95, [0.62, 0.35, 0.62], "#fff6d8", rx=90, shape="cyl", glow=0.9), B(s * 3.2, 3.0, -0.8, [0.76, 0.3, 0.76], "#d8dce4", rx=90, shape="cyl", metal=0.9)]
-        it += [B(s * 3.5, 1.0, 3.4, [1.35, 1.0, 1.35], "#22242c", rz=90, shape="cyl"), B(s * 4.02, 1.0, 3.4, [0.7, 0.1, 0.7], "#d8dce4", rz=90, shape="cyl", metal=0.8), B(s * 3.6, 1.0, 14.5, [1.35, 1.2, 1.35], "#22242c", rz=90, shape="cyl")]
-        it += [B(s * 4.5, 6.6, 4.4, [0.3, 1.4, 0.8], "#22242c"), B(s * 3.45, 6.4, 5.2, [0.4, 3.6, 0.4], c, **M)]
-    it += [B(0, 3.6, 6.4, [7.2, 3.2, 3.6], c, **M), B(0, 8.3, 6.6, [7.2, 0.5, 3.6], c, **M), B(0, 6.5, 8.0, [7.0, 3.4, 0.3], "#3a4250"), B(0, 6.5, 4.95, [6.6, 3.2, 0.08], "#cfeaf6", opacity=0.24, rough=0.05, noShadow=True)]
-    it += [B(0, 7.0, 13.6, [8.4, 10.4, 10.4], "#fbf6ea", rough=0.5), B(0, 12.3, 13.6, [8.8, 0.5, 10.8], "#e8602a"), B(0, 1.4, 12, [6.6, 0.8, 13], "#3a3e48")]
-    it += [B(sx, 5.6 + 0.9 * (k % 2), 4.86, [0.06, 1.6, 0.05], "#ffffff", rz=rz, noShadow=True) for k, (sx, rz) in enumerate(((-0.6, 30), (0.3, -40), (0.9, 62), (-1.2, -65)))]
-    return it
-at(2); TZ = 3.6; r_ = random.Random(4) if "random" in globals() else None
-S("c", at(2), D, [FACES(KIT(0, 5.6, 0, clips=[AT("shrugOut", -20)], talk=None, blink=False), (0, "nervous")), FACES(CHAR("smith", 1.7, -2.6, 0, clips=[AT("armsOff", -10)], y=4.3, scale=0.8), (0, "scream"))],
-  path([((2.6, 3.9, 16.4), (0.2, 5.2, 0)), ((2.5, 3.8, 15.7), (0.2, 5.2, 0))], NORMAL + 8),
-  vfx=[props(STREET(1) + SOFT(TRUCK(0, TZ, 9)
-             + [P("box", [(-1) ** k * (3.0 + (k % 4) * 0.8), 0.4 + (k * 0.77) % 6.0, 4.6 + (k % 6) * 0.6], [0.14 + 0.1 * (k % 3), 0.5, 0.12], ("#d8dce4", "#2f86d0", "#fff6d8", "#cfeaf6")[k % 4], rotZ=k * 41, rotY=k * 67, metal=0.5, rough=0.3) for k in range(24)]
-             + [P("box", [math.sin(k * 0.9) * (1.4 + 0.45 * k), 0.12, 5.6 + math.cos(k * 0.9) * (0.8 + 0.3 * k)], [0.16, 0.05, 1.6 + 0.1 * k], "#23252c", rotY=math.degrees(k * 0.9)) for k in range(9)]) + PUFF(-3.4, 1, 3.4, 34, 9, "#e8ecf0", 1.0, 3, 3.5, 60) + PUFF(3.4, 1, 3.4, 36, 9, "#e8ecf0", 1.0, 3, 3.5, 60))] + SKYV(),
-  dress=False, shadow={"focus": [0, 0, 0], "extent": 30})
+# ---- C. DAY 11: the truck hits him. The truck loses. MOTION TEST: 84 frames, contact at the shot's own frame 9, slow motion through the crumple
+HIT, SPD, CRUSH, LIFT, ZC = 9, 1.7, 4.1, 13, -0.7
+def TRUCK_AT(f):
+    """(z of the bumper, tail lift in degrees) at local frame f: the same formulas as src/engine/vfx/truck.ts"""
+    t = f - HIT; C = 0 if t <= 0 else CRUSH * (1 - math.exp(-t * SPD / CRUSH)); u = min(1, max(0, (t - 20) / 5)); u = u * u * (3 - 2 * u)
+    a = 0 if t <= 1 else LIFT * math.sin(math.pi * (t - 1) / 20) if t < 21 else 0.17 * LIFT * math.sin(math.pi * (t - 21) / 8) if t < 29 else 0
+    return ZC + min(0, t) * SPD + C - 0.35 * u, a
+def IN_CAB(y, s, n):
+    """the driver rides in the cab: (path, rise) for an actor sitting at height y, s studs behind the bumper"""
+    pa, ri = [], []
+    for f in range(n):
+        z, a = TRUCK_AT(f); a = math.radians(a); ly, lz = y - 1.35, 3.3 - s
+        ri.append([f, round(1.35 + ly * math.cos(a) - lz * math.sin(a), 3)]); pa.append({"f": f, "pos": [1.6, round(z - 3.3 + ly * math.sin(a) + lz * math.cos(a), 3)]})
+    return pa, ri
+at(2); PA, RI = IN_CAB(3.9, 7.4, 90)
+S("c", at(2), D, [FACES(KIT(0, 0, 0, clips=[AT("unmoved", HIT - 12)], talk=None, blink=False), (0, "scream"), (8, "holdTight"), (30, "nervous"), (33, "worried"), (53, "nervous")),
+                  FACES(CHAR("smith", 1.6, PA[0]["pos"][1], 0, clips=[AT("crashDrive", HIT - 12)], scale=0.8, path=PA, rise=RI, contactShadow=0), (0, "scream"), (41, "hollowShock"))],
+  path([((5.6, 5.0, 12.2), (0.7, 5.0, -0.6)), ((4.6, 5.3, 11.2), (0.6, 5.0, -0.6))], NORMAL + 5, shake=[{"f0": 9, "f1": 21, "ampDeg": [0.9, 0.9], "mode": "alt", "decay": 0.72}, {"f0": 29, "f1": 37, "ampDeg": [0.3, 0.5], "mode": "alt", "decay": 0.7}]),
+  vfx=[props(STREET(1)), {"type": "truck", "hit": HIT, "speed": SPD, "z": ZC, "crush": CRUSH, "lift": LIFT, "driverX": 1.6},
+       DEBRIS([0, 6.4, -2.6], HIT + 1, 60, ("#dff2fb", "#bfe2f2", "#ffffff"), (0.08, 0.3), 0.34, 0.22, 0, 150, metal=0.2), DEBRIS([0, 2.6, 0.2], HIT, 26, ("#2f86d0", "#dfe3ea", "#22252e"), (0.12, 0.42), 0.36, 0.42, 0, 230, metal=0.5),
+       DEBRIS([0, 0.3, 0.6], HIT, 22, ("#3a3e4c", "#2a2d38"), (0.1, 0.34), 0.22, 0.34)] + SKYV(),
+  dress=False, shadow={"focus": [0, 0, 0], "extent": 30}, speed=[[9, 0.3], [24, 1]])
 DAY(2, 11)
+shots[-1]["cue"] = at(2)
 story = {"audio": "audio/strong.wav", "names": ["Klerk"], "sfx": [], "endHoldFrames": 3, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

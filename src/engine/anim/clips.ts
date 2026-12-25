@@ -382,3 +382,21 @@ clips.add("handsOnMouth", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 20 },
 clips.add("headstand", bake(24, (f) => { const a = (f / 24) * Math.PI * 2; return { ...about(180 + 2.5 * Math.sin(a), 3.05, 0), ...pair("shoulderPitch", 176), ...pair("shoulderRoll", 34), ...pair("hipPitch", 34 * Math.sin(a * 2), -34 * Math.sin(a * 2)), torsoRoll: 3 * Math.sin(a) }; }, true));   // on his head, hands on the floor, legs kicking (face looks the other way: turn him 180)
 clips.add("pourOver", bake(20, (f) => { const a = (f / 20) * Math.PI * 2; return { ...pair("shoulderPitch", 156 + 3 * Math.sin(a), 156 - 3 * Math.sin(a)), ...pair("shoulderRoll", -4), torsoPitch: -8, headPitch: -44 + 2 * Math.sin(a * 2) }; }, true));   // holding something over his own open mouth
 clips.add("throwFar", { tracks: { "R.shoulderPitch": [{ f: 0, v: 20 }, { f: 9, v: 205, ease: "smooth" }, { f: 12, v: 70, ease: "linear" }, { f: 16, v: 34, ease: "easeOutQuad" }], "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 9, v: 80, ease: "smooth" }, { f: 13, v: -30, ease: "easeOutQuad" }], torsoPitch: [{ f: 0, v: 0 }, { f: 9, v: -20, ease: "smooth" }, { f: 12, v: 30, ease: "linear" }, { f: 22, v: 16, ease: "smooth" }], headPitch: [{ f: 0, v: 0 }, { f: 9, v: 8, ease: "smooth" }, { f: 12, v: -16, ease: "linear" }], "R.hipPitch": [{ f: 0, v: 0 }, { f: 9, v: 18, ease: "smooth" }, { f: 12, v: -26, ease: "linear" }], "L.hipPitch": [{ f: 0, v: 0 }, { f: 9, v: -10, ease: "smooth" }, { f: 12, v: 28, ease: "linear" }] } });
+
+// ---- hit by a truck and not moved (2026-12-25, "strong"): contact on frame 12. Hands up, eyes shut; nothing. A look back over the shoulder, then a small guilty shrug
+clips.add("unmoved", { tracks: {
+  ...both("shoulderPitch", [{ f: 0, v: 118 }, { f: 4, v: 126, ease: "sine" }, { f: 8, v: 116, ease: "sine" }, { f: 11, v: 104, ease: "smooth" }, { f: 14, v: 122, ease: "easeOutQuad" }, { f: 20, v: 112, ease: "smooth" }, { f: 27, v: 110 }, { f: 35, v: 12, ease: "smooth" }, { f: 54, v: 8 }, { f: 59, v: 44, ease: "backOut" }]),
+  ...both("shoulderRoll", [{ f: 0, v: 34 }, { f: 11, v: 40, ease: "smooth" }, { f: 27, v: 40 }, { f: 35, v: 5, ease: "smooth" }, { f: 54, v: 5 }, { f: 59, v: 34, ease: "backOut" }]),
+  torsoPitch: [{ f: 0, v: -5 }, { f: 11, v: 5, ease: "smooth" }, { f: 13, v: 11, ease: "easeOutQuad" }, { f: 21, v: 5, ease: "smooth" }, { f: 27, v: 5 }, { f: 35, v: 0, ease: "smooth" }, { f: 54, v: 0 }, { f: 59, v: -4, ease: "backOut" }],
+  headPitch: [{ f: 0, v: -6 }, { f: 11, v: 12, ease: "smooth" }, { f: 13, v: 20, ease: "easeOutQuad" }, { f: 21, v: 12, ease: "smooth" }, { f: 27, v: 10 }, { f: 33, v: -2, ease: "smooth" }, { f: 54, v: 0 }, { f: 59, v: 5, ease: "smooth" }],
+  headYaw: [{ f: 0, v: 0 }, { f: 35, v: 0 }, { f: 40, v: 74, ease: "backOut" }, { f: 50, v: 78, ease: "sine" }, { f: 55, v: 0, ease: "smooth" }],
+  headRoll: [{ f: 0, v: 0 }, { f: 55, v: 0 }, { f: 60, v: 8, ease: "backOut" }],
+} });
+// the driver of that truck: both hands on the wheel, leaning back on the brake; thrown at the wheel (12), up off the seat, down again (32)
+clips.add("crashDrive", { tracks: {
+  ...both("shoulderPitch", [{ f: 0, v: 78 }, { f: 12, v: 84 }, { f: 16, v: 122, ease: "easeOutQuad" }, { f: 26, v: 150, ease: "smooth" }, { f: 34, v: 96, ease: "easeInQuad" }, { f: 42, v: 82, ease: "smooth" }]),
+  ...both("shoulderRoll", [{ f: 0, v: -8 }, { f: 12, v: -8 }, { f: 18, v: 22, ease: "smooth" }, { f: 34, v: 4, ease: "smooth" }]),
+  torsoPitch: [{ f: 0, v: -9 }, { f: 12, v: -11 }, { f: 16, v: 25, ease: "easeOutQuad" }, { f: 25, v: 9, ease: "smooth" }, { f: 32, v: 14, ease: "smooth" }, { f: 40, v: 4, ease: "smooth" }],
+  headPitch: [{ f: 0, v: 4 }, { f: 12, v: 6 }, { f: 17, v: -12, ease: "easeOutQuad" }, { f: 32, v: 14, ease: "smooth" }, { f: 38, v: 0, ease: "smooth" }],
+  rootY: [{ f: 0, v: 0 }, { f: 13, v: 0 }, { f: 22, v: 0.5, ease: "easeOutQuad" }, { f: 32, v: -0.1, ease: "easeInQuad" }, { f: 38, v: 0, ease: "smooth" }],
+} });

@@ -297,7 +297,7 @@ vfx.add("rain", (p, seed) => {
 // ---------------------------------------------------------------- steam / smoke puffs
 // premium finish: a puff is a painted billow (many small lit lumps with a ragged edge), not a soft ball
 const BILLOW: THREE.Texture[] = [];
-const billow = (k: number) => {
+export const billow = (k: number) => {
   if (!BILLOW.length) for (let v = 0; v < 4; v++) {
     const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d")!, r = rng(500 + v * 31);
     const lumps = Array.from({ length: 70 }, () => { const a = r() * 6.283, q = Math.pow(r(), 0.6) * 78; return { x: 128 + Math.cos(a) * q, y: 134 + Math.sin(a) * q * 0.85, R: 14 + r() * 26 * (1.15 - q / 110) }; }).sort((a, b) => b.y - a.y);

@@ -33,6 +33,8 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
   The skydive opening is locked for videos that use it: do not change it without asking.
 - **Scary story shape (owner, 2026-12-24: v1 of "hiding" was "boring", v2 approved).** Under 50 s. The danger is on screen in the first shot; the face comes at about 8 s. Then show, on somebody else, what happens if you break the rule (the baker sneezes: only the hat is left) BEFORE Klerk breaks it. No stretch without the monster longer than one shot. Every line has something to see on its word.
 
+- **Viewer first (owner, 2026-12-25).** Before originality and before any still: what does a stranger want to SEE here? Frame 0 must show without sound what the danger is and who is in trouble. The giant foot in `reflector` was original but the owner asked "is the foot supposed to be the danger?": unclear = fail. Method: .claude/agents/shorts-strategist.md.
+
 ## Look and sound
 - style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.
 - Text is readable and scenes change with the narration (scripts/pace.py). At most one popup at a time.

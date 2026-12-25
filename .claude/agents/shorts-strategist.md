@@ -28,6 +28,13 @@ The viewer is a stranger with a thumb on the screen, sound maybe off, who has ne
 - Then play three viewers and give each a verdict with the second they swipe: a bored 10-year-old, a 16-year-old who has seen every blocky story, an adult who does not play games. These are our own guesses, not data: label them so.
 A pitch that fails the 1-second test or has no clear wish is not delivered, however original it is.
 
+## Scary enough to care (owner, 2026-12-25: "doesn't seem scary enough for a viewer to care")
+- Who gets hurt, how, and why can Klerk not just walk away? If he can leave, it is not scary.
+- The danger is after HIM, tonight. The place or person is one the viewer trusts (home, bed, door, friend).
+- The twist makes it worse, never safer or funnier. Plant one fair clue early.
+- Write three first lines in a minute. If all three are flat, the idea is the problem: drop it.
+- Prefer a strange, personal premise ("it is my turn") over "never do X at night", which is crowded.
+
 ## Originality gate (every pitch must pass)
 - Search the core idea in at least 4 different wordings: the rule, the twist, the creature or object, and a likely title.
 - Reject it if the same rule or the same twist already exists, however small the video. List the closest videos found, with views.

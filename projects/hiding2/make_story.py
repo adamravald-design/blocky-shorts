@@ -2361,12 +2361,12 @@ DUSTC = "#8a94b4"
 # ---- 1. "Every night, my whole town stops breathing. Because it's right above us.": a hand slams down between the houses, all cheeks fill, the camera looks up
 at(0); sb = lf(5); up_ = lf(7); ab = lf(10); L1 = fr(12); S1 = STOMPS([(9, 1.0), (42, 0.7)])
 C1, T1a, T1b = (1.3, 2.7, 17.0), (0.0, 6.4, -8), (0.6, 47.0, -27)
-S("open", at(0), H_, [KID("kit", 0.1, 7.2, 4, sb + 1, pre="worried"), KID("gran", -4.0, 3.0, 14, sb + 5, pre="worried"), KID("farmer", 4.3, 2.0, -14, sb + 8, pre="worried"), KID("girl", 2.6, 6.0, -10, sb + 11, s=0.8, pre="worried"), KID("elder", -2.6, -2.4, 6, sb + 7, pre="worried")],
-  {"fov": WIDE, "keys": [{"f": 0, "pos": list(C1), "target": list(T1a)}, {"f": up_ - 4, "pos": [1.1, 2.6, 15.6], "target": [0.0, 7.4, -8], "ease": "linear"}, {"f": ab + 8, "pos": [1.0, 2.4, 14.8], "target": list(T1b), "ease": "easeInOutCubic"}, {"f": L1, "pos": [1.0, 2.4, 14.2], "target": [0.6, 49.0, -27], "ease": "linear"}], "shake": S1["shake"]},
+S("open", at(0), H_, [KID("kit", 0.1, 7.2, 4, sb + 1, pre="worried"), KID("gran", -4.0, 3.0, 14, sb + 5, pre="worried"), KID("farmer", 4.3, 2.0, -14, sb + 8, pre="worried"), KID("girl", 3.5, 4.4, -12, sb + 11, s=0.8, pre="worried"), KID("elder", -2.6, -2.4, 6, sb + 7, pre="worried")],
+  {"fov": WIDE, "keys": [{"f": 0, "pos": list(C1), "target": list(T1a)}, {"f": up_ - 4, "pos": [1.1, 2.6, 15.6], "target": [0.0, 7.4, -8], "ease": "linear"}, {"f": ab + 8, "pos": [1.0, 2.4, 14.8], "target": list(T1b), "ease": "easeInOutSine"}, {"f": L1, "pos": [1.0, 2.4, 14.2], "target": [0.6, 49.0, -27], "ease": "linear"}], "shake": S1["shake"]},
   heave=S1["heave"], vfx=DARKEN(NIGHT(1, [(0, 7, 4), (-4, 3, 3), (4.3, 2, 3), (0, 14, 5), (-10, -8, 6), (10.5, -16, 6)], heave=S1["heave"]), sb) + [SKYN([34, 560, -500, 150], count=700), RIM(0.5, 6.4, 170), FACELIGHT(2.4, 6.2, 13.2, 60),
-    STALK(size=25, quick=[[0, 14]], idle=1.0, head=[[-60, -14, 92, -40], [up_ - 6, -14, 88, -40], [ab + 2, 1.5, 53, -27], [L1 + 10, 2.5, 49, -24]], look=[[-60, 40, 50, 0], [up_, 50, 46, 0], [ab + 2, 62, 6, -6], [L1 + 10, 64, 0, 16]], mouth=[[0, 0.1], [ab + 6, 0.12], [L1, 0.35]], body=[[-60, 0, 66, -46], [L1, 0, 64, -42]],
+    STALK(size=25, shade=0.04, quick=[[0, 14]], idle=1.0, head=[[-60, -14, 92, -40], [up_ - 6, -14, 88, -40], [ab + 2, 1.5, 53, -27], [L1 + 10, 2.5, 49, -24]], look=[[-60, 40, 50, 0], [up_, 50, 46, 0], [ab + 2, 62, 6, -6], [L1 + 10, 64, 0, 16]], mouth=[[0, 0]], body=[[-60, 0, 66, -46], [L1, 0, 64, -42]],
       hands=[[[-60, -12, 60, -30], [-2, -12, 34, -20], [9, -10.2, 0.6, -9], [L1, -10.2, 0.6, -9]], [[-60, 14, 0.8, -40], [28, 14, 0.8, -40], [36, 12, 12, -28], [42, 10.8, 0.6, -17], [L1, 10.8, 0.6, -17]]], feet=[[[0, -20, -46, -130]], [[0, 20, -46, -130]]]),
-    LAMPL(-6, 30, -10, 520, 44, "#7aa0ff"), LAMPL(4, 34, -6, 300, 40, "#c8d4f0"), props(PUFF(-10, 1.0, -8, 9, 12, DUSTC, 1.3, 6, 1.6, 26), PUFF(10.6, 1.0, -16, 42, 10, DUSTC, 1.2, 5, 1.4, 24))],
+    props(PUFF(-10, 1.0, -8, 9, 12, DUSTC, 1.3, 6, 1.6, 26), PUFF(10.6, 1.0, -16, 42, 10, DUSTC, 1.2, 5, 1.4, 24))],
   sfx=S1["sfx"] + [snd("m_breath", at=ab - 4, gain=2), snd("m_click", at=ab + 18, gain=4)], dress=False, shadow={"focus": [0, 0, -4], "extent": 34})
 # ---- 2. "Our mountain is a giant. And even he is holding his breath.": claws come down on his forehead, his cheeks fill too
 at(12); gi2 = lf(16); hb = lf(20); L2 = fr(24) - fr(12); S2 = STOMPS([(hb - 14, 0.55)])
@@ -2407,7 +2407,7 @@ S("baker", at(32), H_, [FACES(CHAR("baker", BKX, BKZ, 6, "neutralTalk", clips=[A
   heave=S4["heave"], vfx=NIGHT(4, [(0, 1, 6), (0, 11, 6)], lit=False, heave=S4["heave"]) + [SKYN([120, 300, -640, 90]), props(BAKERY(), FALLHAT(nw_ - 2, hatl), FLOUR(BKX, 3.4, BKZ + 2.4, sn + 14), FLOUR(BKX, 3.0, BKZ + 2.4, hit, 90)),
     LAMPL(-1.2, 5.4, 4.6, 70, 13, "#ffc080"), FACELIGHT(2.6, 6.6, 9.0, 95, "#ffdcb0"), LAMPL(-7, 16, -12, 200, 30, "#7aa0ff"),
     STALK(size=17, quick=[[hit - 9, hit + 3], [nw_ - 4, nw_ + 12]], idle=0.3, head=[[0, 6, 60, -30]], look=[[0, 40, 0, 0]], mouth=[[0, 0]], body=[[0, 8, 46, -34]], hands=[[[-60, 1.5, 34, 2], [hit - 8, 1.5, 30, 2], [hit, 0.6, 3.6, 2.2], [nw_ - 3, 0.6, 3.6, 2.2], [nw_ + 9, 2.0, 32, -4], [L4, 2.0, 40, -8]], [[0, 24, 0.8, -26]]], feet=[[[0, -14, -46, -110]], [[0, 26, -46, -110]]])],
-  sfx=[snd("sneeze", at=sn - 5, gain=10), *S4["sfx"], snd("whoosh_short", at=hit - 6, gain=-2), snd("whoosh_air", at=nw_ - 2, gain=-4), snd("pop_soft", at=hatl, gain=0)], dress=False, shadow={"focus": [0, 0, 0], "extent": 20})
+  sfx=[snd("sneeze", at=sn - 5, gain=10), *S4["sfx"], snd("whoosh_short", at=hit - 6, gain=-2), snd("whoosh_air", at=nw_ - 2, gain=-4), snd("pop_soft", at=hatl, gain=0)], dress=False, shadow={"focus": [0, 0, 0], "extent": 20}, allowTouch=[["baker", "COUNTER"]])   # his hands knead on the counter, then he falls face first into the flour
 # ---- 5. "And tonight, I got the hiccups. Hic. Its head turned.": steps, silence, and then the head comes round. The body does not.
 at(42); hc = lf(48) + 1; LA = fr(52) - fr(42); sp_ = lf(49) - 4; zA = lambda f: -11.4 + 0.3 * f; T0 = zA(hc); YG = -5
 STEPA = [(5, 1.0), (20, 0.55), (35, 1.0), (47, 0.3)]; SA = STOMPS(STEPA)          # hand, foot, hand, foot; the hands carry him
@@ -2425,7 +2425,7 @@ at(52); nh = lf(53); h6 = lf(56); L6 = fr(57) - fr(52); th6 = h6 + 14; S6 = STOM
 S("nose", at(52), I_, [FACES(KIT(-0.3, 3.2, 6, "holdBreath", y=0.17, clips=[AT("breatheIn", -30), AT("pinchNose", nh - 2), AT("hicOff", h6), AT("lookUp", th6 + 3)], **KROOM), (0, "holdBreath"), (h6 - 1, "scream"), (th6 + 2, "worried"), (th6 + 8, "scream"))],
   path([((0.9, 5.2, 9.6), (-0.1, 5.0, 1)), ((0.5, 5.0, 8.8), (-0.1, 5.3, 1))], WIDE, ease="easeInOutSine", shake=S6["shake"]),
   heave=S6["heave"], vfx=INWORLD(6, FACELIGHT(1.6, 6.4, 8.6, 150, "#e6e2ff", 12), LAMPL(0, 3.2, -9, 150, 20, "#7aa0ff"), props(CEILDUST([th6, th6 + 3], 54)), heave=S6["heave"]),
-  sfx=[snd("pop_b", at=h6, gain=0), *S6["sfx"], snd("creak", at=th6 + 6, gain=0)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
+  sfx=[*S6["sfx"], snd("creak", at=th6 + 6, gain=0)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
 # ---- 7. "It was on my roof.": outside: it sits on the little house like a spider, and its head comes down over the edge
 at(57); rf = lf(61); L7 = fr(62) - fr(57); HX, HZ = 0.0, -7.0
 S("roof", at(57), H_, [], path([((5.4, 3.0, 17.0), (0.4, 9.6, -6)), ((3.8, 3.0, 14.4), (0.6, 9.8, -6))], WIDE, ease="easeOutSine", shake=[{"f0": rf, "f1": rf + 9, "ampDeg": [0.6, 0.4], "mode": "alt", "decay": 0.8}]),
@@ -2453,15 +2453,15 @@ S("purple", at(72), I_, [FACES(KIT(*K9, "holdBreath", (), [AT("armsOff", 0)], **
   sfx=[snd("clock_tick", at=0, gain=-2), snd("clock_tick", at=15, gain=-2), snd("clock_tick", at=30, gain=-2), snd("clock_tick", at=45, gain=-2), snd("m_claw", at=26, gain=-4)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
 CALLOUT(72, "10", "number", sub="SECONDS", y=0.14, dur=fr(74) - fr(72) - 1); CALLOUT(74, "20", "number", sub="SECONDS", y=0.14)
 # ---- 10. "Then it stopped at my window. And smiled. Hic.": steps, claws, the face from the side, all the teeth; the loaf shoots out of his mouth
-at(75); ww = lf(80); sm = lf(82) + 1; h2 = lf(83); LB = fr(84) - fr(75); SB = STOMPS([(0, 0.6), (lf(77) + 3, 1.0)]); K10 = (-2.0, 3.0, 12); FL = FACELOAF(*K10)
+at(75); ww = lf(80); sm = lf(82) + 1; h2 = lf(83); LB = fr(84) - fr(75); SB = STOMPS([(0, 0.6), (lf(77) + 3, 1.0)]); K10 = (-2.0, 3.0, 12); FL = FACELOAF(*K10, MY + 0.17)
 SHOT_ = TUMBLE(FL, h2 + 1, h2 + 17, (4.6, 3.2, 8.4), (1.5, 0.75, 0), ease="linear")
-S("window", at(75), I_, [FACES(KIT(*K10, "holdBreath", (), [AT("armsOff", 0), AT("hicOff", h2)], **KROOM), (0, "holdBreath"), (h2 - 1, "scream")) | {"tint": {"color": PURPLE, "keys": [[0, 1], [h2, 1], [h2 + 8, 0.25]]}}],
+S("window", at(75), I_, [FACES(KIT(*K10, "holdBreath", (), [AT("armsOff", 0), AT("hicOff", h2)], **KROOM), (0, "holdBreath"), (h2 - 1, "scream")) | {"y": 0.17, "tint": {"color": PURPLE, "keys": [[0, 1], [h2, 1], [h2 + 8, 0.25]]}}],
   path([((0.5, 5.4, 11.2), (0.3, 5.4, 0)), ((0.4, 5.4, 9.2), (0.2, 5.7, 0))], WIDE, ease="easeInOutSine", shake=SB["shake"] + [{"f0": h2 + 2, "f1": h2 + 30, "ampDeg": [0.55, 0.55], "mode": "random", "decay": 0.92}]),
   heave=SB["heave"], vfx=INWORLD(20, LAMPL(1.0, 8.4, -2.6, 70, 15, "#d8e4ff"), FACELIGHT(-0.6, 6.4, 8.8, 140, "#e6e2ff", 11), *WINL, props(CEILDUST([2, 10], 44), [dict(i, show=[-50, h2 + 1]) for i in FL], [dict(i, show=[h2 + 1, h2 + 17]) for i in SHOT_]), LAMPL(-4.0, 6.6, -7.8, 42, 8, "#b8c8ff"),
     STALK(size=13.5, idle=0.55, quick=[[h2, h2 + 8]], head=[[-10, 17, 12.5, FZ - 1], [12, 17, 12.5, FZ - 1], [50, 3.6, 8.2, FZ], [sm + 4, 1.5, 7.3, FZ + 0.6], [h2, 1.4, 7.2, FZ + 1.2], [h2 + 5, 0.9, 6.4, FZ + 2.6], [LB + 10, 0.6, 6.2, FZ + 3.1]],
       look=[[0, 6, -46, -24], [26, 6, -40, -22], [54, 5, -8, -10], [sm + 6, 3, -4, 12], [h2 - 3, 2, -4, 19], [h2 + 4, 0, -6, -12], [LB + 10, 0, -5, -19]], mouth=[[0, 0], [sm - 4, 0], [sm + 14, 0.85], [h2, 0.9], [h2 + 5, 1]],
       body=[[0, 24, 30, -44], [14, 24, 30, -44], [64, 8, 27, -40], [h2, 6, 26.5, -39], [h2 + 8, 5, 25, -37]], hands=[[[0, -6, -1, -15], [8, -6, 2, -15], [16, -3.2, 7.4, -13], [ww + 2, -1.4, 4.6, -11.9]], [[0, 26, 3, -16], [32, 26, 3, -16], [46, 16, 9, -14], [56, 8.6, 5.4, -12]]], feet=[[[0, 18, -46, -120]], [[0, 46, -46, -120]]]), heave=SB["heave"]),
-  sfx=SB["sfx"] + [snd("m_claw", at=ww + 1, gain=2), snd("m_breath", at=ww + 9, gain=1), snd("m_jaw", at=sm + 3, gain=9), snd("pop_b", at=h2, gain=0), snd("m_scream", at=h2 + 4, gain=9), snd("whoosh_short", at=h2 + 2, gain=-4)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
+  sfx=SB["sfx"] + [snd("m_claw", at=ww + 1, gain=2), snd("m_breath", at=ww + 9, gain=1), snd("m_jaw", at=sm + 3, gain=9), snd("m_scream", at=h2 + 4, gain=9), snd("whoosh_short", at=h2 + 2, gain=-4)], dress=False, shadow={"focus": [0, 2, 0], "extent": 16})
 # ---- 21. "I threw my frying pan": off the hook, back over the head, straight through the glass
 at(84); th = lf(85); rl = th + 11; L21 = fr(89) - fr(84); r21 = _r.Random(3)
 PX, PZ_ = 2.6, 1.4; HOLE = (3.0, 7.2, RZ_)

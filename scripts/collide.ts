@@ -50,6 +50,7 @@ const step = Number(args[args.indexOf("--step") + 1]) > 0 && args.includes("--st
 // parts back instead of building the shots again, then runs the 2D checks and the report (scripts/collide.sh does both)
 const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : "");
 const [part, parts] = (opt("--part") || "0/1").split("/").map(Number), merge = Number(opt("--merge")) || 0;
+if (!(part >= 0 && part < parts)) { console.error(`--part ${part}/${parts}: parts count from 0 (0/${parts} .. ${parts - 1}/${parts}); from 1 a third of the shots is silently skipped`); process.exit(2); }
 const partFile = (i: number) => path.join(dir, `collisions.part${i}.json`);
 const final = JSON.parse(fs.readFileSync(path.join(dir, "final.json"), "utf8"));
 const file = shotsFile.parse(final.shots);

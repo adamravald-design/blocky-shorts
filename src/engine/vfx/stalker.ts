@@ -125,6 +125,8 @@ vfx.add("stalker", (p) => {
   const g = new THREE.Group(), S = p.size ?? 34, H = skull(p), all = p.parts !== "head", ink: [string, string] = ["#121016", "#2e2830"]; g.add(H.group);
   const neck = limb(110, 22, 0.32, 7, 1, ink), torso = limb(90, 30, 0.2, 8, 2, ink), arms = [0, 1].map((k) => limb(120, 16, 0.28, 40, 5 + k, ink)), legs = [0, 1].map((k) => limb(100, 16, 0.3, 50, 9 + k, ink));
   const fingers = [0, 1].flatMap((k) => [0, 1, 2, 3, 4].map((j) => limb(40, 10, 0.4, 13, 20 + k * 5 + j, ["#1c181e", "#4a4044"]))); g.add(neck.mesh); if (all) g.add(torso.mesh, ...arms.map((a) => a.mesh), ...legs.map((a) => a.mesh), ...fingers.map((a) => a.mesh));
+  // shade 0..1: the head as a shape only (0.05 = black against the moon), for scenes before the face may be seen
+  if (p.shade !== undefined) H.group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.isMeshStandardMaterial) { m.color.multiplyScalar(p.shade); m.emissive.multiplyScalar(p.shade); m.roughness = 1; m.metalness = 0; } });
   const u = S / 34, v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), body = p.body ?? [[0, 0, 90, -40]], hands: K[] = p.hands ?? [[[0, -40, 0, 0]], [[0, 40, 0, 0]]], feet: K[] = p.feet ?? [[[0, -26, -46, -70]], [[0, 26, -46, -70]]];
   const pose = alive({ head: p.head, look: p.look, body, hands, quick: p.quick, idle: p.idle }, u), at3 = (a: number[]) => v3(a[0], a[1], a[2]), G = (k: K, f: number) => v3(glide(k, f, 1), glide(k, f, 2), glide(k, f, 3));
   const update = (f: number) => {

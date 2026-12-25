@@ -31,11 +31,17 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - ~30 s; about 40 s allowed for the stronger story (pace.py limits are written for 30 s: 12-14 shots, 65-80 words; scale with care and say so).
 - First frame already shows the impossible thing with Klerk in it, something large moving near the camera. Made-up stories have no skydive.
   The skydive opening is locked for videos that use it: do not change it without asking.
+- **Scary story shape (owner, 2026-12-24: v1 of "hiding" was "boring", v2 approved).** Under 50 s. The danger is on screen in the first shot; the face comes at about 8 s. Then show, on somebody else, what happens if you break the rule (the baker sneezes: only the hat is left) BEFORE Klerk breaks it. No stretch without the monster longer than one shot. Every line has something to see on its word.
 
 ## Look and sound
 - style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.
 - Text is readable and scenes change with the narration (scripts/pace.py). At most one popup at a time.
 - **No music.** Voice: `INTRO=0 TIGHT=0.20` (BREATH=0.45). Last sound rings out: `TAIL=0.6 bash scripts/mix.sh <ep>`.
+- **Monsters move like animals (owner, 2026-12-24).** Never slide a stiff model: use the stalker with `alive.ts` movement, gait keys (`GAIT`, `STOMPS`): feet stay planted, the head arrives first, long stillness, then one fast snap. Every heavy step shakes the ground and has a sound. Get a 10 s moving clip approved before building a video around a new creature.
+- **Monster sounds are real recordings, layered (`scripts/sfx_monster.py`), never synthesised.** A phone cannot play below 150 Hz: footsteps need a slam and falling stones on top. Effects dip under the voice (`DUCK=11`), then `scripts/voice_clear.py <ep>` must say "hard to hear: none".
+- **One sound per action (owner, 2026-12-24).** A real hiccup and the spoken word "hic" sound double: keep the sound, drop the word. Same for any noise Klerk makes (sneeze, gulp, scream).
+- **Before the face may be seen:** `shade=0.04` on the stalker makes its head a black shape. Look at stills of the END of every shot too (camera tilts reveal things).
+- **Pauses are exact:** write them in `voices.py` with `run((first, last, silence), ...)`. If a word measures as silent, its caption label is early (aligner error): correct the label, or the action on that word comes early too.
 
 ## Commands
 - Build: `bash scripts/build_ep.sh <ep> [nobundle]` (bundle after engine .ts changes). Stills: `STILLS=<dir> node scripts/still_batch.mjs <ep>:<frame> ...`; sheet: `python3 scripts/grid.py <dir> out.jpg <ep> f1,f2`.

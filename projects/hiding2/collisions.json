@@ -1,0 +1,35 @@
+{
+ "checked": "2026-12-25T00:03:28.973Z",
+ "errors": 0,
+ "warnings": 2,
+ "findings": [
+  {
+   "level": "warn",
+   "shot": "03_face",
+   "what": "middle of nowhere",
+   "a": "background",
+   "b": "9% of the frame is far open bare ground",
+   "depth": 0.09,
+   "f0": 270,
+   "f1": 270,
+   "at": [
+    270
+   ],
+   "parts": []
+  },
+  {
+   "level": "warn",
+   "shot": "16_except",
+   "what": "middle of nowhere",
+   "a": "background",
+   "b": "9% of the frame is far open bare ground",
+   "depth": 0.09,
+   "f0": 1190,
+   "f1": 1190,
+   "at": [
+    1190
+   ],
+   "parts": []
+  }
+ ]
+}

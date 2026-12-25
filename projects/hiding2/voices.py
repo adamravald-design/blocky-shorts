@@ -35,8 +35,17 @@ def run(*parts):
         a, b = hush(i - 1)[1], hush(j)[0]; a, b = max(0, a - int(0.02 * SR)), min(len(v), b + int(0.05 * SR)); base = N() - a / SR; out.append(edge(v[a:b]) * (g[0] if g else 1.0))
         for k in range(i, j + 1): t = max(a, hush(k - 1)[1] if k == i or W[k]["end"] - W[k]["t"] > 0.4 else W[k]["t"] * SR) / SR; nw.append({**W[k], "t": round(t + base, 3), "end": round(min(W[k]["end"], b / SR) + base, 3)})
         z(max(0.0, s - 0.07))
-run((0, 6, 0.12), (7, 11, 0.50), (12, 16, 0.12), (17, 23, 0.25), (24, 27, 0.16), (28, 31, 0.32), (32, 36, 0.60), (37, 41, 0.32), (42, 47, 0.10), (48, 48, 0.85, 1.25), (49, 51, 0.30), (52, 55, 0.10), (56, 56, 0.55, 1.25), (57, 61, 0.66), (62, 71, 0.25), (72, 73, 0.66), (74, 74, 0.92), (75, 80, 0.62), (81, 82, 0.50))
-h = rd("hicA", "atempo=1.12"); h = h[int(0.585 / 1.12 * SR):int(1.10 / 1.12 * SR)]; h = h * L * 1.45 / lvl(h); other(h, [("Hic.", 0.02, 0.40)]); z(1.00)
+def hiccup(k, pause, loud=1.45):
+    """one real hiccup and nothing else (owner, 2026-12-24: hiccup + the spoken word "hic" sounds double). The takes hold both: the gasp, then the word 0.36 s later; only the gasp is kept"""
+    if k is None: h = rd("hicA", "atempo=1.06")[:int(0.215 * SR)]
+    else: a = hush(k - 1)[1]; h = v[max(0, a - int(0.01 * SR)):a + int(0.17 * SR)]
+    h = edge(h * L * loud / lvl(h)); other(np.clip(h, -0.98, 0.98), [("Hic.", 0.02, 0.2)]); z(pause)
+run((0, 6, 0.12), (7, 11, 0.50), (12, 16, 0.12), (17, 23, 0.25), (24, 27, 0.16), (28, 31, 0.32), (32, 36, 0.60), (37, 41, 0.32), (42, 47, 0.14))
+hiccup(48, 1.12)
+run((49, 51, 0.30), (52, 55, 0.14))
+hiccup(56, 0.86)
+run((57, 61, 0.74), (62, 71, 0.25), (72, 73, 0.66), (74, 74, 0.92), (75, 80, 0.62), (81, 82, 0.50))
+hiccup(None, 1.18, 1.75)
 run((84, 93, 0.36), (94, 94, 1.04, 1.15), (95, 100, 0.45), (101, 103, 0.42), (104, 106, 0.82), (107, 112, 0.28))
 P = 0.86                                                          # the giant: slowed, a much lower double underneath, a short cave echo
 g = rd("giantA"); seg = [(0.24, 0.80), (1.14, 1.62), (2.08, 2.72)]; gap = [0.13, 0.20]; parts, sp, t = [], [], 0.0

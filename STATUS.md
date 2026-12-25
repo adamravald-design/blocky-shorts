@@ -1,0 +1,35 @@
+# STATUS: where we are now (keep this short; update it at the end of every video)
+
+_Last update: 2026-12-25_
+
+## The channel
+@klerkxd on YouTube. Blocky 3D shorts with Klerk (hoodie with the KLERK logo), made in code. The owner posts by hand.
+
+| Video | Stayed to watch | Note |
+|---|---|---|
+| Never Wake The Mountain | 65.2 % (~15K views) | the winner so far: a giant and one rule |
+| Gravity Turns Off At Noon | 60.2 % (~3.1K) | second wave of views after ~10 h |
+| If Your Fridge Knocks At 3 AM | 60.1 % (~1K at ~11 h) | first scary one |
+| If You Count One Friend Too Many | 59.9 % (~1.1K at ~4.5 h) | 60 s test |
+| **Never Get The Hiccups In This Town** (`hiding2`) | waiting | posted 2026-12-25 ~11:20 Helsinki time |
+
+`hiding` (59 s, "When The Mountain Holds Its Breath") was rejected as boring: never post it.
+
+## Next step
+1. About 24 h after posting, the owner sends Studio screenshots of `hiding2`. Log them in videos.csv. Look at stayed %, seconds 4-8 and the window scene (27-31 s).
+2. High stayed % -> part 2 of the same story ("there are two", the eye in the sky). Low stayed % -> change only the opening next time. A drop in the middle -> cut that scene.
+3. Spare ideas: midnight loudspeakers; campfire part 2. Search an idea on YouTube before pitching it.
+
+## Things a new chat cannot guess
+- **Klerk's voice:** ElevenLabs "Little Dude II", voice id `fBD19tfE58bkETeiwUoC`, model `eleven_v4`, sped up x1.265 (`scripts/voice.sh`). Locked, do not change.
+- **How his lines are written for the voice:** one emotion tag per sentence, e.g. `[nervous] Every night... [scared] It has no eyes. [deadpan] Now we have no baker. [excited] I threw my frying pan...`; 2 takes, `voice.sh` picks. Exact pauses in `voices.py`.
+- **Monster:** `src/engine/vfx/stalker.ts` + `alive.ts`; best example is `projects/hiding2/_shots.py` (copy its helpers: STALK, GAIT, STOMPS, NIGHT, DARKEN). `_shots.py` is edited by hand; build with `scripts/build_ep.sh`.
+- **Monster sounds:** `sfx/m_*.wav`. Never download or synthesise new ones when these fit.
+- Work and push straight to `main` of this repository: the cloud render runs from it. If the chat was given another branch, ask the owner once if `main` is fine.
+- The raw voice takes (`projects/*/audio/`) are not on GitHub. The finished sound of every video is (`public/audio/`).
+- Finished MP4s up to 2026-12-25 are in the repository `adamravald-design/xauusd-signals`, branch `claude/vibrant-euler-alr068`, folder `videos/`.
+- vidIQ: 2 credits left, renewed 2026-12-27. Ask before spending any.
+- Claude can measure sound but not hear it: always ask the owner to listen.
+
+## What the owner cares about
+Small details. Creatures that are really scary, move smoothly and are not spoiled early. Every spoken action is seen on its word, and has one sound, not two. No music. No slow stretches. Pictures first, then sound, then the full render, each with an OK.

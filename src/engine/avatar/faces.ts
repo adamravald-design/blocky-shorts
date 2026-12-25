@@ -19,6 +19,7 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   angryFrown: { eyes: "open", brows: "angry", mouth: "frown" }, // E05
   smug: { eyes: "halfLid", brows: "oneArch", mouth: "smirk" }, // E06
   hollowShock: { eyes: "hollow", mouth: "grit" }, // E07
+  shock: { eyes: "open", mouth: "o" }, // wide eyes, open mouth: a big surprise (no hollow black eyes)
   deadpan: { eyes: "lines", mouth: "wavy" }, // E08
   blank: { eyes: "open", mouth: "dash" }, // E09
   worried: { eyes: "open", brows: "worried", mouth: "frown", look: [0.03, 0] }, // E10

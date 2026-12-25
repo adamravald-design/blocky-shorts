@@ -29,7 +29,7 @@ const HAIRS = ["#17120f", "#3a2418", "#7a3a22", "#c9a878", "#e3cf7a", "#c4201a",
 export const MOODS: Record<string, string[]> = {
   calm: ["happyArcs", "neutralTalk", "dotSmile", "blank", "bigHappy"],
   worried: ["worried", "blank", "nervous", "neutralTalk"],
-  panic: ["scream", "worried", "hollowShock", "nervous", "scream"],
+  panic: ["scream", "worried", "shock", "nervous", "scream"],
   cheer: ["bigHappy", "laugh", "happyArcs", "bigHappy"],
   stunned: ["blank", "hollowShock", "blank", "worried"],
 };
@@ -120,7 +120,15 @@ export const buildCrowd = (spec: CrowdSpec) => {
     if (walkAlongX) { w.x = x0 + along; w.z = z0 + perp; } else { w.z = z0 + along; w.x = x0 + perp; }
   };
   const walkers = who.filter((w) => w.walking), lanes: number[] = [];
-  if (spec.march) {
+  if (spec.march && spec.run) {
+    // a crowd running away together: loose files, everybody at nearly the same speed, nobody in step
+    const nr = Math.max(1, Math.floor(Pw / 4.4)), nc = Math.max(1, Math.floor(L / 4.4)), cells = Array.from({ length: nr * nc }, (_, k) => k).sort((a, b) => hash01(a, seed + 3) - hash01(b, seed + 3));
+    walkers.forEach((w, k) => {
+      if (k >= cells.length) { w.walking = false; return; }
+      const c = cells[k] % nc, q = Math.floor(cells[k] / nc); w.rate = 0.98 + r() * 0.04;
+      setAP(w, (c + 0.5 + (q % 2 ? 0.25 : -0.25)) * (L / nc) + (r() - 0.5) * 1.2, ((q + 0.5) * Pw) / nr + (r() - 0.5) * 0.5); lanes.push(((q + 0.5) * Pw) / nr);
+    });
+  } else if (spec.march) {
     // a team: rows across, evenly spaced files along the walk; all move at one speed, so the spacing never changes
     const gap = spec.gap ?? 2.0, cols = Math.max(1, Math.min(walkers.length, Math.floor(L / gap) || 1)), rows = Math.ceil(walkers.length / cols);
     walkers.forEach((w, k) => {
@@ -228,7 +236,13 @@ export const buildCrowd = (spec: CrowdSpec) => {
   const update = (f: number) => {
     for (const w of who) {
       let up = 0, upR = 0, bob = 0, swing = 0, x = w.x, z = w.z, yaw = w.yaw;
-      if (w.walking && spec.march) {
+      if (w.walking && spec.march && spec.run) {
+        const dist = speed * w.rate * f, ph = (dist / stride + w.phase / 12) * Math.PI * 2;
+        x = w.x + Math.sin(w.travel) * dist; z = w.z + Math.cos(w.travel) * dist; yaw = w.travel + 0.07 * Math.sin(f * 0.09 + w.phase);
+        swing = Math.sin(ph) * 0.96; bob = 0.22 * Math.abs(Math.cos(ph));
+        if (hash01(w.i, seed + 9) < 0.4) { up = 2.6 + 0.35 * Math.sin(ph * 2 + w.phase); upR = 2.6 + 0.35 * Math.cos(ph * 2 + w.phase); }   // hands in the air
+        else { up = 0.55 - swing * 0.9; upR = 0.55 + swing * 0.9; }                                                                      // arms pump against the legs
+      } else if (w.walking && spec.march) {
         // the team moves as one: same distance for everybody, legs out of step, arms on the rope
         const dist = speed * f;
         x = w.x + Math.sin(w.travel) * dist; z = w.z + Math.cos(w.travel) * dist; yaw = w.travel;
@@ -252,7 +266,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
         bob = 0.15 * Math.abs(Math.sin(t));
       } else if (hash01(w.i, seed) < 0.25) up = upR = 0.1; // a few hold their arms slightly forward
       base.makeRotationY(yaw).setPosition(x, bob, z);
-      if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
+      if (w.walking && spec.run) base.multiply(tilt.makeRotationX(spec.march ? 0.24 : 0.42)); // lean into the run
       else if (w.walking && spec.lean) base.multiply(tilt.makeRotationX((spec.lean * Math.PI) / 180));
       put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
       put(torso, w.i, 0, 3, 0); put(hairs[styleOf(w.i)], w.i, 0, 4.72, 0);

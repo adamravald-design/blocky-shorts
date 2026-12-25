@@ -77,21 +77,23 @@ vfx.add("wave", (p, seed) => {
   for (let i = 0; i < LP.count; i++) { lv.fromBufferAttribute(LP, i).normalize(); let k = 0.74; for (const b of bumps) { const d = lv.distanceTo(b); if (d < 0.5) k = Math.max(k, 0.74 + 0.34 * Math.sqrt(1 - (d / 0.5) ** 2)); } lv.multiplyScalar(k); LP.setXYZ(i, lv.x, lv.y * 0.85, lv.z); }
   lump.computeVertexNormals();
   const foam = new THREE.InstancedMesh(lump, white, nF); foam.castShadow = true; foam.receiveShadow = true; foam.frustumCulled = false; g.add(foam);
-  const near = p.foamLen ?? 260, F = Array.from({ length: nF }, () => { const z = (R() * 2 - 1) * near; return { z, r: 0.7 + Math.pow(R(), 2.6) * 2.6, a: (R() - 0.62) * 0.26, out: (R() - 0.45) * 0.5, yaw: R() * 6.3, ph: R(), per: 50 + R() * 60, side: R() - 0.5 }; });
+  const near = p.foamLen ?? 260, F = Array.from({ length: nF }, () => { const z = (R() * 2 - 1) * near; return { z, r: 0.9 + Math.pow(R(), 2.2) * 2.7, a: (R() - 0.62) * 0.26, out: (R() - 0.45) * 0.5, yaw: R() * 6.3, ph: R(), per: 50 + R() * 60, side: R() - 0.5 }; });
   const nD = p.drops ?? 800, drops = new THREE.InstancedMesh(ball, white, nD); drops.frustumCulled = false; drops.castShadow = false; g.add(drops);
   const Dp = Array.from({ length: nD }, () => ({ z: (R() * 2 - 1) * near, r: 0.1 + R() * R() * 0.5, ph: R(), per: 36 + R() * 34, vx: 0.2 + R() * 0.75, vy: R() * 0.55 - 0.05, vz: (R() - 0.5) * 0.3 }));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0), ID = new THREE.Quaternion();
   const taper = (z: number) => 1 - smooth(Math.abs(z + (p.shift ?? 0)), len * 0.55, len * 1.25);
   const calm = p.calm ?? 0, deck = (p.deck ?? [-62, -330, 28, 26]) as number[];
+  const quiet = (x: number, z: number) => smooth(Math.max(deck[0] - x, x - deck[2], deck[1] - z, z - deck[3]), 2, 22);
+  const ripple = (a: number, z: number, T: number, y: number) => Math.sin((a + T) * 0.05 + z * 0.021) * 1.5 + Math.sin((a + T) * 0.11 - z * 0.047 + 1.7) * 0.8 + Math.sin(z * 0.09 + (a + T) * 0.02) * 0.9 * (0.4 + y);
   const update = (f: number) => {
     const H = val(p.H, f, 110), gone = 1 - val(p.flat, f, 0), T = f * (p.speed ?? 1.5);
     u.uT.value = T; u.uH.value = H; u.uGrow.value = gone;
     const y0 = -H * gone + (p.y ?? -1.7), X = H * (0.55 + 0.45 * gone);
     for (let j = 0; j < NZ; j++) { const z = zs[j], k = taper(z) * gone, bow = Math.pow(Math.max(0, Math.abs(z) - 60) / 400, 2) * -90;       // the ends lag behind: seen from far the ridge is a bow
       for (let i = 0; i < NS; i++) {
-        const c = prof[i], o = (j * NS + i) * 3, a = arc[i] * H, x = c.x * X, on = x > deck[0] - 8 && x < deck[2] + 8 && z > deck[1] - 8 && z < deck[3] + 8 && c.y > 0.9 ? 0 : 1;
-        const far = Math.abs(c.x) > 3 ? 0.4 : 1, w = (1 - calm) * on * far * (Math.sin((a + T) * 0.05 + z * 0.021) * 1.5 + Math.sin((a + T) * 0.11 - z * 0.047 + 1.7) * 0.8 + Math.sin(z * 0.09 + (a + T) * 0.02) * 0.9 * (0.4 + c.y));
+        const c = prof[i], o = (j * NS + i) * 3, a = arc[i] * H, x = c.x * X, on = c.y > 0.9 ? quiet(x, z) : 1;
+        const far = Math.abs(c.x) > 3 ? 0.4 : 1, w = (1 - calm) * on * far * ripple(a, z, T, c.y);
         const face = info[(j * NS + i) * 4 + 2];
         // on a taper the overhang unrolls into a plain hump
         const bx = THREE.MathUtils.lerp(Math.min(c.x, 0.2 + (1 - c.y) * 1.3), c.x, smooth(k, 0.45, 1)) * X;
@@ -100,13 +102,31 @@ vfx.add("wave", (p, seed) => {
     }
     geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
     // pieces of foam ride the lip: they roll over it and are replaced at the back
-    const at = (aa: number, z: number, o: THREE.Vector3) => { let i = lipI; const target = arc[lipI] + aa; while (i > 1 && arc[i] > target) i--; while (i < NS - 2 && arc[i] < target) i++; const c = prof[i]; return o.set(c.x * X + Math.pow(Math.max(0, Math.abs(z) - 60) / 400, 2) * -90, y0 + c.y * H * taper(z) * gone, z); };
+    const at = (aa: number, z: number, o: THREE.Vector3) => { let i = lipI; const target = arc[lipI] + aa; while (i > 1 && arc[i] > target) i--; while (i < NS - 2 && arc[i] < target) i++; const c = prof[i], on = quiet(c.x * X, z), w = (1 - calm) * on * ripple(arc[i] * H, z, T, c.y), fc = i >= lipI; const bx = THREE.MathUtils.lerp(Math.min(c.x, 0.2 + (1 - c.y) * 1.3), c.x, smooth(taper(z) * gone, 0.45, 1)); return o.set(bx * X + Math.pow(Math.max(0, Math.abs(z) - 60) / 400, 2) * -90 + (fc ? w * 0.9 : 0), y0 + c.y * H * taper(z) * gone + (fc ? w * 0.35 : w), z); };
     F.forEach((b, i) => { const t = (f / b.per + b.ph) % 1, e = Math.sin(t * Math.PI); at(b.a * 0.7 + (0.5 - t) * 0.09, b.z, v); v.x += b.out * b.r * 0.7 + Math.sin(f * 0.06 + b.ph * 9) * 0.4; v.y += b.r * 0.02; const r = b.r * (0.35 + 0.65 * Math.pow(e, 0.5)) * Math.min(1, gone * 2 - 0.4) * taper(b.z); m.compose(v, q.setFromAxisAngle(UP, b.yaw), s.setScalar(Math.max(0.001, r))); foam.setMatrixAt(i, m); });
     foam.instanceMatrix.needsUpdate = true;
     Dp.forEach((d, i) => { const t = (f / d.per + d.ph) % 1, n = t * d.per; at(0.02, d.z, v); v.x += d.vx * n; v.y += d.vy * n - 0.016 * n * n; v.z += d.vz * n; m.compose(v, ID, s.setScalar(Math.max(0.001, d.r * (1 - t * t) * Math.min(1, t * 8) * (gone > 0.6 ? 1 : 0)))); drops.setMatrixAt(i, m); });
     drops.instanceMatrix.needsUpdate = true;
   };
-  update(0); return { object: g, update };
+  // the wave as a piece that can be placed: x (studs or keys), yaw 180 = coming the other way
+  const place = (f: number) => { g.position.x = val(p.x, f, 0); g.rotation.y = ((p.yaw ?? 0) * Math.PI) / 180; };
+  update(0); place(0); return { object: g, update: (f: number) => { update(f); place(f); } };
+});
+
+// two bumps of water in a tub run at each other, meet, and the water lies flat: pos, w (along x), d, meet [frames], amp
+vfx.add("tubwater", (p) => {
+  const w = p.w ?? 5, d = p.d ?? 2.6, nx = 120, nz = 12, geo = new THREE.PlaneGeometry(w, d, nx, nz).rotateX(-Math.PI / 2), P0 = geo.attributes.position, n = P0.count, amp = p.amp ?? 0.5, meets = (p.meet ?? [24]) as number[], lead = p.lead ?? 22;
+  const mat = new THREE.MeshStandardMaterial({ color: p.color ?? "#58d4e4", roughness: 0.12, vertexColors: true }), col = new Float32Array(n * 3); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...(p.pos as [number, number, number])); mesh.receiveShadow = true;
+  const update = (f: number) => {
+    for (let i = 0; i < n; i++) {
+      const x = P0.getX(i), z = P0.getZ(i); let y = 0.018 * Math.sin(x * 4 + f * 0.12) * Math.cos(z * 3 - f * 0.09) * (f > meets[meets.length - 1] ? 0.15 : 1);
+      for (const m of meets) { const u = (m - f) / lead; if (u > 1 || u < -0.18) continue; const a = amp * smooth(1 - u, 0, 0.25) * (u < 0 ? 1 + u / 0.18 : 1); for (const sd of [-1, 1]) { const c = sd * Math.max(0, u) * w * 0.46; y += a * Math.exp(-(((x - c) / (w * 0.055)) ** 2)) * (u < 0 ? 0.5 : 1); } }
+      P0.setY(i, y); const k = Math.min(1, Math.max(0, y / amp)); col.set([1 + k * 0.6, 1 + k * 0.35, 1 + k * 0.3], i * 3);
+    }
+    P0.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.computeVertexNormals();
+  };
+  update(0); return { object: mesh, update };
 });
 
 type Inst = { b: "box" | "roof" | "ball" | "cone" | "trunk"; x: number; y: number; z: number; s: [number, number, number]; c: string; yaw?: number; k?: number; glow?: boolean };
@@ -133,7 +153,7 @@ const house = (L: Inst[], r: () => number, x: number, z: number, y: number, w: n
     const wy = y + 1.7 + a * ((h - 1.4) / rows);
     for (let i = 0; i < nx; i++) { const X = x + ((i + 0.5) / nx - 0.5) * w * 0.9; if (a === 0 && i === 0) { L.push({ b: "box", x: X, y: y + 0.7, z: z + d / 2 + 0.02, s: [1.4, 2.5, 0.2], c: roof, k: 0.8 }); continue; }
       L.push({ b: "box", x: X, y: wy, z: z + d / 2 + 0.02, s: [1.45, 1.6, 0.16], c: "#fff8ea" }, { b: "box", x: X, y: wy + 0.18, z: z + d / 2 + 0.08, s: [1.05, 1.24, 0.16], c: r() < 0.45 ? "#ffd98a" : "#4a7a98", glow: false }); }
-    for (let i = 0; i < nz; i++) { const Z = z + ((i + 0.5) / nz - 0.5) * d * 0.9; L.push({ b: "box", x: x + w / 2 + 0.02, y: wy, z: Z, s: [0.16, 1.6, 1.45], c: "#fff8ea" }, { b: "box", x: x + w / 2 + 0.08, y: wy + 0.18, z: Z, s: [0.16, 1.24, 1.05], c: r() < 0.45 ? "#ffd98a" : "#4a7a98" }); }
+    for (let i = 0; i < nz; i++) { const Z = z + ((i + 0.5) / nz - 0.5) * d * 0.9; L.push({ b: "box", x: x + w / 2 + 0.02, y: wy, z: Z, s: [0.16, 1.6, 1.45], c: "#fff8ea" }, { b: "box", x: x + w / 2 + 0.08, y: wy + 0.18, z: Z, s: [0.16, 1.24, 1.05], c: r() < 0.45 ? "#ffd98a" : "#4a7a98" }, { b: "box", x: x - w / 2 - 0.02, y: wy, z: Z, s: [0.16, 1.6, 1.45], c: "#fff8ea" }, { b: "box", x: x - w / 2 - 0.08, y: wy + 0.18, z: Z, s: [0.16, 1.24, 1.05], c: a % 2 ? "#ffd98a" : "#4a7a98" }); }
   }
 };
 vfx.add("wavecity", (p, seed) => {
@@ -146,14 +166,14 @@ vfx.add("wavecity", (p, seed) => {
     if (r() < 0.1) { L.push({ b: "trunk", x, y: up, z, s: [1.4, 3, 1.4], c: "#7a5234" }, { b: "ball", x, y: up + 5.2, z, s: [3.2, 3, 3.2], c: "#4f9a48" }, { b: "ball", x: x + 1.8, y: up + 4.2, z: z + 1, s: [2, 1.8, 2], c: "#68b354" }); continue; }
     house(L, r, x + (r() - 0.5), z + (r() - 0.5), up, w, d, tower ? 18 + r() * 16 : 5 + r() * 7);
   }
-  return { object: build(L), update: () => {} };
+  const city = build(L); city.position.y = p.y ?? 0; return { object: city, update: () => {} };
 });
 vfx.add("coast", (p, seed) => {
   const r = rng((p.seed ?? seed) * 13 + 3), L: Inst[] = [], G = p.green ?? "#5fae52", W = p.width ?? 1500;
   // sand, then grass, then hills; the shore line wobbles
-  const M = 420; for (let k = 0; k < M; k++) { const z = ((k + 0.5) / M - 0.5) * W, o = Math.sin(z * 0.022) * 12 + Math.sin(z * 0.068 + 1) * 5 + Math.sin(z * 0.19) * 1.6, w = W / M + 0.5;
+  const M = 1500; for (let k = 0; k < M; k++) { const z = ((k + 0.5) / M - 0.5) * W, o = Math.sin(z * 0.022) * 12 + Math.sin(z * 0.068 + 1) * 5 + Math.sin(z * 0.19) * 1.6, w = W / M + 0.5;
     L.push({ b: "box", x: 64 + o, y: -3, z, s: [120, 4.4, w], c: "#f0d69a" }, { b: "box", x: 54 + o, y: -3, z, s: [120, 3.9, w], c: "#dfc083" }, { b: "box", x: 48 + o, y: -3, z, s: [120, 3.5, w], c: "#c9ab74" }, { b: "box", x: -13 + o + Math.sin(z * 0.4) * 1.5, y: -3, z, s: [5 + 2 * Math.sin(z * 0.11), 3.35, w], c: "#e6f1f4" }, { b: "box", x: -23 + o * 0.8 + Math.sin(z * 0.23) * 3, y: -3, z, s: [2.2, 3.2, w], c: "#bfe0e8" });
-    if (k % 3 === 0) { const g = Math.sin(z * 0.03 + 2) * 9; L.push({ b: "box", x: 330 + g, y: -3, z, s: [440, 6.5, w * 3], c: G }); } }
+    if (k % 9 === 0) { const g = Math.sin(z * 0.03 + 2) * 9; L.push({ b: "box", x: 330 + g, y: -3, z, s: [440, 6.5, w * 9], c: G }); } }
   for (let k = 0; k < 46; k++) { const h = 40 + r() * 110; L.push({ b: "ball", x: 330 + r() * 260, y: -8, z: (r() - 0.5) * W, s: [h * 1.3, h, h * 1.4], c: ["#4f9a48", "#5fae52", "#3f8644", "#7ab85a"][Math.floor(r() * 4)] }); }
   for (let k = 0; k < 130; k++) { const x = 95 + r() * 60, z = (r() - 0.5) * W * 0.8, h = 9 + r() * 7; L.push({ b: "trunk", x, y: 0, z, s: [1.6, h, 1.6], c: "#a07a4e" }); for (let j = 0; j < 6; j++) { const a = (j / 6) * Math.PI * 2 + r(); L.push({ b: "ball", x: x + Math.cos(a) * 2.6, y: h - 0.2, z: z + Math.sin(a) * 2.6, s: [3, 0.55, 1.1], yaw: -a, c: j % 2 ? "#3f9a4a" : "#5cb84e" }); } }
   for (let k = 0; k < 90; k++) house(L, r, 150 + r() * 150, (r() - 0.5) * W * 0.5, 3, 9 + r() * 4, 9 + r() * 4, 5 + r() * 9);

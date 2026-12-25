@@ -6,7 +6,7 @@ import { finish } from "../looks/finish";
 import { bevelBox } from "../looks/premium";
 import { turned } from "../vfx/turned";
 
-export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "crown" | "helmet" | "turban" | "tonsure" | "chefHat";
+export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "crown" | "helmet" | "turban" | "tonsure" | "chefHat" | "topHat";
 
 const cap = (r: number, h: number, seg = 9) => {
   // faceted dome covering the top of the head (smooth with the premium finish)
@@ -129,6 +129,11 @@ export const buildHair = (style: HairStyle, color: string) => {
       mat.flatShading = false; add(grp, new THREE.CylinderGeometry(R + 0.06, R + 0.03, 0.42, 28), mat, [0, 1.12, -0.02], [-0.06, 0, 0]);
       for (let i = 0; i < 7; i++) add(grp, new THREE.SphereGeometry(0.33, 18, 14), mat, [Math.cos(i * 0.9) * 0.36, 1.58, Math.sin(i * 0.9) * 0.36 - 0.04]);
       add(grp, new THREE.SphereGeometry(0.46, 20, 14), mat, [0.06, 1.72, -0.04], [0, 0, 0], [1, 0.8, 1]); break;
+    }
+    case "topHat": { // a mayor: tall hat, flat brim, gold band
+      mat.flatShading = false; const gold = new THREE.MeshStandardMaterial({ color: "#e8b43c", roughness: 0.35, metalness: 0.6 });
+      add(grp, cap(R + 0.02, 0.3, 20), mat, [0, 0.86, 0]); add(grp, new THREE.CylinderGeometry(R + 0.5, R + 0.5, 0.1, 30), mat, [0, 1.1, 0]);
+      add(grp, new THREE.CylinderGeometry(R + 0.06, R - 0.02, 1.25, 28), mat, [0, 1.72, 0]); add(grp, new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.26, 28), gold, [0, 1.28, 0]); break;
     }
     case "beanie": // H11
       mat.flatShading = false;

@@ -66,7 +66,7 @@ Layer them like the reference: whoosh (anticipation, 2–3 frames early) → shi
 | `w_roar` | 30 s | one giant wave, loopable | layer under every shot on the wave (`dur: "shot"`), louder when it is the danger |
 | `w_beach` | 12 s | calm beach, two gulls | layer at the beach |
 | `w_street` | 3.0 s | small crack, big crack at 0.5 s | a street tearing loose |
-| `w_meet` | 3.6 s | two huge waves crash | the frame they touch |
+| `w_meet` | 1.95 s | two huge waves crash | the frame they touch |
 | `w_statue` | 2.4 s | a big metal hit | Grandma's punch |
 | `w_bell` | 2.6 s | alarm bell, fast clangs | the bell shots |
 | `w_crowd`, `w_crowd2` | 2.4 s | people running and shouting | the runs |

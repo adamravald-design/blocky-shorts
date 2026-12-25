@@ -269,7 +269,7 @@ ROAR = lambda g=0: {"type": "w_roar", "at": 0, "dur": "shot", "gain": g}
 SEA = lambda g=0: {"type": "w_beach", "at": 0, "dur": "shot", "gain": g}
 SFX = {
   "a": [ROAR(5)], "land": [ROAR(0)],
-  "street": [ROAR(0), snd("w_street", at=f_, gain=9), snd("w_yell", at=LJ(i_last, "off") + 9, gain=4)],
+  "street": [ROAR(0), snd("w_street", at=f_, gain=9), snd("w_yell", at=LJ(i_last, "off") + 9, gain=13)],
   "edge": [ROAR(-2), snd("pop_soft", at=j_ + 4, gain=2)],
   "bell": [ROAR(-6), snd("w_bell", at=1, gain=5)],
   "runleft": [ROAR(-4), snd("w_crowd", at=0, gain=6)],
@@ -283,22 +283,22 @@ SFX = {
   "ten": [ROAR(0), snd("boom", at=0, gain=3)],
   "left": [ROAR(0), snd("w_crowd", at=0, gain=5)], "right": [ROAR(0), snd("w_crowd2", at=0, gain=5)],
   "taller": [ROAR(9), snd("rumble", at=g1, gain=3)],
-  "slide": [ROAR(0), snd("creak", at=2, gain=6), snd("thud", at=26, gain=6), snd("w_yell", at=LJ(i_house, "edge") + 11, gain=5)],
+  "slide": [ROAR(0), snd("creak", at=2, gain=6), snd("thud", at=26, gain=6), snd("w_yell", at=LJ(i_house, "edge") + 11, gain=10)],
   "slipper": [ROAR(3), snd("rope_creak", at=0, gain=4)],
   "telescope": [ROAR(-3), snd("click", at=1, gain=2)],
   "beach": [SEA(-1)], "town": [SEA(-2), snd("w_crowd2", at=LJ(i_town, "Running"), gain=0)],
   "life": [ROAR(-8), snd("breath_out", at=u_ + 4, gain=2)], "monster": [ROAR(3)],
   "again": [ROAR(-6), snd("w_ripple", at=r2, gain=3), snd("w_plip", at=m2, gain=1)],
   "push": [ROAR(-3), snd("whoosh_quick", at=1, gain=0)], "not": [ROAR(-3)],
-  "pushing": [ROAR(-5), snd("creak", at=0, gain=-2)],
+  "pushing": [ROAR(-9), snd("w_push", at=0, gain=5)],
   "soupdown": [ROAR(-8), snd("thud", at=dn + 5, gain=1)],
   "boom": [ROAR(-3), snd("w_statue", at=5, gain=11)],
   "second": [ROAR(8), snd("splash", at=0, gain=5)],
-  "meet": [ROAR(8), snd("w_meet", at=hit, gain=12)],
+  "meet": [ROAR(8), snd("w_meet", at=hit, gain=18)],
   "flat": [SEA(-10), snd("w_plip", at=fl + 3, gain=-2)],
   "inch": [SEA(0), snd("thud", at=ld, gain=7)],
   "kid": [SEA(-1)], "nicer": [SEA(-1)],
-  "others": [ROAR(10), snd("w_scream", at=20, gain=10)]}
+  "others": [ROAR(10), snd("w_scream", at=20, gain=15)]}
 for s_ in shots: s_["sfx"] = SFX.pop(s_["id"].split("_", 1)[1])
 assert not SFX, SFX
 story = {"audio": "audio/wave.wav", "hook": {"text": "MY CITY RIDES A WAVE", "highlight": "WAVE"}, "names": ["Klerk"], "sfx": [], "endHoldFrames": 34, "callouts": CALLOUTS, "shots": shots}

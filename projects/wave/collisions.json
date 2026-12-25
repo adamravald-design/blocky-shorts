@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-25T16:28:52.124Z",
+ "checked": "2026-12-25T17:42:48.285Z",
  "errors": 0,
  "warnings": 2,
  "findings": [
@@ -10,10 +10,10 @@
    "a": "background",
    "b": "11% of the frame is far open bare ground",
    "depth": 0.11,
-   "f0": 1252,
-   "f1": 1252,
+   "f0": 1238,
+   "f1": 1238,
    "at": [
-    1252
+    1238
    ],
    "parts": []
   },
@@ -24,10 +24,10 @@
    "a": "background",
    "b": "11% of the frame is far open bare ground",
    "depth": 0.11,
-   "f0": 797,
-   "f1": 797,
+   "f0": 754,
+   "f1": 754,
    "at": [
-    797
+    754
    ],
    "parts": []
   }

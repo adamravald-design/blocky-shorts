@@ -59,3 +59,16 @@ How to place them:
 | `crackle` | 1.6 s | stars sizzling and popping | 4–8 frames after a burst |
 | `launch` | 1.3 s | mortar thump + rising whistle | the frame a shell leaves the mortar |
 Layer them like the reference: whoosh (anticipation, 2–3 frames early) → shing/chop (the hit) → thud (the landing).
+
+## The wave (ElevenLabs recordings `wave_*.mp3`, cut into clips by `scripts/sfx_wave.py`)
+| Sound | Length | What it is | Where to use it |
+|---|---|---|---|
+| `w_roar` | 30 s | one giant wave, loopable | layer under every shot on the wave (`dur: "shot"`), louder when it is the danger |
+| `w_beach` | 12 s | calm beach, two gulls | layer at the beach |
+| `w_street` | 3.0 s | small crack, big crack at 0.5 s | a street tearing loose |
+| `w_meet` | 3.6 s | two huge waves crash | the frame they touch |
+| `w_statue` | 2.4 s | a big metal hit | Grandma's punch |
+| `w_bell` | 2.6 s | alarm bell, fast clangs | the bell shots |
+| `w_crowd`, `w_crowd2` | 2.4 s | people running and shouting | the runs |
+| `w_ripple`, `w_plip` | 1.3 / 0.7 s | bath water moves / two ripples meet | the bath |
+| `w_scream`, `w_yell` | 1.9 / 0.95 s | Klerk himself, long / short | his own fright, never a monster's |

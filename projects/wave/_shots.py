@@ -262,8 +262,45 @@ SHOT("inch", i_soft, i_kid, [FACES(CHAR("kid", 37.4, 1.4, -90, clips=[AT("lookUp
 SHOT("kid", i_kid, i_nicer, [FACES(CHAR("kid", 34.0, 1.2, -100, clips=[AT("lookUp", 0)], y=-0.25), (0, "dotSmile")), FACES(KIT(26.4, 3.4, 92, clips=[AT("waveOn", 4)], talk=None), (0, "nervous"))], path([((41.5, 5.8, 3.4), (28, 3.9, 2.5)), ((40.4, 5.6, 3.2), (27.6, 4.0, 2.6))], NORMAL + 2), vfx=LANDED() + [CITY(BACK), props(SQUARE((-9, 8)), CASTLE(30.45, -0.25, -4.2), BUCKET(33.0, -0.25, 6.4))], shadow={"focus": [30, 0, 0], "extent": 36})
 SHOT("nicer", i_nicer, i_what, [FACES(CHAR("kid", 34, 1.6, -66, y=-0.25, clips=[AT("lookUp", 0), AT("shrugOut", LJ(i_nicer, "the others"))], talk=True), (0, "bigHappy"))], path([((26.6, 7.6, 5.6), (34.1, 3.6, 1.6)), ((27.6, 7.2, 5.1), (34.1, 3.6, 1.6))], NORMAL), vfx=[COAST(2, y=-1.65, seed=4), CITY((92, -70, 148, 70), seed=6, tall=0, hill=0), props(CASTLE(37.5, -0.25, -3.4), BUCKET(38.0, -0.25, 1.6))], shadow={"focus": [34, 0, 0], "extent": 30})
 # ---- 30. what others?
-SHOT("others", i_what, END, [FACES(KIT(22, 1.6, 82, clips=[AT("shrugOut", 0), AT("gasp", 14)], blink=False), (0, "worried"), (12, "scream"))], path([((29.6, 3.6, 2.4), (20, 5.2, 0.8)), ((32.4, 2.8, 2.8), (18, 6.6, 0.4))], NORMAL + 18),
+SHOT("others", i_what, END, [FACES(KIT(22, 1.6, 82, clips=[AT("shrugOut", 0), AT("gasp", 19)], blink=False), (0, "worried"), (20, "scream"))], path([((29.6, 3.6, 2.4), (20, 5.2, 0.8)), ((32.4, 2.8, 2.8), (18, 6.6, 0.4))], NORMAL + 18),
   vfx=[FLATSEA(), props(SQUARE((-12, 12)))] + [v for x, H, ln, z in ((-250, 130, 90, 40), (-420, 190, 130, -150), (-560, 170, 120, 190)) for v in (WAVE(H, x=[[0, x], [60, x + 14]], len=ln, shift=-z, foam=500, foamLen=260, drops=60, y=H - 6, deck=[0, 0, 0, 0]), CITY((-60 + x, z - 60, 26 + x, z + 60), y=H - 5, hill=6, tall=0.35, seed=int(H)))], shadow={"focus": [22, 0, 2], "extent": 30})
-story = {"audio": "audio/wave.wav", "names": ["Klerk"], "sfx": [], "endHoldFrames": 6, "callouts": CALLOUTS, "shots": shots}
+# ---- sounds: one per action, on its frame. ROAR = the wave underneath, louder when it is the danger
+ROAR = lambda g=0: {"type": "w_roar", "at": 0, "dur": "shot", "gain": g}
+SEA = lambda g=0: {"type": "w_beach", "at": 0, "dur": "shot", "gain": g}
+SFX = {
+  "a": [ROAR(5)], "land": [ROAR(0)],
+  "street": [ROAR(0), snd("w_street", at=f_, gain=9), snd("w_yell", at=LJ(i_last, "off") + 9, gain=4)],
+  "edge": [ROAR(-2), snd("pop_soft", at=j_ + 4, gain=2)],
+  "bell": [ROAR(-6), snd("w_bell", at=1, gain=5)],
+  "runleft": [ROAR(-4), snd("w_crowd", at=0, gain=6)],
+  "lean": [ROAR(5), snd("creak", at=0, gain=5)],
+  "soup": [ROAR(-6), snd("w_crowd2", at=0, gain=-4)],
+  "mayor": [ROAR(-8), snd("shing", at=LJ(i_mayor, "gold statue"), gain=0)],
+  "school": [ROAR(-8)],
+  "bath": [ROAR(-10), snd("w_ripple", at=LJ(i_bath, "Look"), gain=2)],
+  "ripples": [ROAR(-10), snd("w_ripple", at=0, gain=2), snd("w_plip", at=m1, gain=1)],
+  "rang": [ROAR(-6), snd("w_bell", at=1, gain=6)],
+  "ten": [ROAR(0), snd("boom", at=0, gain=3)],
+  "left": [ROAR(0), snd("w_crowd", at=0, gain=5)], "right": [ROAR(0), snd("w_crowd2", at=0, gain=5)],
+  "taller": [ROAR(9), snd("rumble", at=g1, gain=3)],
+  "slide": [ROAR(0), snd("creak", at=2, gain=6), snd("thud", at=26, gain=6), snd("w_yell", at=LJ(i_house, "edge") + 11, gain=5)],
+  "slipper": [ROAR(3), snd("rope_creak", at=0, gain=4)],
+  "telescope": [ROAR(-3), snd("click", at=1, gain=2)],
+  "beach": [SEA(-1)], "town": [SEA(-2), snd("w_crowd2", at=LJ(i_town, "Running"), gain=0)],
+  "life": [ROAR(-8), snd("breath_out", at=u_ + 4, gain=2)], "monster": [ROAR(3)],
+  "again": [ROAR(-6), snd("w_ripple", at=r2, gain=3), snd("w_plip", at=m2, gain=1)],
+  "push": [ROAR(-3), snd("whoosh_quick", at=1, gain=0)], "not": [ROAR(-3)],
+  "pushing": [ROAR(-5), snd("creak", at=0, gain=-2)],
+  "soupdown": [ROAR(-8), snd("thud", at=dn + 5, gain=1)],
+  "boom": [ROAR(-3), snd("w_statue", at=5, gain=11)],
+  "second": [ROAR(8), snd("splash", at=0, gain=5)],
+  "meet": [ROAR(8), snd("w_meet", at=hit, gain=12)],
+  "flat": [SEA(-10), snd("w_plip", at=fl + 3, gain=-2)],
+  "inch": [SEA(0), snd("thud", at=ld, gain=7)],
+  "kid": [SEA(-1)], "nicer": [SEA(-1)],
+  "others": [ROAR(10), snd("w_scream", at=20, gain=10)]}
+for s_ in shots: s_["sfx"] = SFX.pop(s_["id"].split("_", 1)[1])
+assert not SFX, SFX
+story = {"audio": "audio/wave.wav", "hook": {"text": "MY CITY RIDES A WAVE", "highlight": "WAVE"}, "names": ["Klerk"], "sfx": [], "endHoldFrames": 34, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

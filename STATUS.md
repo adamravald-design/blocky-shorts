@@ -23,6 +23,8 @@ _Last update: 2026-12-25_
 ## Things a new chat cannot guess
 - **Klerk's voice:** ElevenLabs "Little Dude II", voice id `fBD19tfE58bkETeiwUoC`, model `eleven_v4`, sped up x1.265 (`scripts/voice.sh`). Locked, do not change.
 - **How his lines are written for the voice:** one emotion tag per sentence, e.g. `[nervous] Every night... [scared] It has no eyes. [deadpan] Now we have no baker. [excited] I threw my frying pan...`; 2 takes, `voice.sh` picks. Exact pauses in `voices.py`.
+- **The giant's whisper:** ElevenLabs "Ancient Beast", voice id `C6J5avpvCt5D3XfSKeaC`; lowered and given an echo in `voices.py`.
+- **Environment for the chat:** "Nordnet Bot" (open network; ElevenLabs downloads need it). Tested 2026-12-25: a fresh copy + `bootstrap.sh` builds `hiding2` identically.
 - **Monster:** `src/engine/vfx/stalker.ts` + `alive.ts`; best example is `projects/hiding2/_shots.py` (copy its helpers: STALK, GAIT, STOMPS, NIGHT, DARKEN). `_shots.py` is edited by hand; build with `scripts/build_ep.sh`.
 - **Monster sounds:** `sfx/m_*.wav`. Never download or synthesise new ones when these fit.
 - Work and push straight to `main` of this repository: the cloud render runs from it. If the chat was given another branch, ask the owner once if `main` is fine.

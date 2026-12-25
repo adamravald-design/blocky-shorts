@@ -24,6 +24,7 @@ import "../vfx/stalker";     // the thing that hunts giants, the sky full of eye
 import "../vfx/walker";      // the night giant: a standing foot and leg of stone and snow
 import "../vfx/truck";       // a truck that really folds round what it hits
 import "../vfx/float";       // weightless things, ropes, clock hands
+import "../vfx/wavesea";     // the city on a giant wave, its houses, the coast
 import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";

@@ -33,7 +33,7 @@ export const noise = (x: number, y: number, z: number) => {
 export const fbm = (x: number, y: number, z: number) => (noise(x, y, z) + 0.5 * noise(x * 2.1, y * 2.1, z * 2.1) + 0.25 * noise(x * 4.3, y * 4.3, z * 4.3)) / 1.75 - 0.5;
 
 const STONE = ["#bcb6a6", "#d8d0bd", "#989383"].map((c) => new THREE.Color(c)), GRASS = ["#7fae48", "#a0c858", "#628c38"].map((c) => new THREE.Color(c)), DARK = new THREE.Color("#2a201c");
-const skin = () => {
+export const skin = () => {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95 });
   applySurface(m, { kind: "grit", tile: 9, color2: "#c4c0b8", strength: 1.1 }, "#ffffff", [9, 9, 9]); m.vertexColors = true; return m;
 };
@@ -50,7 +50,7 @@ const paint = (g: THREE.BufferGeometry, green = 0.62, dark?: (i: number) => numb
   g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return g;
 };
 /** a rounded block of rock, w x h x d, with bumps; edge: 2 = ball .. 6 = nearly a box */
-const boulder = (w: number, h: number, d: number, edge: number, n: number, bump: number, seed: number) => {
+export const boulder = (w: number, h: number, d: number, edge: number, n: number, bump: number, seed: number) => {
   let g: THREE.BufferGeometry = new THREE.BoxGeometry(2, 2, 2, n, n, n); g.deleteAttribute("uv"); g.deleteAttribute("normal"); g = mergeVertices(g, 1e-4); g.clearGroups();
   const P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {
@@ -59,7 +59,7 @@ const boulder = (w: number, h: number, d: number, edge: number, n: number, bump:
   }
   return g;
 };
-const shade = <T extends THREE.Mesh>(m: T): T => { m.castShadow = m.receiveShadow = true; m.userData.part = true; return m; };
+export const shade = <T extends THREE.Mesh>(m: T): T => { m.castShadow = m.receiveShadow = true; m.userData.part = true; return m; };
 const treeAt = (parent: THREE.Object3D, p: V3, R: number, H: number, form: string | undefined, seed: number, count: number, tilt = 0) => {
   const b = KIT.tree({ size: [R, H, R], form, seed, count, leaf: H * 0.035, colors: form === "pine" ? ["#2f5a34", "#3f6e3c", "#26492c", "#4f7f42"] : ["#5c8a3a", "#74a048", "#8bb258", "#466e2e"] });
   const m = shade(new THREE.Mesh(b.geo, b.mat)); if (b.extra) m.add(...b.extra); m.position.set(...p); m.rotation.z = tilt; parent.add(m); return m;

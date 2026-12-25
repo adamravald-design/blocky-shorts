@@ -21,6 +21,7 @@ import "../vfx/action";   // slice, slash, debris, leaves, groundfog, wetfloor
 import "../vfx/fireworks";
 import { heaveAt, keyed, type Heave } from "../vfx/giant";   // the sleeping giant and the breathing ground
 import "../vfx/stalker";     // the thing that hunts giants, the sky full of eyes, stars and moon
+import "../vfx/walker";      // the night giant: a standing foot and leg of stone and snow
 import "../vfx/float";       // weightless things, ropes, clock hands
 import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";

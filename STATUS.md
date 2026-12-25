@@ -11,14 +11,16 @@ _Last update: 2026-12-25_
 | Gravity Turns Off At Noon | 60.2 % (~3.1K) | second wave of views after ~10 h |
 | If Your Fridge Knocks At 3 AM | 60.1 % (~1K at ~11 h) | first scary one |
 | If You Count One Friend Too Many | 59.9 % (~1.1K at ~4.5 h) | 60 s test |
-| **Never Get The Hiccups In This Town** (`hiding2`) | waiting | posted 2026-12-25 ~11:20 Helsinki time |
+| **Never Get The Hiccups In This Town** (`hiding2`; the channel page shows a new short titled "When he stops, you stop", probably this one: ask) | waiting | posted 2026-12-25 ~11:20 Helsinki time |
 
 `hiding` (59 s, "When The Mountain Holds Its Breath") was rejected as boring: never post it.
 
 ## Next step
 1. About 24 h after posting, the owner sends Studio screenshots of `hiding2`. Log them in videos.csv. Look at stayed %, seconds 4-8 and the window scene (27-31 s).
 2. High stayed % -> part 2 of the same story ("there are two", the eye in the sky). Low stayed % -> change only the opening next time. A drop in the middle -> cut that scene.
-3. Spare ideas: midnight loudspeakers; campfire part 2. Search an idea on YouTube before pitching it.
+3. **In work: `reflector`, "Never Lose Your Reflector At Night"** (idea and script approved 2026-12-25; full pitch in pitches/2026-12-25.md, script in projects/reflector/script.txt). Three opening frames A/B/C are built (`projects/reflector/_shots.py`; `words.json` and `public/audio/reflector.wav` are silent placeholders). WAITING: the owner picks one. Then world and shots -> stills -> voice. New asset: the giant's standing foot and leg, `src/engine/vfx/walker.ts` (`giantleg`).
+4. New ideas come from the coworker `.claude/agents/shorts-strategist.md` (free research: `scripts/yt_public.py`). Saved for later: "Never Stand In The Gap At The Bus Stop". Dropped: the sauna.
+5. Spare ideas: midnight loudspeakers; campfire part 2. Search an idea on YouTube before pitching it.
 
 ## Things a new chat cannot guess
 - **Klerk's voice:** ElevenLabs "Little Dude II", voice id `fBD19tfE58bkETeiwUoC`, model `eleven_v4`, sped up x1.265 (`scripts/voice.sh`). Locked, do not change.

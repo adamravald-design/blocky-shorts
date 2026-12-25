@@ -36,7 +36,7 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - **Viewer first (owner, 2026-12-25).** Before originality and before any still: what does a stranger want to SEE here? Frame 0 must show without sound what the danger is and who is in trouble. The giant foot in `reflector` was original but the owner asked "is the foot supposed to be the danger?": unclear = fail. Method: .claude/agents/shorts-strategist.md.
 - **Scary enough to care (owner, 2026-12-25).** The beach that eats people was turned down: ice cream and brain freeze made it a joke. The danger must be able to get Klerk himself, now, and the ending must leave the fear standing, not solve it with a gag.
 
-- **How the winners are built (21 breakdowns, 2026-12-25; patterns, not proof).** A huge world people live in, its cost shown on someone else first, one person to fear for, a number that counts down, the solution planted early, a twist that explains the world, a last line that answers the first. Table and recipe: pitches/2026-12-25-breakdowns.md. The longer length (75-90 s) waits for the owner's OK.
+- **How the winners are built (21 breakdowns, 2026-12-25; patterns, not proof).** A huge world people live in, its cost shown on someone else first, one person to fear for, a number that counts down, the solution planted early, a twist that explains the world, a last line that answers the first. Table and recipe: pitches/2026-12-25-breakdowns.md. The owner OK'd 75-90 s for the next video, as a test.
 
 ## Look and sound
 - style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.

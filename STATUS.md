@@ -18,7 +18,7 @@ _Last update: 2026-12-25_
 ## Next step
 1. About 24 h after posting, the owner sends Studio screenshots of `hiding2`. Log them in videos.csv. Look at stayed %, seconds 4-8 and the window scene (27-31 s).
 2. High stayed % -> part 2 of the same story ("there are two", the eye in the sky). Low stayed % -> change only the opening next time. A drop in the middle -> cut that scene.
-3. **NOW: a new world, built like the winners.** The owner wants a start like the Mountain but another and much bigger world. Research done: `pitches/2026-12-25-breakdowns.md` (21 shorts taken apart, with a recipe for 75-90 s). WAITING: the owner's OK on the longer length; then ONE idea, checked against existing videos (transcripts too), then three opening frames.
+3. **NOW: a new world, built like the winners.** The owner wants a start like the Mountain but another and much bigger world. Research done: `pitches/2026-12-25-breakdowns.md` (21 shorts taken apart, with a recipe for 75-90 s). Owner OK'd 75-90 s. WAITING: the owner's OK on the idea and script in `pitches/2026-12-25-wave.md` (a city on a giant wave); then three opening frames, with the wave itself tested first.
    Dropped: the town on one rope (`projects/rope`, several videos already tell it, and the world was too small); the giant rope `bigrope` and the clips `edgeHang`, `ropeCling`, `touchRope` stay usable.
    Saved for later: `strong` ("I Get Twice As Strong Every Night"; second motion test of the truck with Klerk's own scream made, not approved; sounds in `sfx/truck_*.mp3`, `sfx/klerk_scream.mp3`), the balloon story (-niche.md), "Tonight I Hold The Door" (-scary.md), `reflector` (paused: frame unclear; giant foot `vfx/walker.ts`).
 4. New ideas come from the coworker `.claude/agents/shorts-strategist.md` (free research: `scripts/yt_public.py`). Saved for later: "Never Stand In The Gap At The Bus Stop", "Something Is Stealing Our Town". Dropped: the sauna.
@@ -34,7 +34,7 @@ _Last update: 2026-12-25_
 - Work and push straight to `main` of this repository: the cloud render runs from it. If the chat was given another branch, ask the owner once if `main` is fine.
 - The raw voice takes (`projects/*/audio/`) are not on GitHub. The finished sound of every video is (`public/audio/`).
 - Finished MP4s up to 2026-12-25 are in the repository `adamravald-design/xauusd-signals`, branch `claude/vibrant-euler-alr068`, folder `videos/`.
-- vidIQ: 1,717 credits on 2026-12-25 (renewed 2027-01-25). Research calls cost 5-10. Ask before other spending. Its watch reports invent music: never trust them on sound.
+- vidIQ: about 1,665 credits on 2026-12-25 (renewed 2027-01-25). Research calls cost 5-10. Ask before other spending. Its watch reports invent music: never trust them on sound.
 - Claude can measure sound but not hear it: always ask the owner to listen.
 
 ## What the owner cares about

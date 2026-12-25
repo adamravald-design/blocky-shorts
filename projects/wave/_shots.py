@@ -64,7 +64,13 @@ def LEN(a, b): return (fr(b) if b < len(W) else round(W[-1]["end"] * 30)) - fr(a
 SQ = (-40, -46, 28, 26)                                                              # the square on the crest where the story is played
 def SQUARE(gap=None): return DECK(*SQ, gap=gap)
 BACK = (-58, -330, 26, -54); FRONT = (-58, 34, 26, 330)                              # the city on both sides of the square
-def BASE(H=110, city=(BACK,), sq=True, extra=(), clear=None, **kw): return [WAT(H, **kw)] + [CITY(c, seed=k + 1, **({"clear": clear} if clear else {})) for k, c in enumerate(city)] + ([props(SQUARE())] if sq else []) + ([props(*extra)] if extra else [])
+def DRESSING(avoid=()):
+    """what stands about on the square: barrels, crates, lamp posts, flower tubs, fish baskets (avoid: [(x, z, radius), ...])"""
+    tub = lambda x, z, c: [P("cyl", [x, 0.6, z], [0.95, 1.2, 0.8], "#7a4c2a"), P("ball", [x, 1.5, z], [1.05, 0.8, 1.05], "#4f9a48", detail=2)] + [P("ball", [x + a, 2.0, z + b], [0.26], c, detail=2) for a, b in ((-0.5, 0.3), (0.4, 0.5), (0.1, -0.4), (0.6, -0.2))]
+    G = [(-34, -20, CASK(-34, -20)), (-32.4, -17.5, CASK(-32.4, -17.5, 1.4, 0.52)), (-30, -40, CRATE(-30, -40, 2.0, ry=14)), (-27.4, -41, CRATE(-27.4, -41, 1.5, ry=-20)), (-21, -30, LAMP_POST(-21, -30, h=6)), (20, -12, LAMP_POST(20, -12, h=6)), (-20, -8, LAMP_POST(-20, -8, h=6)), (-2, -43, tub(-2, -43, "#e84a5a")), (3.5, -43, tub(3.5, -43, "#ffd24a")),
+         (-15, -42, tub(-15, -42, "#ff8ab0")), (22, -42, CASK(22, -42)), (20.2, -43.6, CRATE(20.2, -43.6, 1.6, ry=8)), (-13, -17, BASKET(-13, -17, 0.9, 0.8, "#c84a34")), (-10.8, -18.4, BASKET(-10.8, -18.4, 0.8, 0.8, "#8aa84a")), (14, -22, tub(14, -22, "#ffffff")), (8, -12, CRATE(8, -12, 1.5, ry=30)), (-9, -8, tub(-9, -8, "#ffd24a")), (23, -24, tub(23, -24, "#e84a5a"))]
+    return SOFT([i for x, z, g in G if all(math.hypot(x - a, z - b) > r for a, b, r in avoid) for i in g])
+def BASE(H=110, city=(BACK,), sq=True, extra=(), clear=None, dr=((0, 0, 99),), **kw): return [WAT(H, **kw)] + [CITY(c, seed=k + 1, **({"clear": clear} if clear else {})) for k, c in enumerate(city)] + ([props(SQUARE())] if sq else []) + ([props(*extra)] if extra else []) + ([props(DRESSING(dr))] if sq and dr != ((0, 0, 99),) else [])
 def HOUSE(x, y, z, w=9, d=8, h=8, wall="#f2a48c", roof="#3f6fa8", yaw=0, door=0):
     """a toy house you can throw: walls, trim, pointed roof, windows with frames, a door, a chimney"""
     q = _rot(x, z, yaw); B = lambda lx, ly, lz, sz, c, **k: P("box", [round(q(lx, lz)[0], 3), y + ly, round(q(lx, lz)[1], 3)], sz, c, rotY=yaw, **k)
@@ -136,10 +142,10 @@ SHOT("street", i_last, i_used, [FACES(KIT(6, 4, 62, clips=[AT("panicStand", f_)]
 j_ = LEN(i_used, i_now)
 SHOT("edge", i_used, i_bell, [FACES(KIT(23.6, 1.5, 40, clips=[AT("pointUp", LJ(i_used, "Street Nine")), AT("lookDown", j_ + 2), AT("tremble", j_ + 8)]), (0, "neutralTalk"), (j_, "nervous"))],
   path([((40.0, 9.5, 14.0), (22, 2.8, 0)), ((37.5, 8.6, 12.4), (22.6, 2.2, 0.4))], NORMAL + 14),
-  vfx=BASE(extra=(HOUSE(17, 0, -5, 9, 8.4, 8, "#f6d08a", "#d0503e", yaw=60), SIGN(20.4, 6.0, 1.2, "STREET 9", 5.4, 1.5, 40, board="#2f6a9c", color="#ffffff", frame="#fff6e6", posts=True), popped(SIGN(20.6, 7.7, 1.5, "STREET 1", 5.4, 1.5, 36, board="#d0402e", color="#ffffff", frame="#fff6e6"), j_ + 4))))
+  vfx=BASE(dr=((17, -5, 8), (22, 1, 5)), extra=(HOUSE(17, 0, -5, 9, 8.4, 8, "#f6d08a", "#d0503e", yaw=60), SIGN(20.4, 6.0, 1.2, "STREET 9", 5.4, 1.5, 40, board="#2f6a9c", color="#ffffff", frame="#fff6e6", posts=True), popped(SIGN(20.6, 7.7, 1.5, "STREET 1", 5.4, 1.5, 36, board="#d0402e", color="#ffffff", frame="#fff6e6"), j_ + 4))))
 # ---- 6. the bell
 SHOT("bell", i_bell, i_every, [FACES(KIT(-3.0, 1.0, 30, clips=[AT("pointUp", 4)]), (0, "nervous"))], path([((3.4, 3.0, 13.4), (0.4, 7.0, 0)), ((3.0, 3.0, 12.4), (0.4, 7.2, 0))], NORMAL + 12),
-  vfx=BASE(extra=(SOFT([P("box", [3.4, 5.6, 0], [0.7, 11.2, 0.7], "#8a5a34", tex=WD), P("box", [1.8, 10.8, 0], [4.4, 0.6, 0.6], "#8a5a34", tex=WD)]), SWAY(BELL(0.8, 8.6, 0, 1.7), 24, 22, 0, [0.8, 10.6, 0]))), shadow={"focus": [0, 0, 0], "extent": 30})
+  vfx=BASE(dr=((0, 0, 8),), extra=(SOFT([P("box", [3.4, 5.6, 0], [0.7, 11.2, 0.7], "#8a5a34", tex=WD), P("box", [1.8, 10.8, 0], [4.4, 0.6, 0.6], "#8a5a34", tex=WD)]), SWAY(BELL(0.8, 8.6, 0, 1.7), 24, 22, 0, [0.8, 10.6, 0]))), shadow={"focus": [0, 0, 0], "extent": 30})
 # ---- 7. everybody runs left (seen from behind the front: left = towards the back city)
 RUNCAM = lambda sgn=-1: path([((-10, 6.2, -10 + sgn * 24), (7, 2.6, -10 - sgn * 4)), ((-13, 5.8, -10 + sgn * 29), (5, 2.6, -10 - sgn * 1))], WIDE - 6)
 def RUNNERS(sgn, L):
@@ -148,7 +154,7 @@ def RUNNERS(sgn, L):
     for n, x, z, v, off in (("kit", -3.0, 5, 0.50, 0), ("farmer", 2.6, 9, 0.50, 7), ("girl", -8.0, 12, 0.50, 11)):
         z0 = -10 - sgn * z; out.append(FACES(CHAR(n, x, 0, d, clips=[{"clip": "runLeaning", "at": -off}], path=[{"f": 0, "pos": [x, z0]}, {"f": L, "pos": [x, z0 + sgn * v * L]}], **({"talk": True} if n == "kit" else {})), (0, "scream")))
     return out
-def RUNCROWD(sgn, seed): return [RUN((8, -44, 26, 24), 48, 180 if sgn < 0 else 0, seed), RUN((-24, 6, 5, 25) if sgn < 0 else (-24, -45, 5, -26), 20, 180 if sgn < 0 else 0, seed + 3)]
+def RUNCROWD(sgn, seed): return [RUN((8, -44, 26, 24), 36, 180 if sgn < 0 else 0, seed), RUN((-24, 6, 5, 25) if sgn < 0 else (-24, -45, 5, -26), 17, 180 if sgn < 0 else 0, seed + 3)]
 SHOT("runleft", i_every, i_lean, RUNNERS(-1, LEN(i_every, i_lean)), RUNCAM(), vfx=BASE(city=(BACK, FRONT)), crowds=RUNCROWD(-1, 3))
 # ---- 8. the city leans and the wave turns
 SHOT("lean", i_lean, i_gran, [], path([((150, 10, 170), (0, -14, -30)), ((165, 6, 150), (0, -14, -30))], NORMAL + 6),
@@ -157,22 +163,22 @@ SHOT("lean", i_lean, i_gran, [], path([((150, 10, 170), (0, -14, -30)), ((165, 6
 Lg = LEN(i_gran, i_mayor)
 SHOT("soup", i_gran, i_mayor, [FACES(CHAR("gran", 0, 6, 24, clips=[AT("carry", 0)]), (0, "deadpan")), FACES(KIT(-7, -3, 180, clips=[AT("runLeaning", 0)], talk=None, path=[{"f": 0, "pos": [-6, 0]}, {"f": Lg, "pos": [-6, -24]}]), (0, "scream"))],
   path([((4.8, 6.6, 16.6), (0.1, 3.5, 5)), ((3.8, 6.2, 14.4), (0.2, 3.5, 5.4))], NORMAL),
-  vfx=BASE(extra=(HELD(0, 6, 24, BOWL(0, 0, 0), 1.7, 2.3),)) + [STEAMY(0.7, 3.2, 7.55)], crowds=[RUN((-16, -34, -3, 0), 14, 180, 5), RUN((3, -34, 20, 0), 16, 180, 8)], heave={"keys": [[0, 0, -4, 3], [Lg, 0, -5, 4]]}, shadow={"focus": [0, 0, 2], "extent": 40})
+  vfx=BASE(dr=((-17, -12, 14), (8, -18, 12), (0, 4, 6), (0, -30, 12)), extra=(HELD(0, 6, 24, BOWL(0, 0, 0), 1.7, 2.3),)) + [STEAMY(0.7, 3.2, 7.55)], crowds=[RUN((-24, -30, -10.5, 6), 10, 180, 5), RUN((3, -34, 20, 0), 16, 180, 8)], heave={"keys": [[0, 0, -4, 3], [Lg, 0, -5, 4]]}, shadow={"focus": [0, 0, 2], "extent": 40})
 # ---- 10. the Mayor and his statue
 SHOT("mayor", i_mayor, i_big, [FACES(CHAR("mayor", 7.0, -20, 24, clips=[AT("presentPlate", LJ(i_mayor, "gold statue"))]), (0, "smug"), (LJ(i_mayor, "gold statue"), "bigHappy"))],
-  path([((13.0, 2.2, -5.0), (8.2, 6.4, -22)), ((14.6, 1.8, -1.0), (9.4, 11.0, -26))], NORMAL + 10, ease="easeInOutSine"), vfx=BASE(extra=(STAT(16),)), shadow={"focus": [10, 0, -28], "extent": 50})
+  path([((13.0, 2.2, -5.0), (8.2, 6.4, -22)), ((14.6, 1.8, -1.0), (9.4, 11.0, -26))], NORMAL + 10, ease="easeInOutSine"), vfx=BASE(dr=((12, -36, 11), (7, -20, 5), (14, -8, 8)), extra=(STAT(16),)), shadow={"focus": [10, 0, -28], "extent": 50})
 # ---- 11. bigger than the school
 SHOT("school", i_big, i_bath, [FACES(CHAR("mayor", 19, -21, 30, clips=[AT("nod", 4)]), (0, "smug")), FACES(CHAR("boy", -4.5, -22, 60, clips=[AT("lookUp", 3)]), (0, "deadpan")), FACES(CHAR("girl", -8.0, -22, 70, clips=[AT("lookUp", 6)]), (0, "worried"))],
-  path([((9, 9, 23), (4, 11, -34)), ((9, 8.4, 20), (4, 11.4, -34))], NORMAL + 12), vfx=BASE(extra=(STAT(6), HOUSE(-10, 0, -33, 11, 9, 7, "#fff0d6", "#d0503e"), SIGN(-10, 6.6, -28.2, "SCHOOL", 6.2, 1.5, 0, board="#2f6a9c", color="#ffffff", frame="#fff6e6"))), shadow={"focus": [2, 0, -28], "extent": 60})
+  path([((9, 9, 23), (4, 11, -34)), ((9, 8.4, 20), (4, 11.4, -34))], NORMAL + 12), vfx=BASE(dr=((12, -36, 11), (-10, -33, 10), (9, 5, 20), (19, -21, 5), (-6, -22, 5), (6, -14, 6)), extra=(STAT(6), HOUSE(-10, 0, -33, 11, 9, 7, "#fff0d6", "#d0503e"), SIGN(-10, 6.6, -28.2, "SCHOOL", 6.2, 1.5, 0, board="#2f6a9c", color="#ffffff", frame="#fff6e6"))), shadow={"focus": [2, 0, -28], "extent": 60})
 # ---- 12. the bath: what ripples do
 SHOT("bath", i_bath, i_two, [FACES(KIT(-2.0, 2.0, 60, clips=[AT("sitLog", 0), AT("pointSelf", 3)], y=0.35, contactShadow=0), (0, "happyArcs"), (LJ(i_bath, "Look"), "bigHappy"))],
-  path([((5.8, 6.6, 12.2), (-0.3, 2.9, 2)), ((5.0, 6.2, 10.8), (-0.2, 2.9, 2))], NORMAL + 2), vfx=BASE(extra=(TUB(0, 2),)) + [BATHWATER(0, 2, meet=(200,))], shadow={"focus": [0, 0, 2], "extent": 30})
+  path([((5.8, 6.6, 12.2), (-0.3, 2.9, 2)), ((5.0, 6.2, 10.8), (-0.2, 2.9, 2))], NORMAL + 2), vfx=BASE(dr=((0, 2, 7),), extra=(TUB(0, 2),)) + [BATHWATER(0, 2, meet=(200,))], shadow={"focus": [0, 0, 2], "extent": 30})
 m1 = LEN(i_two, i_flat1)
 SHOT("ripples", i_two, i_rang, [FACES(KIT(-0.2, -1.4, 0, clips=[AT("gasp", m1 + 2)], look=[0, 0.05], blink=False), (0, "dotSmile"), (m1, "bigHappy"))],
-  path([((0.2, 7.2, 8.8), (0, 2.5, 1.2)), ((0.1, 6.6, 7.6), (0, 2.5, 1.2))], NORMAL + 2), vfx=BASE(extra=(TUB(0, 2),)) + [BATHWATER(0, 2, meet=(m1,), lead=m1 - 1, amp=0.7)], shadow={"focus": [0, 0, 2], "extent": 30})
+  path([((0.2, 7.2, 8.8), (0, 2.5, 1.2)), ((0.1, 6.6, 7.6), (0, 2.5, 1.2))], NORMAL + 2), vfx=BASE(dr=((0, 2, 7),), extra=(TUB(0, 2),)) + [BATHWATER(0, 2, meet=(m1,), lead=m1 - 1, amp=0.7)], shadow={"focus": [0, 0, 2], "extent": 30})
 # ---- 13. the bell, land, ten miles
 SHOT("rang", i_rang, i_ten, [FACES(KIT(-3.0, 1.0, 30, clips=[AT("gasp", 3)], talk=None), (0, "dotSmile"), (4, "shock"))], path([((3.0, 3.0, 11.6), (0.4, 7.0, 0)), ((2.6, 3.2, 10.2), (0.4, 7.2, 0))], NORMAL + 14),
-  vfx=BASE(extra=(SOFT([P("box", [3.4, 5.6, 0], [0.7, 11.2, 0.7], "#8a5a34", tex=WD), P("box", [1.8, 10.8, 0], [4.4, 0.6, 0.6], "#8a5a34", tex=WD)]), SWAY(BELL(0.8, 8.6, 0, 1.7), 34, 13, 0, [0.8, 10.6, 0]))), shadow={"focus": [0, 0, 0], "extent": 30})
+  vfx=BASE(dr=((0, 0, 8),), extra=(SOFT([P("box", [3.4, 5.6, 0], [0.7, 11.2, 0.7], "#8a5a34", tex=WD), P("box", [1.8, 10.8, 0], [4.4, 0.6, 0.6], "#8a5a34", tex=WD)]), SWAY(BELL(0.8, 8.6, 0, 1.7), 34, 13, 0, [0.8, 10.6, 0]))), shadow={"focus": [0, 0, 0], "extent": 30})
 SHOT("ten", i_ten, i_left, [FACES(KIT(63.5, 4.4, 72, clips=[AT("point", 2)], y=1.2), (0, "scream")), FACES(CHAR("gran", 58.6, 3.4, 90, clips=[AT("carry", 0)], y=1.2), (0, "worried"))],
   path([((51, 9.0, 13.5), (74, 1.5, -3)), ((53, 8.4, 12), (76, 1.5, -3.5))], NORMAL + 12), vfx=[WAVE(110), COAST(700), props(SQUARE(), BOOM(), BELL(69, 7.8, 4.3), HELD(58.6, 3.4, 90, BOWL(0, 0, 0), 1.7, 3.5))], shadow={"focus": [62, 0, 0], "extent": 60})
 CALLOUT(i_ten + 1, "10", "number", sub="MILES", y=0.2)
@@ -181,14 +187,14 @@ SHOT("left", i_left, i_right, RUNNERS(-1, LEN(i_left, i_right)), RUNCAM(), vfx=B
 SHOT("right", i_right, i_five, RUNNERS(1, LEN(i_right, i_five)), RUNCAM(1), vfx=BASE(city=(BACK, FRONT)) + [COAST(480, seed=9)], crowds=RUNCROWD(1, 23), heave={"keys": [[0, 0, 0, 0], [30, 0, 3, 0]]})
 # ---- 15. five miles: the wave grows
 L15 = LEN(i_five, i_house); g1 = LJ(i_five, "got taller")
-SHOT("taller", i_five, i_house, [], path([((230, -92, 150), (0, -30, -30)), ((210, -150, 140), (0, -52, -30))], NORMAL + 10, ease="easeInOutSine"),
+SHOT("taller", i_five, i_house, [], path([((230, -92, 150), (0, -30, -30)), ((210, -138, 140), (0, -50, -30))], NORMAL + 10, ease="easeInOutSine"),
   vfx=BASE(H=[[0, 110], [g1 - 4, 112], [g1 + 12, 140], [g1 + 26, 144], [L15, 185]], city=(BACK, FRONT), clear=[[-30, -120, 20, -90]], extra=(GOLDMAN(0, -104, s=9, yaw=60),)), shadow={"focus": [0, -20, -40], "extent": 200})
 CALLOUT(i_five, "5", "number", sub="MILES", y=0.2)
 # ---- 16. Grandma's house slides off
 L16 = LEN(i_house, i_catch); s0 = 4
 SHOT("slide", i_house, i_catch, [FACES(KIT(9, 9, 120, clips=[AT("armsUp", 6)], talk=True), (0, "shock"), (6, "scream"))],
   path([((46, 13, 24), (20, 3, -4)), ((45, 11, 22), (25, -2, -4))], NORMAL + 14, shake=HIT(s0 + 14, 0.8)),
-  vfx=[WAT(150), CITY(BACK), props(SQUARE((-14, 6))), props(TUMBLE(HOUSE(21.5, 0, -4, 11, 9.5, 9, "#e8b8d0", "#8a4a78", yaw=90) + SIGN(27.0, 7.4, -4, "GRANDMA", 6, 1.4, 90, board="#8a4a78", color="#ffffff", frame="#fff6e6"), s0, L16 + 6, (16, -34, 0), (0, 0, -0.3), "in"))])
+  vfx=[WAT(150), CITY(BACK), props(SQUARE((-14, 6)), DRESSING(((21, -4, 9), (9, 9, 5), (23, -24, 6)))), props(TUMBLE(HOUSE(21.5, 0, -4, 11, 9.5, 9, "#e8b8d0", "#8a4a78", yaw=90) + SIGN(27.0, 7.4, -4, "GRANDMA", 6, 1.4, 90, board="#8a4a78", color="#ffffff", frame="#fff6e6"), s0, L16 + 6, (16, -34, 0), (0, 0, -0.3), "in"))], crowds=[crowd([-14, -32, 8, 2], 12, "market", 70, 7, mood="panic"), crowd([-34, -14, -16, 18], 7, "market", 80, 9, mood="panic")])
 # ---- 17. by the slipper
 SHOT("slipper", i_catch, i_tele, [FACES(KIT(24.3, 2, 90, clips=[AT("reachDown", 0)], lean=90, y=0.55, contactShadow=0), (0, "grittedAngry"), (10, "scream")), FACES(CHAR("gran", 28.7, 2, -90, clips=[AT("carry", 0)], lean=180, y=-1.9, contactShadow=0), (0, "deadpan"))],
   path([((42.5, -0.6, 9.0), (28.4, -3.6, 1.6)), ((40.0, -0.8, 7.8), (28.4, -3.6, 1.6))], NORMAL + 8), vfx=[WAT(150, 6), CITY(BACK), props(DECK(*SQ, gap=(-2, 6), floats=False), BOWL(30.4, -4.7, 2))] + [STEAMY(30.4, -4.1, 2)], shadow={"focus": [26, 0, 2], "extent": 30})
@@ -212,19 +218,19 @@ SHOT("monster", i_mon, i_one, [FACES(CHAR("kid", 194, 2, -90, clips=[AT("lookUp"
   vfx=[WAVE(150, x=[[0, -52], [LEN(i_mon, i_one), -44]], deck=[-20, -330, 72, 330]), CITY((-58, -330, 28, -20), tall=0.4, hill=8), CITY((-58, 20, 28, 330), seed=2, tall=0.4, hill=8), COAST(172, y=-151, seed=4), props(SQUARE(), GOLDMAN(16, 0, s=8, yaw=80), CASTLE(191, -149.6, -5.5), BUCKET(196.4, -149.6, 5.2))], shadow={"focus": [190, -149, 0], "extent": 60})
 # ---- 22. one mile: the idea
 m2 = LEN(i_one, i_flat2); r2 = LEN(i_one, i_rip2)
-SHOT("again", i_one, i_push, [FACES(KIT(-0.2, -1.4, 0, clips=[AT("tremble", 0), AT("gasp", m2 + 4)], look=[0, 0.05], blink=False), (0, "worried"), (m2, "shock"), (m2 + 12, "bigHappy"))], path([((1.4, 6.8, 9.8), (0.2, 3.4, 0.6)), ((0.1, 5.8, 6.8), (0, 3.0, 0.9))], NORMAL + 2), vfx=BASE(H=150, extra=(TUB(0, 2),)) + [BATHWATER(0, 2, meet=(m2,), lead=m2 - r2, amp=0.7)], shadow={"focus": [0, 0, 2], "extent": 30})
+SHOT("again", i_one, i_push, [FACES(KIT(-0.2, -1.4, 0, clips=[AT("tremble", 0), AT("gasp", m2 + 4)], look=[0, 0.05], blink=False), (0, "worried"), (m2, "shock"), (m2 + 12, "bigHappy"))], path([((1.4, 6.8, 9.8), (0.2, 3.4, 0.6)), ((0.1, 5.8, 6.8), (0, 3.0, 0.9))], NORMAL + 2), vfx=BASE(dr=((0, 2, 7),), H=150, extra=(TUB(0, 2),)) + [BATHWATER(0, 2, meet=(m2,), lead=m2 - r2, amp=0.7)], shadow={"focus": [0, 0, 2], "extent": 30})
 CALLOUT(i_one, "1", "number", sub="MILE", y=0.14)
 # ---- 23. push the statue / not the statue
-SHOT("push", i_push, i_not, [FACES(KIT(6.4, -14.5, 34, clips=[AT("pointUp", 1)], blink=False), (0, "scream"))], path([((8.5, 3.6, 1.5), (8.6, 6.6, -24)), ((8.2, 3.4, -1.5), (8.6, 7.2, -24))], NORMAL + 14), vfx=BASE(H=150, extra=(STAT(6),)), shadow={"focus": [10, 0, -26], "extent": 50})
-SHOT("not", i_not, i_all, [FACES(CHAR("mayor", 11.5, -26.6, 8, clips=[AT("armsUp", 1)], talk=True), (0, "scream"))], path([((16, 4.4, -13.6), (11.6, 5.2, -28)), ((15, 4.4, -15.6), (11.6, 5.2, -28))], NORMAL + 6), vfx=BASE(H=150, extra=(STAT(0),)), shadow={"focus": [12, 0, -28], "extent": 40})
+SHOT("push", i_push, i_not, [FACES(KIT(6.4, -14.5, 34, clips=[AT("pointUp", 1)], blink=False), (0, "scream"))], path([((8.5, 3.6, 1.5), (8.6, 6.6, -24)), ((8.2, 3.4, -1.5), (8.6, 7.2, -24))], NORMAL + 14), vfx=BASE(dr=((12, -36, 11), (6, -14, 7), (8, -4, 8)), H=150, extra=(STAT(6),)), shadow={"focus": [10, 0, -26], "extent": 50})
+SHOT("not", i_not, i_all, [FACES(CHAR("mayor", 11.5, -26.6, 8, clips=[AT("armsUp", 1)], talk=True), (0, "scream"))], path([((16, 4.4, -13.6), (11.6, 5.2, -28)), ((15, 4.4, -15.6), (11.6, 5.2, -28))], NORMAL + 6), vfx=BASE(dr=((12, -36, 11), (13, -20, 9)), H=150, extra=(STAT(0),)), shadow={"focus": [12, 0, -28], "extent": 40})
 # ---- 24. they all push
-P0 = [("kit", 1.3, -32.6), ("farmer", 1.3, -35.2), ("smith", 1.3, -37.8), ("strong", 1.3, -40.4)]; L24 = LEN(i_all, i_soup); st = LJ(i_all, "It didn't move")
+P0 = [("kit", 1.3, -31.8), ("farmer", 1.3, -36.0), ("strong", 1.3, -40.2)]; L24 = LEN(i_all, i_soup); st = LJ(i_all, "It didn't move")
 SHOT("pushing", i_all, i_soup, [FACES(CHAR(n, x, z, 90, clips=[{"clip": "pushHard", "at": -7 * k}], **({"talk": True} if n == "kit" else {})), (0, "grittedAngry"), (st + 3 * k, "worried")) for k, (n, x, z) in enumerate(P0)] + [FACES(CHAR("mayor", 5.4, -25, 200, clips=[AT("headGrab", 0)]), (0, "scream"))],
-  path([((-7.5, 5.6, -14.5), (3.6, 4.2, -34)), ((-6.2, 5.2, -17), (3.4, 4.0, -34))], NORMAL + 10), vfx=BASE(H=150, extra=(STAT(0),)), shadow={"focus": [3, 0, -34], "extent": 40})
+  path([((-7.5, 5.6, -14.5), (3.6, 4.2, -34)), ((-6.2, 5.2, -17), (3.4, 4.0, -34))], NORMAL + 10), vfx=BASE(dr=((12, -36, 11), (0, -34, 9), (-6, -18, 9), (5, -25, 5)), H=150, extra=(STAT(0),)), shadow={"focus": [3, 0, -34], "extent": 40})
 # ---- 25. the soup goes down
 L25 = LEN(i_soup, i_boom); dn = LJ(i_soup, "soup down")
 SHOT("soupdown", i_soup, i_boom, [FACES(CHAR("gran", -6, -30, 30, clips=[AT("carry", 0), AT("bendPick", dn - 6)]), (0, "deadpan"), (dn + 4, "angryFrown"))],
-  path([((0.6, 4.2, -18.6), (-5.6, 3.2, -30)), ((-0.8, 3.0, -20.6), (-5.4, 2.2, -29))], NORMAL), vfx=BASE(H=150, extra=(TAN(HELD(-6, -30, 30, BOWL(0, 0, 0), 1.7, 2.3), dy=-2.8, dz=0.3, f0=dn - 5, f1=dn + 5),)), shadow={"focus": [-5, 0, -29], "extent": 30})
+  path([((0.6, 4.2, -18.6), (-5.6, 3.2, -30)), ((-0.8, 3.0, -20.6), (-5.4, 2.2, -29))], NORMAL), vfx=BASE(dr=((-6, -30, 6), (0, -22, 7), (12, -36, 11)), H=150, extra=(TAN(HELD(-6, -30, 30, BOWL(0, 0, 0), 1.7, 2.3), dy=-2.8, dz=0.3, f0=dn - 5, f1=dn + 5),)), shadow={"focus": [-5, 0, -29], "extent": 30})
 # ---- 26. BOOM: over the edge
 L26 = LEN(i_boom, i_second)
 SHOT("boom", i_boom, i_second, [FACES(CHAR("gran", 9.5, -34, 74, clips=[AT("castForward", 0)]), (0, "angryTalk"), (24, "smug")), FACES(KIT(6.0, -30.2, 80, clips=[AT("gasp", 3)], talk=None), (0, "shock")), FACES(CHAR("mayor", 10.4, -40.4, 80, clips=[AT("headGrab", 3)]), (0, "scream"))],

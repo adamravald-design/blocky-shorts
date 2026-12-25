@@ -122,11 +122,11 @@ export const buildCrowd = (spec: CrowdSpec) => {
   const walkers = who.filter((w) => w.walking), lanes: number[] = [];
   if (spec.march && spec.run) {
     // a crowd running away together: loose files, everybody at nearly the same speed, nobody in step
-    const nr = Math.max(1, Math.floor(Pw / 4.4)), nc = Math.max(1, Math.floor(L / 4.4)), cells = Array.from({ length: nr * nc }, (_, k) => k).sort((a, b) => hash01(a, seed + 3) - hash01(b, seed + 3));
+    const nr = Math.max(1, Math.floor(Pw / 4.7)), nc = Math.max(1, Math.floor(L / 4.9)), cells = Array.from({ length: nr * nc }, (_, k) => k).sort((a, b) => hash01(a, seed + 3) - hash01(b, seed + 3));
     walkers.forEach((w, k) => {
       if (k >= cells.length) { w.walking = false; return; }
       const c = cells[k] % nc, q = Math.floor(cells[k] / nc); w.rate = 0.98 + r() * 0.04;
-      setAP(w, (c + 0.5 + (q % 2 ? 0.25 : -0.25)) * (L / nc) + (r() - 0.5) * 1.2, ((q + 0.5) * Pw) / nr + (r() - 0.5) * 0.5); lanes.push(((q + 0.5) * Pw) / nr);
+      setAP(w, (c + 0.5 + (q % 2 ? 0.25 : -0.25)) * (L / nc) + (r() - 0.5) * 0.9, ((q + 0.5) * Pw) / nr + (r() - 0.5) * 0.3); lanes.push(((q + 0.5) * Pw) / nr);
     });
   } else if (spec.march) {
     // a team: rows across, evenly spaced files along the walk; all move at one speed, so the spacing never changes

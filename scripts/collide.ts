@@ -277,7 +277,10 @@ for (const [si, spec] of file.shots.entries()) {
     // 4. the camera
     const eye = cam.position.clone(), fwd = cam.getWorldDirection(new THREE.Vector3());
     const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    if (eye.y < 0.25) add({ level: "error", shot: spec.id, what: "camera under the ground", a: "camera", b: `y=${eye.y.toFixed(2)}`, depth: +(0.25 - eye.y).toFixed(2), f: F });
+    // a shot with a giant wave has its sea far below the city (vfx "wave"): the camera may go down there, as long as there is water under it
+    const seas: THREE.Object3D[] = []; if (eye.y < 0.25) scene.traverse((o) => { if ((o.userData.collide as { type?: string } | undefined)?.type === "wave") seas.push(o); });
+    const overSea = seas.length > 0 && new THREE.Raycaster(eye, new THREE.Vector3(0, -1, 0)).intersectObjects(seas.flatMap((o) => o.children.filter((c) => (c as THREE.Mesh).isMesh && !(c as THREE.InstancedMesh).isInstancedMesh)), false).some((h) => h.distance > 1);
+    if (eye.y < 0.25 && !overSea) add({ level: "error", shot: spec.id, what: "camera under the ground", a: "camera", b: `y=${eye.y.toFixed(2)}`, depth: +(0.25 - eye.y).toFixed(2), f: F });
     const lens = (name: string, b: Box) => {
       const d = dist(eye, b);
       if (d < NEAR + 0.05) { add({ level: "error", shot: spec.id, what: "camera inside", a: "camera", b: name, depth: +(NEAR + 0.05 - d).toFixed(2), f: F }); return; }
@@ -323,7 +326,7 @@ for (const [si, spec] of file.shots.entries()) {
       if (!mt || mt.transparent || mt.side === THREE.BackSide || (mt.opacity ?? 1) < 1 || mt.visible === false) return;
       targets.push(m);
     });
-    const waterOf = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if ((x.userData.collide as { type?: string } | undefined)?.type === "water") return true; return false; };
+    const waterOf = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (["water", "wave", "tubwater", "wavecity", "coast"].includes((x.userData.collide as { type?: string } | undefined)?.type ?? "")) return true; return false; };
     const visible = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
     const rc = new THREE.Raycaster(), COLS = 18, ROWS = 32;
     let worst = 0, worstF = start;

@@ -301,6 +301,6 @@ SFX = {
   "others": [ROAR(10), snd("w_scream", at=20, gain=15)]}
 for s_ in shots: s_["sfx"] = SFX.pop(s_["id"].split("_", 1)[1])
 assert not SFX, SFX
-story = {"audio": "audio/wave.wav", "hook": {"text": "MY CITY RIDES A WAVE", "highlight": "WAVE"}, "names": ["Klerk"], "sfx": [], "endHoldFrames": 34, "callouts": CALLOUTS, "shots": shots}
+story = {"audio": "audio/wave.wav", "hook": {"text": "MY CITY RIDES A WAVE", "highlight": "WAVE", "y": 0.115}, "names": ["Klerk"], "sfx": [], "endHoldFrames": 34, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

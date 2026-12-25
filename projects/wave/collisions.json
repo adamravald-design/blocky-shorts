@@ -1,15 +1,15 @@
 {
- "checked": "2026-12-25T16:03:29.327Z",
- "errors": 1,
- "warnings": 1,
+ "checked": "2026-12-25T16:28:52.124Z",
+ "errors": 0,
+ "warnings": 2,
  "findings": [
   {
-   "level": "error",
+   "level": "warn",
    "shot": "18_slide",
    "what": "middle of nowhere",
    "a": "background",
-   "b": "23% of the frame is far open bare ground",
-   "depth": 0.23,
+   "b": "11% of the frame is far open bare ground",
+   "depth": 0.11,
    "f0": 1252,
    "f1": 1252,
    "at": [

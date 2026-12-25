@@ -361,7 +361,7 @@ for (const [si, spec] of file.shots.entries()) {
         rc.setFromCamera(new THREE.Vector2(((i + 0.5) / COLS) * 2 - 1, ((j + 0.5) / ROWS) * 2 - 1), cam);
         rc.far = 3000;
         const h = rc.intersectObjects(live, false)[0];
-        if (h && h.point.y < 0.3 && h.distance > BARE_FAR && !waterOf(h.object) && open(h.point.x, h.point.z)) { bare++; if (debugShot && spec.id.includes(debugShot)) console.log(`bare f${L} col ${i} row ${j} at ${h.point.x.toFixed(0)},${h.point.z.toFixed(0)} d=${h.distance.toFixed(0)}`); }
+        if (h && h.point.y < 0.3 && h.distance > BARE_FAR && !waterOf(h.object) && !h.object.userData.item?.fall && open(h.point.x, h.point.z)) { bare++; if (debugShot && spec.id.includes(debugShot)) console.log(`bare f${L} col ${i} row ${j} at ${h.point.x.toFixed(0)},${h.point.z.toFixed(0)} d=${h.distance.toFixed(0)}`); }
       }
       const frac = bare / (COLS * ROWS);
       if (frac > worst) { worst = frac; worstF = start + L; }

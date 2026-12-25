@@ -1966,6 +1966,37 @@ def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.25), ease="in"):
     end on quarter turns, 0.25 steps, so a box lands flat)"""
     c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]
     return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "about": c, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
+def SLIDEOFF(items, f0, edge, half, high, slide=16, tip=62, start=0.0, floor=0.0, g=0.09, spin=1.0):
+    """a heavy thing (a house, a statue) leaves a deck the way it would: it slides out along +x until its weight is past the edge (slide frames),
+    tips over that edge, slips off at `tip` degrees and falls free, still turning. edge = x of the deck's rim, half = half its width along x,
+    high = height of its centre of weight over the floor, start = speed it already has (studs a frame: it was hit)"""
+    c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]; c[1] = floor + high
+    need = max(0.1, edge + 0.25 * half - c[0]); K = [[f0, 0, 0, 0, 0]]
+    acc = 2 * (need - start * slide) / slide ** 2; f = 0
+    if acc < 0: slide = need / start; acc = 0
+    while f < slide: f += 1; t = min(f, slide); K.append([f0 + f, start * t + acc * t * t / 2, 0, 0, 0])
+    v = min(max(0.55, start), start + acc * slide); a, w, out = 0.0, start * 1.2, need                     # over the rim: turn about it, the floor of the thing resting on the edge
+    while a < tip and f < slide + 40:
+        f += 1; w = min(w + 0.32 + 0.012 * a, 5.0); a += w; out += v * 0.5; r = math.radians(a); d = c[0] + out - edge
+        K.append([f0 + f, edge + d * math.cos(r) + high * math.sin(r) - c[0], floor - d * math.sin(r) + high * math.cos(r) - c[1], 0, -a])
+    vx, vy, w = (K[-1][k] - K[-2][k] for k in (1, 2, 4)); x, y, an = K[-1][1], K[-1][2], K[-1][4]
+    for _ in range(60): f += 1; vy -= g; x += vx; y += vy; an += w * spin; K.append([f0 + f, x, y, 0, an])
+    K = [[round(v, 2) for v in k] for n, k in enumerate(K) if n % 2 == 0 or n == len(K) - 1]
+    return [dict(i, fall={"about": c, "keys": K}) for i in items]
+def BREAKOFF(groups, hinge, f0, tilt=(16, 34), g=0.1):
+    """a piece of deck with houses on it cracks at its inner edge (hinge = x, y), hangs, swings down as ONE body, tears loose and falls; then each group
+    (a list of items; the deck first) keeps its own turning and drifts apart, so nothing ever hovers. tilt = (frames, degrees) before it tears"""
+    out = []
+    for n, items in enumerate(groups):
+        c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]; rx, ry = c[0] - hinge[0], c[1] - hinge[1]; K = [[f0, 0, 0, 0, 0]]
+        for f in range(1, tilt[0] + 1):
+            a = tilt[1] * (f / tilt[0]) ** 2.4 + (1.2 if f < 6 else 0) * math.sin(math.pi * f / 6); r = math.radians(a)          # a jolt first, then it goes
+            K.append([f0 + f, rx * math.cos(r) + ry * math.sin(r) - rx, -rx * math.sin(r) + ry * math.cos(r) - ry, 0, -a])
+        vx, vy, w = (K[-1][k] - K[-2][k] for k in (1, 2, 4)); x, y, z, an = K[-1][1], K[-1][2], 0, K[-1][4]; vx += 0.12 + 0.1 * (n > 0) + 0.03 * n; vz = 0 if n == 0 else 0.05 * ((n % 3) - 1); w *= (0.45, 1.0, 1.35, 0.8, 1.2)[n % 5]
+        for f in range(tilt[0] + 1, tilt[0] + 60):
+            vy -= g * (1 if n == 0 else 0.93); x += vx; y += vy; z += vz; an += w; K.append([f0 + f, x, y, z, an])
+        K = [[round(v, 2) for v in k] for m, k in enumerate(K) if m % 2 == 0 or m == len(K) - 1]; out += [dict(i, fall={"about": c, "keys": K}) for i in items]
+    return out
 def TEXT3D(x, y, z, text, h=0.8, max_w=0, color="#f4ead2", yaw=0, depth=0.08, **kw):
     """solid letters that belong to the world, facing +z before yaw"""
     return P("text", [x, y, z], [h, max_w, depth], color, text=text, rotY=yaw, **kw)
@@ -2350,7 +2381,9 @@ def DECK(x0, z0, x1, z1, gap=None, floats=True):
         if gap and gap[0] < a[1] < gap[1]: continue
         it += [P("cyl", [a[0], 1.1, a[1]], [0.22, 2.2, 0.26], "#fff4e2"), P("ball", [a[0], 2.3, a[1]], [0.34], "#e0503e", detail=2)]
         if b and not (gap and gap[0] < b[1] < gap[1]): it.append(SPAR([a[0], 1.7, a[1]], [b[0], 1.7, b[1]], 0.16, "#e8cc90"))
-    for k in range(int((z1 - z0) / 5) if floats else 0): it.append(P("cyl", [x1 + 1.3, -1.5, z0 + 2.5 + k * 5], [0.9, 3.6, 0.9], ("#e0803a", "#3f6fa8", "#d0503e")[k % 3], rotX=90))
+    for k in range(int((z1 - z0) / 5) if floats else 0):
+        if gap and gap[0] - 2 < z0 + 2.5 + k * 5 < gap[1] + 2: continue
+        it.append(P("cyl", [x1 + 1.3, -1.5, z0 + 2.5 + k * 5], [0.9, 3.6, 0.9], ("#e0803a", "#3f6fa8", "#d0503e")[k % 3], rotX=90))
     return SOFT(it)
 def GOLDMAN(x, z, y=0, s=3.2, yaw=0):
     """the Mayor's statue of himself: a proud blocky man in a top hat, hand on hip, thumb up"""
@@ -2460,10 +2493,10 @@ SHOT("land", i_land, i_last, [FACES(KIT(71.6, 4, -48, clips=[AT("panicStand", 0)
   vfx=[WAVE(110), COAST(260), props(DECK(-14, -8, 28, 20), BOOM(y=1.2, bell=66.5), BELL(66.5, 7.8, 4.3))], shadow={"focus": [70, 0, 0], "extent": 70})
 # ---- 4. the front street falls off
 _POS[0] = i_last; f_ = LJ(i_last, "the front street"); hs = [(24, -26, "#f2a48c", "#3f6fa8", 8), (24, -15, "#9ed8d0", "#d0503e", 10), (24, -4, "#f6d08a", "#2f8a80", 7.4), (24, 7, "#a9c8f0", "#e0803a", 9)]
-fall = [i for k, (x, z, wl, rf, h) in enumerate(hs) for i in TUMBLE(HOUSE(x, 0, z, 9, 8.4, h, wl, rf, yaw=90), f_ + k * 4, f_ + 34 + k * 4, (27, -62, 0), (0.0, 0.0, -0.36), "in")]
+fall = BREAKOFF([DECK(16.6, -31, 28, 12)] + [HOUSE(x, 0, z, 9, 8.4, h, wl, rf, yaw=90) for x, z, wl, rf, h in hs], (16.6, 0), f_)
 SHOT("street", i_last, i_used, [FACES(KIT(6, 4, 62, clips=[AT("panicStand", f_)], talk=True), (0, "worried"), (f_, "scream")), FACES(CHAR("girl", 4, -9, 90, clips=[AT("headGrab", f_ + 3)]), (0, "worried"), (f_ + 3, "scream")), FACES(CHAR("farmer", 7, -19, 90, clips=[AT("armsUp", f_ + 6)]), (0, "worried"), (f_ + 6, "scream"))],
   path([((52, 15, 32), (16, 0, -8)), ((49, 13, 29), (18, -3, -8))], WIDE, shake=[{"f0": f_, "f1": f_ + 16, "ampDeg": [0.7, 0.5], "mode": "alt", "decay": 0.9}]),
-  vfx=[WAT(110), CITY(BACK), props(DECK(-40, -46, 16, 26)), props(TUMBLE(DECK(16.6, -31, 28, 12), f_ + 2, f_ + 40, (24, -60, 0), (0, 0, -0.2), "in")), props(fall)] + [{"type": "steam", "pos": [22, 0, z], "count": 8, "spread": 5, "rise": 6, "size": 4, "period": 44, "color": "#fff4e2", "opacity": 0.4, "on": [f_, f_ + 40]} for z in (-22, -8, 6)])
+  vfx=[WAT(110), CITY(BACK), props(DECK(-40, -46, 16, 26)), props(fall)] + [{"type": "steam", "pos": [22, 0, z], "count": 8, "spread": 5, "rise": 6, "size": 4, "period": 44, "color": "#fff4e2", "opacity": 0.4, "on": [f_, f_ + 40]} for z in (-22, -8, 6)])
 # ---- 5. Street Nine -> on the edge
 j_ = LEN(i_used, i_now)
 SHOT("edge", i_used, i_bell, [FACES(KIT(23.6, 1.5, 40, clips=[AT("pointUp", LJ(i_used, "Street Nine")), AT("lookDown", j_ + 2), AT("tremble", j_ + 8)]), (0, "neutralTalk"), (j_, "nervous"))],
@@ -2518,12 +2551,12 @@ SHOT("taller", i_five, i_house, [], path([((230, -92, 150), (0, -30, -30)), ((21
 CALLOUT(i_five, "5", "number", sub="MILES", y=0.2)
 # ---- 16. Grandma's house slides off
 L16 = LEN(i_house, i_catch); s0 = 4
-SHOT("slide", i_house, i_catch, [FACES(KIT(9, 9, 120, clips=[AT("armsUp", 6)], talk=True), (0, "shock"), (6, "scream"))],
+SHOT("slide", i_house, i_catch, [FACES(KIT(8, 17, 130, clips=[AT("runLeaning", 0), AT("standStill", 34), AT("armsUp", 34)], path=[{"f": 0, "pos": [8, 17]}, {"f": 34, "pos": [22, 5.6]}], talk=True), (0, "shock"), (6, "scream"))],
   path([((46, 13, 24), (20, 3, -4)), ((45, 11, 22), (25, -2, -4))], NORMAL + 14, shake=HIT(s0 + 14, 0.8)),
-  vfx=[WAT(150), CITY(BACK), props(SQUARE((-14, 6)), DRESSING(((21, -4, 9), (9, 9, 5), (23, -24, 6)))), props(TUMBLE(HOUSE(21.5, 0, -4, 11, 9.5, 9, "#e8b8d0", "#8a4a78", yaw=90) + SIGN(27.0, 7.4, -4, "GRANDMA", 6, 1.4, 90, board="#8a4a78", color="#ffffff", frame="#fff6e6"), s0, L16 + 6, (16, -34, 0), (0, 0, -0.3), "in"))], crowds=[crowd([-14, -32, 8, 2], 12, "market", 70, 7, mood="panic"), crowd([-34, -14, -16, 18], 7, "market", 80, 9, mood="panic")])
+  vfx=[WAT(150), CITY(BACK), props(SQUARE((-14, 6)), DRESSING(((21, -4, 9), (9, 9, 5), (23, -24, 6)))), props(SLIDEOFF(HOUSE(20.5, 0, -4, 11, 9.5, 9, "#e8b8d0", "#8a4a78", yaw=90) + SIGN(26.0, 7.4, -4, "GRANDMA", 6, 1.4, 90, board="#8a4a78", color="#ffffff", frame="#fff6e6"), s0, 28.5, 5, 5, slide=20))], crowds=[RUN((-30, -34, 10, 18), 20, 270, 7)])
 # ---- 17. by the slipper
-SHOT("slipper", i_catch, i_tele, [FACES(KIT(24.3, 2, 90, clips=[AT("reachDown", 0)], lean=90, y=0.55, contactShadow=0), (0, "grittedAngry"), (10, "scream")), FACES(CHAR("gran", 28.7, 2, -90, clips=[AT("carry", 0)], lean=180, y=-1.9, contactShadow=0), (0, "deadpan"))],
-  path([((42.5, -0.6, 9.0), (28.4, -3.6, 1.6)), ((40.0, -0.8, 7.8), (28.4, -3.6, 1.6))], NORMAL + 8), vfx=[WAT(150, 6), CITY(BACK), props(DECK(*SQ, gap=(-2, 6), floats=False), BOWL(30.4, -4.7, 2))] + [STEAMY(30.4, -4.1, 2)], shadow={"focus": [26, 0, 2], "extent": 30})
+SHOT("slipper", i_catch, i_tele, [FACES(KIT(24.3, 2, 90, clips=[AT("reachDown", 0)], lean=90, y=0.55, contactShadow=0, swing=[1.3, 9]), (0, "grittedAngry"), (10, "scream")), FACES(CHAR("gran", 28.7, 2, -90, clips=[AT("carry", 0)], lean=180, y=-1.1, contactShadow=0, swing=[17, 34, 40, 5]), (0, "deadpan"))],
+  path([((42.5, -0.6, 9.0), (28.4, -3.6, 1.6)), ((40.0, -0.8, 7.8), (28.4, -3.6, 1.6))], NORMAL + 8), vfx=[WAT(150, 6), CITY(BACK), props(DECK(*SQ, gap=(-2, 6), floats=False), [dict(i, rock={"about": [28.7, -1.1, 2], "deg": 17, "period": 34, "decay": 40, "stay": 5, "axis": "x"}) for i in BOWL(30.4, -4.7, 2)])] + [STEAMY(30.4, -3.3, 2)], shadow={"focus": [26, 0, 2], "extent": 30})
 # ---- 18. the telescope
 SHOT("telescope", i_tele, i_beach, [FACES(KIT(68, 4, 82, clips=[AT("scopeHold", 0)], y=1.2, blink=False), (0, "oneEye"))],
   path([((78.5, 6.6, 10.4), (69.4, 5.2, 4.2)), ((76.0, 6.2, 7.6), (69.6, 5.6, 4.3))], NORMAL), vfx=[WAT(150, 55), CITY(BACK), props(SQUARE(), BOOM(), BELL(64, 7.8, 4.3), TELESCOPE((68.95, 5.95, 4.35), (0.975, 0.12, 0.187), 0.9))], shadow={"focus": [68, 0, 4], "extent": 30})
@@ -2559,16 +2592,22 @@ SHOT("soupdown", i_soup, i_boom, [FACES(CHAR("gran", -6, -30, 30, clips=[AT("car
   path([((0.6, 4.2, -18.6), (-5.6, 3.2, -30)), ((-0.8, 3.0, -20.6), (-5.4, 2.2, -29))], NORMAL), vfx=BASE(dr=((-6, -30, 6), (0, -22, 7), (12, -36, 11)), H=150, extra=(TAN(HELD(-6, -30, 30, BOWL(0, 0, 0), 1.7, 2.3), dy=-2.8, dz=0.3, f0=dn - 5, f1=dn + 5),)), shadow={"focus": [-5, 0, -29], "extent": 30})
 # ---- 26. BOOM: over the edge
 L26 = LEN(i_boom, i_second)
-SHOT("boom", i_boom, i_second, [FACES(CHAR("gran", 9.5, -34, 74, clips=[AT("castForward", 0)]), (0, "angryTalk"), (24, "smug")), FACES(KIT(6.0, -30.2, 80, clips=[AT("gasp", 3)], talk=None), (0, "shock")), FACES(CHAR("mayor", 10.4, -40.4, 80, clips=[AT("headGrab", 3)]), (0, "scream"))],
-  FLY([((25, 5.4, -10), (15, 6.4, -37), 0), ((25.6, 5.4, -11), (17, 4.6, -37), 0.36), ((21.5, 4.9, -23.5), (9.0, 4.1, -35), 0.72), ((20.8, 4.9, -24.2), (9.0, 4.1, -35), 1)], NORMAL + 14, shake=HIT(1, 1.4)), vfx=[WAT(150), CITY(BACK), props(SQUARE((-50, -26))), props(TUMBLE(GOLDMAN(20.5, -36, s=3.6, yaw=10), 0, 42, (24, -84, 0), (0, 0, -0.45), "in")), props(PUFF(11, 1.4, -36, 1, 14, "#fff2dc", 1.7, 5, 3)), {"type": "steam", "pos": [50, -20, -48], "count": 16, "spread": 9, "rise": 34, "size": 9, "period": 30, "color": "#ffffff", "opacity": 0.6, "on": [30, 50]}], shadow={"focus": [14, 0, -36], "extent": 60})
+SHOT("boom", i_boom, i_second, [FACES(CHAR("gran", 1.8, -34, 74, clips=[AT("castForward", 0)]), (0, "angryTalk"), (34, "smug")), FACES(KIT(-1.7, -30.2, 80, clips=[AT("gasp", 3)], talk=None), (0, "shock")), FACES(CHAR("mayor", 0.6, -40.4, 80, clips=[AT("headGrab", 3)]), (0, "scream"))],
+  FLY([((18, 6.4, -4), (13, 8.4, -37), 0), ((22, 6.8, -3), (25, 6.0, -37), 0.5), ((13.4, 4.9, -23), (1.2, 4.1, -35), 0.84), ((12.8, 4.9, -23.6), (1.2, 4.1, -35), 1)], NORMAL + 14, shake=HIT(1, 1.4)), vfx=[WAT(150), CITY(BACK), props(SQUARE((-50, -26))), props(SLIDEOFF(GOLDMAN(12, -36, s=3.6, yaw=0), 1, 28.5, 8.3, 11, start=1.15, tip=50)), props(PUFF(3.2, 1.4, -34, 1, 14, "#fff2dc", 1.7, 5, 3)), {"type": "steam", "pos": [50, -20, -48], "count": 16, "spread": 9, "rise": 34, "size": 9, "period": 30, "color": "#ffffff", "opacity": 0.6, "on": [30, 50]}], shadow={"focus": [14, 0, -36], "extent": 60})
 # ---- 27. the second wave; they meet; flat
 L27 = LEN(i_second, i_met); X0 = 620
 CITYHI = (BACK, FRONT)
 SHOT("second", i_second, i_met, [FACES(KIT(66, 4, 118, clips=[AT("panicStand", 0)], y=1.2), (0, "scream"))], path([((57, 9.5, 12), (90, 0, -10)), ((58, 9.0, 10.5), (92, 0, -10))], NORMAL + 14),
   vfx=[WAT(150, 55), WAVE(150, x=[[0, 640], [L27, 420]], yaw=180, foam=1600, drops=300, seed=5, deck=[0, 0, 0, 0]), props(SQUARE(), BOOM(), BELL(62, 7.8, 4.3))], shadow={"focus": [66, 0, 0], "extent": 60})
-L28 = LEN(i_met, i_soft); fl = LEN(i_met, i_flat3); hit = 12
-SHOT("meet", i_met, i_soft, [], FLY([((110, -84, 330), (105, -62, -20), 0), ((110, -80, 320), (105, -70, -20), hit / L28), ((104, 60, 250), (60, 0, -20), (fl + 8) / L28), ((104, 58, 235), (56, 0, -20), 1)], NORMAL + 16, shake=[{"f0": hit, "f1": hit + 16, "ampDeg": [0.9, 0.7], "mode": "alt", "decay": 0.9}]),
-  vfx=[WAVE(150, x=[[0, -46], [hit, -20]], flat=[[0, 0], [hit, 0], [fl + 8, 1]], deck=[-20, -330, 72, 330]), WAVE(150, x=[[0, 300], [hit, 215]], y=-2.4, yaw=180, flat=[[0, 0], [hit, 0], [fl + 8, 1]], foam=1600, drops=300, seed=5, deck=[0, 0, 0, 0]), CITY(BACK), CITY(FRONT, seed=2), props(SQUARE())] + [{"type": "steam", "pos": [98, -50, z], "count": 14, "spread": 30, "rise": 80, "size": 26, "period": 40, "color": "#ffffff", "opacity": 0.4, "still": True, "on": [hit - 1, hit + 20]} for z in (-200, -120, -40, 40, 120, 200)],
+i_andf = i_flat3 - 1; L28 = LEN(i_met, i_andf); hit = 20
+SHOT("meet", i_met, i_andf, [], FLY([((62, -92, 330), (62, -48, -20), 0), ((62, -88, 316), (62, -22, -20), hit / L28), ((62, -92, 306), (62, -8, -20), 1)], NORMAL + 18, shake=[{"f0": hit, "f1": L28, "ampDeg": [1.8, 1.5], "mode": "alt", "decay": 0.95}]),
+  vfx=[WAVE(150, x=[[0, -46], [hit, -14]], deck=[-20, -330, 72, 330]), WAVE(150, x=[[0, 330], [hit, 138]], y=-2.4, yaw=180, foam=1800, drops=300, seed=5, deck=[0, 0, 0, 0]), CITY(BACK), CITY(FRONT, seed=2), props(SQUARE()),
+    {"type": "seaburst", "pos": [62, -8], "z": [-300, 300], "zc": 200, "at": hit - 1, "up": 70, "count": 1500, "size": 5, "spread": 1.1, "speed": 60}, {"type": "seaburst", "pos": [62, -14], "z": [-200, 300], "zc": 260, "at": hit, "up": 5, "g": 0.5, "drop": 70, "count": 1300, "size": 5, "spread": 1.2, "speed": 40, "seed": 3}],
+  shadow={"focus": [60, -60, 0], "extent": 260})
+L28b = LEN(i_andf, i_soft); fl = LEN(i_andf, i_flat3); fe = fl + 8
+SHOT("flat", i_andf, i_soft, [], FLY([((128, 26, 300), (60, 20, -20), 0), ((124, 48, 280), (62, 6, -20), fe / L28b), ((120, 52, 262), (58, 0, -20), 1)], NORMAL + 14, shake=[{"f0": 0, "f1": 14, "ampDeg": [0.8, 0.6], "mode": "alt", "decay": 0.9}]),
+  vfx=[WAVE(150, x=[[0, -14], [fe, -14]], flat=[[0, 0.25], [fe, 1]], deck=[-20, -330, 72, 330]), WAVE(150, x=138, y=-2.4, yaw=180, flat=[[0, 0.3], [fe - 1, 1]], foam=1800, drops=300, seed=5, deck=[0, 0, 0, 0]), CITY(BACK), CITY(FRONT, seed=2), props(SQUARE()),
+    {"type": "seaburst", "pos": [62, -30], "z": [-320, 230], "zc": 0, "at": -16, "up": 120, "count": 2000, "size": 6.5, "spread": 1.0, "speed": 90}, {"type": "seaburst", "pos": [62, -20], "z": [-300, 230], "zc": 0, "at": -6, "up": 40, "count": 900, "size": 7, "spread": 2.2, "speed": 90, "seed": 3}],
   shadow={"focus": [60, -60, 0], "extent": 260})
 # ---- 28. down, one inch from the sandcastle
 L29 = LEN(i_soft, i_kid); ld = LEN(i_soft, i_inch) + 2

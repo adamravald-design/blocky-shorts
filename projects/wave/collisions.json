@@ -1,8 +1,22 @@
 {
- "checked": "2026-12-25T15:54:06.599Z",
+ "checked": "2026-12-25T16:03:29.327Z",
  "errors": 1,
  "warnings": 1,
  "findings": [
+  {
+   "level": "error",
+   "shot": "18_slide",
+   "what": "middle of nowhere",
+   "a": "background",
+   "b": "23% of the frame is far open bare ground",
+   "depth": 0.23,
+   "f0": 1252,
+   "f1": 1252,
+   "at": [
+    1252
+   ],
+   "parts": []
+  },
   {
    "level": "warn",
    "shot": "12_ripples",
@@ -14,20 +28,6 @@
    "f1": 797,
    "at": [
     797
-   ],
-   "parts": []
-  },
-  {
-   "level": "error",
-   "shot": "18_slide",
-   "what": "middle of nowhere",
-   "a": "background",
-   "b": "27% of the frame is far open bare ground",
-   "depth": 0.27,
-   "f0": 1252,
-   "f1": 1252,
-   "at": [
-    1252
    ],
    "parts": []
   }

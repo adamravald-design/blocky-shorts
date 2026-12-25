@@ -1966,6 +1966,37 @@ def TUMBLE(items, f0, f1, move, turns=(1, 0.5, 0.25), ease="in"):
     end on quarter turns, 0.25 steps, so a box lands flat)"""
     c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]
     return [dict(i, anim={"f0": f0, "f1": f1, "ease": ease, "about": c, "from": {"pos": [0, 0, 0], "rot": [0, 0, 0]}, "to": {"pos": list(move), "rot": [t * 360 for t in turns]}}) for i in items]
+def SLIDEOFF(items, f0, edge, half, high, slide=16, tip=62, start=0.0, floor=0.0, g=0.09, spin=1.0):
+    """a heavy thing (a house, a statue) leaves a deck the way it would: it slides out along +x until its weight is past the edge (slide frames),
+    tips over that edge, slips off at `tip` degrees and falls free, still turning. edge = x of the deck's rim, half = half its width along x,
+    high = height of its centre of weight over the floor, start = speed it already has (studs a frame: it was hit)"""
+    c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]; c[1] = floor + high
+    need = max(0.1, edge + 0.25 * half - c[0]); K = [[f0, 0, 0, 0, 0]]
+    acc = 2 * (need - start * slide) / slide ** 2; f = 0
+    if acc < 0: slide = need / start; acc = 0
+    while f < slide: f += 1; t = min(f, slide); K.append([f0 + f, start * t + acc * t * t / 2, 0, 0, 0])
+    v = min(max(0.55, start), start + acc * slide); a, w, out = 0.0, start * 1.2, need                     # over the rim: turn about it, the floor of the thing resting on the edge
+    while a < tip and f < slide + 40:
+        f += 1; w = min(w + 0.32 + 0.012 * a, 5.0); a += w; out += v * 0.5; r = math.radians(a); d = c[0] + out - edge
+        K.append([f0 + f, edge + d * math.cos(r) + high * math.sin(r) - c[0], floor - d * math.sin(r) + high * math.cos(r) - c[1], 0, -a])
+    vx, vy, w = (K[-1][k] - K[-2][k] for k in (1, 2, 4)); x, y, an = K[-1][1], K[-1][2], K[-1][4]
+    for _ in range(60): f += 1; vy -= g; x += vx; y += vy; an += w * spin; K.append([f0 + f, x, y, 0, an])
+    K = [[round(v, 2) for v in k] for n, k in enumerate(K) if n % 2 == 0 or n == len(K) - 1]
+    return [dict(i, fall={"about": c, "keys": K}) for i in items]
+def BREAKOFF(groups, hinge, f0, tilt=(16, 34), g=0.1):
+    """a piece of deck with houses on it cracks at its inner edge (hinge = x, y), hangs, swings down as ONE body, tears loose and falls; then each group
+    (a list of items; the deck first) keeps its own turning and drifts apart, so nothing ever hovers. tilt = (frames, degrees) before it tears"""
+    out = []
+    for n, items in enumerate(groups):
+        c = [round((min(i["pos"][k] for i in items) + max(i["pos"][k] for i in items)) / 2, 3) for k in range(3)]; rx, ry = c[0] - hinge[0], c[1] - hinge[1]; K = [[f0, 0, 0, 0, 0]]
+        for f in range(1, tilt[0] + 1):
+            a = tilt[1] * (f / tilt[0]) ** 2.4 + (1.2 if f < 6 else 0) * math.sin(math.pi * f / 6); r = math.radians(a)          # a jolt first, then it goes
+            K.append([f0 + f, rx * math.cos(r) + ry * math.sin(r) - rx, -rx * math.sin(r) + ry * math.cos(r) - ry, 0, -a])
+        vx, vy, w = (K[-1][k] - K[-2][k] for k in (1, 2, 4)); x, y, z, an = K[-1][1], K[-1][2], 0, K[-1][4]; vx += 0.12 + 0.1 * (n > 0) + 0.03 * n; vz = 0 if n == 0 else 0.05 * ((n % 3) - 1); w *= (0.45, 1.0, 1.35, 0.8, 1.2)[n % 5]
+        for f in range(tilt[0] + 1, tilt[0] + 60):
+            vy -= g * (1 if n == 0 else 0.93); x += vx; y += vy; z += vz; an += w; K.append([f0 + f, x, y, z, an])
+        K = [[round(v, 2) for v in k] for m, k in enumerate(K) if m % 2 == 0 or m == len(K) - 1]; out += [dict(i, fall={"about": c, "keys": K}) for i in items]
+    return out
 def TEXT3D(x, y, z, text, h=0.8, max_w=0, color="#f4ead2", yaw=0, depth=0.08, **kw):
     """solid letters that belong to the world, facing +z before yaw"""
     return P("text", [x, y, z], [h, max_w, depth], color, text=text, rotY=yaw, **kw)

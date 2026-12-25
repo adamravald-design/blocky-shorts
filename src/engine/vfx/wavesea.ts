@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { vfx } from "./index";
 import { keyed } from "./giant";
 import { rng } from "../core/rng";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const val = (k: number | number[][] | undefined, f: number, d: number) => (k === undefined ? d : typeof k === "number" ? k : keyed(k as never, f));
 const smooth = THREE.MathUtils.smoothstep;
@@ -111,6 +112,20 @@ vfx.add("wave", (p, seed) => {
   // the wave as a piece that can be placed: x (studs or keys), yaw 180 = coming the other way
   const place = (f: number) => { g.position.x = val(p.x, f, 0); g.rotation.y = ((p.yaw ?? 0) * Math.PI) / 180; };
   update(0); place(0); return { object: g, update: (f: number) => { update(f); place(f); } };
+});
+
+// two seas slam together: a wall of white water thrown up along a line. pos [x, y], z [from, to], at: frame of the hit, up: studs it reaches, spread, size, count, speed: how fast the burst runs along the line
+vfx.add("seaburst", (p, seed) => {
+  const R = rng(seed * 31 + 9), n = p.count ?? 900, [z0, z1] = (p.z ?? [-300, 150]) as number[], at = p.at ?? 0, up = p.up ?? 110, g = p.g ?? 0.42, spread = p.spread ?? 1.6, size = p.size ?? 7, zc = p.zc ?? (z0 + z1) / 2;
+  const lump = mergeVertices(new THREE.IcosahedronGeometry(1, 4).deleteAttribute("normal").deleteAttribute("uv")), P = lump.attributes.position, B = Array.from({ length: 18 }, () => new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).normalize()), v = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); let k = 0.74; for (const b of B) { const d = v.distanceTo(b); if (d < 0.55) k = Math.max(k, 0.74 + 0.36 * Math.sqrt(1 - (d / 0.55) ** 2)); } P.setXYZ(i, v.x * k, v.y * k, v.z * k); } lump.computeVertexNormals();
+  const mesh = new THREE.InstancedMesh(lump, new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95 }), n); mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
+  const c = new THREE.Color(), A = Array.from({ length: n }, (_, i) => { const h = Math.pow(R(), 1.5), z = z0 + (z1 - z0) * R(); mesh.setColorAt(i, c.set(R() < 0.12 ? "#cfeef3" : R() < 0.5 ? "#eaf6f9" : "#ffffff"));
+    return { z, vy: Math.sqrt(2 * g * up * (0.12 + 0.88 * h)), vx: (R() - 0.5) * 2 * spread * (1.25 - h), vz: (R() - 0.5) * 0.9, r: size * (0.25 + 0.75 * Math.pow(R(), 1.6)) * (1.15 - 0.6 * h), x: (R() - 0.5) * 10, t0: at + Math.abs(z - zc) / (p.speed ?? 60) + R() * 5, yaw: R() * 6.3 }; });
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), [x, y] = (p.pos ?? [0, 0]) as number[];
+  const update = (f: number) => { A.forEach((a, i) => { const t = f - a.t0, y1 = a.vy * t - 0.5 * g * t * t, life = p.drop ? (a.vy + Math.sqrt(a.vy * a.vy + 2 * g * p.drop)) / g : (2 * a.vy) / g, k = t <= 0 || t > life ? 0 : Math.min(1, t / 4) * Math.min(1, (life - t) / 7);
+    m.compose(v.set(x + a.x + a.vx * t, y + y1, a.z + a.vz * t), q.setFromAxisAngle(UP, a.yaw + t * 0.03), s.setScalar(Math.max(0.001, a.r * k * (1 + Math.max(0, t) * 0.012)))); mesh.setMatrixAt(i, m); }); mesh.instanceMatrix.needsUpdate = true; };
+  update(0); return { object: mesh, update };
 });
 
 // two bumps of water in a tub run at each other, meet, and the water lies flat: pos, w (along x), d, meet [frames], amp

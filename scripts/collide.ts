@@ -183,7 +183,7 @@ for (const [si, spec] of file.shots.entries()) {
         const it = m.userData.item as Record<string, any> | undefined;
         if (!it || !(m as { isMesh?: boolean }).isMesh) continue;
         if (it.noCollide || it.backdrop) continue;
-        const anim = it.anim && (it.anim.from?.pos || it.anim.to?.pos || it.anim.from?.scale || it.anim.to?.scale) ? JSON.stringify(it.anim) : it.spin ? `spin${it.spin}` : "";
+        const anim = it.fall ? JSON.stringify(it.fall.about) : it.anim && (it.anim.from?.pos || it.anim.to?.pos || it.anim.from?.scale || it.anim.to?.scale) ? JSON.stringify(it.anim) : it.spin ? `spin${it.spin}` : "";
         props.push({ name: label(it), it, mesh: m, local: localBox(m.geometry), group: anim ? `move:${tag.index}:${anim}` : `static:${it.asset ?? "-"}`, moving: !!anim, kind: "prop" });
       }
     }
@@ -326,7 +326,7 @@ for (const [si, spec] of file.shots.entries()) {
       if (!mt || mt.transparent || mt.side === THREE.BackSide || (mt.opacity ?? 1) < 1 || mt.visible === false) return;
       targets.push(m);
     });
-    const waterOf = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (["water", "wave", "tubwater", "wavecity", "coast"].includes((x.userData.collide as { type?: string } | undefined)?.type ?? "")) return true; return false; };
+    const waterOf = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (["water", "wave", "tubwater", "wavecity", "coast", "seaburst"].includes((x.userData.collide as { type?: string } | undefined)?.type ?? "")) return true; return false; };
     const visible = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
     const rc = new THREE.Raycaster(), COLS = 18, ROWS = 32;
     let worst = 0, worstF = start;

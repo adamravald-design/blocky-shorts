@@ -22,6 +22,8 @@ export const actorSpec = z.object({
   scale: z.number().min(0.2).max(8).optional(),
   /** tip the whole figure about its feet, degrees: + = forward onto its face, - = onto its back; 180 = hanging head down */
   lean: z.number().min(-180).max(180).optional(),
+  /** hanging or straining: the whole figure swings about its feet, [degrees, frames per swing, decay in frames (0 = none), degrees that stay] */
+  swing: z.array(z.number()).min(2).max(4).optional(),
   /** clips layered in start order: a later clip overrides the channels it animates */
   clips: z.array(z.object({ clip: z.string(), at: z.number() }).strict()).optional(),
   /** face decal swaps: the expression shown from local frame f on */

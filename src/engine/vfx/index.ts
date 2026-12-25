@@ -508,7 +508,7 @@ vfx.add("props", (p) => {
     m.castShadow = !it.noShadow; m.receiveShadow = true;
     m.userData.item = it;   // the collision checker reads the item's flags (held, soft, asset, ...)
     g.add(m);
-    if (it.pop !== undefined || it.anim || it.show || it.flicker || it.spin || it.bob || it.sway || it.rock) live.push({ m, it, base: m.position.clone(), turn: m.rotation.clone(), mat, h });
+    if (it.pop !== undefined || it.anim || it.fall || it.show || it.flicker || it.spin || it.bob || it.sway || it.rock) live.push({ m, it, base: m.position.clone(), turn: m.rotation.clone(), mat, h });
   }
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   return { object: g, update: (f: number) => {
@@ -534,6 +534,12 @@ vfx.add("props", (p) => {
           } }
         if (fr.glow !== undefined || to.glow !== undefined) glow = lerp(fr.glow ?? glow, to.glow ?? glow, t);
       }
+      if (it.fall) {                                     // a baked path for a whole body: keys [[frame, dx, dy, dz, degrees about z], ...] about a shared centre (SLIDEOFF)
+        const K = it.fall.keys as number[][], n = K.length; let i = 0; while (i < n - 2 && f >= K[i + 1][0]) i++;
+        const a = K[i], b = K[Math.min(n - 1, i + 1)], t = b[0] > a[0] ? Math.min(1, Math.max(0, (f - a[0]) / (b[0] - a[0]))) : 0, v = a.map((x, k) => lerp(x, b[k], t));
+        const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(v[4])), c = new THREE.Vector3(...(it.fall.about as [number, number, number])), arm = base.clone().sub(c), to2 = arm.clone().applyQuaternion(q).sub(arm);
+        m.quaternion.setFromEuler(turn).premultiply(q); off = [v[1] + to2.x, v[2] + to2.y, v[3] + to2.z];
+      }
       if (it.flicker) glow *= 1 + it.flicker * (Math.sin(f * 1.7 + base.x * 3) * 0.6 + Math.sin(f * 3.1 + base.z) * 0.4);
       m.scale.set(Math.max(1e-4, sc[0]), Math.max(1e-4, sc[1]), Math.max(1e-4, sc[2]));
       m.position.set(base.x + off[0], base.y + off[1], base.z + off[2]);
@@ -541,7 +547,7 @@ vfx.add("props", (p) => {
       if (it.bob) m.position.y += it.bob[0] * Math.sin(2 * Math.PI * (f / it.bob[1] + (it.bob[2] ?? 0)));
       if (it.sway) m.rotation.z = turn.z + THREE.MathUtils.degToRad(it.sway[0]) * Math.sin(2 * Math.PI * (f / it.sway[1] + (it.sway[2] ?? 0)));
       if (it.rock) {
-        const k = it.rock, w = 2 * Math.PI * (f / k.period + (k.phase ?? 0)), a1 = THREE.MathUtils.degToRad(k.deg) * (k.decay ? Math.exp(-Math.max(0, f) / k.decay) : 1), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(k.both ? a1 * 0.7 * Math.sin(w * 1.31 + 1) : 0, 0, a1 * Math.sin(w)));
+        const k = it.rock, w = 2 * Math.PI * (f / k.period + (k.phase ?? 0)), a1 = THREE.MathUtils.degToRad(k.decay ? (k.stay ?? 0) + (k.deg - (k.stay ?? 0)) * Math.exp(-Math.max(0, f) / k.decay) : k.deg), q = k.axis === "x" ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a1 * Math.sin(w)) : new THREE.Quaternion().setFromEuler(new THREE.Euler(k.both ? a1 * 0.7 * Math.sin(w * 1.31 + 1) : 0, 0, a1 * Math.sin(w)));
         const c = new THREE.Vector3(...(k.about as [number, number, number])); m.position.sub(c).applyQuaternion(q).add(c);
         m.quaternion.premultiply(q);
       }

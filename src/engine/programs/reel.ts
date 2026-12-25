@@ -177,7 +177,7 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
     actors.forEach(({ av, a, at, blob, path, rise, gear }, ai) => {
       if (a.wings?.show) for (const g of gear) g.visible = local >= a.wings.show[0] && local < a.wings.show[1];
       const [x, z, dist, heading] = at(local), [lift, climbed] = rise(local);
-      av.root.position.set(x, (a.y ?? 0) + lift, z); av.root.rotation.y = heading; blob.position.set(x, (a.y ?? 0) + 0.02, z);
+      av.root.position.set(x, (a.y ?? 0) + lift, z); av.root.rotation.y = heading; if (a.swing) { const [d, per, dec = 0, stay = 0] = a.swing; av.root.rotation.z = THREE.MathUtils.degToRad(dec ? stay + (d - stay) * Math.exp(-local / dec) : d) * Math.sin((2 * Math.PI * local) / per); } blob.position.set(x, (a.y ?? 0) + 0.02, z);
       if (a.propUntil !== undefined) { const held = av.root.getObjectByName("held"); if (held) held.visible = local < a.propUntil; }   // put down (a torch left in the fire)
       const seen = a.show; if (seen) av.root.visible = blob.visible = local >= seen[0] && local < seen[1];   // "show": there only during those frames (snatched away)
       const pose: Pose = {};

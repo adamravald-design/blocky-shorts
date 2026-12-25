@@ -184,6 +184,11 @@ clips.add("gasp", { tracks: {        // surprise: a little hop back, open hands 
   torsoPitch: [{ f: 0, v: 0 }, { f: 3, v: -14, ease: "backOut" }], headPitch: [{ f: 0, v: 0 }, { f: 3, v: -10, ease: "backOut" }],
   rootY: [{ f: 0, v: 0 }, { f: 2, v: 0.45, ease: "easeOutQuad" }, { f: 5, v: 0, ease: "easeInQuad" }],
 } });
+clips.add("gaspFromShrug", { tracks: {   // gasp straight out of shrugOut: the arms start out at the sides (gasp itself starts with them down: a one-frame dip)
+  ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 3, v: 62, ease: "backOut" }]), ...both("shoulderRoll", [{ f: 0, v: 35 }, { f: 3, v: 48, ease: "backOut" }]),
+  torsoPitch: [{ f: 0, v: 0 }, { f: 3, v: -14, ease: "backOut" }], headPitch: [{ f: 0, v: 0 }, { f: 3, v: -10, ease: "backOut" }],
+  rootY: [{ f: 0, v: 0 }, { f: 2, v: 0.45, ease: "easeOutQuad" }, { f: 5, v: 0, ease: "easeInQuad" }],
+} });
 clips.add("headGrab", { loop: true, period: 4, tracks: {   // panic: both hands on the head, shaking
   ...both("shoulderPitch", [{ f: 0, v: 158 }, { f: 2, v: 152 }, { f: 4, v: 158 }]), ...both("shoulderRoll", [{ f: 0, v: -24 }]),
   torsoPitch: [{ f: 0, v: 4 }, { f: 2, v: 7 }, { f: 4, v: 4 }], rootY: [{ f: 0, v: 0 }, { f: 2, v: 0.06 }, { f: 4, v: 0 }],
@@ -287,6 +292,7 @@ clips.add("eat", bake(30, (f) => {
 }, true));
 // low spirits, fear, effort
 clips.add("slump", bake(60, (f) => ({ torsoPitch: 15 + 1.5 * Math.sin((f / 60) * Math.PI * 2), headPitch: 24 + 2 * Math.sin((f / 60) * Math.PI * 2), ...pair("shoulderPitch", 14), ...pair("shoulderRoll", 2), rootY: -0.06 }), true));
+clips.add("sadStand", bake(60, (f) => ({ torsoPitch: 5 + 1.2 * Math.sin((f / 60) * Math.PI * 2), headPitch: 3 + 1.5 * Math.sin((f / 60) * Math.PI * 2), headRoll: 5, ...pair("shoulderPitch", 9), ...pair("shoulderRoll", 1), rootY: -0.06 }), true));   // sad, but the face stays in the picture (slump hides it under the hair)
 clips.add("tremble", bake(4, (f) => ({ torsoPitch: -4 + (f % 2 ? 1.2 : 0), headRoll: f % 2 ? 1.6 : -1.6, ...pair("shoulderPitch", 58 + (f % 2 ? 4 : 0), 60 - (f % 2 ? 4 : 0)), ...pair("shoulderRoll", -22), ...pair("hipPitch", 4, -4) }), true));
 clips.add("carry", bake(20, (f) => ({ torsoPitch: -7 + Math.sin((f / 10) * Math.PI * 2), ...pair("shoulderPitch", 66 + 2 * Math.sin((f / 10) * Math.PI * 2)), ...pair("shoulderRoll", -8), headPitch: -2 }), true));   // both arms under a load (add "walk" first: this one keeps the legs)
 

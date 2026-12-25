@@ -53,6 +53,7 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - Build: `bash scripts/build_ep.sh <ep> [nobundle]` (bundle after engine .ts changes). Stills: `STILLS=<dir> node scripts/still_batch.mjs <ep>:<frame> ...`; sheet: `python3 scripts/grid.py <dir> out.jpg <ep> f1,f2`.
 - Checks: `bash scripts/collide.sh projects/<ep> --warn-only` (0 errors), `.venv/bin/python scripts/pace.py projects/<ep>`, `npx tsc --noEmit`.
 - Render: commit and push, then `bash scripts/cloud_render.sh <ep> 20 1 <out>` in the background (30-50 min).
+- A piece ran out of time (heavy sea shots, wave 2026-12-25): `python3 scripts/finish_render.py <ep> <run_id> <out>` keeps the finished pieces and splits only the missing frames.
 - Fix a few frames: `scripts/patch_frames.sh <ep> <run_id> "<ranges>" <out>` (old pieces are kept 1 day).
 - Final checks: scripts/flicker.py, 4 fps contact sheets of every shot, first and last frames, loudness -14 LUFS.
 

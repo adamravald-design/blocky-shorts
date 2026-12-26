@@ -53,7 +53,8 @@ jobs:
               for (f0, p0, t0), (f1, p1, t1) in zip(ks, ks[1:]):
                   if f0 <= f <= f1 and f1 > f0: fast = fast or max(math.dist(p0, p1), math.dist(t0, t1) * 0.5) / (f1 - f0) > 0.3
               return far * (8 if fast else 1)
-          w = [cost(sh, f) + 1 for sh in f["shots"]["shots"] for f in range(sh["frames"])]
+          def heavy(sh): v = sh.get("vfx", []); return 1 + sum(len(x.get("items", [])) for x in v if isinstance(x.get("items", []), list)) / 2500 + 0.4 * any(x.get("type") == "knocker" for x in v)   # measured: a room 1, the town with the monster 2.6
+          w = [(cost(sh, f) + 0.3) * heavy(sh) for sh in f["shots"]["shots"] for f in range(sh["frames"])]
           w = [max(x, 9) if i < 60 else x for i, x in enumerate(w)]
           per = sum(w) / n; chunks, a, acc = [], 0, 0
           for i, x in enumerate(w):
@@ -71,7 +72,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      fail-fast: false        # the pieces that are done survive: scripts/finish_render.py renders only the rest
       matrix:
         chunk: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
@@ -94,8 +95,11 @@ jobs:
           mkdir -p out
           echo "frames $A-$B"
           # a browser can hang for ever (campfire, 2026-12-23: one piece stood still for 75 min): stop it and try once more
-          go() { timeout -k 30 50m npx remotion render src/index.ts Final "out/$NAME" --props=props.json --frames=$A-$B \
-            --gl=swangle --muted --crf=16 --concurrency=$(nproc) --timeout=900000 --log=warn; }
+          # a heavy world (home, 2026-12-26: 3000 props and a furry monster): four browsers at once choke each other (12 min for a blurred frame, then a
+          # time-out), one alone is as fast in total because the software GL already uses every core
+          C=$(jq '[.shots.shots[] | [.vfx[]? | (.items? // []) | length] | add // 0] | if (add / length) > 700 then 1 else 4 end' props.json); echo "browsers: $C"
+          go() { timeout -k 30 150m npx remotion render src/index.ts Final "out/$NAME" --props=props.json --frames=$A-$B \
+            --gl=swangle --muted --crf=16 --concurrency=$C --timeout=1800000 --log=warn; }
           go || { echo "::warning::piece $I failed or hung, trying again"; rm -f "out/$NAME"; go; }
       - uses: actions/upload-artifact@v4
         with:

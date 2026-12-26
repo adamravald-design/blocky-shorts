@@ -2387,6 +2387,7 @@ def COTTAGE(x, z, w=11, d=9, h=7.2, yaw=0, wall="#6a5648", roof="#eef4fe", seed=
     else: it += [dict(i) for i in win(w * 0.26, 3.9, 1, 2.7, 2.7) if i.get('name') != 'PANE']
     it += win(0, h + d * 0.27, lit[1], 1.5, 1.5)
     it += GABLE(x, h, z, w, d, yaw, roof, wall, over=1.1, tex={"kind": "grit", "tile": 5, "strength": 0.3}, fascia="#3c2c24")
+    if hole: it = [dict(i, noCollide=True) if i.get("rotX") == 45 and i["size"][1] == i["size"][2] else i for i in it]    # the gable end reaches down into the room, above his hair
     cx, cz = q(w * 0.3, -d * 0.22); it += [P("box", [cx, h + d * 0.42, cz], [1.5, d * 0.7, 1.5], "#5e5a62", rotY=yaw, tex={"kind": "stone", "tile": 1.3}), LUMP(cx, h + d * 0.78, cz, 0.95, 0.35, 0.95)]
     e = d / 2 + 1.1; it += [P("cyl", [*(lambda a: (a[0], h - 0.05 - L_ / 2, a[1]))(q(lx, e - 0.1))], [0.09, L_, 0.0], "#cfe4ff", rotY=yaw, rough=0.08, segments=6, flat=True) for lx, L_ in [(-w / 2 + 0.3 + k * 0.52 + rr.uniform(-.15, .15), rr.uniform(0.25, 1.1)) for k in range(int(w / 0.52))]]
     return it

@@ -45,6 +45,7 @@ const dir = args.find((a) => !a.startsWith("--"));
 if (!dir) { console.error("usage: npx tsx scripts/collide.ts projects/<ep> [--warn-only] [--step N]"); process.exit(2); }
 const warnOnly = args.includes("--warn-only");
 const debugShot = args.includes("--debug") ? args[args.indexOf("--debug") + 1] : "";
+const onlyMonster = args.includes("--monster");
 const step = Number(args[args.indexOf("--step") + 1]) > 0 && args.includes("--step") ? Number(args[args.indexOf("--step") + 1]) : 1;
 // --part i/n checks every n-th shot only and leaves its findings in collisions.part<i>.json; --merge n reads those
 // parts back instead of building the shots again, then runs the 2D checks and the report (scripts/collide.sh does both)
@@ -211,6 +212,7 @@ for (const [si, spec] of file.shots.entries()) {
   }
 
   if (debugShot && spec.id.includes(debugShot)) for (const p of people) for (const q of p.parts) { const b = q.box(); console.log(p.who, q.part, b.c.toArray().map((v) => v.toFixed(2)).join(","), b.e.map((v) => v.toFixed(2)).join(",")); }
+  const flesh: [string, THREE.Object3D][] = []; scene.traverse((o) => { if (o.userData.flesh) flesh.push(...(o.userData.flesh as [string, THREE.Object3D][])); });
   for (let L = 0; L < spec.frames; L += step) {
     const local = warp(spec.speed as [number, number][] | undefined, L) + (spec.startAt ?? 0), F = start + L;
     built.update(local);
@@ -225,6 +227,19 @@ for (const [si, spec] of file.shots.entries()) {
       return { p, b, r: radius(b), thin, decal: topY(b) < DECAL_TOP, ghost: (p.it.opacity ?? 1) < 1, soft: !!p.it.soft };
     });
 
+    // 0. a big creature's body inside a building (owner, 2026-12-26: "He is inside the house"): the skin's own points against every solid prop
+    if (L % 4 === 0 || L === spec.frames - 1) for (const [part, root] of flesh) root.traverse((o) => {
+      const m = o as THREE.Mesh; if (!(m as { isMesh?: boolean }).isMesh || !visible(m)) return;
+      const at = m.geometry.attributes.position as THREE.BufferAttribute, pts: THREE.Vector3[] = [], bb = new THREE.Box3();
+      for (let i = 0; i < at.count; i += Math.max(1, Math.floor(at.count / 700))) { const v = new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(m.matrixWorld); pts.push(v); bb.expandByPoint(v); }
+      for (const q of live) {
+        if (q.ghost || q.soft || q.decal || q.thin || q.p.it.held || bb.distanceToPoint(q.b.c) > q.r) continue;
+        let deep = 0; for (const v of pts) { const d = v.clone().sub(q.b.c); deep = Math.max(deep, Math.min(...q.b.e.map((e, k) => e - Math.abs(d.dot(q.b.u[k]))))); }
+        if (deep > 0.3 && !allowed("monster", q.p.name)) add({ level: "error", shot: spec.id, what: "monster in a building", a: `monster ${part}`, b: q.p.name, depth: +deep.toFixed(2), f: F });
+      }
+    });
+
+    if (onlyMonster) continue;                        // --monster: just this test, for a quick look while posing him
     // 1. body - body (a grid over the ground so 172 men cost almost nothing)
     const cell = 8, grid = new Map<string, number[]>();
     P.forEach((p, i) => { const c = centre(p), k = `${Math.floor(c.x / cell)},${Math.floor(c.z / cell)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(i); });

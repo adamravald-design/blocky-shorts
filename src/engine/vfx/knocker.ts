@@ -121,7 +121,8 @@ vfx.add("knocker", (p) => {
     }
     coat.forEach((c) => c.update(f, down));
   };
-  g.add(back); g.userData.mounts = { mouth: H.g, back };   // people hang from his teeth or ride on his shoulders ("carried" on an actor)
+  g.add(back); g.userData.mounts = { mouth: H.g, back }; g.userData.flesh = [["head", H.g], ["neck", neck.mesh], ...(all ? [["torso", torso.mesh], ["arm", arms[0].mesh], ["arm", arms[1].mesh], ["hand", palms[0].mesh], ["hand", palms[1].mesh]] : [])];   // the no-trespassing check tests these against walls and roofs
+    // people hang from his teeth or ride on his shoulders ("carried" on an actor)
   if (p.turn) { g.rotation.y = R(p.turn[0]); g.position.set(p.turn[1] ?? 0, p.turn[2] ?? 0, p.turn[3] ?? 0); }
   update(0); return { object: g, update };
 });

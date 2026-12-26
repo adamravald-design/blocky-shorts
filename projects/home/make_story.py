@@ -2695,7 +2695,7 @@ SHOT("yes", 0, DI, [WHO("mom", -5.0, 1.4, 178, "worried", [("sadStand", 0)], [(y
 CUT("Even if it's")
 SHOT("lie", 0, DI, [K_(1.0, -0.2, -84, "nervous", [("sadStand", 0)], look=[0.05, 0.0])], CM((-5.2, 5.0, -0.9), (4.0, 4.0, -0.7), (-4.6, 4.95, -0.9), (4.0, 4.0, -0.7), NORMAL), HOMEIN(plates=(1, 1, 1), dadfood=True) + HLIGHT + [LAMPL(-1.6, 6.0, 1.0, 26, 11, "#ffd8b0"), LAMPL(9.5, 6.5, 0.5, 20, 7, "#ffd8b0")], **IN)
 CUT("Because one night"); L_ = LENTO("We could hear"); fg = F_("fog")
-SHOT("fog", 0, D, [WHO("baker", 0.2, 1, 0, "worried", [("walk", 0), ("torchUp", 0)], [(fg, "scream")], path=[{"f": 0, "pos": [0.4, -3]}, {"f": L_, "pos": [0, 2.6]}])], CM((2.0, 3.2, 12.5), (0.2, 6.6, -4), (1.6, 3.0, 11.6), (0.2, 7.0, -4)),
+SHOT("fog", 0, D, [WHO("baker", 0.2, 1, 0, "worried", [("walk", 0), ("torchUp", 0)], [(fg, "scream")], path=[{"f": 0, "pos": [0.5, -3.1]}, {"f": L_, "pos": [0, 3.2]}])], CM((2.0, 3.2, 12.5), (0.2, 6.6, -4), (1.6, 3.0, 11.6), (0.2, 7.0, -4)),
   WOODS(4) + [{"type": "mover", "items": LANTERN(-1.5, 2.6, 2.0, 1.0), "keys": [[0, 0.4, 0, -4, 0, 0, 0], [L_, 0, 0, 1.6, 0, 0, 0]]}, LAMPL(-1.2, 4.0, 3.6, 60, 15, "#ffb868"), *RING((0, 14, -6), 10, 120), LAMPL(0, 11, -7, 34, 14, "#a8c0ff"), MON((1.4, 13.4, -14), (24, 0, -14), 0.12, 0.02, h2=(0.9, 12.4, -11.5), l2=(28, -2, 10), m2=0.3, T=L_)])
 CUT("We could hear")
 SHOT("hear", 0, DT, [K_(0.2, 10.6, 4, "worried", [("tremble", 0)], look=[-0.02, 0]), WHO("mom", -2.3, 8.2, 12, "shock", [("handsOnMouth", 0)]), WHO("wife", 2.5, 8.2, -10, "worried")], CM((0.9, 4.2, 22.4), (0.1, 5.2, 4), (0.6, 4.2, 21.0), (0.1, 5.2, 4)), TOWN(LAMPL(-3, 5, 15, 60, 14, "#ffc890"), LAMPL(4, 3, 16, 30, 12, "#a8bcff"), *RING((0, 10, 0), 12, 160)))
@@ -2706,7 +2706,7 @@ SHOT("hat", 0, D, [], CM((2.6, 1.6, 8.0), (0.2, 0.9, 0), (2.2, 1.4, 6.8), (0.2, 
 CUT("That same night"); L_ = LENTO("Is everybody home?")
 SHOT("everydoor", 0, DT, [], CM((14, 5.0, 38), (-1, 8.6, 6), (22, 25, 70), (1, 14, -20), 50), TOWN(*LANEGLOW(), *CHIMNEYS(), {**props(FOREGROUND()), "still": True}, LAMPL(4, 5, 20, 150, 30, "#c8d4ff"), LAMPL(-16, 26, 6, 320, 38, "#7f9fff"), LAMPL(20, 24, -2, 260, 36, "#7f9fff"), WALKER((-5, 13), (7, 12), L_, hy=9.6, l=(-4, -64, 0), by=3.4), hole=False, lit=(1, 0)))
 CUT("Is everybody home?"); y_ = F_("Yes"); BREAD = SOFT([P("box", [s * 5.2, y, -3.2], [4.0, 0.2, 1.0], "#7a4c2a", tex=WDI) for s in (-1, 1) for y in (3.4, 5.6)] + [i for s in (-1, 1) for y in (3.4, 5.6) for k in range(3) for i in [P("ball", [s * 5.2 - 1.3 + 1.3 * k, y + 0.45, -3.1], [0.56, 0.36, 0.42], "#d2944c", detail=4), P("ball", [s * 5.2 - 1.3 + 1.3 * k, y + 0.76, -3.05], [0.36, 0.07, 0.1], "#fff0c8", detail=3)]])
-SHOT("wife", 0, DI, [WHO("wife", 0, -2.6, 0, "scream", [("pushArms", -40), ("tremble", 0)], [(y_ - 4, "worried")])], CM((1.0, 4.9, 6.2), (0, 4.7, -3), (0.7, 4.8, 4.2), (0, 4.7, -3)), VEST("#a8604a", "#5e4a2a", BREAD, [2, 9, 16]) + [LAMPL(2.5, 6.5, 2.5, 46, 13, "#ffc890"), LAMPL(-5, 3, 2, 14, 10, "#ff9a50"), props([TEAR(-0.32, 4.6, -1.96, y_), TEAR(0.34, 4.55, -1.96, y_ + 8)])], **IN)
+SHOT("wife", 0, DI, [WHO("wife", 0, -2.6, 0, "scream", [("pushArms", -40), ("tremble", 0)], [(y_ - 4, "worried")])], CM((1.0, 4.9, 6.2), (0, 4.7, -3), (0.7, 4.8, 4.2), (0, 4.7, -3)), VEST("#a8604a", "#5e4a2a", BREAD, [y_ - 13, y_ - 5]) + [LAMPL(2.5, 6.5, 2.5, 46, 13, "#ffc890"), LAMPL(-5, 3, 2, 14, 10, "#ff9a50"), props([TEAR(-0.32, 4.6, -1.96, y_), TEAR(0.34, 4.55, -1.96, y_ + 8)])], **IN)
 # ======== the others
 CUT("Then it got the")
 SHOT("mail", 0, DT, [HANG("mail")], CM((3.4, 3.4, 22), (0, 9.0, 2), (3.0, 3.2, 20.5), (0, 9.8, 2)), TOWN(LAMPL(3, 6, 12, 90, 18, "#ffd0a0"), *RING((0, 15, 4), 11, 200), props(SOFT([P("cyl", [-3.4, 1.4, 7.5], [0.16, 2.8], "#5a3a24"), P("box", [-3.4, 3.1, 7.5], [1.1, 0.9, 1.7], "#c83a2a"), P("cyl", [-3.4, 3.55, 7.5], [0.55, 1.7], "#c83a2a", rotX=90)]) + PAPERS(24, (0.4, 6.4, 7.4), 0, 3, spread=4.5, fall=6)), MON((0.2, 11.0, 5.4), (12, -4, 12), 0.22, 0.02, h2=(0.2, 12.0, 5.4)), hole=False, lit=(0, 0)))
@@ -2730,7 +2730,7 @@ CUT("And my dad went"); L_ = LENTO("The sled came")
 SHOT("dadgoes", 0, D3, [WHO("dad", 0, 2, 0, "bigHappy", [("waveOn", 0)])], CM((1.4, 4.4, 11.0), (0.0, 4.4, 0), (1.1, 4.3, 9.8), (0.0, 4.5, 0)), WOODS(14, fog=False) + [LAMPL(-3, 6, 7, 40, 14, "#ffd0a8"), props(LANTERN(-1.5, 1.1, 2.6, 0.9)), LAMPL(-1.5, 2.2, 3.6, 10, 8, "#ffb060")])
 CUT("The sled came"); h_ = F_("He didn't"); L_ = LENTO("That night")
 SHOT("sledback", 0, D3, [K_(-1.7, 2.6, 10, "bigHappy", faces=[(h_ - 14, "neutralTalk"), (h_, "worried")], look=[0.04, 0.03])], CM((0.6, 3.4, 13.0), (0.3, 3.3, 0), (0.4, 3.5, 11.0), (0.0, 3.5, 0)), WOODS(16, z0=-60) + [{"type": "mover", "items": SLED2(0, 0, 0), "keys": [[-10, 2.0, 0, -26, 0, 0, 0], [h_ - 12, 1.9, 0, 3.4, 0, 14, 0]]}, LAMPL(-3, 6, 7, 40, 14, "#ffd0a8")])
-CUT("That night it knocked"); KF = [4, 12, 20]
+CUT("That night it knocked"); kn_ = F_("knocked"); KF = [kn_ + 13, kn_ + 22, kn_ + 31]
 SHOT("firstnight", 0, DI, [WHO("mom", 3.1, -3.0, 0, "shock", [("sitLog", 0)], look=[-0.04, 0]), K_(7.0, -3.0, -6, "scream", [("sitLog", 0)], look=[-0.04, 0])], CM((5.0, 5.3, 8.8), (5.1, 4.1, -3), (5.0, 5.1, 7.6), (5.1, 4.1, -3), shake=SHAKE(KF, 0.35)), HOMEIN(knock=KF, dadfood=True) + HLIGHT + [LAMPL(1, 6, 5, 26, 14, "#ffc890")], **IN, allowTouch=[['mom', 'kit']])
 CUT("Mom looked at his")
 SHOT("chair", 0, DI, [WHO("mom", 3.1, -3.0, 40, "worried", [("sitLog", 0)], look=[0.03, 0.02])], CM((4.4, 5.4, 4.6), (8.0, 3.2, -0.6), (5.0, 5.1, 3.8), (8.5, 3.2, -0.6)), HOMEIN(dadfood=True) + HLIGHT + [LAMPL(8, 7, 3.2, 60, 11, "#ffd0a0")], **IN)
@@ -2816,8 +2816,8 @@ SHOT("allmail", 0, D2, [K_(0.2, 9, 4, "shock", [("armsUp", 0)], y=-1.0, contactS
 CUT("And Mom dropped"); p_ = F_("plate"); L_ = LENTO("That night it knocked")
 SHERDS = [P("box", [-0.4, 0.75, 12.0], [0.42, 0.08, 0.34], "#f2efe8", rotY=40 * k, rough=0.25, noCollide=True, show=[p_ + 6, 9999], anim={"f0": p_ + 6, "f1": p_ + 18, "from": {"pos": [0, 0, 0]}, "to": {"pos": [1.5 * math.cos(k * 0.8), 0.0, 1.0 * math.sin(k * 0.8)]}}) for k in range(8)]
 FALLP = [dict(i, show=[-50, p_ + 6], anim={"f0": p_ - 3, "f1": p_ + 6, "ease": "in", "from": {"pos": [0, 0, 0]}, "to": {"pos": [0, -2.4, 0]}}) for i in PLATE(-0.4, 3.2, 12.0, False, 1.2)]
-SHOT("momplate", 0, D2, [WHO("mom", -0.6, 10.4, 6, "shock", [("holdOut", -20)], [(p_ + 8, "bigHappy"), (p_ + 26, "happyArcs")]), WHO("dadbare", 7, 10.2, None, "happyArcs", [("walk", 0), ("holdOut", p_ + 24)], path=[{"f": 0, "pos": [9, 10.2]}, {"f": p_ + 6, "pos": [7, 10.2]}, {"f": p_ + 26, "pos": [1.45, 10.3]}]), K_(-6, 11.0, None, "laugh", [("walk", 0), ("holdOut", p_ + 28)], path=[{"f": 0, "pos": [-8, 11.0]}, {"f": p_ + 10, "pos": [-6.6, 11.0]}, {"f": p_ + 30, "pos": [-2.5, 10.8]}])], CM((0.4, 4.2, 19.6), (-0.5, 3.9, 10), (0.2, 4.2, 20.6), (-0.5, 4.1, 10)), DAYTOWN(props(SHERDS + FALLP + [TEAR(-0.86, 4.75, 11.06, p_ + 8)]), hole=False, lit=(1, 0)), allowTouch=[['mom', 'dadbare'], ['mom', 'kit']])
-CUT("That night it knocked"); KF = [3, 11, 19]
+SHOT("momplate", 0, D2, [WHO("mom", -0.6, 10.4, 6, "shock", [("holdOut", -20)], [(p_ + 8, "bigHappy"), (p_ + 26, "happyArcs")]), WHO("dadbare", 7, 10.2, None, "happyArcs", [("walk", 0), ("holdOut", p_ + 24)], path=[{"f": 0, "pos": [round(7 + 0.1 * (p_ + 6), 2), 10.2]}, {"f": p_ + 6, "pos": [7, 10.2]}, {"f": p_ + 26, "pos": [1.45, 10.3]}]), K_(-6, 11.0, None, "laugh", [("walk", 0), ("holdOut", p_ + 28)], path=[{"f": 0, "pos": [round(-6.6 - 0.1 * (p_ + 10), 2), 11.0]}, {"f": p_ + 10, "pos": [-6.6, 11.0]}, {"f": p_ + 30, "pos": [-2.5, 10.8]}])], CM((0.4, 4.2, 19.6), (-0.5, 3.9, 10), (0.2, 4.2, 20.6), (-0.5, 4.1, 10)), DAYTOWN(props(SHERDS + FALLP + [TEAR(-0.86, 4.75, 11.06, p_ + 8)]), hole=False, lit=(1, 0)), allowTouch=[['mom', 'dadbare'], ['mom', 'kit']])
+CUT("That night it knocked"); kn_ = F_("knocked"); KF = [kn_ + 13, kn_ + 22, kn_ + 31]
 SHOT("allhome", 0, DI, [WHO("mom", 3.1, -3.0, 0, "happyArcs", SW), K_(7.0, -3.0, -4, "laugh", SW), WHO("dadbare", 10.1, 0.7, -80, "bigHappy", SW)], CM((4.6, 5.6, 8.3), (7.1, 3.6, -2), (4.7, 5.4, 7.9), (7.1, 3.6, -2), 64, shake=SHAKE(KF, 0.25)), HOMEIN(knock=KF, dadfood=True) + HLIGHT + [LAMPL(4, 6, 5, 40, 14, "#ffc890")], **IN, allowTouch=[['mom', 'kit'], ['kit', 'dadbare']])
 CUT("Mom looked at me"); d_ = F_("She looked at"); y_ = F_("Yes")
 SHOT("momyes2", 0, DI, [WHO("mom", 3.1, -3.0, 34, "happyArcs", SW, [(y_, "bigHappy")], look=[0.03, 0]), K_(7.0, -3.0, -34, "dotSmile", SW, look=[-0.03, 0]), WHO("dadbare", 10.1, 0.7, -80, "dotSmile", SW)], CM((3.7, 5.0, 3.6), (4.6, 3.7, -3), (4.6, 5.3, 7.4), (7.1, 3.6, -2), 62), HOMEIN(dadfood=True) + HLIGHT + [LAMPL(6, 6, 2.5, 40, 13, "#ffd0a0")], **IN, allowTouch=[['mom', 'kit'], ['kit', 'dadbare']])
@@ -2831,6 +2831,47 @@ CUT("So now we"); L_ = FRW(len(W)) - FRW(SHOTLIST[-1][1])
 OUTTABLE = SOFT([P("box", [0, 2.62, 17.4], [10.6, 0.26, 3.0], "#b07a48", tex=WDI), P("box", [0, 2.77, 17.4], [10.8, 0.05, 1.2], "#b8342c", tex={"kind": "fabric", "tile": 0.6})] + [P("box", [a, 1.25, 17.4 + b], [0.36, 2.5, 0.36], "#8e5c34", tex=WDI) for a in (-4.8, 4.8) for b in (-1, 1)]) + [i for x in (-3.9, 0, 3.9) for i in PLATE(x, 2.8, 16.8)] + [i for x in (-4.3, 4.3) for i in PLATE(x, 2.8, 18.0)] + [i for x in (-2, 2) for i in LANTERN(x, 2.8, 17.2, 0.8)]
 SHOT("outside", 0, DT, [WHO("mom", -4.2, 14.6, 4, "happyArcs", SW), K_(0, 14.6, 0, "laugh", SW), WHO("dad", 4.2, 14.6, -4, "happyArcs", SW), WHO("baker", -6.9, 18.6, 62, "laugh", SW), WHO("teacher", 6.9, 18.6, -62, "bigHappy", SW)], CM((0.9, 5.4, 42.0), (0.0, 6.6, 14), (0.8, 5.8, 45.0), (0.0, 7.2, 14)),
   TOWN(LAMPL(-4, 5.0, 21.6, 70, 14, "#ffc080"), LAMPL(4, 5.0, 21.6, 70, 14, "#ffc080"), LAMPL(1.5, 9, 21, 70, 15, "#ffd8b0"), *RING((0, 18, 8), 15, 200), props(OUTTABLE), MON((0.2, 10.4, 12.0), (12, 2, 8), l2=(16, 0, 14), T=L_, by=1.4, bz=-5.4, hip=(0, -5, -7), hands=[[[0, -8.2, 3.4, 13.6]], [[0, 8.2, 3.4, 13.6]]], grip=[[[0, 30, 40, 0, 0.3, 0.9, 0]], [[0, -30, 40, 0, 0.3, 0.9, 0]]], **KIND), hole=False, lit=(1, 1)))
-story = {"audio": "audio/home.wav", "names": ["Klerk"], "sfx": [], "endHoldFrames": 3, "callouts": CALLOUTS, "shots": shots}
+# ---- sounds: one per action, on its frame. AIR = the wind outside, HEARTH = the fire inside, PURR = him, once we know him
+AIR = lambda g=0: {"type": "hx_wind", "at": 0, "dur": "shot", "gain": g}
+HEARTH = lambda g=-3: {"type": "fire", "at": 0, "dur": "shot", "gain": g}
+PURR = lambda g=0: {"type": "hx_purr", "at": 0, "dur": "shot", "gain": g}
+
+
+ST = {s_["id"].split("_", 1)[1]: i_ for s_, (_p, i_) in zip(shots, SHOTLIST)}
+def L(id, word, k=0, end=False):
+    """local frame of the k-th `word` from the start of a shot (end: when it has been said)"""
+    i = [j for j in range(ST[id], len(W)) if _WS[j] == word][k]; return round((W[i]["end"] if end else W[i]["t"]) * 30) - fr(ST[id]) if end else fr(i) - fr(ST[id])
+KNK = lambda fs, g=7: [snd("hx_knock", at=f, gain=g + 1.5 * k) for k, f in enumerate(fs)]
+STEPS = lambda n, g=3, k0=0, m=8: [snd("hx_step", at=round(k0 + n * k), gain=g) for k in range(m)]
+kn1 = L("firstnight", "knocked"); kn2 = L("allhome", "knocked"); wy = L("wife", "yes")
+SFX = {
+  "b": [AIR(-2), *KNK((1, 13, 24), 6)], "a": [AIR(0), *KNK((14, 32, 50), 6)], "under": [AIR(-3), snd("m_breath", at=26, gain=0)],
+  "yes": [HEARTH()], "lie": [HEARTH()],
+  "fog": [AIR(3), snd("m_breath", at=L("fog", "lost"), gain=1)], "hear": [AIR(2), snd("hx_hello", at=3, gain=2)],
+  "teeth": [AIR(1), snd("whoosh_air", at=0, gain=2), snd("teeth", at=L("teeth", "teeth") - 5, gain=2)], "hat": [AIR(-5)],
+  "everydoor": [AIR(0), *STEPS(15, 5, 6, 5)], "wife": [HEARTH(-5), *KNK((wy - 13, wy - 5), 7)],
+  "mail": [AIR(0), snd("hx_paper", at=0, gain=3)], "teacher": [snd("whoosh_air", at=0, gain=0), snd("hx_paper", at=4, gain=2)], "nohomework": [snd("hx_paper", at=0, gain=-1)],
+  "gran": [HEARTH(), snd("m_breath", at=L("gran", "keyhole") - 10, gain=0)], "mayor": [HEARTH(), snd("hx_knock", at=L("mayor", "knocks"), gain=8)],
+  "parrot": [HEARTH(-5), snd("hx_parrot", at=L("parrot", "say"), gain=6)], "why": [AIR(2), snd("m_neck", at=10, gain=5)],
+  "stuck": [AIR(-3), snd("rope_creak", at=0, gain=1), snd("rope_creak", at=42, gain=1)], "dadgoes": [AIR(-9)],
+  "sledback": [AIR(-2), snd("hx_sled", at=max(0, L("sledback", "he") - 12 - 76), gain=-1)],
+  "firstnight": [HEARTH(), *KNK((kn1 + 13, kn1 + 22, kn1 + 31), 7)], "chair": [HEARTH(-2)], "momyes": [HEARTH(-4)], "plate": [HEARTH(-3), snd("click", at=2, gain=-2)],
+  "quieter": [HEARTH(-5), snd("hx_knock", at=6, gain=5)], "lastnight": [AIR(3), snd("m_step", at=2, gain=4), snd("m_jaw", at=L("lastnight", "is") - 10, gain=2)],
+  "momcant": [HEARTH(-6)], "handle": [HEARTH(-8), snd("hx_handle", at=4, gain=8)], "open": [AIR(-1), snd("hx_door", at=L("open", "opened"), gain=6)],
+  "allteeth": [AIR(-5), snd("m_breath", at=10, gain=2)], "scarf": [AIR(-3), snd("drip", at=L("scarf", "stuck"), gain=2)],
+  "no": [AIR(-3)], "missing": [AIR(-6)], "lightsout": [AIR(0), snd("hx_lights", at=2, gain=8), snd("thud", at=40, gain=4)],
+  "bends": [AIR(1), snd("m_neck", at=0, gain=9)], "took": [AIR(-2), snd("m_jaw", at=4, gain=6), snd("w_yell", at=L("took", "me", end=True) + 2, gain=10)],
+  "run": [AIR(5), *STEPS(10, 7, 4, 5)], "dark": [snd("m_breath", at=0, gain=4), snd("drip", at=L("dark", "teeth", end=True) + 8, gain=2)],
+  "smell": [snd("sniff", at=L("smell", "cookies") - 30, gain=6)],
+  "wantone": [HEARTH(1), snd("pop_soft", at=1, gain=2)], "mailteach": [HEARTH(1)], "homework": [HEARTH(0), snd("whoosh_quick", at=0, gain=-3)],
+  "dadthere": [HEARTH(0)], "hug": [HEARTH(0), PURR(2), snd("pillow", at=2, gain=5)], "carries": [AIR(-4), PURR(2), *STEPS(18, -2, 5, 7)],
+  "seven": [HEARTH(0), PURR(-1)], "count": [HEARTH(0), PURR(1)], "askswho": [AIR(-2), snd("hx_knock", at=L("askswho", "knocked"), gain=5)], "sad": [AIR(-1), snd("breath_out", at=10, gain=5)],
+  "morning": [AIR(-6), PURR(0), snd("w_bell", at=0, gain=2), snd("crowd_cheer", at=24, gain=2)], "bakerhome": [AIR(-8), snd("pillow", at=0, gain=2)],
+  "allmail": [AIR(-8), snd("hx_paper", at=L("allmail", "mail") - 4, gain=4)], "momplate": [AIR(-8), snd("hx_plate", at=L("momplate", "plate") + 6, gain=8), snd("pillow", at=L("momplate", "plate") + 28, gain=5)],
+  "allhome": [HEARTH(), *KNK((kn2 + 13, kn2 + 22, kn2 + 31), 5)], "momyes2": [HEARTH(-2)], "alone": [AIR(2), *STEPS(22, 1, 8, 5)], "wait": [AIR(-3)],
+  "fit": [HEARTH(-2), snd("creak", at=0, gain=6)], "outside": [AIR(-7), PURR(4), snd("hx_laugh", at=0, gain=4)]}
+for s_ in shots: s_["sfx"] = SFX.pop(s_["id"].split("_", 1)[1])
+assert not SFX, SFX
+story = {"audio": "audio/home.wav", "names": ["Klerk"], "sfx": [], "endHoldFrames": 33, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

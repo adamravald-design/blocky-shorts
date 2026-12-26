@@ -100,7 +100,7 @@ export const buildHair = (style: HairStyle, color: string) => {
       break;
     case "bun": // H06
       add(grp, cap(R, 0.4), mat, [0, 0.9, 0]);
-      add(grp, new THREE.IcosahedronGeometry(0.26, 0), mat, [0, 1.42, -0.1]);
+      add(grp, finish.premium ? new THREE.SphereGeometry(0.27, 28, 20) : new THREE.IcosahedronGeometry(0.26, 0), mat, [0, 1.42, -0.1]);
       break;
     case "curly": // H07
       for (let i = 0; i < 9; i++) add(grp, new THREE.IcosahedronGeometry(0.3, 0), mat, [Math.cos(i * 0.7) * 0.42 * (i < 8 ? 1 : 0), 0.95 + (i % 3) * 0.13, Math.sin(i * 0.7) * 0.42 * (i < 8 ? 1 : 0) - 0.05]);

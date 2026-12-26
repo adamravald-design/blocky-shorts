@@ -16,6 +16,7 @@ export type Outfit = {
   torso: TorsoPrint;
   sleeves?: { color: string; length?: number; cuff?: string; rib?: string }; // length 0..1 of the arm covered (default 1); cuff = varsity-style striped cuff colour; rib = knit cuff
   legs: { color: string; length?: number; shoes?: string; baggy?: boolean; cuff?: string; sole?: string }; // length < 1 = shorts (rest is skin); baggy = joggers
+  scarf?: { color: string; stripe?: string }; // a thick knitted scarf round the neck with one end hanging down the front
   bag?: { color: string; strap?: string }; // satchel on a cross-body strap
   habit?: { color: string; cord?: string }; // a monk's robe
 };

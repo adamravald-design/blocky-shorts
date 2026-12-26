@@ -32,6 +32,7 @@ export const characterDef = z.object({
     sash: z.object({ color: hex }).strict().optional(),
     /** a cloth band round the forehead, knot at the back (hachimaki) */
     headband: z.object({ color: hex }).strict().optional(),
+    scarf: z.object({ color: hex, stripe: hex.optional() }).strict().optional(),
   }).strict(),
 }).strict();
 

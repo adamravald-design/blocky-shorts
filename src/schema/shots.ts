@@ -46,6 +46,8 @@ export const actorSpec = z.object({
   propColor: z.string().optional(),
   /** katana / hammer: degrees the item leans down along the arm from straight-forward (default katana 58, hammer 34) */
   propAngle: z.number().optional(),
+  /** carried by a creature: hanging from its teeth ("mouth") or riding on its back. vfx = index in the shot's vfx, at = where on it (mouth: in the head's own directions; back: from the shoulders), grip = height on the body that is held, on = local frames */
+  carried: z.object({ vfx: z.number().int(), part: z.enum(["mouth", "back"]), at: v3.optional(), grip: z.number().optional(), on: z.tuple([z.number(), z.number()]).optional(), tip: z.number().optional() }).strict().optional(),
   propUntil: z.number().optional(),   // local frame the held prop leaves the hand
   show: z.tuple([z.number(), z.number()]).optional(),   // local frames the actor is there at all (snatched away)
   tint: z.object({ color: z.string(), keys: z.array(z.array(z.number())) }).optional(),   // the face turns this colour: keys [[frame, 0..1], ...]

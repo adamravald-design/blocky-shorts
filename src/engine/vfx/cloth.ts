@@ -15,6 +15,11 @@ type Built = { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial; updat
 
 const S = 512;
 function clothTexture(it: Record<string, any>, kind: "sail" | "flag"): THREE.CanvasTexture {
+  if (it.knit) {   // a knitted scarf: ribs of small stitches along it, two pale stripes near the end
+    const W = 1024, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d")!; g.fillStyle = it.color ?? "#d8261e"; g.fillRect(0, 0, W, H); g.fillStyle = it.stripe ?? "#f4e8d8"; g.fillRect(W * 0.76, 0, W * 0.05, H); g.fillRect(W * 0.86, 0, W * 0.05, H);
+    for (let y = 0; y < H; y += 16) { g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(0, y, W, 3); for (let x = 0; x < W; x += 12) { g.strokeStyle = "rgba(0,0,0,0.2)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y + 3); g.lineTo(x + 8, y + 9.5); g.lineTo(x, y + 16); g.stroke(); g.strokeStyle = "rgba(255,255,255,0.13)"; g.beginPath(); g.moveTo(x + 4, y + 4); g.lineTo(x + 11, y + 9.5); g.stroke(); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
   const c = document.createElement("canvas"); c.width = c.height = S;
   const g = c.getContext("2d")!, r = rng((it.seed ?? 1) * 97 + 5), base = it.color ?? "#f0e6d0";
   g.fillStyle = base; g.fillRect(0, 0, S, S);

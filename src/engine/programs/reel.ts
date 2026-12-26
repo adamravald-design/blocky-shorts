@@ -214,6 +214,12 @@ export const buildShot = (e: Pick<Engine, "makeCamera">, spec: ShotSpec, start: 
       v.update(v.hold ?? local, camera);   // "hold": n keeps this effect standing at frame n (fire and sparks inside a photo)
       if (v.on) v.object.visible = local >= v.on[0] && local < v.on[1];
     }
+    actors.forEach(({ av, a, blob }) => {   // "carried": hanging from a creature's teeth or riding on its back
+      const c = a.carried; if (c) blob.visible = true; if (!c || (c.on && (local < c.on[0] || local >= c.on[1]))) return;
+      const mount = fx[c.vfx].object.userData.mounts?.[c.part] as THREE.Object3D; if (!mount) throw new Error("carried: vfx " + c.vfx + " has nothing to hold on to");
+      mount.updateWorldMatrix(true, false); const o = c.at ?? [0, 0, 0], p = mount.localToWorld(new THREE.Vector3(o[0], o[1], o[2])), e = new THREE.Euler().setFromRotationMatrix(mount.matrixWorld, "YXZ"), r = av.root, w = c.part === "mouth" ? 5 * Math.sin(local * 0.21) : 0;
+      r.rotation.set(THREE.MathUtils.degToRad((c.tip ?? 0) + w * 0.5), e.y + THREE.MathUtils.degToRad(a.yaw ?? 0), THREE.MathUtils.degToRad(w), "YXZ"); r.position.copy(p).sub(new THREE.Vector3(0, c.grip ?? 0, 0).applyEuler(r.rotation)); blob.visible = false;
+    });
     for (const v of setFx) v.update(local, camera);
     if (heave) { const [y, rx, rz] = heaveAt(heave, local); deck.position.y = y; deck.rotation.set(THREE.MathUtils.degToRad(rx), 0, THREE.MathUtils.degToRad(rz)); }
   };

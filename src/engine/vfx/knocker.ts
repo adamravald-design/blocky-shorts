@@ -103,14 +103,16 @@ vfx.add("knocker", (p) => {
   g.add(neck.mesh); const coat = [bind(neck, 60, 24, 0.22, 1, 2600, (_, q) => 0.3 + 0.4 * q(), 91)];
   if (all) { g.add(torso.mesh, ...arms.map((a) => a.mesh), ...fingers.map((a) => a.mesh), ...palms.map((a) => a.mesh)); coat.push(bind(torso, 80, 34, 0, 1, 9000, (t, q) => 0.35 + 0.5 * q() + 0.25 * t, 93), ...arms.map((a, k) => bind(a, 110, 18, 0.02, 0.6, 3000, (t, q) => (0.3 + 0.4 * q()) * (1 - 0.45 * smooth(0.35, 0.6, t)), 95 + 2 * k))); }
   g.add(...coat.map((c) => c.m)); const down = V(0, -1, 0);
-  const update = (f: number) => {
-    const P = pose(f), h = v3(P.head), b = v3(P.body), hp = key(hip, f); H.g.position.copy(h); H.g.rotation.set(R(P.look[0]), R(P.look[1]), R(P.look[2]), "YXZ"); H.g.updateMatrix(); H.update(f);
+  const back = new THREE.Object3D();
+  const update = (f: number) => {   // his left and right follow the way he faces
+    const P = pose(f), h = v3(P.head), b = v3(P.body), hp = key(hip, f); back.position.copy(b); back.rotation.y = Math.atan2(b.x - hp.x, b.z - hp.z); const side = (x: number, y: number, z: number) => V(x, y, z).applyEuler(back.rotation);
+    H.g.position.copy(h); H.g.rotation.set(R(P.look[0]), R(P.look[1]), R(P.look[2]), "YXZ"); H.g.updateMatrix(); H.update(f);
     const n0 = h.clone().add(V(0, 0.05, -0.28).applyEuler(H.g.rotation).multiplyScalar(S)), away = V(0, 0.2, -1).applyEuler(H.g.rotation).normalize(), dd = n0.distanceTo(b);
     neck.shape([[n0, 0.2 * S], [n0.clone().addScaledVector(away, dd * 0.25), 0.24 * S], [n0.clone().lerp(b, 0.6).add(V(0, dd * 0.12, 0)), 0.34 * S], [b, 0.52 * S]]);
     if (all) {
       torso.shape([[b.clone().add(V(0, 0.1 * S, 0.3 * S)), 0.3 * S], [b.clone(), (0.66 + 0.025 * P.breath) * S], [b.clone().lerp(hp, 0.4), (0.74 + 0.03 * P.breath) * S], [b.clone().lerp(hp, 0.8), 0.6 * S], [hp, 0.4 * S]]);
       [-1, 1].forEach((s, k) => {
-        const w = v3(P.hands[k]), sh = b.clone().add(V(s * 0.62 * S, 0.02 * S, 0.1 * S)), span = sh.distanceTo(w), el = sh.clone().lerp(w, 0.48).add(V(s * 0.32 * S, 0.1 * S + 0.12 * span, -0.12 * S)); arms[k].shape([[b.clone().add(V(s * 0.2 * S, 0, 0)), 0.34 * S], [sh, 0.24 * S], [el, 0.115 * S], [el.clone().lerp(w, 0.55), 0.085 * S], [w, 0.066 * S]]);
+        const w = v3(P.hands[k]), sh = b.clone().add(side(s * 0.62 * S, 0.02 * S, 0.1 * S)), span = sh.distanceTo(w), el = sh.clone().lerp(w, 0.48).add(side(s * 0.32 * S, 0.1 * S + 0.12 * span, -0.12 * S)); arms[k].shape([[b.clone().add(side(s * 0.2 * S, 0, 0)), 0.34 * S], [sh, 0.24 * S], [el, 0.115 * S], [el.clone().lerp(w, 0.55), 0.085 * S], [w, 0.066 * S]]);
         const q = grip[k], e = new THREE.Euler(R(glide(q, f, 2)), R(glide(q, f, 1)), R(glide(q, f, 3)), "YXZ"), curl = glide(q, f, 4), spr = glide(q, f, 5), idx = glide(q, f, 6), dir = (x: number, y: number, z: number) => V(x, y, z).applyEuler(e), kn = w.clone().addScaledVector(dir(0, 0.05, 1), 0.2 * S);
         palms[k].shape([[w.clone().addScaledVector(dir(0, 0, -1), 0.03 * S), 0.06 * S], [w.clone().addScaledVector(dir(0, 0.03, 1), 0.1 * S), 0.085 * S], [kn, 0.075 * S]]);
         for (let j = 0; j < 5; j++) { const th = j === 4, jj = s < 0 ? 1.5 - j : j - 1.5, c = th ? 0.25 + 0.5 * curl : j === 0 ? curl * (1 - idx) : curl + (1 - curl) * idx * 0.9, tap = 0.06 * Math.pow(Math.max(0, Math.sin(f * 0.085 - j * 0.6 + k * 2)), 8) * (1 - idx), L = S * (th ? 0.36 : [0.56, 0.62, 0.58, 0.46][j]), side = th ? (s < 0 ? 1 : -1) * 0.95 : jj * 0.2 * spr;
@@ -119,6 +121,7 @@ vfx.add("knocker", (p) => {
     }
     coat.forEach((c) => c.update(f, down));
   };
+  g.add(back); g.userData.mounts = { mouth: H.g, back };   // people hang from his teeth or ride on his shoulders ("carried" on an actor)
   if (p.turn) { g.rotation.y = R(p.turn[0]); g.position.set(p.turn[1] ?? 0, p.turn[2] ?? 0, p.turn[3] ?? 0); }
   update(0); return { object: g, update };
 });

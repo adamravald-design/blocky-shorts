@@ -91,6 +91,12 @@ export class Avatar {
       g.computeVertexNormals();
       this.robe = shadow(new THREE.Mesh(g, hm)); this.robe.position.set(0, 2.14, 0); this.robeRest = Float32Array.from(P.array); this.lean.add(this.robe);
     }
+    if (outfit.scarf) {
+      const sc = mat({ color: outfit.scarf.color }), st = mat({ color: outfit.scarf.stripe ?? "#f4e8d8" });
+      for (const [r, y, t] of [[0.92, 3.84, 0.2], [0.8, 4.04, 0.15]] as const) { const ring = shadow(new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 36).rotateX(Math.PI / 2).scale(1, 1.15, 0.86), sc)); ring.position.y = y; this.lean.add(ring); }
+      const tail = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.5, 0.2), sc)); tail.position.set(0.42, 3.2, 0.68); tail.rotation.z = 0.06; this.lean.add(tail);
+      for (const y of [2.62, 2.9]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.13, 0.22), st); b.position.set(0.44, y, 0.685); b.rotation.z = 0.06; this.lean.add(b); }
+    }
     if (outfit.sash) {
       // belt: a band just wider than the torso at the waist, with a knot on the front-left
       const sm = mat({ color: outfit.sash.color });

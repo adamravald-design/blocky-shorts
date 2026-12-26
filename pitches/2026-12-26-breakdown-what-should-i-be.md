@@ -21,7 +21,7 @@ The auto captions mark music nearly all the way through (more trustworthy than t
 ## Same skeleton in the channel's other hits that day
 "Last Meal" 11.2M: one meal before it eats you; people try clever orders; dad ordered dead mom's soup; the kid wins with chewing gum. "Birthday Death" 3.1M: ends with the queen as a friend.
 Flop with a sad ending and no monster: "Teeth Wishing" 30K. Weak proof: it is older, the channel was smaller.
-Channel: 37 videos from 8-22 Dec have a median of 46K (3 over 1M); 10 from 23-24 Dec have a median of ~1.25M (5 over 1M). About 3-5 videos a day: many misses before the hits.
+Channel: 37 videos from 8-22 Dec have a median of 46K (3 over 1M); 10 from 23-25 Dec have a median of ~1.25M (5 over 1M). About 3-5 videos a day: many misses before the hits.
 
 ## Comments
 Nearly every top comment is the viewer's own answer: "Vegetarian" (13.9K likes), "a grain of rice" (12.2K), "Dead" (5.6K). Also "That's a good ending for both sides" (696) and "a channel that actually has good endings".

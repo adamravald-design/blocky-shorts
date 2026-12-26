@@ -38,6 +38,8 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 
 - **How the winners are built (21 breakdowns, 2026-12-25; patterns, not proof).** A huge world people live in, its cost shown on someone else first, one person to fear for, a number that counts down, the solution planted early, a twist that explains the world, a last line that answers the first. Table and recipe: pitches/2026-12-25-breakdowns.md. The owner OK'd 75-90 s for the next video, as a test.
 
+- **Scary, then wholesome, with a happy ending (owner, 2026-12-26; replaces "the ending must leave the fear standing" from 2026-12-25).** The fear is real until the end, then love + the rule solve it, everybody comes back, and the scary thing turns out to have a reason. Model: pitches/2026-12-26-breakdown-what-should-i-be.md (14.6M in 34 h).
+
 ## Look and sound
 - style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.
 - Text is readable and scenes change with the narration (scripts/pace.py). At most one popup at a time.

@@ -23,7 +23,7 @@ const read = (k: number[][], f: number, at: number, ease?: string) => (ease === 
 
 vfx.add("mover", (p, seed) => {
   const inner = vfx.get("props")(p, seed), keys = p.keys as number[][];
-  inner.object.userData.collide = { kind: "vfx", type: "props", index: 0 };   // the collision check reads its parts like any other props
+  inner.object.userData.collide = { kind: "vfx", type: "props", index: 0, mover: true };   // the collision check reads its parts like any other props
   const update = (f: number, camera?: THREE.Camera) => {
     inner.update(f, camera as never);
     const v = [1, 2, 3, 4, 5, 6].map((a) => read(keys, f, a, p.ease)), t = p.tilt as Wave;

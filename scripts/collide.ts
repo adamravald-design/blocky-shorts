@@ -10,8 +10,11 @@
 //   camera          inside a person or a prop, under the ground, or something solid right in front of the lens
 //   2D              callouts over each other, over the hook title or the captions, or over a character's face
 // Prints a report, writes <ep>/collisions.json and exits 1 on any error, so make_story.sh stops before a render.
+//   monster         his skin through anything solid, and through people he does not carry (his fur may brush things)
+// EVERYTHING of half a stud or more is solid for people, the monster and the camera, also what is marked noCollide (owner, 2026-12-26: "make
+// every object so its not penetratable so noone can go through it"). noCollide only means: props may be built into each other.
 // Escape hatches (use only when the touch is the point of the shot): item flags soft (sand, water, mud: may be walked into),
-// noCollide, held; per shot allowTouch: [["kit", "jug"], ...] (substring pairs of the names in the report).
+// thru (falling snow, snowdrifts), held; per shot allowTouch: [["kit", "jug"], ...] (substring pairs of the names in the report).
 import "./lib/dom_stub";   // first: the engine draws textures on canvases at import time
 import fs from "node:fs";
 import path from "node:path";
@@ -105,7 +108,7 @@ const closest = (p: V3, b: Box) => {
 
 // ---- the shapes in a shot
 type Body = { who: string; part: string; box: () => Box; holder?: boolean };
-type Prop = { name: string; it: Record<string, any>; mesh: THREE.Mesh; local: THREE.Box3; group: string; moving: boolean; kind: "prop" | "set" };
+type Prop = { name: string; it: Record<string, any>; mesh: THREE.Mesh; local: THREE.Box3; group: string; moving: boolean; kind: "prop" | "set"; waived?: boolean; still?: Box };
 type Finding = { level: "error" | "warn"; shot: string; what: string; a: string; b: string; f0: number; f1: number; depth: number; at: number[]; parts?: string[] };
 
 const localBox = (geo: THREE.BufferGeometry) => { geo.computeBoundingBox(); return geo.boundingBox!.clone(); };
@@ -180,12 +183,13 @@ for (const [si, spec] of file.shots.entries()) {
       for (const [i, parts] of byMember) people.push({ who: `crowd${tag.index}#${i}`, parts });
     }
     if (tag?.kind === "vfx" && tag.type === "props") {
+      const mover = !!(tag as { mover?: boolean }).mover;            // doors and sleds: solid too, wherever they are right now
       for (const m of o.children as THREE.Mesh[]) {
         const it = m.userData.item as Record<string, any> | undefined;
         if (!it || !(m as { isMesh?: boolean }).isMesh) continue;
-        if (it.noCollide || it.backdrop) continue;
+        if (it.backdrop || it.thru) continue;              // thru: things a body may really pass (falling snow, drifts, cloth, paper, tears)
         const anim = it.fall ? JSON.stringify(it.fall.about) : it.anim && (it.anim.from?.pos || it.anim.to?.pos || it.anim.from?.scale || it.anim.to?.scale) ? JSON.stringify(it.anim) : it.spin ? `spin${it.spin}` : "";
-        props.push({ name: label(it), it, mesh: m, local: localBox(m.geometry), group: anim ? `move:${tag.index}:${anim}` : `static:${it.asset ?? "-"}`, moving: !!anim, kind: "prop" });
+        props.push({ name: label(it), it, mesh: m, local: localBox(m.geometry), group: mover ? `mover:${o.id}` : anim ? `move:${tag.index}:${anim}` : `static:${it.asset ?? "-"}`, moving: !!anim || mover, kind: "prop", waived: !!it.noCollide });
       }
     }
     if (tag?.kind === "set") {
@@ -212,6 +216,8 @@ for (const [si, spec] of file.shots.entries()) {
   }
 
   if (debugShot && spec.id.includes(debugShot)) for (const p of people) for (const q of p.parts) { const b = q.box(); console.log(p.who, q.part, b.c.toArray().map((v) => v.toFixed(2)).join(","), b.e.map((v) => v.toFixed(2)).join(",")); }
+  const carried = new Set((spec.actors ?? []).flatMap((a, i) => ((a as Record<string, unknown>).carried ? [`${(a as { character: string }).character}#${i}`] : [])));
+  const slight = (x: { b: Box }) => Math.max(...x.b.e) < 0.5;   // crumbs, knobs, twigs: under half a stud, marked noCollide
   const flesh: [string, THREE.Object3D][] = []; scene.traverse((o) => { if (o.userData.flesh) flesh.push(...(o.userData.flesh as [string, THREE.Object3D][])); });
   for (let L = 0; L < spec.frames; L += step) {
     const local = warp(spec.speed as [number, number][] | undefined, L) + (spec.startAt ?? 0), F = start + L;
@@ -222,7 +228,7 @@ for (const [si, spec] of file.shots.entries()) {
     const centre = (p: (typeof P)[number]) => (p.boxes.find((x) => x.q.part === "torso") ?? p.boxes[0]).b.c;
     const visible = (m: THREE.Object3D) => { for (let o: THREE.Object3D | null = m; o; o = o.parent) if (!o.visible) return false; return true; };
     const live = props.filter((p) => visible(p.mesh) && p.mesh.scale.x * p.mesh.scale.y * p.mesh.scale.z > 1e-3).map((p) => {
-      const b = shapeBox(p), s = p.it.size ?? [1, 1, 1];
+      const b = p.still ?? shapeBox(p), s = p.it.size ?? [1, 1, 1]; if (!p.moving && !p.still && !(spec as Record<string, unknown>).heave && !p.it.held) p.still = b;   // a thing that stands still is measured once
       const thin = p.it.shape === "box" ? Math.min(...s.map((v: number) => Math.abs(v))) < 0.25 : p.it.shape === "cyl" ? Math.max(s[0], s[2] ?? s[0]) < 0.13 : false;
       return { p, b, r: radius(b), thin, decal: topY(b) < DECAL_TOP, ghost: (p.it.opacity ?? 1) < 1, soft: !!p.it.soft };
     });
@@ -233,9 +239,15 @@ for (const [si, spec] of file.shots.entries()) {
       const at = m.geometry.attributes.position as THREE.BufferAttribute, pts: THREE.Vector3[] = [], bb = new THREE.Box3();
       for (let i = 0; i < at.count; i += Math.max(1, Math.floor(at.count / 700))) { const v = new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(m.matrixWorld); pts.push(v); bb.expandByPoint(v); }
       for (const q of live) {
-        if (q.ghost || q.soft || q.decal || q.thin || q.p.it.held || bb.distanceToPoint(q.b.c) > q.r) continue;
+        if (q.ghost || q.soft || q.decal || q.thin || q.p.it.held || (q.p.waived && slight(q)) || bb.distanceToPoint(q.b.c) > q.r) continue;
         let deep = 0; for (const v of pts) { const d = v.clone().sub(q.b.c); deep = Math.max(deep, Math.min(...q.b.e.map((e, k) => e - Math.abs(d.dot(q.b.u[k]))))); }
-        if (deep > 0.3 && !allowed("monster", q.p.name)) add({ level: "error", shot: spec.id, what: "monster in a building", a: `monster ${part}`, b: q.p.name, depth: +deep.toFixed(2), f: F });
+        if (deep > 0.3 && !allowed(`monster ${part}`, q.p.name)) add({ level: "error", shot: spec.id, what: "monster through a thing", a: `monster ${part}`, b: q.p.name, depth: +deep.toFixed(2), f: F });
+      }
+      for (const w of P) for (const A of w.boxes) {        // and through people; whoever he carries or who rides on him belongs to him
+        if (carried.has(w.who) && part !== "arm" && part !== "hand") continue;
+        if (bb.distanceToPoint(A.b.c) > radius(A.b)) continue;
+        let deep = 0; for (const v of pts) { const d = v.clone().sub(A.b.c); deep = Math.max(deep, Math.min(...A.b.e.map((e, k) => e - Math.abs(d.dot(A.b.u[k]))))); }
+        if (deep > 0.15 && !allowed(`monster ${part}`, w.who)) add({ level: "error", shot: spec.id, what: "monster through a person", a: `monster ${part}`, b: w.who, depth: +deep.toFixed(2), f: F, parts: A.q.part });
       }
     });
 
@@ -260,7 +272,7 @@ for (const [si, spec] of file.shots.entries()) {
     for (const p of P) {
       const c = centre(p);
       for (const x of live) {
-        if (x.decal || x.ghost || x.soft || c.distanceTo(x.b.c) > x.r + 4) continue;
+        if (x.decal || x.ghost || x.soft || c.distanceTo(x.b.c) > x.r + 4 || (x.p.waived && slight(x))) continue;
         const mine = x.p.it.held && holderOf.get(x.p) === p.who;
         for (const A of p.boxes) {
           if ((x.thin || mine) && A.q.part === "arm") continue;    // hands hold ropes, poles and the holder's own jug
@@ -275,10 +287,10 @@ for (const [si, spec] of file.shots.entries()) {
     // 3. prop - prop: anything moving vs anything else, and separate assets built into each other
     for (let i = 0; i < live.length; i++) {
       const A = live[i];
-      if (A.decal || A.ghost || A.soft) continue;
+      if (A.decal || A.ghost || A.soft || A.p.waived) continue;
       for (let j = i + 1; j < live.length; j++) {
         const B = live[j];
-        if (B.decal || B.ghost || B.soft || A.p.group === B.p.group) continue;
+        if (B.decal || B.ghost || B.soft || B.p.waived || A.p.group === B.p.group) continue;
         // terrain (dunes, mountains) is ground: things may sit in it and it may merge with other terrain
         const assets = !A.p.moving && !B.p.moving && A.p.it.asset && B.p.it.asset && A.p.it.asset !== B.p.it.asset && !A.p.it.terrain && !B.p.it.terrain;
         if (!(A.p.moving || B.p.moving) && !assets) continue;
@@ -318,7 +330,7 @@ for (const [si, spec] of file.shots.entries()) {
       if (frac < LOOM_WARN) continue;
       add({ level: frac >= LOOM_ERR ? "error" : "warn", shot: spec.id, what: "extra looming in the lens", a: "camera", b: p.who, depth: +frac.toFixed(2), f: F });   // depth = the head's share of the frame height
     }
-    for (const x of live) if (!x.decal && !x.ghost && x.b.c.distanceTo(eye) < x.r + LENS_WARN) {
+    for (const x of live) if (!x.decal && !x.ghost && !(x.p.waived && slight(x)) && x.b.c.distanceTo(eye) < x.r + LENS_WARN) {
       if (x.p.kind === "prop" && x.p.it.shape !== "box") {
         // round things: test the true surface (ellipsoid / dome / tapered post) rather than the box around it
         const inv = new THREE.Matrix4().copy(x.p.mesh.matrixWorld).invert(), q = eye.clone().applyMatrix4(inv), s = x.p.it.size ?? [1, 1, 1];

@@ -1,0 +1,19 @@
+# the three opening pictures and the ending that the owner chose from (2026-12-26). Not part of the film; exec() after the helpers in _shots.py to draw them again.
+# ---- A: the street: he bends over our house and knocks with one finger; Klerk in the little window
+S("a", at(0), D, [FACES(KIT(2.75, 3.1, -4, talk=None, blink=False), (0, "scream"))], path([((1.4, 2.6, 30), (-1.0, 8.7, 0)), ((1.3, 2.6, 29.6), (-1.0, 8.7, 0))], NORMAL),
+  vfx=TOWN(LAMPL(-0.5, 2.6, 14, 80, 19, "#dfe6ff"), LAMPL(-13, 24, 3, 260, 34, "#7f9fff"), LAMPL(12, 22, -10, 260, 34, "#7f9fff"), LAMPL(2.8, 3.6, 7.6, 9, 6, "#ffcf98"),
+    KNOCK(head=[[0, 0.4, 12.7, 7.8]], look=[[0, 24, 6, -12]], mouth=[[0, 0.24]], pupil=[[0, 0.03]], gaze=[[0, 4, 4]], body=[[0, 0, 17.4, -4.2]], hip=[[0, -1, 6.5, -11]], hands=[[[0, -6.45, 5.1, 7.8]], [[0, 6.0, 10.3, 3.2]]], grip=[[[0, 118, 16, 0, 0.95, 0.15, 1]], [[0, 6, 34, -14, 0.42, 1.2, 0]]])), dress=False)
+# ---- B: from inside: Klerk's face big, and right behind him, in the window, the face
+WPAPER = dict(tex={"kind": "fabric", "tile": 1.2}); IN_ = "#7a4a34"
+S("b", at(1), D, [FACES(KIT(0.7, 7.2, 14, talk=None, blink=False), (0, "scream"))], path([((1.9, 5.1, 13.1), (0.9, 6.0, 0)), ((1.9, 5.1, 12.9), (0.9, 6.0, 0))], NORMAL),
+  vfx=NIGHTAIR + [props([P("box", [-7.2, 6, 3], [8, 14, 0.5], IN_, **WPAPER), P("box", [9.2, 6, 3], [8, 14, 0.5], IN_, **WPAPER), P("box", [1.0, 1.0, 3], [9, 3.0, 0.5], IN_, **WPAPER), P("box", [1.0, 13.2, 3], [9, 5.2, 0.5], IN_, **WPAPER), P("box", [1.0, 2.55, 3.4], [8.6, 0.4, 1.2], "#d8cfc0"), P("box", [0, 0.1, 8], [24, 0.2, 10], "#6a4a34", tex=WDS)] + [P("box", [x, 6.5, 3.3], [0.5, 7.8, 0.4], "#d8cfc0") for x in (-3.0, 5.0)] + [P("box", [1.0, 10.5, 3.3], [8.5, 0.5, 0.4], "#d8cfc0")] + SNOWING(60, (-4, 6, 0, 14, -1, 2.6)) + FOREST()),
+    LAMPL(3.6, 5.6, 12.6, 62, 9, "#ffd8b0"), LAMPL(-2.4, 7.5, 11, 26, 9, "#ffb878"), LAMPL(1.4, 1.5, 4.8, 42, 14, "#dfe6ff"), LAMPL(-9, 14, 0, 160, 26, "#7f9fff"), LAMPL(9, 12, -6, 160, 26, "#7f9fff"),
+    KNOCK(head=[[0, 1.9, 7.9, -1.0]], look=[[0, 6, 4, 13]], mouth=[[0, 0.26]], pupil=[[0, 0.03]], gaze=[[0, -4, -6]], body=[[0, 0.6, 12.4, -7.5]], hip=[[0, 0.6, 4.5, -12]], hands=[[[0, -4.0, 5.0, 1.4]], [[0, 6.5, 6.2, 1.2]]], grip=[[[0, 34, -28, -30, 0.5, 1.2, 0]], [[0, -34, -28, 30, 0.5, 1.2, 0]]])], dress=False)
+# ---- C: the whole street from far away: a man-high door, a thing taller than the roofs, the moon behind him
+S("c", at(2), D, [FACES(KIT(2.75, 3.1, 0, talk=None, blink=False), (0, "scream"))], path([((9, 3.0, 40), (-1.8, 9.9, 0)), ((8.8, 3.0, 39.6), (-1.8, 9.9, 0))], NORMAL),
+  vfx=[dict(NIGHTAIR[0], moon=[-166, 190, -420, 80])] + TOWN(LAMPL(1, 3, 17, 110, 24, "#dfe6ff"), LAMPL(-16, 26, 0, 340, 36, "#7f9fff"), LAMPL(12, 26, -10, 300, 36, "#7f9fff"))[1:] + [
+    KNOCK(head=[[0, -1.0, 12.9, 8.4]], look=[[0, 22, 16, 12]], mouth=[[0, 0.9]], pupil=[[0, 0.03]], body=[[0, -5, 18.6, -2.5]], hip=[[0, -6.5, 7, -9]], hands=[[[0, -10.5, 1.2, 10]], [[0, 6.0, 10.3, 3.2]]], grip=[[[0, 20, 20, 0, 0.3, 1.2, 0]], [[0, 6, 34, -14, 0.42, 1.2, 0]]])], dress=False)
+# ---- D: the last scene: the same monster, eyes big, sitting in the snow outside our door
+S("d", at(3), D, [FACES(KIT(-3.6, 12.6, 24, talk=None, blink=False), (0, "happyArcs"))], path([((1.4, 4.2, 28), (-0.6, 6.4, 6)), ((1.4, 4.2, 27.7), (-0.6, 6.4, 6))], NORMAL),
+  vfx=TOWN(LAMPL(-2.5, 5.0, 19, 85, 20, "#ffdcb8"), LAMPL(4.5, 3.0, 15, 40, 14, "#ffb468"), LAMPL(-13, 24, 3, 160, 34, "#7f9fff"), LAMPL(12, 22, -6, 160, 34, "#7f9fff"),
+    KNOCK(head=[[0, 2.0, 6.0, 10.2]], look=[[0, 8, -14, 15]], mouth=[[0, 0]], pupil=[[0, 1]], big=[[0, 1]], lid=[[0, 0.2]], gaze=[[0, -10, -8]], body=[[0, 3.4, 9.4, 4.4]], hip=[[0, 3.8, 3, 1.4]], hands=[[[0, -6.6, 0.7, 7.0]], [[0, 8.0, 0.7, 11.0]]], grip=[[[0, 30, 0, 0, 0.3, 0.8, 0]], [[0, -30, 0, 0, 0.3, 0.8, 0]]])), dress=False)

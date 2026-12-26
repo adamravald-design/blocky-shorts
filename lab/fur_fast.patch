@@ -1,0 +1,88 @@
+diff --git a/src/engine/post/pipeline.ts b/src/engine/post/pipeline.ts
+index 55bca2e..587baf9 100644
+--- a/src/engine/post/pipeline.ts
++++ b/src/engine/post/pipeline.ts
+@@ -101,7 +101,7 @@ export function makePipeline(
+ ): EffectComposer {
+   applyToneMapping(gl, post);
+ 
+-  const target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 });
++  const target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: (post as any).msaa ?? 4 });
+   const composer = new EffectComposer(gl, target);
+   composer.setPixelRatio(1);
+   composer.setSize(width, height);
+@@ -127,13 +127,13 @@ export function makePipeline(
+       scene.traverse((o) => {
+         const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+         const mats = m ? (Array.isArray(m) ? m : [m]) : [];
+-        const skip = (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || mats.some((x) => x.transparent || !x.depthWrite);
++        const skip = (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || mats.some((x) => x.transparent || !x.depthWrite) || o.userData.noAO;
+         if (skip && o.visible) { o.visible = false; hidden.push(o); }
+       });
+     };
+     pass._restoreVisibility = () => { hidden.forEach((o) => (o.visible = true)); hidden.length = 0; };
+     ao.updateGtaoMaterial({ radius: post.ao.radius, distanceExponent: 1, thickness: 1, scale: 1, samples: 16 });
+-    ao.blendIntensity = post.ao.intensity;
++    ao.blendIntensity = post.ao.intensity; const k = (post.ao as any).res ?? 1; if (k !== 1) { const ss = ao.setSize.bind(ao); ao.setSize = (w: number, h: number) => ss(Math.round(w * k), Math.round(h * k)); }
+     composer.addPass(ao);
+   }
+   if (post.dof && post.dof.aperture > 0) {
+@@ -172,5 +172,8 @@ export function makePipeline(
+   grade.uniforms.uVignette.value = post.grade.vignette;
+   grade.uniforms.uShoulder.value = post.grade.shoulder ?? 1;
+   composer.addPass(grade);
++  if ((post as any).prof) { const ctx = gl.getContext(), px = new Uint8Array(4), sync = () => { ctx.finish(); ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, px); }; const log: string[] = [];
++    const sm = gl.shadowMap as any, sr = sm.render.bind(sm); sm.render = (...x: any[]) => { sync(); const t = performance.now(); sr(...x); sync(); const d = performance.now() - t; if (d > 5) log.push("  shadow " + Math.round(d)); };
++    for (const q of composer.passes as any[]) { const r = q.render.bind(q); q.render = (...x: any[]) => { sync(); const t = performance.now(); r(...x); sync(); log.push(q.constructor.name + " " + Math.round(performance.now() - t)); if (q === grade) { console.log("PROF " + log.join(" | ") + " tris " + gl.info.render.triangles); log.length = 0; } }; } }
+   return composer;
+ }
+diff --git a/src/engine/vfx/knocker.ts b/src/engine/vfx/knocker.ts
+index 3639528..f84e852 100644
+--- a/src/engine/vfx/knocker.ts
++++ b/src/engine/vfx/knocker.ts
+@@ -46,21 +46,40 @@ function carve() {
+ }
+ 
+ /** wet black locks: each one is tied to a vertex of a moving skin, springs out of it and hangs */
++let OPT = "";
+ function fur(src: THREE.BufferGeometry, pick: number[], len: (i: number, r: () => number) => number, w: number, seed: number, next = 0) {
+-  const NB = 6, bl = new THREE.BufferGeometry(), p: number[] = [], nn: number[] = [], ix: number[] = [];
+-  for (let i = 0; i <= NB; i++) { const t = i / NB, k = (1 - t ** 1.6) * (0.65 + 0.7 * Math.sin(Math.min(1, t * 1.7) * Math.PI) * 0.5), z = 0.55 * Math.sin(t * Math.PI * 0.9) * (1 - 0.35 * t); for (const s of [-1, 0, 1]) { p.push(s * k, t, z * 0.3 + (s ? -0.004 : 0.01)); nn.push(s * 0.6, 0.15, 0.8); } }
++  const OP0 = OPT; const NB = OPT.includes("seg3") ? 3 : OPT.includes("seg4") ? 4 : 6, bl = new THREE.BufferGeometry(), p: number[] = [], nn: number[] = [], ix: number[] = [];
++  for (let i = 0; i <= NB; i++) { const t = i / NB, k = (1 - t ** 1.6) * (0.65 + 0.7 * Math.sin(Math.min(1, t * 1.7) * Math.PI) * 0.5), z = 0.55 * Math.sin(t * Math.PI * 0.9) * (1 - 0.35 * t); for (const s of [-1, 0, 1]) { p.push(s * k, t, z * 0.3 + (s ? -0.004 : 0.01)); nn.push(s * +(OPT.match(/spl([\d.]+)/)?.[1] ?? 0.6), 0.15, 0.8); } }
+   for (let i = 0; i < NB; i++) for (const s of [0, 1]) { const a = i * 3 + s; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
++  if (OP0.includes("flat")) { ix.length = 0; for (let i = 0; i < NB; i++) { const a = i * 3, b = a + 2; ix.push(a, b, a + 3, b, a + 5, a + 3); } }   // one strip instead of two; the rounded light comes from the normals of the edges
+   bl.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); bl.setAttribute("normal", new THREE.Float32BufferAttribute(nn, 3)); bl.setIndex(ix);
+-  const m = new THREE.InstancedMesh(bl, new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.46, metalness: 0.1, side: THREE.DoubleSide }), pick.length), r = rng(seed); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.part = true;
++  const m = new THREE.InstancedMesh(bl, OPT.includes("basic") ? new THREE.MeshBasicMaterial({ color: "#777", side: THREE.DoubleSide }) as any : OPT.includes("lambert") ? new THREE.MeshLambertMaterial({ color: "#ffffff", side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.46, metalness: 0.1, side: THREE.DoubleSide }), pick.length), r = rng(seed); m.frustumCulled = false; m.castShadow = !OPT.includes("noshadow"); m.receiveShadow = !OPT.includes("norecv"); m.userData.part = true; m.userData.noAO = OPT.includes("noao"); let done = false; const OP = OPT, AIM = +(OP.match(/aim([\d.]+)/)?.[1] ?? 0.75), WIDE = +(OP.match(/wide([\d.]+)/)?.[1] ?? 1);
+   const S = pick.map((i) => ({ i, L: len(i, r), w: w * (0.5 + 1.0 * r()), t: next ? r() : 0, j: [r() - 0.5, r() - 0.5, r() - 0.5], k: r() * 9, c: [noise(i * 0.013, 1, seed) - 0.5, noise(i * 0.013, 7, seed) - 0.5] })), tone = [C("#07070b"), C("#15141c"), C("#262430")]; S.forEach((_, i) => m.setColorAt(i, tone[r() < 0.6 ? 0 : r() < 0.7 ? 1 : 2]));
++  const nrm = new Float32Array(S.length * 3), all = new Float32Array(S.length * 16), colors = Float32Array.from(m.instanceColor!.array as Float32Array), key = new Float32Array(S.length), order = new Uint32Array(S.length), inv = new THREE.Matrix4(), eye = V(0, 0, 0), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere(); let dirty = false;
++  const arrange = (cam: THREE.Camera) => {   // nearest hair first, so the hidden ones are rejected by depth; hairs on the far side or outside the picture are not drawn
++    if (!dirty) return; dirty = false; m.updateWorldMatrix(true, false); eye.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv.copy(m.matrixWorld).invert()); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(m.matrixWorld)); let c = 0;
++    for (let i = 0; i < S.length; i++) { const o = i * 16, x = all[o + 12] - eye.x, y = all[o + 13] - eye.y, z = all[o + 14] - eye.z, D = Math.hypot(x, y, z); if (OP.includes("cull") && (x * nrm[i * 3] + y * nrm[i * 3 + 1] + z * nrm[i * 3 + 2]) / D > 0.85) continue; if (OP.includes("frus")) { sph.center.set(all[o + 12] + all[o + 4] / 2, all[o + 13] + all[o + 5] / 2, all[o + 14] + all[o + 6] / 2); sph.radius = S[i].L * 0.8; if (!fr.intersectsSphere(sph)) continue; } key[i] = D; order[c++] = i; }
++    const u = order.subarray(0, c); if (OP.includes("sort")) u.sort((a, b) => key[a] - key[b]); const A = m.instanceMatrix.array as Float32Array, B = m.instanceColor!.array as Float32Array; for (let k = 0; k < c; k++) { const i = u[k]; for (let j = 0; j < 16; j++) A[k * 16 + j] = all[i * 16 + j];
++      if (OP.includes("face")) { const o = i * 16, w = S[i].w * WIDE, L = S[i].L, dx = all[o + 4] / L, dy = all[o + 5] / L, dz = all[o + 6] / L; let ex = eye.x - all[o + 12], ey = eye.y - all[o + 13], ez = eye.z - all[o + 14]; const el = Math.hypot(ex, ey, ez); ex /= el; ey /= el; ez /= el;   // turn the strip round its own length: mostly towards the camera, a little the way it grew
++        const a = AIM, b = 1 - AIM; ex = a * ex + b * all[o + 8] / L; ey = a * ey + b * all[o + 9] / L; ez = a * ez + b * all[o + 10] / L; let X = dy * ez - dz * ey, Y = dz * ex - dx * ez, Z = dx * ey - dy * ex; const l = Math.hypot(X, Y, Z); if (l > 1e-3) { X /= l; Y /= l; Z /= l; const q = k * 16; A[q] = X * w; A[q + 1] = Y * w; A[q + 2] = Z * w; A[q + 8] = (Y * dz - Z * dy) * L; A[q + 9] = (Z * dx - X * dz) * L; A[q + 10] = (X * dy - Y * dx) * L; } } for (let j = 0; j < 3; j++) B[k * 3 + j] = colors[i * 3 + j]; } m.count = c; m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; };
++  const nv = p.length / 3, one = OP.includes("merge") ? new THREE.BufferGeometry() : null; let coat: THREE.Mesh | null = null;
++  if (one) { const N = S.length * nv, I = new Uint32Array(S.length * ix.length), K = new Float32Array(N * 3), cc = m.instanceColor!.array; for (let i = 0; i < S.length; i++) { for (let j = 0; j < ix.length; j++) I[i * ix.length + j] = i * nv + ix[j]; for (let v = 0; v < nv; v++) for (let j = 0; j < 3; j++) K[(i * nv + v) * 3 + j] = cc[i * 3 + j]; }
++    one.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3)); one.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(N * 3), 3)); one.setAttribute("color", new THREE.BufferAttribute(K, 3)); one.setIndex(new THREE.BufferAttribute(I, 1));
++    const cm = m.material as THREE.MeshStandardMaterial; cm.vertexColors = true; coat = new THREE.Mesh(one, cm); coat.frustumCulled = false; coat.castShadow = m.castShadow; coat.receiveShadow = m.receiveShadow; coat.userData = { ...m.userData }; }
+   const M = new THREE.Matrix4(), q0 = V(0, 0, 0), q1 = V(0, 0, 0), n = V(0, 0, 0), d = V(0, 0, 0), x = V(0, 0, 0), z = V(0, 0, 0);
+-  return { m, update(f: number, down: THREE.Vector3, puff = 0.62) {
++  return { m: (coat ?? m) as THREE.Object3D, update(f: number, down: THREE.Vector3, puff = 0.62) {
++    if (done && OP.includes("still")) return; done = true;
+     const P = src.attributes.position, Q = src.attributes.normal;
+     S.forEach((s, i) => { n.fromBufferAttribute(Q as THREE.BufferAttribute, s.i); q0.fromBufferAttribute(P as THREE.BufferAttribute, s.i); if (next) { q1.fromBufferAttribute(P as THREE.BufferAttribute, s.i + next); q0.lerp(q1, s.t); } d.copy(n).multiplyScalar(puff).add(down); d.x += 0.9 * s.c[0] + 0.45 * s.j[0] + 0.05 * Math.sin(f * 0.06 + s.k); d.y += 0.35 * s.j[1]; d.z += 0.9 * s.c[1] + 0.45 * s.j[2] + 0.05 * Math.cos(f * 0.05 + s.k); d.normalize(); x.crossVectors(d, n); if (x.lengthSq() < 1e-5) x.set(1, 0, 0); x.normalize(); z.crossVectors(x, d);
+-      M.makeBasis(x.multiplyScalar(s.w), d.multiplyScalar(s.L), z.multiplyScalar(s.L)); M.setPosition(q0.x - n.x * s.w * 0.6, q0.y - n.y * s.w * 0.6, q0.z - n.z * s.w * 0.6); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; } };
++      M.makeBasis(x.multiplyScalar(s.w), d.multiplyScalar(s.L), z.multiplyScalar(s.L)); M.setPosition(q0.x - n.x * s.w * 0.6, q0.y - n.y * s.w * 0.6, q0.z - n.z * s.w * 0.6); m.setMatrixAt(i, M); M.toArray(all, i * 16); nrm[i * 3] = n.x; nrm[i * 3 + 1] = n.y; nrm[i * 3 + 2] = n.z; });
++    if (one) { const P2 = one.attributes.position.array as Float32Array, N2 = one.attributes.normal.array as Float32Array; for (let i = 0; i < S.length; i++) { const o = i * 16, sx = 1 / (all[o] ** 2 + all[o + 1] ** 2 + all[o + 2] ** 2), sy = 1 / (all[o + 4] ** 2 + all[o + 5] ** 2 + all[o + 6] ** 2), sz = 1 / (all[o + 8] ** 2 + all[o + 9] ** 2 + all[o + 10] ** 2); for (let v = 0; v < nv; v++) { const a = p[v * 3], b = p[v * 3 + 1], c = p[v * 3 + 2], A = nn[v * 3] * sx, B = nn[v * 3 + 1] * sy, G = nn[v * 3 + 2] * sz, w = (i * nv + v) * 3; let nx = all[o] * A + all[o + 4] * B + all[o + 8] * G, ny = all[o + 1] * A + all[o + 5] * B + all[o + 9] * G, nz = all[o + 2] * A + all[o + 6] * B + all[o + 10] * G; const l = 1 / Math.hypot(nx, ny, nz);
++      P2[w] = all[o] * a + all[o + 4] * b + all[o + 8] * c + all[o + 12]; P2[w + 1] = all[o + 1] * a + all[o + 5] * b + all[o + 9] * c + all[o + 13]; P2[w + 2] = all[o + 2] * a + all[o + 6] * b + all[o + 10] * c + all[o + 14]; N2[w] = nx * l; N2[w + 1] = ny * l; N2[w + 2] = nz * l; } } one.attributes.position.needsUpdate = one.attributes.normal.needsUpdate = true; return; }
++    m.instanceMatrix.needsUpdate = true;
++    if (/sort|cull|frus/.test(OP)) { dirty = true; let root: THREE.Object3D = m; while (root.parent) root = root.parent; const L = (root.userData.fur ??= new Set()) as Set<unknown>; if (!L.has(arrange)) { L.add(arrange); const was = root.onBeforeRender; root.onBeforeRender = function (this: any, ...a: any[]) { (was as any).apply(this, a); arrange(a[2]); } as any; } } } };
+ }
+ 
+ function head(p: Record<string, any>) {
++  OPT = p.furOpt ?? "";
+   const S = (p.size ?? 9) / 2, g = new THREE.Group(); CARVED ??= carve(); const { base, N } = CARVED, KK = CARVED.K, geo = base.clone(), pos = new THREE.BufferAttribute(new Float32Array(N.length * 3), 3), col = new THREE.BufferAttribute(new Float32Array(N.length * 3), 3); geo.setAttribute("position", pos); geo.setAttribute("color", col);
+   const hide = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.42 }); hide.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace("#include <opaque_fragment>", "#include <opaque_fragment>\n gl_FragColor.rgb *= smoothstep(0.004, 0.09, max(vColor.r, max(vColor.g, vColor.b)));"); };   // holes and throat swallow the light
+   g.add(part(new THREE.Mesh(geo, hide))); const r = rng(77);

@@ -43,3 +43,5 @@ _Last update: 2026-12-25_
 
 ## What the owner cares about
 Small details. Creatures that are really scary, move smoothly and are not spoiled early. Every spoken action is seen on its word, and has one sound, not two. No music. No slow stretches. Pictures first, then sound, then the full render, each with an OK.
+
+- 2026-12-26 speed test of the monster fur (`lab/fur_fast.patch`, not in the engine, waits for the owner's OK on the look): option `furOpt: flat_seg4_cull_frus_face_wide1.15_aim0.5_spl2.4`, fur 0.7, `post.ao.res` 0.5 = 5.0 -> 3.0 s per frame in the close-up (shot 49). One strip per hair turned half towards the camera, hairs outside the picture or on the far side skipped, AO at half size. No gain from: one merged mesh, sorting near to far, fewer segments alone.

@@ -1,6 +1,35 @@
 {
- "checked": "2026-12-26T12:47:09.820Z",
- "errors": 0,
+ "checked": "2026-12-26T15:31:55.461Z",
+ "errors": 2,
  "warnings": 0,
- "findings": []
+ "findings": [
+  {
+   "level": "error",
+   "shot": "10_everydoor",
+   "what": "middle of nowhere",
+   "a": "background",
+   "b": "26% of the frame is far open bare ground",
+   "depth": 0.26,
+   "f0": 693,
+   "f1": 693,
+   "at": [
+    693
+   ],
+   "parts": []
+  },
+  {
+   "level": "error",
+   "shot": "35_lightsout",
+   "what": "middle of nowhere",
+   "a": "background",
+   "b": "23% of the frame is far open bare ground",
+   "depth": 0.23,
+   "f0": 2573,
+   "f1": 2573,
+   "at": [
+    2573
+   ],
+   "parts": []
+  }
+ ]
 }

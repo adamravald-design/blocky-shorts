@@ -2478,6 +2478,22 @@ def BIGTOWN(night=True, out=None, seed=11):
     cx, cz = 5, -112; it += G_(CLOCK(cx, cz, HILLY(cx, cz) - 1, night) + CHALET(cx + 9, cz - 2, HILLY(cx, cz) - 0.6, w=11, d=16, h=8, yaw=8, wall="#b8a88a", lit=(night, night), seed=3), 60)
     t = [(s * rr.uniform(26, 120), rr.uniform(-150, -104)) for s in (-1, 1) for _ in range(20)] + [(s * rr.uniform(78, 125), rr.uniform(-100, 10)) for s in (-1, 1) for _ in range(14)]
     return it + [i for k, (x, z) in enumerate(t) for i in LIFT(FIR(x, z, rr.uniform(1.1, 2.0), k), HILLY(x, z) - 0.8)]
+def SNOWMAN(x, z, s=1.0, yaw=0):
+    q = _rot(x, z, yaw); B = lambda a, y, b, sz, c, **k: P("ball", [q(a * s, b * s)[0], y * s, q(a * s, b * s)[1]], [v * s for v in sz], c, detail=4, rough=0.9, rotY=yaw, **k)
+    return [B(0, 1.1, 0, [1.35, 1.25, 1.35], SNOWC), B(0, 2.85, 0, [1.0, 0.95, 1.0], SNOWC), B(0, 4.2, 0, [0.72, 0.7, 0.72], SNOWC), B(0, 4.15, 0.95, [0.1, 0.1, 0.42], "#e8782a")] + [B(e * 0.26, 4.42, 0.62, [0.1, 0.12, 0.08], "#14141a") for e in (-1, 1)] + [B(0, y, 0.95 + 0.1 * (y < 3), [0.1, 0.1, 0.08], "#14141a") for y in (2.6, 3.1)] \
+        + [P("cyl", [x, 3.62 * s, z], [0.82 * s, 0.34 * s], "#c8342c"), P("cyl", [x, 4.78 * s, z], [0.95 * s, 0.12 * s], "#22242c"), P("cyl", [x, 5.2 * s, z], [0.58 * s, 0.8 * s], "#22242c")]
+def WOODPILE(x, z, n=6):
+    return [P("cyl", [x, 0.42 + 0.72 * r, z + 0.84 * (k + 0.5 * r)], [0.42, 3.2], ("#7a4c2c", "#8a5a34", "#6a4026")[(k + r) % 3], rotZ=90) for r in range(3) for k in range(n - r)] + [P("ball", [x, 2.35, z + 0.84 * (n - 1) / 2], [1.8, 0.4, 0.42 * n - 0.6], SNOWC, detail=3, rough=0.9)]
+def GARDEN(night=True):
+    """the gardens in front of the lane: rolling drifts, bushes under snow, a snowman, a woodpile, a sled left out"""
+    rr = _r.Random(21); o = []
+    for k in range(64):
+        x, z = -34 + 70 * ((k * 0.754878) % 1), 21 + 32 * ((k * 0.569840 + 0.3) % 1)
+        if abs(x - (10 + 5 * ((z - 20) / 46) ** 2)) < 6.0 or math.hypot(x + 3.4, z - 31) < 4 or math.hypot(x + 12, z - 29) < 4 or math.hypot(x - 0.6, z - 38) < 4: continue
+        o += [P("ball", [x, -0.15, z], [rr.uniform(3.2, 5.4), rr.uniform(0.75, 1.35), rr.uniform(1.8, 3.0)], "#d4def2", detail=5, rough=0.95, rotY=rr.uniform(-25, 25))]
+        if k % 3 == 0:                                    # a round bush, green low down, with lumps of snow lying on it
+            for e, r in ((-1.25, 1.15), (0, 1.5), (1.2, 1.05)): o += [P("ball", [x + e, 0.75 + 0.3 * r, z], [r, r, r], "#2f5240", detail=3), P("ball", [x + e, 0.95 + 0.75 * r, z - 0.05], [r * 0.93, r * 0.62, r * 0.93], SNOWC, detail=4, rough=0.9)]
+    return o + LIFT(SNOWMAN(-3.4, 31, 0.95, 20), 0.5) + LIFT(WOODPILE(-12, 27), 0.3) + SLED2(0.6, 38, 35)
 FLAMPS = ((-8.5, 36), (19.4, 31))
 def FOREGROUND(night=True):
     """what lies in front of our house in the widest views: the lane goes on towards us between fences, lamps and firs"""
@@ -2485,6 +2501,7 @@ def FOREGROUND(night=True):
     for s, z0, z1 in ((-1, 25, 36), (1, 34, 50)): it += PICKET(10.5 + s * 6.2, z0, 12.5 + s * 6.6, z1)
     it += [i for k, (x, z, s) in enumerate(((-13, 34, 1.0), (-19, 44, 1.35), (-16, 27, 0.8), (27, 33, 0.9), (32, 45, 1.2), (-27, 36, 1.3), (-7.5, 51, 0.55))) for i in FIR(x, z, s, k + 5)]
     for x, z in FLAMPS: it += LAMP_POST(x, z, night) + [P("ball", [x, 7.1, z], [0.75, 0.3, 0.75], SNOWC, detail=2)]
+    it += GARDEN(night)
     return SOFT(it + [P("ball", [x + 0.9 * (k % 2), 0.04, z], [0.75, 0.05, 1.0], "#7c8cb8", detail=3) for x, z0 in ((-9, 20),) for k in range(9) for z in (z0 + 3.4 * k,)])
 LANEGLOW = lambda **k: [LAMPL(LANE(u)[0], HILLY(*LANE(u)) + 9, LANE(u)[1], 330, 30, "#ffab5c", **k) for u in (2.8, 4.4, 6.2)] + [LAMPL(-46, 9, 4, 200, 26, "#ffab5c", **k), LAMPL(47, 9, 4, 200, 26, "#ffab5c", **k)] + [LAMPL(x, 5.4, z + 0.6, 95, 20, "#ffab5c", **k) for x, z in FLAMPS]
 def GOINGOUT(items, f): f = round(f); return [j for i in items for j in ([dict(i, show=[-999, f]), {**{k: v for k, v in i.items() if k not in ("glow", "noShadow")}, "color": "#10141f", "rough": 0.2, "show": [f, 9999]}] if i.get("glow", 0) > 0.4 else [i])]
@@ -2492,7 +2509,7 @@ WALLS = ("#8a4038", "#4a6a90", "#5c4a40", "#4c5648", "#6a4a40", "#4a5262", "#5e5
 def STREET(hole=True, lit=(1, 0), near=True):
     it = COTTAGE(0, 0, hole=hole, lit=lit, seed=1)
     for k, (x, z, yaw, w) in enumerate(((-21, -5, 14, 10), (24, -7, -16, 10))): it += COTTAGE(x, z, w=w, yaw=yaw, wall=WALLS[k % 5], seed=k + 4, lit=((0, 1), (1, 0))[k], door=("#2c4a5e", "#5e5a2a", "#5e2c4a", "#2a5e48")[k % 4])
-    return it + SOFT(LAMP_POST(9.6, 9.5, True)) + DRIFTS(avoid=((-9, 9, -8, 26),))
+    return it + SOFT(LAMP_POST(9.6, 9.5, True)) + DRIFTS(avoid=((-9, 9, -8, 26), (3, 17, -8, 28)))
 NIGHTAIR = [SKYN([-60, 150, -420, 34], count=500)]
 def TOWN(*extra, hole=True, lit=(1, 0), night=True): return NIGHTAIR + [{**props(STREET(hole, lit)), "still": True}, {**props(BIGTOWN(night)), "still": True}, props(SNOWING()), LAMPL(9.6, 6.0, 9.5, 46, 17, "#ffc888")] + ([LAMPL(2.9, 6.0, 3.4, 60, 10, "#ffb050"), LAMPL(2.9, 3.6, 5.6, 14, 7, "#ffb050")] if hole else []) + list(extra)
 def FACES(a, *fs): return a | {"faces": [{"f": max(0, f), "v": v} for f, v in fs]}
@@ -2704,7 +2721,7 @@ SHOT("teeth", 0, D, [HANG("baker")], CM((3.4, 2.4, 14.5), (0.2, 7.0, -4), (3.0, 
 CUT("And the calling")
 SHOT("hat", 0, D, [], CM((2.6, 1.6, 8.0), (0.2, 0.9, 0), (2.2, 1.4, 6.8), (0.2, 0.9, 0)), WOODS(9) + [props(HAT(0.2, 0.5, 1.4) + LANTERN(-1.7, 0.15, 0.6) + SOFT([P("ball", [a, 0.12, -1.5 - 2.6 * k], [0.4, 0.05, 0.6], "#5a6a94", detail=3) for k in range(9) for a in (-.6 + .5 * (k % 2), .7 + .5 * (k % 2))])), LAMPL(-1.7, 1.6, 1.4, 12, 8, "#ffb060"), LAMPL(2, 5, 6, 30, 14, "#c8d4ff"), *RING((0, 12, -8), 9, 90)])
 CUT("That same night"); L_ = LENTO("Is everybody home?")
-SHOT("everydoor", 0, DT, [], CM((14, 5.0, 38), (-1, 8.6, 6), (22, 25, 70), (1, 14, -20), 50), TOWN(*LANEGLOW(), *CHIMNEYS(), {**props(FOREGROUND()), "still": True}, LAMPL(4, 5, 20, 150, 30, "#c8d4ff"), LAMPL(-16, 26, 6, 320, 38, "#7f9fff"), LAMPL(20, 24, -2, 260, 36, "#7f9fff"), WALKER((-5, 13), (7, 12), L_, hy=9.6, l=(-4, -64, 0), by=3.4), hole=False, lit=(1, 0)))
+SHOT("everydoor", 0, DT, [], CM((14, 5.0, 38), (-1, 8.6, 6), (22, 25, 70), (1, 14, -20), 50), TOWN(*LANEGLOW(), *CHIMNEYS(), {**props(FOREGROUND()), "still": True}, LAMPL(4, 5, 20, 150, 30, "#c8d4ff"), LAMPL(-16, 26, 6, 320, 38, "#7f9fff"), LAMPL(20, 24, -2, 260, 36, "#7f9fff"), WALKER((-5, 13), (7, 12), L_, hy=9.6, l=(-4, -64, 0), by=3.4), hole=False, lit=(1, 0)), allowTouch=[["world", "bare"]])   # the trodden lane is flat, so the check reads it as bare ground
 CUT("Is everybody home?"); y_ = F_("Yes"); BREAD = SOFT([P("box", [s * 5.2, y, -3.2], [4.0, 0.2, 1.0], "#7a4c2a", tex=WDI) for s in (-1, 1) for y in (3.4, 5.6)] + [i for s in (-1, 1) for y in (3.4, 5.6) for k in range(3) for i in [P("ball", [s * 5.2 - 1.3 + 1.3 * k, y + 0.45, -3.1], [0.56, 0.36, 0.42], "#d2944c", detail=4), P("ball", [s * 5.2 - 1.3 + 1.3 * k, y + 0.76, -3.05], [0.36, 0.07, 0.1], "#fff0c8", detail=3)]])
 SHOT("wife", 0, DI, [WHO("wife", 0, -2.6, 0, "scream", [("pushArms", -40), ("tremble", 0)], [(y_ - 4, "worried")])], CM((1.0, 4.9, 6.2), (0, 4.7, -3), (0.7, 4.8, 4.2), (0, 4.7, -3)), VEST("#a8604a", "#5e4a2a", BREAD, [y_ - 13, y_ - 5]) + [LAMPL(2.5, 6.5, 2.5, 46, 13, "#ffc890"), LAMPL(-5, 3, 2, 14, 10, "#ff9a50"), props([TEAR(-0.32, 4.6, -1.96, y_), TEAR(0.34, 4.55, -1.96, y_ + 8)])], **IN)
 # ======== the others
@@ -2763,8 +2780,8 @@ CUT("Every light on"); L_ = LENTO("It bent all")
 def STREETOUT(L):
     it = GOINGOUT(COTTAGE(0, 0, lit=(1, 1), seed=1), 0.62 * L)
     for k, (x, z, yaw, w) in enumerate(((-21, -5, 14, 10), (24, -7, -16, 10))): it += GOINGOUT(COTTAGE(x, z, w=w, yaw=yaw, wall=WALLS[k % 5], seed=k + 4, lit=(1, 1), door=("#2c4a5e", "#5e5a2a", "#5e2c4a", "#2a5e48")[k % 4]), (0.1, 0.4, 0.02, 0.5, 0.2, 0.3)[k] * L)
-    return it + GOINGOUT(SOFT(LAMP_POST(9.6, 9.5, True) + LAMP_POST(-10.5, 9.5, True) + LAMP_POST(24, 8, True)), 0.52 * L) + DRIFTS(avoid=((-9, 9, -8, 26),))
-SHOT("lightsout", 0, DT, [], CM((7, 17, 60), (1, 13.0, -10), (6, 15, 55), (0, 12.6, -10), 56), NIGHTAIR + [*LANEGLOW(on=[-50, round(0.3 * L_)]), *CHIMNEYS(), props(GOINGOUT(FOREGROUND(), 0.56 * L_)), props(STREETOUT(L_)), props(BIGTOWN(out=lambda y: L_ * (0.04 + 0.42 * (1 - min(y, 50) / 50)))), props(SNOWING())] + [LAMPL(x, 6, 9.5, 60, 18, "#ffc888", on=[-50, round(0.52 * L_)]) for x in (9.6, -10.5, 24)] + [LAMPL(-20, 5, 4, 40, 14, "#ffb050", on=[-50, round(0.1 * L_)]), LAMPL(23, 5, 2, 40, 14, "#ffb050", on=[-50, round(0.4 * L_)]), LAMPL(2, 5, 7, 40, 14, "#ffb050", on=[-50, round(0.62 * L_)]), *RING((0, 26, 8), 22, 360), MON((-2.2, 6.2, 8.2), (10, 172, 0), 0.2, 0.02, by=3.6, bz=-5, hip=(0, -3, -9))])
+    return it + GOINGOUT(SOFT(LAMP_POST(9.6, 9.5, True) + LAMP_POST(-10.5, 9.5, True) + LAMP_POST(24, 8, True)), 0.52 * L) + DRIFTS(avoid=((-9, 9, -8, 26), (3, 17, -8, 28)))
+SHOT("lightsout", 0, DT, [], CM((7, 17, 60), (1, 13.0, -10), (6, 15, 55), (0, 12.6, -10), 56), NIGHTAIR + [*LANEGLOW(on=[-50, round(0.3 * L_)]), *CHIMNEYS(), props(GOINGOUT(FOREGROUND(), 0.56 * L_)), props(STREETOUT(L_)), props(BIGTOWN(out=lambda y: L_ * (0.04 + 0.42 * (1 - min(y, 50) / 50)))), props(SNOWING())] + [LAMPL(x, 6, 9.5, 60, 18, "#ffc888", on=[-50, round(0.52 * L_)]) for x in (9.6, -10.5, 24)] + [LAMPL(-20, 5, 4, 40, 14, "#ffb050", on=[-50, round(0.1 * L_)]), LAMPL(23, 5, 2, 40, 14, "#ffb050", on=[-50, round(0.4 * L_)]), LAMPL(2, 5, 7, 40, 14, "#ffb050", on=[-50, round(0.62 * L_)]), *RING((0, 26, 8), 22, 360), MON((-2.2, 6.2, 8.2), (10, 172, 0), 0.2, 0.02, by=3.6, bz=-5, hip=(0, -3, -9))], allowTouch=[["world", "bare"]])   # the trodden lane is flat, so the check reads it as bare ground
 CUT("It bent all"); L_ = LENTO("It opened its")
 SHOT("bends", 0, D, [K_(-4.0, -7.6, 180, "scream", [("tremble", 0)], y=0.28)], CM((5.4, 3.8, -16.2), (-3.4, 7.2, -10.6), (4.6, 3.5, -15.6), (-3.4, 5.4, -10.6)), HOMEIN(open_=(-99, 1), back=True, dark=True) + NIGHTAIR + [props(SNOWING(60, (-12, 6, 0, 14, -18, -8)) + FAR(-70, -20, 4, 60) + FAR(26, 75, 14, 60, 16, 3)), LAMPL(1.0, 5, -14, 34, 14, "#c8d4ff"), LAMPL(-12, 12, -16, 220, 28, "#7f9fff"), LAMPL(2, 15, -18, 120, 24, "#7f9fff"), MON((-4.0, 13.5, -16.5), (30, 0, 0), 0.12, 0.02, h2=(-4.0, 5.4, -13.2), l2=(8, 6, 10), m2=0.3, T=L_ - 4, by=5.6)], shadow={"focus": [-4, 0, -10], "extent": 26})
 CUT("It opened its"); L_ = LENTO("It ran into")

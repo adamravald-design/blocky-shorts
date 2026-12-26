@@ -3,7 +3,7 @@
 SCENES["home"] = dict(set="nightField", setParams={"ground": {"dark": "#8c9cc0", "light": "#dfe8f8", "straw": "#c8d4ec", "strawCount": 0, "repeat": 9}, "houses": {"count": 0}}, look="DAY_SUN", lookOverrides={}, shadow={"focus": [0, 0, 0], "extent": 40})
 D = PREMIUM("home", "inside", post={"exposure": 1.35, "bloom": {"strength": 0.12, "radius": 0.5, "threshold": 0.95}, "grade": {"saturation": 1.02}}, lights={"hemi": {"sky": "#32467c", "ground": "#1c2236", "intensity": 0.42}, "key": {"color": "#8aa8f0", "intensity": 0.8, "from": [-0.6, 0.7, -0.5], "shadow": True}}, env={"intensity": 0.12}, fog={"color": "#0c1226", "density": 0.012}, sky={"top": "#04060f", "horizon": "#141d3a", "haze": "#1a2446", "cloudCover": 0.0, "cloudLight": "#1a2444", "cloudDark": "#0a1022"})
 def LAMPL(x, y, z, light, reach, c="#ffb060", **kw): return {"type": "lamp", "pos": [x, y, z], "light": light, "reach": reach, "color": c, "flicker": 0.0, **kw}
-def KNOCK(**kw): return {"type": "knocker", "size": 9, **kw}
+def KNOCK(**kw): return {"type": "knocker", "size": 7, **kw}
 def SKYN(moon=None, **kw): return {"type": "nightsky", **({"moon": moon} if moon else {}), **kw}
 BODY = dict(body=[[0, 0, 15.5, -9]], hip=[[0, 0, 6, -15]], hands=[[[0, -9.5, 2.0, 2.5]], [[0, 9.5, 2.0, 2.5]]], grip=[[[0, 20, 20, 0, 0.28, 1.2, 0]], [[0, -20, 20, 0, 0.28, 1.2, 0]]])
 FL = [LAMPL(3.5, 3.0, 9, 70, 26, "#f0e4dc"), LAMPL(-9, 17, 4, 120, 30, "#88a8ff"), LAMPL(9, 16, -8, 200, 30, "#88a8ff")]
@@ -62,23 +62,23 @@ NIGHTAIR = [SKYN([-60, 150, -420, 34], count=500)]
 def TOWN(*extra, hole=True, lit=(1, 0)): return NIGHTAIR + [{**props(STREET(hole, lit)), "still": True}, props(SNOWING()), LAMPL(9.6, 6.0, 9.5, 46, 17, "#ffc888")] + ([LAMPL(2.9, 6.0, 3.4, 60, 10, "#ffb050"), LAMPL(2.9, 3.6, 5.6, 14, 7, "#ffb050")] if hole else []) + list(extra)
 def FACES(a, *fs): return a | {"faces": [{"f": max(0, f), "v": v} for f, v in fs]}
 # ---- A: the street: he bends over our house and knocks with one finger; Klerk in the little window
-S("a", at(0), D, [FACES(KIT(2.75, 3.1, -4, talk=None, blink=False), (0, "scream"))], path([((1.4, 2.6, 30), (-1.0, 9.6, 0)), ((1.3, 2.6, 29.6), (-1.0, 9.6, 0))], NORMAL),
+S("a", at(0), D, [FACES(KIT(2.75, 3.1, -4, talk=None, blink=False), (0, "scream"))], path([((1.4, 2.6, 30), (-1.0, 8.7, 0)), ((1.3, 2.6, 29.6), (-1.0, 8.7, 0))], NORMAL),
   vfx=TOWN(LAMPL(-0.5, 2.6, 14, 80, 19, "#dfe6ff"), LAMPL(-13, 24, 3, 260, 34, "#7f9fff"), LAMPL(12, 22, -10, 260, 34, "#7f9fff"), LAMPL(2.8, 3.6, 7.6, 9, 6, "#ffcf98"),
-    KNOCK(head=[[0, 0.6, 14.0, 8.6]], look=[[0, 24, 6, -12]], mouth=[[0, 0.24]], pupil=[[0, 0.03]], gaze=[[0, 4, 4]], body=[[0, 0, 21, -6]], hip=[[0, -1, 8, -14]], hands=[[[0, -7.6, 5.5, 8.6]], [[0, 7.6, 10.6, 3.6]]], grip=[[[0, 118, 16, 0, 0.95, 0.15, 1]], [[0, 6, 34, -14, 0.42, 1.2, 0]]])), dress=False)
+    KNOCK(head=[[0, 0.4, 12.7, 7.8]], look=[[0, 24, 6, -12]], mouth=[[0, 0.24]], pupil=[[0, 0.03]], gaze=[[0, 4, 4]], body=[[0, 0, 17.4, -4.2]], hip=[[0, -1, 6.5, -11]], hands=[[[0, -6.45, 5.1, 7.8]], [[0, 6.0, 10.3, 3.2]]], grip=[[[0, 118, 16, 0, 0.95, 0.15, 1]], [[0, 6, 34, -14, 0.42, 1.2, 0]]])), dress=False)
 # ---- B: from inside: Klerk's face big, and right behind him, in the window, the face
 WPAPER = dict(tex={"kind": "fabric", "tile": 1.2}); IN_ = "#7a4a34"
 S("b", at(1), D, [FACES(KIT(0.7, 7.2, 14, talk=None, blink=False), (0, "scream"))], path([((1.9, 5.1, 13.1), (0.9, 6.0, 0)), ((1.9, 5.1, 12.9), (0.9, 6.0, 0))], NORMAL),
   vfx=NIGHTAIR + [props([P("box", [-7.2, 6, 3], [8, 14, 0.5], IN_, **WPAPER), P("box", [9.2, 6, 3], [8, 14, 0.5], IN_, **WPAPER), P("box", [1.0, 1.0, 3], [9, 3.0, 0.5], IN_, **WPAPER), P("box", [1.0, 13.2, 3], [9, 5.2, 0.5], IN_, **WPAPER), P("box", [1.0, 2.55, 3.4], [8.6, 0.4, 1.2], "#d8cfc0"), P("box", [0, 0.1, 8], [24, 0.2, 10], "#6a4a34", tex=WDS)] + [P("box", [x, 6.5, 3.3], [0.5, 7.8, 0.4], "#d8cfc0") for x in (-3.0, 5.0)] + [P("box", [1.0, 10.5, 3.3], [8.5, 0.5, 0.4], "#d8cfc0")] + SNOWING(60, (-4, 6, 0, 14, -1, 2.6)) + FOREST()),
     LAMPL(3.6, 5.6, 12.6, 62, 9, "#ffd8b0"), LAMPL(-2.4, 7.5, 11, 26, 9, "#ffb878"), LAMPL(1.4, 1.5, 4.8, 42, 14, "#dfe6ff"), LAMPL(-9, 14, 0, 160, 26, "#7f9fff"), LAMPL(9, 12, -6, 160, 26, "#7f9fff"),
-    KNOCK(head=[[0, 1.7, 8.1, -1.6]], look=[[0, 6, 4, 13]], mouth=[[0, 0.26]], pupil=[[0, 0.03]], gaze=[[0, -4, -6]], body=[[0, 0, 14, -10]], hip=[[0, 0, 5, -16]], hands=[[[0, -5.0, 5.0, 1.2]], [[0, 7.4, 6.0, 1.0]]], grip=[[[0, 34, -28, -30, 0.5, 1.2, 0]], [[0, -34, -28, 30, 0.5, 1.2, 0]]])], dress=False)
+    KNOCK(head=[[0, 1.9, 7.9, -1.0]], look=[[0, 6, 4, 13]], mouth=[[0, 0.26]], pupil=[[0, 0.03]], gaze=[[0, -4, -6]], body=[[0, 0.6, 12.4, -7.5]], hip=[[0, 0.6, 4.5, -12]], hands=[[[0, -4.0, 5.0, 1.4]], [[0, 6.5, 6.2, 1.2]]], grip=[[[0, 34, -28, -30, 0.5, 1.2, 0]], [[0, -34, -28, 30, 0.5, 1.2, 0]]])], dress=False)
 # ---- C: the whole street from far away: a man-high door, a thing taller than the roofs, the moon behind him
-S("c", at(2), D, [FACES(KIT(2.75, 3.1, 0, talk=None, blink=False), (0, "scream"))], path([((9, 3.0, 40), (-2.2, 11.0, 0)), ((8.8, 3.0, 39.6), (-2.2, 11.0, 0))], NORMAL),
-  vfx=[dict(NIGHTAIR[0], moon=[-190, 232, -420, 84])] + TOWN(LAMPL(1, 3, 17, 110, 24, "#dfe6ff"), LAMPL(-16, 26, 0, 340, 36, "#7f9fff"), LAMPL(12, 26, -10, 300, 36, "#7f9fff"))[1:] + [
-    KNOCK(head=[[0, -1.2, 14.2, 9.5]], look=[[0, 22, 16, 12]], mouth=[[0, 0.9]], pupil=[[0, 0.03]], body=[[0, -7, 23, -3]], hip=[[0, -9, 9, -11]], hands=[[[0, -14, 1.6, 12]], [[0, 7.6, 10.6, 3.6]]], grip=[[[0, 20, 20, 0, 0.3, 1.2, 0]], [[0, 6, 34, -14, 0.42, 1.2, 0]]])], dress=False)
+S("c", at(2), D, [FACES(KIT(2.75, 3.1, 0, talk=None, blink=False), (0, "scream"))], path([((9, 3.0, 40), (-1.8, 9.9, 0)), ((8.8, 3.0, 39.6), (-1.8, 9.9, 0))], NORMAL),
+  vfx=[dict(NIGHTAIR[0], moon=[-166, 190, -420, 80])] + TOWN(LAMPL(1, 3, 17, 110, 24, "#dfe6ff"), LAMPL(-16, 26, 0, 340, 36, "#7f9fff"), LAMPL(12, 26, -10, 300, 36, "#7f9fff"))[1:] + [
+    KNOCK(head=[[0, -1.0, 12.9, 8.4]], look=[[0, 22, 16, 12]], mouth=[[0, 0.9]], pupil=[[0, 0.03]], body=[[0, -5, 18.6, -2.5]], hip=[[0, -6.5, 7, -9]], hands=[[[0, -10.5, 1.2, 10]], [[0, 6.0, 10.3, 3.2]]], grip=[[[0, 20, 20, 0, 0.3, 1.2, 0]], [[0, 6, 34, -14, 0.42, 1.2, 0]]])], dress=False)
 # ---- D: the last scene: the same monster, eyes big, sitting in the snow outside our door
 S("d", at(3), D, [FACES(KIT(-3.6, 12.6, 24, talk=None, blink=False), (0, "happyArcs"))], path([((1.4, 4.2, 28), (-0.6, 6.4, 6)), ((1.4, 4.2, 27.7), (-0.6, 6.4, 6))], NORMAL),
   vfx=TOWN(LAMPL(-2.5, 5.0, 19, 85, 20, "#ffdcb8"), LAMPL(4.5, 3.0, 15, 40, 14, "#ffb468"), LAMPL(-13, 24, 3, 160, 34, "#7f9fff"), LAMPL(12, 22, -6, 160, 34, "#7f9fff"),
-    KNOCK(head=[[0, 2.0, 7.0, 9.6]], look=[[0, 8, -14, 15]], mouth=[[0, 0]], pupil=[[0, 1]], big=[[0, 1]], lid=[[0, 0.2]], gaze=[[0, -10, -8]], body=[[0, 3.5, 11.5, 2.5]], hip=[[0, 4, 3.5, -1]], hands=[[[0, -8.6, 0.9, 7.0]], [[0, 9.0, 0.9, 11.0]]], grip=[[[0, 30, 0, 0, 0.3, 0.8, 0]], [[0, -30, 0, 0, 0.3, 0.8, 0]]])), dress=False)
+    KNOCK(head=[[0, 2.0, 6.0, 10.2]], look=[[0, 8, -14, 15]], mouth=[[0, 0]], pupil=[[0, 1]], big=[[0, 1]], lid=[[0, 0.2]], gaze=[[0, -10, -8]], body=[[0, 3.4, 9.4, 4.4]], hip=[[0, 3.8, 3, 1.4]], hands=[[[0, -6.6, 0.7, 7.0]], [[0, 8.0, 0.7, 11.0]]], grip=[[[0, 30, 0, 0, 0.3, 0.8, 0]], [[0, -30, 0, 0, 0.3, 0.8, 0]]])), dress=False)
 story = {"audio": "audio/home.wav", "names": ["Klerk"], "sfx": [], "endHoldFrames": 3, "callouts": CALLOUTS, "shots": shots}
 json.dump(story, open(os.path.join(HERE, "story.json"), "w"), separators=(",", ":"))
 print(f"{len(shots)} shots written")

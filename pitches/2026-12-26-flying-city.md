@@ -1,4 +1,4 @@
-# Pitch: the flying city (2026-12-26) - WAITING for the owner's yes
+# Pitch: the flying city (2026-12-26) - APPROVED by the owner
 
 **Title:** If Our City Slows Down, We All Fall
 **World:** a whole city flying through the sky on one enormous bent piece of wood. **Rule:** never slow down.

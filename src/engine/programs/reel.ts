@@ -25,6 +25,7 @@ import "../vfx/walker";      // the night giant: a standing foot and leg of ston
 import "../vfx/truck";       // a truck that really folds round what it hits
 import "../vfx/float";       // weightless things, ropes, clock hands
 import "../vfx/wavesea";     // the city on a giant wave, its houses, the coast
+import "../vfx/skycity";     // the flying city: bent plank, houses, propellers, sea of clouds
 import "../vfx/landscape";   // the world below the sky-dive
 import { hash01 } from "../core/rng";
 import type { Mouth } from "../avatar/faces";

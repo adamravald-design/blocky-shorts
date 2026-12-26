@@ -144,8 +144,8 @@ vfx.add("tubwater", (p) => {
   update(0); return { object: mesh, update };
 });
 
-type Inst = { b: "box" | "roof" | "ball" | "cone" | "trunk"; x: number; y: number; z: number; s: [number, number, number]; c: string; yaw?: number; k?: number; glow?: boolean };
-const build = (list: Inst[]) => {
+export type Inst = { b: "box" | "roof" | "ball" | "cone" | "trunk"; x: number; y: number; z: number; s: [number, number, number]; c: string; yaw?: number; k?: number; glow?: boolean };
+export const build = (list: Inst[]) => {
   const g = new THREE.Group(), geos = { box: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), roof: new THREE.CylinderGeometry(0.0001, 0.7072, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0), ball: new THREE.IcosahedronGeometry(1, 2), cone: new THREE.ConeGeometry(1, 1, 9, 2).translate(0, 0.5, 0), trunk: new THREE.CylinderGeometry(0.35, 0.5, 1, 8).translate(0, 0.5, 0) };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   for (const name of Object.keys(geos) as Inst["b"][]) for (const glow of [false, true]) {
@@ -159,7 +159,7 @@ const build = (list: Inst[]) => {
 };
 const WALLS = ["#f6d08a", "#fff0d6", "#f2a48c", "#9ed8d0", "#a9c8f0", "#f7e6b0", "#e8b8d0", "#c4e0a0"], ROOFS = ["#d0503e", "#e0803a", "#3f6fa8", "#8a4a78", "#2f8a80", "#b8403c"];
 /** one toy house: walls, trim, roof, windows in rows, a door and a chimney; windows on the two sides a camera can see */
-const house = (L: Inst[], r: () => number, x: number, z: number, y: number, w: number, d: number, h: number) => {
+export const house = (L: Inst[], r: () => number, x: number, z: number, y: number, w: number, d: number, h: number) => {
   const wall = WALLS[Math.floor(r() * WALLS.length)], roof = ROOFS[Math.floor(r() * ROOFS.length)], k = 0.92 + r() * 0.12;
   L.push({ b: "box", x, y, z, s: [w + 0.5, 0.7, d + 0.5], c: "#8a7a68" }, { b: "box", x, y, z, s: [w, h, d], c: wall, k }, { b: "box", x, y: y + h, z, s: [w + 0.9, 0.45, d + 0.9], c: "#fff6e6" }, { b: "roof", x, y: y + h + 0.45, z, s: [w + 1.3, Math.min(w, d) * (0.55 + r() * 0.25), d + 1.3], c: roof, k },
     { b: "box", x: x + w * 0.26, y: y + h + 0.6, z: z - d * 0.2, s: [0.9, Math.min(w, d) * 0.5, 0.9], c: "#a8584a" });

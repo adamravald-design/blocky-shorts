@@ -16,11 +16,11 @@ import { rng } from "../core/rng";
 import { alive, glide } from "./alive";
 
 type K = number[][]; const R = THREE.MathUtils.degToRad;
-const part = <T extends THREE.Mesh>(m: T): T => { m.castShadow = m.receiveShadow = true; m.userData.part = true; m.frustumCulled = false; return m; };
+export const part = <T extends THREE.Mesh>(m: T): T => { m.castShadow = m.receiveShadow = true; m.userData.part = true; m.frustumCulled = false; return m; };
 const hide = () => new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.42, metalness: 0.05 });
 
 /** a limb: a skin swept along points [position, radius]; knobbly where bones push through */
-function limb(rows: number, sides: number, knob: number, every: number, seed: number, tone: [string, string]) {
+export function limb(rows: number, sides: number, knob: number, every: number, seed: number, tone: [string, string]) {
   const g = new THREE.BufferGeometry(), n = rows * (sides + 1), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), ix: number[] = [];
   for (let i = 0; i < rows - 1; i++) for (let j = 0; j < sides; j++) { const a = i * (sides + 1) + j, b = a + sides + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
   g.setIndex(ix); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const A = new THREE.Color(tone[0]), B = new THREE.Color(tone[1]), c = new THREE.Color();

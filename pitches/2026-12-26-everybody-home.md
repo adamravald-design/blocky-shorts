@@ -1,4 +1,4 @@
-# Pitch: "Is Everybody Home?" (2026-12-26) - idea APPROVED by the owner; script v1 waiting for his yes
+# Pitch: "Is Everybody Home?" (2026-12-26) - idea APPROVED by the owner; script v1 APPROVED
 
 **Title:** Never Tell It Someone Is Missing. **Tone:** scary, then wholesome and happy (owner's rule, 2026-12-26).
 **Rule:** every night a monster knocks and asks one question: "Is everybody home?" You always say yes.

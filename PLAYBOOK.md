@@ -65,6 +65,12 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - **A word never covers a face:** `"dy": 0.11` on a caption puts it lower (part of the frame height).
 - **Pauses are exact:** write them in `voices.py` with `run((first, last, silence), ...)`. If a word measures as silent, its caption label is early (aligner error): correct the label, or the action on that word comes early too.
 
+## Blender worlds and the owner's PC (2026-12-27: "i can use my pc to render if you just make a readymade zipfile")
+- **Split of work:** our engine keeps the acting (poses, faces, monster, camera, timing); Blender draws the picture (world, snow, trees, real light, real hair). `blender/bake.cjs` carries the acting over, about 0.3 s per frame.
+- **A new world is one file** like `blender/world_snowtown.py`, made of the parts in `blender/kit.py` (plank houses with thick snow, icicles, lit windows, bulbs, needle pines, rocks, lamps). Everything is built by code from a seed. Same models in a better renderer look almost the same (tested): the gain comes from richer models AND the light together.
+- **Kit for his PC:** a folder in `blender/jobs/<job>/` (`acting.json` = the shots as in final.json, only what acts; `job.json` = world, frames, size, sound), then the workflow `blender.yml` bakes it, makes the zip and tries START.bat on a real Windows machine. By hand: `node blender/bake.cjs <acting.json> <dir> <from> <to>` and `blender/make_kit.sh <job> <dir> <zip>`. Stop and start freely, finished pictures are kept; RESULT.txt tells the speed.
+- Not carried over yet: talking faces (the face picture changes), effects made of shaders (steam, moon glow), captions, motion blur. Add them before a whole episode is drawn in Blender.
+
 ## Commands
 - Build: `bash scripts/build_ep.sh <ep> [nobundle]` (bundle after engine .ts changes). Stills: `STILLS=<dir> node scripts/still_batch.mjs <ep>:<frame> ...`; sheet: `python3 scripts/grid.py <dir> out.jpg <ep> f1,f2`.
 - Checks: `bash scripts/collide.sh projects/<ep> --warn-only` (0 errors), `.venv/bin/python scripts/pace.py projects/<ep>`, `npx tsc --noEmit`.

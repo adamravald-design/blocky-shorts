@@ -23,10 +23,10 @@ def mug():
 MUG=mug(); MS=.84; b=B(); b.cone((0,0,0),.395,.02,COCO,28,r2=.395); COC=mk(b,'cocoa'); b=B(); [b.cone((0,0,k*.09),.055,.091,(MUGR,MUGW)[k%2],12,r2=.055) for k in range(22)]; STRAW=mk(b,'straw')
 R.seed(77); b=B(); b.cone((0,0,.70),.40,.30,ICEM,14,r2=.33); [b.cone((math.cos(a)*.44,math.sin(a)*.44,.93),.05+.03*R.random(),-R.uniform(.25,.8),ICEM,7,r2=.006) for a in [i*.45+R.uniform(-.1,.1) for i in range(14)]]; [b.blob((math.cos(a)*.42,math.sin(a)*.42,.93),(.13,.13,.09),SNOWM,2,.3) for a in [i*.6 for i in range(11)]]; FROZEN=mk(b,'frozen')
 def cap(seed,rx_,ry_,h,drop=.42):                                                    # a soft pile of snow, round, hanging a little over the edge
-    r=np.linspace(0,1,22); a=np.linspace(0,2*math.pi,49); Rr,Aa=np.meshgrid(r,a,indexing='ij'); e=1-.10*np.sin(Aa*3+seed)-.06*np.sin(Aa*7+seed*2); X,Y=Rr*np.cos(Aa)*e,Rr*np.sin(Aa)*e; q=fbm(X*2.2+seed+9,Y*2.2+9,4,seed)-.5; Zz=h*np.sqrt(np.clip(1-Rr**2.6,0,1))*(1+.7*q)-drop*np.clip((Rr-.6)/.4,0,1)**1.6*(1+1.2*q); return grid('cap%d'%seed,X*rx_,Y*ry_,Zz,SNOWM)
+    r=np.linspace(0,1,22); a=np.linspace(0,2*math.pi,49); Rr,Aa=np.meshgrid(r,a,indexing='ij'); e=1-.05*np.sin(Aa*2+seed)-.025*np.sin(Aa*5+seed*2); X,Y=Rr*np.cos(Aa)*e,Rr*np.sin(Aa)*e; q=fbm(X*2.2+seed+9,Y*2.2+9,4,seed)-.5; q2=fbm(X*6+seed,Y*6+3,3,seed+4)-.5; Zz=h*np.sqrt(np.clip(1-Rr**2.6,0,1))*(1+1.1*q)+.10*q2*(1-Rr**4)-drop*np.clip((Rr-.6)/.4,0,1)**1.6*(1+1.2*q); return grid('cap%d'%seed,X*rx_,Y*ry_,Zz,SNOWM)
 ex=lambda x,y,z,s=1:(lambda M:(M.__setitem__((slice(0,3),3),(x,y,z)),M)[1])(np.diag([s,s,s,1.0]))
 HT=max((o.matrix_world@V(c)).z for o in K.obs for c in o.bound_box) if K.obs else 6.0
-CAPH=cap(3,.90,.90,.40); CAPL=cap(5,.52,.54,.17,.10); CAPR=cap(8,.52,.54,.19,.10); b=B(); b.blob((0,0,0),(1,1,.8),SNOWM,2,.5); CLM=b.obj('clump'); CLUMP=[(put(CLM,(0,0,0))[0],R.uniform(0,6.28),R.uniform(.5,1.1),R.uniform(.09,.24),R.uniform(1.5,3.6)) for _ in range(22)]
+CAPH=cap(3,.94,.94,.47,.36); CAPL=cap(5,.52,.54,.17,.10); CAPR=cap(8,.52,.54,.19,.10); b=B(); b.blob((0,0,0),(1,1,.8),SNOWM,2,.5); CLM=b.obj('clump'); CLUMP=[(put(CLM,(0,0,0))[0],R.uniform(0,6.28),R.uniform(.5,1.1),R.uniform(.09,.24),R.uniform(1.5,3.6)) for _ in range(22)]
 HEADTOP=G.get('headtop',1.42)
 K.add('head',CAPH,ex(0,.05,HEADTOP)); K.add('armL',CAPL,ex(.5,0,.0)); K.add('armR',CAPR,ex(-.5,0,.0))
 EXTRA0={id(e[1]):e[2].copy() for e in K.extra}
@@ -64,22 +64,24 @@ K1=[(30,P0),(47,P1),(68,P2),(82,P3),(90,P4),(96,P4),(131,P5)]
 sx,sy=4.0,-116.0; g2=gh(sx,sy)
 def low(y,z,look,hand,curl,**k): return gp((sx+2,sy+12,g2-1),(sx+4,sy-23,g2+z+4),(sx-12.5,sy+y+8,g2+z),look,hnd(hand,(-.40,-.42,-.82),(-.30,-.75,.55),curl,(hand[0]+16,hand[1]+26,hand[2]+20),size=.8),hnd((sx-27,sy-10,g2+13),(.1,-.25,-1),(.9,-.1,0),'claw'),**k)
 FACE=(KP[0],KP[1]-2,k0+7)
-Q0=low(-26,74,FACE,(28,-160,40),'relax',roll=.16); Q1=low(-34,38,FACE,(24,-166,34),'relax',roll=.10); Q2=low(-37,33.5,FACE,(12,-182,33),'point',roll=.04); Q3=low(-38,32.5,FACE,(8.5,-187,g2+25),'point',roll=-.03); Q4=low(-39,32,FACE,(7.4,-187.5,g2+23.3),'point',roll=-.05); Q5=low(-38.5,32.6,FACE,(8.2,-187,g2+24.8),'point',roll=-.10)
-K2=[(131,Q0),(146,Q0),(172,Q1),(186,Q2),(200,Q3),(205,Q4),(214,Q5),(240,Q5)]
+Q0=low(-26,74,FACE,(28,-160,40),'relax',roll=.16); Q1=low(-34,38,FACE,(24,-166,34),'relax',roll=.10); Q2=low(-37,33.5,FACE,(12,-182,33),'point',roll=.04); Q3=low(-38,32.5,FACE,(8.5,-187,g2+25),'point',roll=-.03); Q4=low(-39,32,FACE,(7.4,-187.5,g2+23.3),'point',roll=-.05); Q5=low(-38.5,32.6,FACE,(15.5,-184,g2+25.5),'point',roll=-.10)
+K2=[(131,Q0),(146,Q0),(172,Q1),(186,Q2),(200,Q3),(205,Q4),(207,Q4),(221,Q5),(240,Q5)]
 def ease(u,kind='s'): u=clamp(u); return u*u*(3-2*u) if kind=='s' else u*u if kind=='in' else 1-(1-u)**3
 def gkeys(f,KS,kinds={}):
     if f<=KS[0][0]: return KS[0][1]
     for (a,p),(b,q) in zip(KS,KS[1:]):
         if f<=b: return gmix({**GD,**p},{**GD,**q},ease((f-a)/(b-a),kinds.get(b,'s')))
     return KS[-1][1]
+FSN=[o for o in bpy.data.objects if o.name.startswith('G_f') and 'snow' in o.name]   # the snow on his fingers is flat below: hidden when we look up at them
 NECK=[o for n,o in GI.o.items() if n.startswith('neck')]
 def giant(f):
     p=dict(gkeys(f,K1,{90:'in',96:'s'}) if f<CUT else gkeys(f,K2,{205:'in',172:'s'})); t=f/30
     for k,a in(('shoulder',.5),('headp',.8)): p[k]=np.asarray(p[k],float)+A([noise1(t*.8,1),noise1(t*.7,4),noise1(t*1.1,7)])*a
     if f>=CUT: p['look']=np.asarray(p['look'],float)
+    for o in FSN: o.hide_render=f>=CUT
     GI.pose(**p,t=t)
     if f>=186:                                                                    # the tip of his finger goes exactly where it should
-        T_=[(186,(6,-193.5,k0+18)),(200,(1.3,-196.4,k0+8.6)),(205,(.25,-196.9,k0+6.0)),(207,(.25,-196.9,k0+5.85)),(216,(1.3,-196.3,k0+8.2)),(241,(1.5,-196.2,k0+8.6))]; i=max(0,min(len(T_)-2,sum(f>=q[0] for q in T_)-1)); (a_,u_),(b_,v_)=T_[i],T_[i+1]; tgt=lerp(u_,v_,ease((f-a_)/(b_-a_),'in' if b_==205 else 's')); w_=ramp(f,186,199); h=dict(p['hands']); l=dict(h['L'])
+        T_=[(186,(6,-193.5,k0+18)),(200,(1.3,-196.4,k0+8.6)),(205,(.25,-196.9,k0+6.0)),(207,(.25,-196.9,k0+5.85)),(214,(3.2,-195,k0+9.5)),(222,(5.2,-193,k0+11.5)),(241,(5.5,-192.8,k0+11.9))]; i=max(0,min(len(T_)-2,sum(f>=q[0] for q in T_)-1)); (a_,u_),(b_,v_)=T_[i],T_[i+1]; tgt=lerp(u_,v_,ease((f-a_)/(b_-a_),'in' if b_==205 else 's')); w_=ramp(f,186,199); h=dict(p['hands']); l=dict(h['L'])
         for _ in range(3): l['w']=np.asarray(l['w'],float)+(tgt-GI.J['L']['tips'][3])*w_; h['L']=l; p['hands']=h; GI.pose(**p,t=t)
         if G.get('say'): tell('%d finger misses by %.2f, wrist %.2f'%(f,np.linalg.norm(GI.J['L']['tips'][3]-tgt),GI.J['L']['miss']))
     SHO,HD=np.asarray(p['shoulder'],float),np.asarray(p['headp'],float)
@@ -91,7 +93,7 @@ def klerk(f):
     if wide:                                                                      # sips, slowly, not impressed
         sip=.5+.5*math.sin(t*4.2-1); p=lean(p,2+br+1.5*sip); p=arm(p,'R',(.02,-.93,-.22+.05*sip)); p=arm(p,'L',(.10,-.06+.03*br,-1)); p=head(p,0,4+3*sip+(0 if f>4 else 5*(1-f/4))); fc='mouthSmall_'+'_'+('b' if b_(9) else ''); straw=1.0; tip=0.0
     else:
-        g=f-CUT; dn=ramp(f,134,142)-ramp(f,170,178); q=ramp(f,146,154); back=ramp(f,166,173); tip=(q-back)*2.75+punch(f,154,5)*.12*(1 if f<160 else 0); hit=punch(f,205,9); lookup=ramp(f,177,184)-ramp(f,196,201)
+        g=f-CUT; dn=ramp(f,134,142)-ramp(f,170,178); q=ramp(f,146,154); back=ramp(f,166,173); tip=(q-back)*3.0+punch(f,154,5)*.12*(1 if f<160 else 0); hit=punch(f,205,9); lookup=ramp(f,177,184)-ramp(f,196,201)
         shk=math.sin(f*2.6)*.03*(ramp(f,154,156)-ramp(f,163,165)); p=lean(p,2+br-3*lookup+7*hit); p=arm(p,'R',(.06,-.93,-.20+shk*2.5+.20*tip/2.75-.35*back)); p=arm(p,'L',(.10,-.05,-1)); p=head(p,-10*dn+8*lookup,17*dn-15*lookup+15*hit); p['up']=-.16*hit; straw=0.0
         fc=('neutralTalk__d' if f<150 else 'mouthSmall__d' if f<170 else 'mouthSmall__' if f<177 else 'shock__u' if f<197 else 'shock__' if f<205 else 'holdTight__' if f<213 else 'smug__'); fc=fc if not(b_(173) or b_(222)) else (fc.rstrip('ud')+'b' if not fc.startswith(('holdTight','smug')) else 'deadpan__')
     K.setface(fc); loc=(KP[0],KP[1],k0-.05); yaw=.10; K.solve(p,loc,yaw); K.apply(); J=K.J
@@ -153,7 +155,7 @@ def camera(f):
         s=clamp((f-13.5)/35); u=(1-(1-s)**3.2)*smooth(clamp((f-13.5)/7)) if f>13.5 else 0.0
         D=math.exp(math.log(6.9)*(1-u)+math.log(70)*u)*(1-.012*min(f,14)/14); el=math.radians(-3.5+22.5*u**.8); az=math.radians(-7*(1-u)+2.2*u); c=A([KP[0],KP[1],k0+4.35]); eye=c+D*A([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)])
         R0=rot_(eye,A([-.15,-197,k0+5.0])); R1=rot_(A([3,-262,24]),A([0,0,57])); Rm=slerp(R0,R1,u); dip=math.radians(-7.0)*math.sin(math.pi*clamp(u)); Rm=Rm@rx(dip)
-        w=ease((f-52)/76,'s'); eye=eye+A([-2.5,30,7])*w; Rm=slerp(Rm,rot_(eye,A([2,0,54])),w*.9)
+        w=ease((f-52)/76,'s'); eye=eye+A([-2.0,66,9])*w; Rm=slerp(Rm,rot_(eye,A([2.5,0,47])),w*.95)
         if f<4: q=(1-f/4)**2; Rm=Rm@ry(-.62*q)@rz(.34*q)@rx(.10*q)
         q=math.exp(-(f-90)/7) if f>=90 else 0; sh=.012*q+.0035*ramp(f,96,128); Rm=Rm@rx(sh*math.sin(f*2.3))@ry(sh*math.sin(f*1.9+1))@rz(sh*.6*math.sin(f*2.7+2)); return eye+A([.05*noise1(t),0,.05*noise1(t,3)]),Rm,math.radians(60)
     g=f-CUT; w=ease(g/40,'out')*.6+g/109*.4; eye=lerp((1.5,-206.2,k0+3.7),(.75,-209.6,k0+3.35),ramp(f,140,196)); tg=lerp((-.55,-197,k0+4.9),(-.6,-170,k0+13.4),ramp(f,140,196)); eye=lerp(eye,(.5,-206.9,k0+3.7),ramp(f,206,250)*.8); q=punch(f,205,10)*.010; Rm=rot_(eye,tg,.012*noise1(t,2))@rx(q*math.sin(f*2.6))
@@ -164,7 +166,7 @@ cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); col.objects.lin
 SKY1=[(.50,.62,.74),(.235,.36,.56),(.060,.135,.30)]; SKY2=[(.62,.68,.76),(.42,.50,.61),(.25,.32,.43)]
 def frame(f):
     t=f/30; one=f<CUT; giant(f); GI.show(True) if one or f>144 else GI.show(True); giant(f); H=klerk(f); crowd_(f); air_(f)
-    st=ramp(f,92,128) if one else 1.0; fy=lerp(-22,-290,clamp((f-90)/39)**.85) if f>90 else -22; a=min(-58,fy-26) if f>90 else -58; b_=min(14,fy+10) if f>90 else 14
+    st=ramp(f,92,128) if one else 1.0; fy=lerp(-22,-238,clamp((f-90)/40)**.9) if f>90 else -22; a=min(-58,fy-26) if f>90 else -58; b_=min(14,fy+10) if f>90 else 14
     if not one: a,b_=-900,-800
     front_at(a,b_); LEAVES.hide_render=not one
     for i,k in enumerate(sorted(range(3),key=lambda i:SKYR.color_ramp.elements[i].position)): SKYR.color_ramp.elements[k].color=(*lerp(SKY1[i],SKY2[i],st*(.75 if one else 1)),1)
@@ -173,8 +175,8 @@ def frame(f):
         c=(KP[0]+.12*math.sin(t*1.3),KP[1],CB+.55); ball=[((c[0]+x,c[1]+y,c[2]+z+.05*math.sin(t*2+i)),r_) for i,(x,y,z,r_) in enumerate(((0,0,.1,1.45),(-1.45,.1,-.05,1.05),(1.5,-.1,0,1.1),(.65,.2,.65,1.05),(-.7,-.1,.55,1.0),(2.35,0,-.2,.65),(-2.3,.1,-.2,.6)))]
         V_.append(dict(kind='many',balls=ball,lo=(c[0]-3.6,c[1]-2.0,c[2]-1.7),hi=(c[0]+3.6,c[1]+2.0,c[2]+2.4),t=t,move=(.0,.0,-.12),scale=2.3,amount=1.0,soft=2.1,rag=1.5,k=3.4,steps=26,lit=(1.25,1.15,1.02),shade=(.36,.43,.55),sd=.5,dark=1.7))
         if f<60: V_.append(dict(kind='column',c=(H[0],H[1]-.3,H[2]+.35),H=1.7,r=.34,wind=(.35,.1),lo=(H[0]-.7,H[1]-1,H[2]+.3),hi=(H[0]+1.1,H[1]+.6,H[2]+2.1),t=t,move=(0,0,-1.6),scale=.75,amount=.9,k=1.5,steps=16,lit=(1.1,1.02,.95),shade=(.6,.62,.66)))
-        for f0,c,r_,n in((42,(27,-12,44),13,34),(90,(-10,-42,5),26,60)):
+        for f0,c,r_,n in((42,(29,-12,43),9,20),(90,(-10,-42,5),26,60)):
             if f0<=f<f0+n: u=(f-f0)/n; e=1-(1-u)**2.6; R_=r_*(.25+.9*e); V_.append(dict(kind='puff',c=(c[0],c[1]-4*e,c[2]+R_*.35),r=(R_*1.25,R_,R_*.72),lo=(c[0]-R_*1.3,c[1]-4-R_,max(c[2]-R_*.5,-2)),hi=(c[0]+R_*1.3,c[1]+R_,c[2]+R_*1.25),t=t,move=(0,0,-.35),scale=r_*.55,amount=1-u**1.5,soft=1.6,rag=3.0,k=.34,steps=30,lit=(1.2,1.12,1.02),shade=(.40,.48,.60)))
         if f>90: V_.append(dict(kind='wall',y=fy,h=lerp(16,30,clamp((f-90)/30)),len=120,z0=-1,lo=(-75,-300,-3),hi=(75,-24,46),t=t,move=(0,.55,-.12),scale=17,amount=1.0,k=.11,steps=44,lit=(1.12,1.10,1.08),shade=(.44,.53,.67),sd=5))
     else: V_.append(dict(kind='wall',y=-190,h=9,len=260,z0=-1,lo=(-45,-186,-1),hi=(45,-90,9),t=t,move=(0,.4,-.05),scale=13,amount=.5,k=.028,steps=26,lit=(.95,.98,1.04),shade=(.5,.58,.70),sd=4))
-    hz=dict(c=tuple(lerp((.60,.70,.82),(.60,.68,.79),st)),d=float(lerp(2300,900 if one else 420,st)),h=160,skyk=.55); lens=ramp(f,120,130) if one else 1-ramp(f,CUT,CUT+9); return dict(haze=hz,vols=V_,focus=8 if f<16 or not one else 30,grade=dict(lens=lens*(1.0 if one else .75) if lens>0 else 0,exp=.55 if one else .55))
+    hz=dict(c=tuple(lerp((.60,.70,.82),(.60,.68,.79),st)),d=float(lerp(2300,900 if one else 950,st)),h=160,skyk=.55); lens=ramp(f,120,130) if one else 1-ramp(f,CUT,CUT+9); return dict(haze=hz,vols=V_,focus=8 if f<16 or not one else 30,grade=dict(lens=lens*(1.0 if one else .75) if lens>0 else 0,exp=.55 if one else .5,sat=.92 if one else 1.04))

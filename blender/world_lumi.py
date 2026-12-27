@@ -64,7 +64,7 @@ def branch(b,p,d,L,r,deep=2):                                 # one crooked, bro
         if deep and k in(1,2,3) and R.random()<.8: e=(d+V((R.uniform(-1,1),R.uniform(-.5,.5),R.uniform(-.3,.9)))*.9).normalized(); branch(b,q,e,L*R.uniform(.28,.5),r1*.75,deep-1)
         p=q; d=(d+V((R.uniform(-.42,.42),R.uniform(-.25,.25),R.uniform(-.12,.34)))).normalized()
     spike(b,p,d,L*.22,r*.2)
-def mask(M,s=1.0,mouth=0.0,soft=0.0,seed=3,look=(0,0)):
+def mask(M,s=1.0,mouth=0.0,soft=0.0,seed=3,look=(0,0),split=False):
     """The face, looks to -Y. soft=0: haunting (a starved skull of old ice, blank black holes for eyes with black frozen tears, the jaw hangs open too far, threads of ice across the mouth);
     soft=1: the same head, kind (round real eyes, fuller cheeks, a small smile). mouth: how far the jaw hangs (soft=0). look: where the real eyes look, right and up."""
     a_=1-soft; jaw=mouth*a_; tilt=.60*a_-.16*soft; ex,ez=.335,.15; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=260,v_segments=220,radius=1); P=np.array([v.co for v in bm.verts]); X,Y,Z=P.T; A=np.abs(X)
@@ -91,16 +91,21 @@ def mask(M,s=1.0,mouth=0.0,soft=0.0,seed=3,look=(0,0)):
             for dx,dz,rr in((-.085,.105,.046),(.075,-.06,.022)): b.blob(K@V((c.x+dx+look[0]*.12,c.y+.14-math.sqrt(max(.01,r_*r_-dx*dx-dz*dz))-.004,c.z+dz)),(rr*s,rr*s,rr*s),SPARK,2,0)
         for k in range(6):                                    # brows of thin frost splinters, low and slanted or lifted
             q=(k-2.5)/2.5; L=.25*a_+.21*soft; up=.33*a_+.43*soft; x=sg*(ex*.9+q*L); zz=ez*zs+q*L*math.tan(tilt)*1.3+up; y=front(x,zz); spike(b,K@V((x-sg*.05,y+.01,zz)),K3@V((sg*1,-.12,math.tan(tilt)*1.3+R.uniform(-.1,.25))),R.uniform(.16,.24)*s,.030*s,GICE)
+    th=SB() if split else b; hr=SB() if split else b
+    if split: R.seed(seed+40)
     if jaw>.15:
         top,bot=zt(mz+mh*.92),zt(mz-mh*.92)
         for k in range(9):                                    # threads of ice that never let go, thin in the middle
             x=(k-4)/4*mw*.74+R.uniform(-.012,.012); f=math.sqrt(max(.05,1-(x/mw/1.0)**2)); z1,z2=(top+bot)/2+(top-bot)/2*f*1.04,(top+bot)/2-(top-bot)/2*f*1.04; p1,p2=V((x,front(x,z1+.03)+.05,z1+.02)),V((x+R.uniform(-.03,.03),front(x,z2-.03)+.05,z2-.02)); m_=p1.lerp(p2,R.uniform(.4,.6)); full=R.random()<.6
-            spike(b,K@p1,K3@(m_-p1 if full else V((0,0,-1))),((m_-p1).length*1.12 if full else R.uniform(.16,.34))*s,.026*s,TOOTH); spike(b,K@p2,K3@(m_-p2 if full else V((0,0,1))),((m_-p2).length*1.12 if full else R.uniform(.10,.24))*s,.026*s,TOOTH)
+            spike(th,K@p1,K3@(m_-p1 if full else V((0,0,-1))),((m_-p1).length*1.12 if full else R.uniform(.16,.34))*s,.026*s,TOOTH); spike(th,K@p2,K3@(m_-p2 if full else V((0,0,1))),((m_-p2).length*1.12 if full else R.uniform(.10,.24))*s,.026*s,TOOTH)
+    if split: R.seed(seed+41)
     for k in range(int(26*a_)):                               # icicles along the jaw and the cheekbones, like a frozen beard
         q=R.uniform(-1,1); zu=-.98+.62*abs(q)**1.6; x=q*.50*(1-.35*(abs(q)<.3)); zz=zt(zu); y=front(x,zz+.04)+.05; spike(b,K@V((x,y,zz+.03)),(R.uniform(-.05,.05),-.03,-1),R.uniform(.18,.75)*s,R.uniform(.022,.045)*s,R.choice((ICE,CLAW,TOOTH)))
+    if split: R.seed(seed+42)
     for sg in(-1,1):                                          # a crown of broken branches, never even
-        branch(b,K@V((sg*.40,.10,1.05*zs/1.55*1.1)),K3@V((sg*.75,.05,1)),R.uniform(2.0,2.5)*s,.105*s)
-        for k in range(4): a=R.uniform(.35,1.45); branch(b,K@V((sg*math.sin(a)*.62,R.uniform(.05,.4),1.25*math.cos(a)*zs/1.55+.12)),K3@V((sg*math.sin(a),R.uniform(-.1,.5),math.cos(a)*.9+.15)),R.uniform(.7,1.5)*s,.06*s,1)
+        branch(hr,K@V((sg*.40,.10,1.05*zs/1.55*1.1)),K3@V((sg*.75,.05,1)),R.uniform(2.0,2.5)*s,.105*s)
+        for k in range(4): a=R.uniform(.35,1.45); branch(hr,K@V((sg*math.sin(a)*.62,R.uniform(.05,.4),1.25*math.cos(a)*zs/1.55+.12)),K3@V((sg*math.sin(a),R.uniform(-.1,.5),math.cos(a)*.9+.15)),R.uniform(.7,1.5)*s,.06*s,1)
+    if split: th.put('threads',.05*s); hr.put('horns',.05*s)
     b.put('crown',.05*s); return o
 SPARK=glow('spark','#ffffff',6); TOOTH,_,_=mat('tooth','#e6f4ff',.12,Subsurface_Weight=.3)
 FACEM=snowmat(); FACEM.name='facesnow'; FACEM.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=srgb('#cfe2f7')

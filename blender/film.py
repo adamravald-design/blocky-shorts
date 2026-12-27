@@ -13,7 +13,7 @@ def pchip(T,X,t):
     for i in range(1,n-1):
         a,b=d[i-1],d[i]; w1,w2=2*h[i]+h[i-1],h[i]+2*h[i-1]; m[i]=np.where(a*b>0,(w1+w2)/(w1/np.where(a==0,1,a)+w2/np.where(b==0,1,b)),0)
     m[0],m[-1]=d[0]*.6,d[-1]*.6; t=clamp(t,T[0],T[-1]); i=min(n-2,max(0,int(np.searchsorted(T,t,'right'))-1)); u=(t-T[i])/h[i]; return (2*u**3-3*u*u+1)*X[i]+(u**3-2*u*u+u)*h[i]*m[i]+(-2*u**3+3*u*u)*X[i+1]+(u**3-u*u)*h[i]*m[i+1]
-CAMO=bpy.data.cameras.new('film'); CO=bpy.data.objects.new('film',CAMO); sc.collection.objects.link(CO); CAMO.sensor_fit='VERTICAL'; CAMO.clip_end=3000; CAMO.clip_start=.04; sc.camera=CO; CAM={}
+CAMO=bpy.data.cameras.new('film'); CO=bpy.data.objects.new('film',CAMO); sc.collection.objects.link(CO); CAMO.sensor_fit='VERTICAL'; CAMO.clip_end=3000; CAMO.clip_start=.04; sc.camera=CO; CAM=dict(p=np.zeros(3),q=np.array([0,1.,0]),fov=50)
 def fly(t,keys,shake=0,focus=None,fstop=2.8):
     """keys=[(time,(x,y,z),(tx,ty,tz),fov[,roll])]. Two keys close together = a drift; far apart = a flight."""
     T=[k[0] for k in keys]; X=np.array([[*k[1],*k[2],k[3],k[4] if len(k)>4 else 0] for k in keys],float); v=pchip(T,X,t); p,q=v[:3].copy(),v[3:6].copy(); h=A3(math.sin(t*1.3)+.5*math.sin(t*2.9+1),.4*math.sin(t*1.1+2),math.sin(t*1.7+3)+.4*math.sin(t*3.1))*.010; d=np.linalg.norm(q-p); p+=h*min(1,d/12)
@@ -126,7 +126,12 @@ class Patch:
     def z(s,x,y): i=clamp((x-s.X[0])/(s.X[1]-s.X[0]),0,len(s.X)-1); j=clamp((y-s.Y[0])/(s.Y[1]-s.Y[0]),0,len(s.Y)-1); return float(s.H[int(i),int(j)])
     def show(s,prints):                                                        # prints: [(x,y,heading,half width,half length,how deep 0..1)]
         H=s.H.copy()
-        for x,y,h,w,l,k in prints:
+        for pr_ in [q for q in prints if q[0]=='path']:                          # something heavy drags itself through deep snow: ('path', points, half width)
+            Q=np.asarray(pr_[1],float); w=pr_[2]; d=np.full(H.shape,1e9)
+            for (ax,ay),(bx,by) in zip(Q[:-1],Q[1:]):
+                L2=max(1e-9,(bx-ax)**2+(by-ay)**2); u=np.clip(((s.gx-ax)*(bx-ax)+(s.gy-ay)*(by-ay))/L2,0,1); d=np.minimum(d,np.hypot(s.gx-ax-u*(bx-ax),s.gy-ay-u*(by-ay)))
+            n1=.5+.5*np.sin(s.gx*1.7+1.3*np.sin(s.gy*1.1))*np.sin(s.gy*1.9+1.1*np.sin(s.gx*.8)); d=d+.35*(n1-.5); H-=s.depth*np.clip(1-(d/w)**4,0,1)*(.85+.3*n1); H+=s.depth*.55*np.exp(-((d-w*1.28)/(.24*w))**2)*(.45+.9*n1)
+        for x,y,h,w,l,k in [q for q in prints if q[0]!='path']:
             if k<=0: continue
             r=max(w,l)*1.5+.3; i0,i1=np.searchsorted(s.X,(x-r,x+r)); j0,j1=np.searchsorted(s.Y,(y-r,y+r)); 
             if i1<=i0 or j1<=j0: continue
@@ -156,7 +161,7 @@ CUR=[None]; NFR=0; EXPO=G.get('exp',.35)
 def begin(s):
     for c in sc.collection.children:
         if c.name in COLS: c.hide_render=c.name not in s['sets'] and c.name not in('props','giant','misc')
-    setsky(s['sky']); [spread(i,(0,0,-999),-50) for i in range(4)]; O_['HLampLight'].data.energy=800; O_['DoorL'].rotation_euler=O_['DoorR'].rotation_euler=(0,0,0); O_['T_sash'].location.z=0; O_['N_sash'].location.z=FZ; O_['N'].location.z=FZ
+    setsky(s['sky']); [spread(i,(0,0,-999),-50) for i in range(4)]; O_['HLampLight'].data.energy=800; O_['DoorL'].rotation_euler=O_['DoorR'].rotation_euler=(0,0,0); O_['T_sash'].location.z=0; O_['N_sash'].location.z=FZ; O_['N'].location.z=FZ; O_['S1'].location.z=0
     if 'patch' in s: s['P']=s.get('P') or s['patch'](); open_ground(s['P'])
     else: open_ground(None)
     for n in('key','rim','fill'): light(n,(0,0,50),(0,0,0),0)
@@ -172,7 +177,8 @@ def scene_at(f):
     for o in PUFFS: o.hide_render=True
     for n in keep:                                                             # everything stays hidden unless this picture asks for it
         if isinstance(n,tuple): (PROPS.get(n[1]) or COPY.get(n[1])).hide_render=True
-    ex=s.get('exp',0); sc.view_settings.exposure=EXPO+ex; s['t']=t; args=[t]; s['fn'](t,s.get('D')) if s.get('setup') else s['fn'](t)
+    ex=s.get('exp',0); sc.view_settings.exposure=EXPO+ex; s['t']=t; run=lambda:s['fn'](t,s.get('D')) if s.get('setup') else s['fn'](t); c0=CAM.get('p'); run()
+    if np.linalg.norm(CAM['p']-c0)>.02: PUFFS_USED[0]=0; run()       # somebody may look into the camera: once more, now that it is in place
     if s.get('P') and 'prints' in s: s['P'].show(s['prints'](t,s.get('D')))
     for n in keep-USED:
         if n=='giant': GI.show(False)

@@ -340,8 +340,8 @@ shot('30 they matched',cut(284),cut(290),['ground','house','hall'],sky='inside')
 # ---------------------------------------------------------------- 31. "Dad? You told us you found her."
 KD=A3(40.4,9.6,FZ); DK=A3(35.7,11.4,FZ)
 def s31(t):
-    a,b=cut(290),cut(299); fly(t,[(a,(35.4,7.6,-1.2),(40.3,9.6,-1.7),40),(W(292),(35.5,7.7,-1.2),(40.3,9.6,-1.7),40),(W(293)+.05,(35.9,8.3,-1.2),(40.35,9.65,-1.55),36),(W(296),(36.0,8.35,-1.2),(40.35,9.65,-1.55),36),(W(297)+.2,(41.2,9.4,-.9),(35.8,11.3,-.7),42),(b,(41.0,9.45,-.9),(35.8,11.3,-.7),42)])
-    yk=-1.75; yd=1.45; p=life(t,.5); p=look(p,'kit',KD,yk,DK+A3(0,0,5.9)); q=ramp(t,W(293),W(294)); p=arm(p,'R',(.05,-.95,-.12),q); put('kit',p,KD,yk,facekey('worried',t,True)); prop('Shovel',dadshovel(t,L=DK,yaw=yd,shake=.6,ex='nervous' if t<W(297) else 'worried',eyes=KD+A3(0,0,4.5) if t<W(298)+.1 else (39.5,9.6,-2.8),low=1.6)); lumiL=A3(38.55,7.6,FZ); r=life(t,.4,seed=6); r=look(r,'lumi',lumiL,.4,KD+A3(0,0,4)); put('lumi',r,lumiL,.4,facekey('worried',t,seed=5)); doors(1,1); finger(t,TIP+A3(0,-.9,0)); spread(0,(38,0,1.0),4.9); spread(1,(38,0,-5.8),6.2)
+    a,b=cut(290),cut(299); fly(t,[(a,(35.4,7.6,-1.2),(40.3,9.6,-1.7),40),(W(292),(35.5,7.7,-1.2),(40.3,9.6,-1.7),40),(W(293)+.05,(35.9,8.3,-1.2),(40.35,9.65,-1.55),36),(W(296),(36.0,8.35,-1.2),(40.35,9.65,-1.55),36),(W(297)+.2,(40.4,7.4,-.7),(35.8,11.2,-.7),42),(b,(40.2,7.5,-.7),(35.8,11.2,-.7),42)])
+    yk=-1.75; yd=1.45; p=life(t,.5); p=look(p,'kit',KD,yk,DK+A3(0,0,5.9)); q=ramp(t,W(293),W(294)); p=arm(p,'R',(.05,-.95,-.12),q); put('kit',p,KD,yk,facekey('worried',t,True)); prop('Shovel',dadshovel(t,L=DK,yaw=yd,shake=.6,ex='nervous' if t<W(297) else 'worried',eyes=KD+A3(0,0,4.5) if t<W(298)+.1 else (39.5,9.6,-2.0),low=2.6)); lumiL=A3(38.55,7.6,FZ); r=life(t,.4,seed=6); r=look(r,'lumi',lumiL,.4,KD+A3(0,0,4)); put('lumi',r,lumiL,.4,facekey('worried',t,seed=5)); doors(1,1); finger(t,TIP+A3(0,-.9,0)); spread(0,(38,0,1.0),4.9); spread(1,(38,0,-5.8),6.2)
     light('key',(36.5,5.5,2.5),KD+A3(0,0,4.4),420,'#fff0dc',2.2); light('fill',(40.5,6.6,2.5),DK+A3(0,0,5.4),420,'#fff0dc',2.2); light('rim',(38,-3.5,2),(38,8,-2),900,'#8fd0ff',2.5)
 shot('31 you told us',cut(290),cut(299),['ground','house','hall'],sky='inside')(s31)
 # ---------------------------------------------------------------- 32. the storm, seven winters ago
@@ -393,7 +393,7 @@ def s34a(t):
 P34=[None]
 def p34(): P34[0]=Patch(-56,-24,-20,-6.5,res=.25,depth=.9); return P34[0]
 def trail(t,t0,x0,v): pass
-shot('34a seven winters',cut(330),cut(332),['ground','back','aurora','street','tobias'],patch=p34,setup=lambda:[(cut(330)-.6+k*.13,-32.5-7.5*k*.13,-13.6,0,1.9,1.9) for k in range(-9,16)],prints=lambda t,D:pressed(D,t))(lambda t,D=None:s34a(t))
+shot('34a seven winters',cut(330),cut(332),['ground','back','aurora','street','tobias'],patch=p34,setup=lambda:[(cut(330)-.6+k*.13,-32.5-7.5*k*.13,-13.6,0,1.9,1.9) for k in range(-9,16)],prints=lambda t,D:[('path',[(-20,-13.7),(-34-7.5*(t-cut(330)+.6)+1.2,-13.4)],2.6)])(lambda t,D=None:s34a(t))
 def s34b(t):
     a,b=cut(332),cut(336); q=(t-a)/(b-a); x=-22-50*q; fly(t,[(a,(-15,-14.5,5.4),(-28,-1,5.2),52),(W(333),(-25.5,-14.3,5.2),(-38,-1,5.2),52),(W(335),(-54.5,-13.4,5.0),(-67,-.5,5.0),50),(b,(-61.4,-10.2,4.9),(-68,.2,4.7),46)])
     atw(t,'girl',-28,'R',-.95,4.0,'worried',3); atw(t,'tobias',TX,'R',-1.0,4.0,'worried',2) ; atw(t,'kid',-68,'L',1.1,4.1,'shock' if t>W(335) else 'nervous',4); on=W(335)-.05
@@ -408,7 +408,7 @@ shot('34c only one hand',cut(336),cut(344),['ground','back','aurora','street','t
 def reachin(t,tip,dir_,size=1.0,**k):
     tip=np.asarray(tip,float); d=nrm(dir_); L_=(3.2+3.7+1.6)*.66*size; sd=nrm(np.cross(A3(0,0,1),d)); w=tip-d*L_-sd*1.0*size
     for _ in range(3):
-        giant_at(t,dict(foot=(41,-14,GH-2),shoulder=(41,-9.0,1.4),headp=k.get('head_',(40.2,-6.0,-.2)),look=k.get('look_',tip),mouth=k.get('mouth',.15),soft=k.get('soft',0.),gaze=k.get('gaze',(0,0)),roll=-.1,hands={'R':dict(w=w,z=d,y=(0,0,-1),curl='point',size=size,el=k.get('el',(38,-3,-4))),'L':dict(w=(46.5,-6,-4),z=(0,-.2,-1),y=(-1,0,0),curl='relax')}),life=.3); e=tip-GI.J['R']['tips'][3]; w=w+e
+        giant_at(t,dict(foot=k.get('ft_',(41,-14,GH-2)),shoulder=k.get('sh_',(41,-9.0,1.4)),headp=k.get('head_',(40.2,-6.0,-.2)),look=k.get('look_',tip),mouth=k.get('mouth',.15),soft=k.get('soft',0.),gaze=k.get('gaze',(0,0)),roll=-.1,hands={'R':dict(w=w,z=d,y=(0,0,-1),curl='point',size=size,el=k.get('el',(38,-3,-4))),'L':dict(w=k.get('lw_',(46.5,-6,-4)),z=(0,-.2,-1),y=(-1,0,0),curl='relax')}),life=.3); e=tip-GI.J['R']['tips'][3]; w=w+e
         if np.linalg.norm(e)<.02: break
 def s35(t):
     a,b=cut(344),cut(360); w1=A3(34.4,.42,-1.7); l1=A3(41.25,3.0,-.55); q=ramp(t,W(351)+.35,W(353)+.12); out=ramp(t,W(359),b); doors(1.3,1)
@@ -434,9 +434,9 @@ def s36b(t):
 shot('36b real eyes',W(365)-.05,W(367)-.04,['ground','back','house','hall'],sky='inside',exp=.15)(s36b)
 
 # ---------------------------------------------------------------- 37-42. outside on the steps: it takes her, he holds on, it lets go first
-PALM=A3(40.6,-6.9,-4.55); HOLD=A3(39.75,-4.05,-2.15); KP=A3(38.35,-1.95,FZ-.02); KY=.18
+PALM=A3(40.30,-5.45,-4.85); HOLD=A3(39.80,-4.22,-2.80); KP=A3(38.35,-1.95,FZ-.02); KY=.18
 def sitting(p): o=dict(p); o['lL']=limb((.10,-1,-.18),1); o['lR']=limb((-.10,-1,-.18),-1); return o
-def big(t,palm,look_,soft=1.,gaze=(0,0),hd=A3(41.3,-13.4,4.6),sh=A3(42.3,-13.8,1.6),ft=A3(44.5,-17.5,GH-1),open_=0.,mouth=0.,size=1.25,yaw=None,other=None,roll=0.,z=(-.55,.80,.06),life_=.6,**k):
+def big(t,palm,look_,soft=1.,gaze=(0,0),hd=A3(41.3,-13.4,4.6),sh=A3(42.3,-13.8,1.6),ft=A3(44.5,-17.5,GH-1),open_=0.,mouth=0.,size=1.25,yaw=None,other=None,roll=0.,z=(-.85,.50,.06),life_=.6,**k):
     """The giant kneels in the snow with one palm up. `palm`: the middle of the open hand."""
     z=nrm(z); y=A3(0,0,1)-z*z[2]; w=np.asarray(palm,float)-z*1.9*.66*size-nrm(y)*.30*size; cu=((-.12,-.10,-.05),)*4+((.1,.1,.1),) if open_>.5 else ((.10+.0*open_,.42*(1-open_),.50*(1-open_)),)*4+((.25,.35,.3),)
     H={'R':dict(w=w,z=z,y=y,curl=cu,size=size,el=sh+A3(-7,2,-8)),'L':other or dict(w=sh+A3(5.2,2.6,-6.4),z=(-.1,.3,-1),y=(-1,0,0),curl='relax')}
@@ -453,30 +453,30 @@ def onpalm(t,palm,yw,ex,armto=None,eyes=None,seed=5,wave=0.):                   
         for _ in range(5): m=R_@A3(sg*.5,0,-2.); R_=orth(axang(*_arc(nrm(m),nrm(d))))@R_
         p['a'+side]=slerp(p['a'+side],R_,w)
     return rigid('lumi',p,M,ex)
-def outlight(c,warm=1.0,k=1.0): light('key',c+A3(-6,-9,8),c,900*k,'#dcebff',3.5); light('fill',c+A3(5,-7,2),c,420*k*warm,'#ffd2a0',3); light('rim',c+A3(3,7,9),c,1100*k,'#8fd0ff',4)
+def outlight(c,warm=1.0,k=1.0): light('key',c+A3(5,-8,7),c,760*k,'#eaf2ff',3.5); light('fill',c+A3(6,-3,1.5),c,260*k*warm,'#e4e8f4',3); light('rim',c+A3(3,7,9),c,1100*k,'#8fd0ff',4)
 SETO=['ground','back','aurora','house','hall','lroom']
 def s37(t):
     a,b=cut(367)+.03,cut(378); up=ramp(t,W(369)-.05,W(370)+.45); tn=ramp(t,W(372)+.05,W(374)+.2); pm=A3(38.6,-4.6,-5.25)*(1-up)+A3(39.9,-7.4,-1.9)*up; pm=pm*(1-tn)+A3(41.6,-9.0,-2.4)*tn; hd=A3(38.4,-12.6,3.2)*(1-tn)+A3(42.0,-14.6,4.8)*tn; lk=(pm+A3(0,0,2))*(1-tn)+A3(47,-34,1)*tn
     big(t,pm,lk,hd=hd,sh=hd+A3(1.2*tn,-.8+1.4*tn,-3.0),ft=A3(42,-17.5,GH-1),yaw=float(math.pi*(1-tn)+.25*tn+0*t),z=(0,1,.05) if tn<=0 else nrm(A3(0,1,.05)*(1-tn)+A3(-.75,.55,.06)*tn),mouth=.15*(1-tn))
     onpalm(t,pm,.0*(1-tn)+math.pi*.9*(1-tn)+2.6*tn,facekey('bigHappy' if t<W(372) else 'worried',t,seed=5),eyes=hd if t<W(373) else KP+A3(0,0,4.6)); doors(1.3,1)
-    fly(t,[(a,(30.6,-13.0,-2.8),(38.6,-7.0,-2.6),52),(W(369),(30.8,-12.8,-2.7),(38.8,-7.2,-2.5),52),(W(370)+.35,(32.0,-15.8,-.2),(39.6,-9.4,.4),54),(W(372),(32.0,-15.6,-.2),(39.6,-9.4,.4),54),(W(375),(31.4,-9.0,-1.2),(41.0,-11.2,.3),54),(b,(31.6,-8.6,-1.3),(41.0,-11.2,.2),54)]); outlight(A3(39.5,-8.5,-1)); snowfall(t,keep=OUT)
+    fly(t,[(a,(38.5,3.4,-2.5),(38.5,-5.0,-3.4),52),(W(369)-.05,(38.4,2.6,-2.4),(38.6,-5.4,-3.0),52),(W(370)+.3,(39.2,-1.6,-1.7),(39.5,-9.8,.0),58),(W(372),(39.3,-1.7,-1.7),(39.6,-9.9,.1),58),(W(375),(46.6,-3.4,-.4),(41.0,-11.4,.6),58),(b,(46.8,-3.5,-.4),(41.0,-11.4,.5),58)]); outlight(A3(39.5,-8.5,-1)); snowfall(t,keep=OUT)
 shot('37 it picked her up',cut(367)+.03,cut(378),SETO,sky='night')(s37)
 def icearm(a,side,t,T_):                                                          # ice climbs from the hand to the shoulder; T_: when each ring comes, or (time it breaks)
     for q in range(6):
         g=snap(t,T_[q],.14,.18); prop(f'IceArm{q}',a.J['arm'+side],s=g*(1.0)) if g>0 else None
 def tug(t,look_,ex='grittedAngry',exl='worried',eyes=None,ice=None,soft=1.,gaze=(0,0),hd=A3(41.3,-13.4,4.6),talk=False,grab=1.,open_=0.,headto=None,pull=1.,down=0.,roll=0.,lumieyes=None,face=None):
-    tr=.025*math.sin(t*37)*pull; H=HOLD+A3(.05*math.sin(t*2.3)*pull+tr,-.06*math.sin(t*2.3)*pull,0); p=life(t,.3); p=lean(p,7*pull*grab,0,0); p=look(p,'kit',KP,KY,eyes if eyes is not None else HOLD); a=who('kit'); p=a.reach(p,'L',H,KP,KY,grab)[0]; p=arm(p,'R',(.55,.45,-.75),grab); a=put('kit',p,KP,KY,face or facekey(ex,t,talk)); pm=PALM+A3(0,0,-1.0*down)
+    tr=.025*math.sin(t*37)*pull; H=HOLD+A3(.05*math.sin(t*2.3)*pull+tr,-.06*math.sin(t*2.3)*pull,0); p=life(t,.3); p=lean(p,7*pull*grab,0,0); p=look(p,'kit',KP,KY,eyes if eyes is not None else hd); a=who('kit'); p=a.reach(p,'L',H,KP,KY,grab)[0]; p=arm(p,'R',(.55,.45,-.75),grab); a=put('kit',p,KP,KY,face or facekey(ex,t,talk)); pm=PALM+A3(0,0,-1.0*down)
     big(t,pm,look_,soft=soft,gaze=gaze,hd=hd,sh=hd+A3(1.4,-.5,-2.9),open_=open_,roll=roll); onpalm(t,pm,2.75,facekey(exl,t,seed=5),armto=('R',H,grab),eyes=lumieyes if lumieyes is not None else KP+A3(0,0,4.5)); doors(1.3,1); spread(0,(38,0,1.0),4.0)
     if ice: icearm(a,'L',t,ice)
     return a,H
 def s38(t):
-    a,b=cut(378),cut(383); g=ramp(t,W(380)-.08,W(380)+.14); fly(t,[(a,(33.8,-8.2,-.6),(39.2,-3.6,-2.0),50),(W(379)+.05,(34.0,-8.0,-.7),(39.2,-3.6,-2.0),50),(W(381),(36.7,-7.6,-1.2),(39.6,-3.9,-2.05),44),(b,(36.8,-7.4,-1.2),(39.6,-3.9,-2.05),44)])
+    a,b=cut(378),cut(383); g=ramp(t,W(380)-.08,W(380)+.14); fly(t,[(a,(47.6,-5.4,.2),(39.5,-4.0,-2.2),52),(W(379)+.05,(47.4,-5.4,.1),(39.5,-4.0,-2.2),52),(W(381),(45.6,-6.6,.1),(39.6,-4.0,-2.3),48),(b,(45.4,-6.6,.1),(39.6,-4.0,-2.3),48)])
     tug(t,A3(47,-34,1),ex='shock' if t<W(380) else 'grittedAngry',grab=g,pull=ramp(t,W(381),W(382)),eyes=HOLD+A3(.8,-1.5,.8)); outlight(HOLD); snowfall(t,keep=OUT)
 shot('38 I grabbed her hand',cut(378),cut(383),SETO)(s38)
 ICET=[W(387),W(389)-.03,W(391)+.05,W(392)+.02,W(392)+.30,W(392)+.55]
 def s39(t):
-    a,b=cut(383),cut(393); fly(t,[(a,(37.5,-7.2,-1.0),(39.7,-3.9,-2.1),42),(W(385),(37.6,-7.1,-1.0),(39.7,-3.9,-2.1),42),(W(388),(38.3,-6.4,-.9),(39.7,-3.7,-2.05),38),(W(390),(38.2,-6.3,-.9),(39.6,-3.5,-2.05),38),(W(392),(36.6,-6.4,-.6),(39.1,-2.7,-1.8),42),(b,(36.5,-6.3,-.6),(39.0,-2.6,-1.75),42)])
-    a_,H=tug(t,A3(47,-34,1),ex='shock' if W(387)<t<W(389)+.2 else 'grittedAngry',ice=ICET,eyes=HOLD if t<W(391) else None); bursts(t,[(q,tuple(H+(KP+A3(1,0,4)-H)*(i/6)),12,2.0,.6) for i,q in enumerate(ICET)]); outlight(HOLD); snowfall(t,keep=OUT)
+    a,b=cut(383),cut(393); fly(t,[(a,(44.4,-6.8,-.2),(39.6,-4.0,-2.3),44),(W(385),(44.2,-6.8,-.2),(39.6,-4.0,-2.3),44),(W(388),(42.9,-6.6,-.6),(39.6,-3.9,-2.4),42),(W(390),(42.8,-6.5,-.6),(39.6,-3.8,-2.35),42),(W(392),(42.9,-7.0,.7),(38.9,-2.7,-1.8),44),(b,(42.8,-7.0,.7),(38.9,-2.6,-1.75),44)])
+    a_,H=tug(t,A3(47,-34,1),ex='shock' if W(387)<t<W(389)+.2 else 'grittedAngry' if t<W(391) else 'nervous',ice=ICET,eyes=HOLD+A3(.4,-.5,.6) if W(386)<t<W(391) else None); bursts(t,[(q,tuple(H+(KP+A3(1,0,4)-H)*(i/6)),12,2.0,.6) for i,q in enumerate(ICET)]); outlight(HOLD); snowfall(t,keep=OUT)
 shot('39 the ice came up',cut(383),cut(393),SETO)(s39)
 def s40(t):
     a,b=cut(393),cut(405); L=A3(37.0,3.4,FZ); r=ramp(t,a,a+.2); fly(t,[(a,(35.0,-4.6,-1.0),(37.0,3.2,-.6),46),(W(394)+.1,(35.2,-3.9,-.9),(37.0,3.2,-.55),42),(W(395)+.2,(35.2,-3.7,-.9),(37.0,3.2,-.55),42),(W(397)+.1,(36.3,-6.9,-1.3),(38.6,-2.1,-1.7),42),(W(402),(36.4,-6.7,-1.3),(38.6,-2.1,-1.7),42),(W(404)+.1,(36.9,-5.4,-1.35),(38.45,-2.1,-1.6),38),(b,(36.95,-5.3,-1.35),(38.45,-2.1,-1.6),38)])
@@ -485,11 +485,11 @@ def s40(t):
 shot('40 let go',cut(393),cut(405),SETO)(s40)
 def s41(t):
     a,b=cut(405),cut(416); q=ramp(t,W(405)-.1,W(407)+.25); m=ramp(t,W(410)-.05,W(411)+.15); hd=A3(41.3,-13.4,4.6)*(1-q)+A3(40.9,-10.6,2.2)*q; lk=A3(47,-34,1)*(1-q)+((KP+A3(0,0,4.6))*(1-.8*m)+(HOLD+A3(-.5,1,.2))*.8*m)*q
-    fly(t,[(a,(35.4,1.0,-.7),(40.0,-8.6,.2),52),(W(406)+.05,(35.6,.8,-.7),(40.2,-8.8,.3),52),(W(408)+.1,(37.0,-2.6,-.15),(40.9,-10.0,1.7),46),(W(411),(37.1,-2.9,-.1),(40.9,-10.0,1.6),46),(W(414)-.1,(36.2,-7.2,-.7),(39.3,-3.1,-1.8),42),(W(415)+.25,(36.2,-7.1,-.7),(39.3,-3.1,-1.8),42),(b,(36.4,-6.8,-.6),(39.3,-3.1,-1.75),41)])
-    tug(t,lk,ice=[0]*6,hd=hd,gaze=(.12*(1-m)-.30*m,-.10-.20*m),roll=-.10*m,ex='worried' if t<W(414) else 'nervous',eyes=hd if t<W(413) else None); light('key',(37.4,-6.0,4.5),hd,420,'#e8f0ff',2.2); light('rim',(45,-6,8),hd,900,'#8fd0ff',3); light('fill',(34.5,-8,1.5),HOLD,420,'#dcebff',2.5); snowfall(t,keep=OUT)
+    fly(t,[(a,(35.4,1.0,-.7),(40.0,-8.6,.2),52),(W(406)+.05,(35.6,.8,-.7),(40.2,-8.8,.3),52),(W(408)+.1,(37.0,-2.6,-.15),(40.9,-10.0,1.7),46),(W(411),(37.1,-2.9,-.1),(40.9,-10.0,1.6),46),(W(414)-.1,(43.3,-7.2,.7),(38.9,-2.8,-1.9),44),(W(415)+.35,(43.2,-7.1,.7),(38.9,-2.8,-1.9),44),(b,(42.6,-6.8,.6),(38.8,-2.6,-1.7),42)])
+    tug(t,lk,ice=[0]*6,hd=hd,gaze=(.12*(1-m)-.30*m,-.10-.20*m),roll=-.10*m,ex='worried' if t<W(414) else 'nervous',eyes=hd if t<W(413) else None); light('key',(37.4,-6.0,4.5),hd,420,'#e8f0ff',2.2); light('rim',(45,-6,8),hd,900,'#8fd0ff',3); light('fill',(45.5,-7,1.8),HOLD,420,'#dcebff',2.5); snowfall(t,keep=OUT)
 shot('41 it looked at my arm',cut(405),cut(416),SETO)(s41)
 def s42(t):
-    a,b=cut(416),cut(426); o=W(423)-.02; op=t>o; hd=A3(40.9,-10.6,2.2)+A3(0,-1.0,.3)*ramp(t,o,W(425)+.4); fly(t,[(a,(35.0,-9.6,.2),(40.0,-6.0,-1.4),52),(W(418),(35.1,-9.4,.2),(40.0,-6.0,-1.4),52),(W(421),(36.6,-7.8,-2.1),(40.0,-5.4,-3.1),44),(W(424),(36.6,-7.7,-2.1),(40.0,-5.4,-3.1),44),(W(425)+.35,(34.6,-8.4,-.3),(39.8,-5.2,-1.7),52),(b,(34.4,-8.6,-.3),(39.8,-5.2,-1.7),52)])
+    a,b=cut(416),cut(426); o=W(423)-.02; op=t>o; hd=A3(40.9,-10.6,2.2)+A3(0,-1.0,.3)*ramp(t,o,W(425)+.4); fly(t,[(a,(48.0,-5.8,.4),(39.8,-4.8,-1.9),54),(W(418),(47.8,-5.8,.3),(39.8,-4.8,-1.9),54),(W(421),(45.0,-5.6,-1.8),(39.7,-4.7,-3.2),48),(W(424),(44.9,-5.6,-1.8),(39.7,-4.7,-3.2),48),(W(425)+.35,(46.4,-6.2,-.4),(39.4,-3.8,-2.2),50),(b,(46.6,-6.2,-.4),(39.4,-3.8,-2.2),50)])
     d=ramp(t,o,W(424)+.2); br=W(424)+.12; a_,H=tug(t,(PALM+A3(-.6,1.5,.6)),hd=hd,ice=[0]*6 if t<br else None,open_=1. if op else 0.,down=d*1.15,pull=1-d,grab=1-ramp(t,br+.15,br+.5),ex='nervous' if t<o else 'shock',eyes=None if t<W(421) else PALM,exl='worried' if t<o else 'shock',gaze=(-.15,-.25),lumieyes=None if t<W(422) else PALM+A3(-1.5,2.0,.1)); S_=KP+A3(1.0,0,4.0)
     if t>=br: bursts(t,[(br,tuple(H+(S_-H)*i/6),26,3.2,.9) for i in range(7)])
     outlight(PALM+A3(-.5,1.5,1.5)); snowfall(t,keep=OUT)
@@ -503,7 +503,7 @@ def s43a(t):
     else:
         w=Walk([(W(429)+.2,(40.15,-3.45,0)),(W(431)+.1,tuple(LS*A3(1,1,0)))],'stroll',.76,turn0=2.75,turn1=.25) if 'w43' not in LOCS else LOCS['w43']; LOCS['w43']=w; p,l,y=w.at(t,life(t,.4,seed=6)); u=ramp(t,W(429)+.12,W(429)+.34); z=FZ-.02+.55*(1-u); put('lumi',look(p,'lumi',l+A3(0,0,z),y,hd,ramp(t,W(431),W(432))),l+A3(0,0,z),y,facekey('happyArcs',t,seed=5,closed='smileU'))
     p=life(t,.4); p=look(p,'kit',KP,.5,LS+A3(0,0,2.8) if t>W(429) else pm+A3(0,0,2)); put('kit',p,KP,.5,facekey('shock' if t<W(429) else 'worried',t)); doors(1.3,1); L=A3(37.0,2.6,FZ); q_=life(t,.4,seed=7); q_=look(q_,'dad',L,.2,LS+A3(0,0,3)); put('dad',q_,L,.2,facekey('worried',t,seed=7))
-    fly(t,[(a,(33.8,-9.4,-1.0),(39.6,-4.6,-2.4),52),(W(427),(34.0,-9.2,-1.0),(39.6,-4.6,-2.5),52),(W(430)+.1,(35.2,-8.2,-2.4),(39.3,-2.8,-3.0),48),(b,(35.4,-8.0,-2.4),(39.3,-2.8,-3.0),48)]); outlight(LS+A3(0,-1,3)); snowfall(t,keep=OUT)
+    fly(t,[(a,(47.0,-6.2,-1.0),(39.6,-4.4,-2.4),54),(W(427),(46.8,-6.2,-1.0),(39.6,-4.4,-2.5),54),(W(430)+.1,(44.6,-7.2,-2.2),(39.1,-2.6,-2.9),48),(b,(44.4,-7.2,-2.2),(39.1,-2.6,-2.9),48)]); outlight(LS+A3(0,-1,3)); snowfall(t,keep=OUT)
 shot('43a down on the steps',cut(426),cut(433),SETO)(s43a)
 def s43b(t):
     a,b=cut(433),W(438)+.02; hd=A3(40.9,-11.0,1.6); tg=LS+A3(.36,-1.55,2.42); tip=tg+A3(0,-.62,.55)+A3(.4,-1.6,.9)*(1-ramp(t,a-.1,W(436)-.05))+A3(.2,-1.4,.7)*ramp(t,W(437)+.02,b+.1); d=nrm(A3(-.10,.95,-.42)); w=tip-d*(8.5*.66)
@@ -511,17 +511,102 @@ def s43b(t):
         giant_at(t,dict(foot=(44,-17.5,GH-1),shoulder=hd+A3(1.4,-1.5,-1.6),headp=hd,look=LS+A3(0,0,2.6),soft=1.,gaze=(-.1,-.2),hands={'R':dict(w=w,z=d,y=(0,-.42,-.9),curl='point',size=1.0,el=(33,-14,-6)),'L':dict(w=(46,-10,-5),z=(0,.4,-1),y=(-1,0,0),curl='relax')})); e=tip-GI.J['R']['tips'][3]; w=w+e
     p=life(t,.4,seed=6); a_=who('lumi'); p=a_.reach(p,'L',tg+A3(0,.25,-.35),LS,.0,ramp(t,a-.1,W(435)))[0]; p=look(p,'lumi',LS,0,tg if t<W(437)+.1 else hd); a_=put('lumi',p,LS,0,facekey('neutralTalk' if t<W(436) else 'bigHappy',t,seed=5,closed='smallD' if t<W(436) else '')); on=t>=W(436)+.06; T=a_.hand('L'); TI=GI.J['R']['tips'][3]
     Mr=a_.J['armL'][:3,:3]/a_.k; prop('MittenB',at(*(T+Mr@A3(0,0,.05)),Mr@rx(math.pi)@rz(math.pi)) if on else at(*(TI-d*.5),np.stack([nrm(np.cross(A3(0,0,1),d)),np.cross(d,nrm(np.cross(A3(0,0,1),d))),d],1)@rz(math.pi)),s=1.2)
-    q=life(t,.4); q=look(q,'kit',KP,.7,tg); put('kit',q,KP,.7,facekey('worried',t)); doors(1.3,1); fly(t,[(a,(36.0,-6.6,-2.3),(40.1,-3.6,-3.3),44),(W(435),(36.1,-6.5,-2.3),(40.1,-3.6,-3.3),44),(b,(37.0,-5.9,-2.5),(40.1,-3.4,-3.2),40)]); outlight(LS+A3(0,-1,3)); snowfall(t,keep=OUT)
+    q=life(t,.4); q=look(q,'kit',KP,.7,tg); put('kit',q,KP,.7,facekey('worried',t)); doors(1.3,1); fly(t,[(a,(45.0,-6.4,-1.9),(40.1,-3.4,-3.1),46),(W(435),(44.9,-6.4,-1.9),(40.1,-3.4,-3.1),46),(b,(43.9,-6.4,-2.1),(40.0,-3.1,-3.1),42)]); outlight(LS+A3(0,-1,3)); snowfall(t,keep=OUT)
 shot('43b the other mitten',cut(433),W(438)+.02,SETO)(s43b)
 GO=(W(438)-.2,42.5,-15.0); 
 def gopos(t): d=max(0,t-GO[0]); return GO[1]-1.1*d,GO[2]-7.4*d
 def s43c(t):
     a,b=W(438)+.02,cut(446); x,y=gopos(t); wander(t,x,y+0,-.12,8.6,soft=1.,look=A3(x-3,y-16,-4+GH+6)) if False else walkaway(t,x,y)
-    fly(t,[(a,(38.9,4.6,-1.0),(40.4,-9,-1.6),54),(W(439),(38.9,4.2,-1.0),(40.4,-9,-1.6),54),(W(442),(38.8,-.2,1.6),(39.6,-16,-2.4),50),(W(444),(38.8,-.6,2.0),(39.4,-17,-2.6),50),(b,(38.8,-1.0,2.2),(39.2,-18,-2.8),50)])
+    fly(t,[(a,(36.5,4.6,-1.3),(40.6,-9,-1.8),54),(W(439),(36.5,4.2,-1.3),(40.6,-9,-1.8),54),(W(440)+.1,(36.4,-.2,-.6),(40.6,-14,-2.0),54),(W(442),(36.0,-3.6,1.6),(40.0,-20,-2.6),50),(W(444),(36.0,-3.9,1.9),(39.8,-21,-2.8),50),(b,(36.0,-4.2,2.1),(39.6,-22,-3.0),50)])
     for n,l,yw,ex,sd in(('kit',KP,.2,'worried',0),('lumi',LS,-.1,'worried',6)): p=life(t,.4,seed=sd); p=look(p,n,l,yw,(x,y,GH+7)); a_=put(n,p,l,yw,facekey(ex,t,seed=sd))
     Mr=who('lumi').J['armL'][:3,:3]/.76; prop('MittenB',at(*who('lumi').hand('L'),Mr@rx(math.pi)@rz(math.pi)),s=1.2); doors(1.3,1); light('key',(30,-20,10),(x,y,GH+6),1500,'#a9ccff',5); light('rim',(48,-34,14),(x,y,GH+6),2600,'#8fd0ff',6); snowfall(t,box=30,keep=OUT)
-def walkaway(t,x,y,turn=0.,soft=1.,sad=1.):
-    yw=-.10+turn*2.6; f=A3(math.sin(-.10),-math.cos(-.10),0); sd=A3(math.cos(-.10),math.sin(-.10),0); bd=A3(x,y,GH-.4); bob=.22*math.sin(t*3.6); hf=A3(math.sin(yw),-math.cos(yw),0); hd=bd+f*(2.6*(1-turn))+hf*2.2*turn+A3(0,0,8.3+1.0*turn+bob); return giant_at(t,dict(foot=bd-f*1.3,shoulder=bd+f*.8+A3(0,0,8.8+bob*.5),headp=hd,look=hd+hf*12+A3(0,0,-6*(1-turn)-3.4*turn),soft=soft,roll=.05*math.sin(t*1.8),yaw=-.10+turn*.7,hands={q:dict(w=tuple(bd+sd*4.4*g+f*(1.0+1.2*g*math.sin(t*1.8))+A3(0,0,3.2)),z=(0,-.1,-1),y=tuple(-sd*g),curl='relax') for q,g in(('L',1),('R',-1))}))
+def walkaway(t,x,y,turn=0.,soft=1.,sad=1.,nod=0.):
+    yw=-.10+turn*3.2; f=A3(math.sin(-.10),-math.cos(-.10),0); sd=A3(math.cos(-.10),math.sin(-.10),0); bd=A3(x,y,GH-.4); bob=.22*math.sin(t*3.6); hf=A3(math.sin(yw),-math.cos(yw),0); hd=bd+f*(2.6*(1-turn))+hf*2.2*turn+A3(0,0,8.3+1.0*turn+bob); return giant_at(t,dict(foot=bd-f*1.3,shoulder=bd+f*.8+A3(0,0,8.8+bob*.5),headp=hd,look=hd+hf*12+A3(0,0,-6*(1-turn)-3.4*turn-3*nod),soft=soft,roll=.05*math.sin(t*1.8),yaw=-.10+turn*1.0,hands={q:dict(w=tuple(bd+sd*4.4*g+f*(1.0+1.2*g*math.sin(t*1.8))+A3(0,0,3.2)),z=(0,-.1,-1),y=tuple(-sd*g),curl='relax') for q,g in(('L',1),('R',-1))}))
 P43=[None]
+def p43b(): return Patch(29,50,-46,-12.4,res=.25,depth=.95)
 def p43(): P43[0]=Patch(29,50,-46,-12.4,res=.25,depth=.95); return P43[0]
-shot('43c all alone',W(438)+.02,cut(446),SETO,patch=p43,setup=lambda:[(GO[0]+k*.12,GO[1]-1.1*k*.12,GO[2]-7.4*k*.12+1.4,0,1.8,1.8) for k in range(0,30)],prints=lambda t,D:pressed(D,t))(lambda t,D=None:s43c(t))
+def trail43(t,end): x,y=end; return [('path',[(GO[1]+.4,GO[2]+2.2),(x+.2,y+1.6)],2.3)]
+shot('43c all alone',W(438)+.02,cut(446),SETO,patch=p43,setup=lambda:1,prints=lambda t,D:trail43(t,gopos(t)))(lambda t,D=None:s43c(t))
+
+# ---------------------------------------------------------------- 44. "Wait. Are you coming tomorrow?"
+def s44(t):
+    a,b=cut(446),cut(453); st=W(446)+.35; d0=max(0,min(t,st)-GO[0]); q=t-st; ex=(.30*(1-math.exp(-q/.30)) if q>0 else 0); d=d0+ex; x,y=GO[1]-1.1*d,GO[2]-7.4*d; tn=ramp(t,W(447)+.05,W(449)+.1); nod=.9*math.sin(clamp((t-W(452)-.30)/.55)*2*math.pi)*(1 if W(452)+.30<t<W(452)+.85 else 0)
+    walkaway(t,x,y,turn=tn,nod=nod)
+    fly(t,[(a,(43.4,-6.9,-2.5),(39.8,-2.2,-2.9),42),(W(448)+.05,(43.0,-6.7,-2.6),(39.8,-2.2,-2.9),42),(W(450)+.05,(39.6,-21.0,-1.6),(38.9,-36,1.6),46),(W(452),(39.5,-22.0,-1.5),(38.9,-36,1.8),46),(b,(39.4,-23.2,-1.3),(38.9,-36,1.9),44)])
+    if t<W(450): 
+        for n,l,yw,e,sd,c in(('kit',KP,.2,'worried',0,'frown'),('lumi',LS,-.1,'neutralTalk',6,'smallD')): p=life(t,.4,seed=sd); p=arm(p,'R',(-.55,-.35,.85),ramp(t,a-.05,a+.15)) if n=='lumi' else p; p=look(p,n,l,yw,(x,y,GH+7)); put(n,p,l,yw,facekey(e,t,n=='lumi' and (t<W(446)+.45),seed=sd,closed=c if n!='lumi' else 'smileU'))
+        Mr=who('lumi').J['armL'][:3,:3]/.76; prop('MittenB',at(*who('lumi').hand('L'),Mr@rx(math.pi)@rz(math.pi)),s=1.2)
+    doors(1.3,1); hd=A3(38.6,-34,2.0)
+    if t<W(449): light('key',(45.5,-9,2.5),LS+A3(0,0,3),520,'#fff0dc',2.5); light('rim',(36,-8,3),LS+A3(0,0,3),420,'#8fd0ff',3)
+    else: light('key',(33,-24,6),hd,900,'#ffe8d0',3)
+    if t>=W(449): light('rim',(46,-42,9),hd,1500,'#8fd0ff',5)
+    light('fill',(43,-25,1),hd,420,'#cfe0ff',3); snowfall(t,box=30,keep=OUT)
+shot('44 wait',cut(446),cut(453),SETO,patch=p43b,setup=lambda:1,prints=lambda t,D:trail43(t,(41.2-1.1*0-1.1*(min(t,W(446)+.35)-GO[0])+1.3,GO[2]-7.4*(min(t,W(446)+.35)-GO[0]))))(lambda t,D=None:s44(t))
+# ---------------------------------------------------------------- 45. now it comes every time it snows
+def s45a(t):
+    a,b=cut(453),cut(456); fly(t,[(a,(7.2,4.4,4.9),(-.5,1.3,4.8),50),(W(454),(6.9,4.4,4.9),(-.5,1.3,4.8),50),(b,(6.2,4.3,4.9),(-.5,1.3,4.85),50)])
+    yw=100*D2; tg=(-.35,.13,3.9); L=spot('s45a','kit','R',tg,(.35,3.1,0),yw,slide=(0,1,0)); p=life(t,.4); h=A3(-2.4,-3.6,5.6+.1*math.sin(t*2)); p=look(p,'kit',L,yw,h if t<W(455) else cam()); put('kit',touch(p,'kit','R',tg,L,yw),L,yw,facekey('bigHappy',t))
+    giant_at(t,dict(foot=(-3,-17,-1),shoulder=h+A3(-.6,-4.4,-2.2),headp=h,look=(1.6,3.0,4.6),mouth=0.,soft=1.,roll=.10,hands={'R':gw(t,.30,-.1,1.0,on=-1,el=(4,-7,-2)),'L':dict(w=(-8.5,-5.0,1.0),z=(0,.3,1),y=(0,1,0),curl='relax')}))
+    frost('K',warm=[(-.35,3.9,1.2),(-1.7,5.4,1.9)],amount=.85); light('key',(6.5,8.5,8.5),(.2,3,4.6),430,'#ffeedd',2.5); light('rim',(-1.5,1.0,9.0),h,320,'#ffe6cc',2); light('fill',(3.4,-4.5,9),h,420,'#ffdcb8',3); snowfall(t,box=16,center=(0,-9.5,5),keep=OUT)
+shot('45a a friend',cut(453),cut(456),['ground','back','aurora','house','kroom'],sky='happy')(s45a)
+def s45(t):
+    a,b=cut(456),cut(460); fly(t,[(a,(6.2,-20.5,6.2),(9.3,-8,8.8),52),(W(457),(6.0,-21.0,6.1),(9.3,-8,8.7),52),(b,(3.2,-30.5,5.2),(9.6,-4,6.8),58)])
+    giant_at(t,dict(foot=(9.9,-9.6,-.5),shoulder=(9.9,-8.6,9.6),headp=A3(9.4,-10.2,10.8),look=(4,-24,6),soft=1.,gaze=(0,-.1),hands={'R':gw(t,-.6,.9,1.2,on=-1,el=(2,-12,3)),'L':gw(t,LX+.1,.9,1.2,on=-1,el=(18,-12,3),fan=(-42,-16,16,42))}))
+    tg=(-.75,.13,4.1); L=spot('s45','kit','R',tg,(.75,1.8,0),0); p=life(t,.4); p=look(p,'kit',L,0,(2.5,-8,6)); put('kit',touch(p,'kit','R',tg,L,0),L,0,facekey('bigHappy',t)); lumiwin(t,1,'bigHappy',eyes=(LX-3,-5,6))
+    frost('K',warm=[(-.75,4.1,1.5),(.7,4.9,1.9)]); frost('L',warm=[(-.35,3.35,1.3),(.5,3.6,1.3)]); light('key',(2,-22,13),(9.4,-9,9.6),2600,'#ffe2c0',4); light('rim',(24,-3,17),(10,-7,10),2600,'#3dffb0',7); light('fill',(-10,-26,18),(8,-6,9),2600,'#bcd6ff',8); snowfall(t,keep=OUT)
+shot('45 every time it snows',cut(456),cut(460),['ground','back','aurora','street','tobias','house','kroom','lroom','hall'],sky='happy')(s45)
+# ---------------------------------------------------------------- 46. Tobias has his house back, with a slide
+SLP=np.array(WLD['slide'],float); SLL=np.r_[0,np.cumsum(np.linalg.norm(np.diff(SLP,axis=0),axis=1))]
+def onslide(u):
+    l=clamp(u)*SLL[-1]; P_=A3(*[np.interp(l,SLL,SLP[:,i]) for i in range(3)]); Q_=A3(*[np.interp(min(l+.8,SLL[-1]),SLL,SLP[:,i]) for i in range(3)])-A3(*[np.interp(max(l-.8,0),SLL,SLP[:,i]) for i in range(3)]); f=nrm(Q_); x=nrm(np.cross(-f,A3(0,0,1))); return P_,np.stack([x,-f,np.cross(x,-f)],1)
+def s46(t):
+    a,b=cut(460),cut(468); go=W(464)+.12; q=clamp((t-go)/(W(467)+.06-go)); u=.13+.80*(q**1.5); P_,R_=onslide(u); k=who('tobias').k; p=sitting(life(t,.4,seed=2)); w=ramp(t,W(465)-.1,W(465)+.1); wv=math.sin(t*11)*.25
+    p=arm(p,'R',(-.45+wv*(1-w),-.10,.9)); p=arm(p,'L',(.5,-.45,.1)); p=arm(p,'L',(.55,.0,.95),w); p=lean(p,-6*w,0,0); M=np.eye(4); M[:3,:3]=R_; M[:3,3]=P_+R_[:,2]*(.18-1.5*k); rigid('tobias',p,M,facekey('bigHappy' if t<W(465) else 'laugh',t,seed=2)); O_['T_sash'].location.z=O_['S1'].location.z=2.9
+    fly(t,[(a,(-38.6,-15.0,6.4),(-47.6,-.6,4.6),50),(W(463),(-39.4,-14.2,6.0),(-47.6,-.6,4.5),48),(W(465),(-39.6,-15.5,4.4),(-47.4,-2.6,3.9),48),(W(467)+.06,(-37.2,-19.6,2.6),tuple(onslide(.93)[0]+A3(0,.3,1.9)),46),(b,(-37.0,-19.8,2.6),tuple(onslide(.93)[0]+A3(0,.3,1.9)),45)])
+    if q>0: bursts(t,[(go+(W(467)-go)*i/7,tuple(onslide(.02+.9*((i/7)**1.5))[0]),14,2.6,.9) for i in range(1,8)]+[(W(467)+.06,tuple(onslide(.97)[0]),60,4.6,1.0)])
+    light('key',(-37,-16,11),(-47,-2,4),900,'#ffe2b8',4); light('rim',(-58,-5,12),(-47,-3,4),900,'#9fcaff',5); snowfall(t,n=900,fall=1.6,keep=OUT)
+shot('46 with a slide',cut(460),cut(468),['ground','back','street','tobias','slide'],sky='morning')(s46)
+# ---------------------------------------------------------------- 47. Dad says sorry, and shakes a hand that is much too cold
+def s47(t):
+    a,b=cut(468),cut(476); L=KP+A3(-.2,.1,0); yw=.12; up=ramp(t,W(472)-.05,W(473)); sh=.34*math.sin((t-W(473))*2*math.pi*2.4)*ramp(t,W(473),W(473)+.1)*(1-.0*t); H=L+A3(-.95,-3.0,3.25+sh); p=life(t,.4,seed=7); a_=who('dad'); p=lean(p,8*(1-up)+4,0,0); p=a_.reach(p,'R',H,L,yw,up)[0]; p=arm(p,'L',(.18,-.1,-1)); hd=A3(40.8,-10.6,1.3); p=look(p,'dad',L,yw,hd if t<W(473) or t>W(474) else H)
+    a_=put('dad',p,L,yw,facekey('worried' if t<W(472) else 'happyArcs' if t<W(474)+.05 else 'nervous',t,W(469)<t<W(472),seed=7,closed='smileU')); T=a_.hand('R'); T=T if up>.5 else H
+    reachin(t,(T if up>=.98 else H)+A3(-.02,-.42,-.05)+A3(-.3,-1.9,-.3)*(1-ramp(t,W(471),W(473)-.05)),(.30,.93,.12),size=1.15,head_=tuple(hd),look_=L+A3(0,0,5.2),soft=1.,mouth=0.,el=(33,-13,-5),sh_=(41.8,-12.4,-1.4),ft_=(43.5,-16.5,GH-1),lw_=(47.0,-11,-5.4))
+    for q in range(4):
+        g=snap(t,W(474)+.02+q*.13,.12,.16); 
+        if g>0: prop(f'IceArm{q}',a_.J['armR']@np.diag([-1.,1,1,1]),s=g)
+    bursts(t,[(W(474)+.02+q*.13,tuple(T+(L+A3(-1.9,0,5.0)-T)*q/4),12,2.0,.6) for q in range(4)]); doors(1.3,1)
+    fly(t,[(a,(45.6,-7.6,-.3),(38.8,-3.4,-1.0),50),(W(469),(45.4,-7.5,-.3),(38.7,-3.4,-1.0),50),(W(470),(43.0,-7.0,-.2),(38.4,-2.2,-.5),44),(W(471)+.1,(42.8,-6.9,-.2),(38.4,-2.2,-.5),44),(W(473)+.05,(54.2,-6.6,-.1),(39.6,-6.5,-1.0),60),(b,(53.9,-6.5,-.1),(39.6,-6.4,-1.0),59)])
+    light('key',(44.5,-10,5),L+A3(0,0,5),520,'#ffe8cc',3); light('fill',(34.8,-9,3),L+A3(0,0,4),260,'#bcd6ff',3); snowfall(t,n=900,fall=1.6,keep=OUT)
+shot('47 sorry',cut(468),cut(476),['ground','back','house','hall','lroom'],sky='morning')(s47)
+# ---------------------------------------------------------------- 48. by the stove until Thursday
+def s48(t):
+    a,b=cut(476),cut(483); C=A3(50.9,15.4,FZ); yw=38*D2; Rm=rz(yw); f=Rm@A3(0,-1,0); k=who('dad').k; prop('Armchair',at(*C,Rm)); prop('Tub',at(*(C+f*3.55),I3)); sv=.035*math.sin(t*47)+.02*math.sin(t*61); p=life(t,.3,seed=7); p=dict(p); p['lL']=limb((.10,-.72,-.69),1); p['lR']=limb((-.10,-.72,-.69),-1); p=arm(p,'L',(.0,-.12,-1)); p=arm(p,'R',(.0,-.12,-1)); p=lean(p,3+sv*30,0,sv*40); base=C+f*.55+Rm@A3(sv*.6,0,0)+A3(0,0,1.28-1.5*k); M=at(*base,Rm)
+    cl=W(481); a_=who('dad'); hx=clamp((t-cl+.15)/.2); p=head(p,(-16+sv*60)*(1-hx)+38*hx,-2); a_=rigid('dad',p,M,facekey('nervous' if t<W(480) else 'deadpan',t,seed=7)); J=a_.J['torso']; prop('Blanket',J@fr(np.diag([1.05,1.22,1.0]),(0,.0,4.03)),s=1.0)
+    H_=a_.J['head']; m=(H_@np.array([0,-.8,.35,1]))[:3]
+    for i in range(3): u=((t*1.3+i/3)%1); PUFF(m+f*(.2+1.0*u)+A3(0,0,.5*u),.10+.26*u,.6*(1-u)*min(1,u*5))
+    for i in range(4): u=((t*.7+i/4)%1); PUFF(C+f*3.55+A3(.5*math.sin(i*2.3),.4*math.cos(i*3.1),1.3+1.5*u),.14+.3*u,.35*(1-u)*min(1,u*5))
+    prop('CalendarBoard',at(51.6,22.95,1.5),s=1.3); prop('Calendar',at(51.6,22.90,1.05,rx(math.pi/2)),s=1.35); n=clamp((t-W(481))/.12)
+    fly(t,[(a,(55.2,5.6,.3),(52.0,14.9,-2.5),50),(W(479),(55.0,6.0,.2),(52.0,14.9,-2.5),50),(W(481),(54.2,9.4,.4),(51.6,18.6,.1),50),(W(482),(54.1,9.6,.4),(51.6,18.6,.1),50),(b,(53.9,10.0,.4),(51.6,18.6,.15),50)])
+    light('key',(54.5,9.0,3.0),C+A3(0,0,3.6),620,'#dcebff',2.5); light('rim',(56.0,14.6,-3.4),C+f*1.2+A3(0,0,2.6),520,'#ff8a40',1.6); light('fill',(52.0,18.5,4.2),(51.6,22.9,1.3),160,'#fff0dc',1.5)
+shot('48 until Thursday',cut(476),cut(483),KIT_,sky='inside')(s48)
+# ---------------------------------------------------------------- 49. warm hands, cold hands, and one more pair at the window
+END=141.0; K49=A3(47.0,12.55,FZ); L49=A3(47.35,16.0,FZ); M49=A3(51.1,14.3,FZ); MID=A3(48.95,14.3,FZ+2.85)
+def s49a(t):
+    a,b=cut(483),cut(500); rub=ramp(t,W(486),W(487))*(1-ramp(t,W(489)+.25,W(490))); s_=math.sin(t*22)*rub; yk=math.pi/2-.10; yl=math.pi/2+.22; ym=-math.pi/2; ck,cm,cl=who('kit'),who('mom'),who('lumi'); p=life(t,.4); q=life(t+3,.4); r=life(t,.4,seed=6); q=KNEEL(lean(q,7,0,0))
+    hk=MID+A3(-.05,-.50,.0); hl=MID+A3(-.05,.46,-.0); p=ck.reach(p,'L',hk,K49,yk)[0]; r=cl.reach(r,'R',hl,L49,yl)[0]; q=cm.reach(q,'L',hk+A3(.12+.13*s_,-.98,.02),M49,ym)[0]; q=cm.reach(q,'R',hl+A3(.12-.13*s_,.92,.02),M49,ym)[0]
+    e=ramp(t,W(489)+.2,W(490)); kf=W(492)-.05<=t<W(496)-.1; lf=t>=W(496)-.1; fm=M49+A3(-.6,0,5.2); fk=K49+A3(0,0,4.8); fl=L49+A3(0,0,3.5)
+    p=look(p,'kit',K49,yk,MID*(1-e)+((cam()+A3(0,.6,0)) if kf else fl if lf else fm)*e); r=look(r,'lumi',L49,yl,MID*(1-e)+fm*e); q=look(q,'mom',M49,ym,MID*(1-e)+(fl if lf else fk)*e,.95)
+    put('kit',p,K49,yk,facekey('happyArcs' if t<W(489) else 'bigHappy',t,W(492)<=t<W(493)+.4,closed='smileU')); put('mom',q,M49,ym,facekey('happyArcs' if t<W(490) else 'neutralTalk',t,W(490)<=t<W(491)+.4,closed='smileU',seed=4)); put('lumi',r,L49,yl,facekey('happyArcs' if t<W(489) else 'bigHappy' if lf else 'neutralTalk',t,W(496)<=t<W(497)+.4,seed=5,closed='smileU'))
+    if W(487)<t<W(490): [PUFF(MID+A3(0,.3*math.sin(k*2.4),.6+.9*((t*1.6+k/3)%1)),.08+.16*((t*1.6+k/3)%1),.35*(1-(t*1.6+k/3)%1)) for k in range(3)]
+    fly(t,[(a,(44.4,20.6,.6),(49.0,14.4,-2.2),54),(W(485),(44.8,20.4,.5),(49.0,14.4,-2.2),54),(W(487)+.05,(49.3,18.2,.7),(48.95,14.3,-2.9),46),(W(489)+.1,(49.2,18.0,.6),(48.95,14.3,-2.9),46),(W(490)+.05,(45.3,14.6,.3),(50.9,14.3,-.9),42),(W(491)+.3,(45.4,14.6,.3),(50.9,14.3,-.9),42),(W(492)+.05,(51.0,11.2,-.3),(47.1,12.6,-1.15),42),(W(494),(50.9,11.2,-.3),(47.1,12.6,-1.15),42),(W(496)-.05,(51.0,11.6,-.1),(47.5,15.7,-2.25),40),(b,(50.8,11.7,-.2),(47.5,15.7,-2.25),39)])
+    light('key',(50.4,7.6,2.4),(48.4,14.2,-2),620,'#fff0dc',3); light('rim',(50,20.5,2.6),(48.6,14,-1.5),620,'#ffe2c4',3)
+shot('49a warm hands',cut(483),cut(500),KIT_,sky='inside')(s49a)
+def s49b(t):
+    a,b=cut(500),END; op=ramp(t,W(502)-.02,W(504)+.12); up=3.15*op+2.3*ramp(t,W(504)+.02,W(504)+.35); O_['N_sash'].location.z=FZ+up; O_['N'].location.z=FZ+up; zb=FZ+WZ0+.30+up; Lm=A3(47.35,2.75,FZ); ym=.30; cm=who('mom'); q=life(t,.4,seed=4)
+    inn=ramp(t,W(504)+.12,W(504)+.50); tip=A3(49.95,2.95,FZ+WZ0+.62)+A3(.9,-4.6,.9)*(1-inn); gr=ramp(t,W(504)+.50,W(504)+.72); s_=math.sin(t*22)*ramp(t,W(504)+.72,W(504)+.85)
+    bar=A3(48.95,.62,min(zb,FZ+WZ0+2.9)); hL=bar*(1-gr)+(tip+A3(-.05,-.75+.13*s_,.62))*gr; q=cm.reach(q,'L',hL,Lm,ym)[0]; hR=A3(47.3,.62,min(zb,FZ+WZ0+2.9))*(1-gr)+(tip+A3(-.75,-.35-.13*s_,-.05))*gr; q=cm.reach(q,'R',hR,Lm,ym)[0]; hd=A3(51.3,-4.3,-.75+.06*math.sin(t*2)); q=look(q,'mom',Lm,ym,hd if t>W(504) else bar); put('mom',q,Lm,ym,facekey('happyArcs' if t>W(504)+.1 else 'neutralTalk',t,seed=4,closed='smileU'))
+    reachin(t,tip,(-.13,.98,-.04),size=1.1,head_=tuple(hd),look_=(49.6,7,-1.2) if gr<.5 else (49.7,3.4,-1.9),soft=1.,mouth=0.,gaze=(-.05,-.05),el=(46.5,-8,-4),sh_=(51.6,-9.4,.0),ft_=(52,-14,GH-3),lw_=(55.4,-4.6,-5.6))
+    for n,l,y,sd in(('lumi',A3(52.55,4.5,FZ),-.2,6),('kit',A3(53.0,2.35,FZ),-.5,0)): p=life(t,.45,seed=sd); p=look(p,n,l,y,cam() if n=='kit' and t>W(504)+.95 else hd,1,ymax=110); w=ramp(t,W(504)+.05,W(504)+.3); p=arm(p,'L',(.55,-.2+.2*math.sin(t*12)*0,.85),w*(.9+.1*math.sin(t*13))); put(n,p,l,y,facekey('bigHappy',t,seed=sd))
+    fly(t,[(a,(51.4,13.6,.2),(50.4,2.0,-1.8),54),(W(501),(51.3,13.2,.2),(50.4,2.0,-1.8),54),(W(503),(51.2,11.4,.0),(50.6,.5,-1.7),54),(W(504)+.2,(51.1,11.0,.0),(50.6,.2,-1.7),54),(W(504)+.75,(51.0,10.6,.2),(51.3,-.2,-1.75),58),(b,(51.0,10.2,.2),(51.3,-.2,-1.75),57)])
+    frost('N',warm=[(0,4.6,1.2)]); light('key',(51.8,8.0,2.6),(50.6,2,-1.8),520,'#ffd9ae',2.5); light('fill',(48.6,-1.4,1.2),hd,260,'#ffe2c0',1.5); light('rim',(56,-9,4),hd,900,'#8fd0ff',3); snowfall(t,box=14,center=(50.6,-6,-1),keep=lambda p:p[:,1]<-.9)
+shot('49b the window',cut(500),END,['ground','back','aurora','hall','house'],sky='happy')(s49b)

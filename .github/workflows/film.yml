@@ -1,0 +1,64 @@
+name: Film
+
+# Draws a film on many machines at once (each builds the world itself). The numbered pictures are put together afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "Folder in blender/jobs", required: true, default: lumi }
+      machines: { description: "How many machines (max 20)", required: true, default: "20" }
+      size: { description: "Picture size", required: true, default: 270x480 }
+      samples: { description: "Quality", required: true, default: "8" }
+      frames: { description: "Which pictures, like 0-4229 (empty = all)", required: false, default: "" }
+      windows: { description: "Also try the kit on Windows", type: boolean, default: false }
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm i --no-save playwright && npx playwright install --with-deps chromium && pip install -q pillow
+      - id: m
+        env: { J: "${{ inputs.job }}", N: "${{ inputs.machines }}", F: "${{ inputs.frames }}" }
+        run: |
+          P=$(jq -r .project "blender/jobs/$J/job.json"); node blender/people.cjs "projects/$P/cast.json" people
+          blender/make_film_kit.sh "$J" people kit.zip
+          python3 - "$F" "$N" "$(jq -r .frames "blender/jobs/$J/job.json")" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys; f, n, tot = sys.argv[1:]; a, b = map(int, f.split("-")) if f else (0, int(tot) - 1); t = b - a + 1; n = min(int(n), t, 20)
+          print("matrix=" + json.dumps([f"{a + t * k // n}-{a + t * (k + 1) // n - 1}" for k in range(n)]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: kit, path: kit.zip, retention-days: 14, compression-level: 0 }
+
+  windows:
+    needs: kit
+    if: inputs.windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: kit }
+      - shell: cmd
+        env: { KIT_NOPAUSE: "1" }
+        run: |
+          mkdir "My Videos" && tar -xf kit.zip -C "My Videos"
+          cd "My Videos\klerk*" && call START.bat --quick
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-try, path: "My Videos/*/quick.mp4\nMy Videos/*/RESULT_quick.txt\n", retention-days: 3 }
+
+  draw:
+    needs: kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy: { fail-fast: false, matrix: { part: "${{ fromJson(needs.kit.outputs.matrix) }}" } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: kit }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: unzip -q kit.zip && pip install -q bpy==5.3.1 && sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libegl1
+      - run: python klerk*/files/render.py -- --only ${{ matrix.part }} --size ${{ inputs.size }} --samples ${{ inputs.samples }} --plain | grep --line-buffered -E ">>>|Error|File|line "
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "pictures-${{ matrix.part }}", path: "klerk*/pictures/[0-9]*.png", retention-days: 3, compression-level: 0 }

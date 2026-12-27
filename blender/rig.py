@@ -173,7 +173,7 @@ def mouth(t,on=True):                                                         # 
 def blink(t,seed=0):                                                          # three pictures every 2 to 4 seconds
     q=(t+seed*1.37)/2.9; i=math.floor(q); o=random.Random(i*7919+seed).uniform(.1,.85); return 0<=(q-i-o)*2.9<.1
 def facekey(ex,t,talk=False,look='',seed=0,closed='',tears=False):
-    m=mouth(t) if talk else None; m='o' if m=='bigD' and ex not in('bigHappy','laugh','happyArcs','dotSmile','smug') else m; locked=ex in('scream','nervous','hollowShock','grittedAngry')
+    m=mouth(t) if talk else None; m='o' if m=='bigD' and ex not in('bigHappy','laugh','happyArcs','dotSmile','smug') else m; m='o' if m=='smallD' and ex in('worried','shock') else m; locked=ex in('scream','nervous','hollowShock','grittedAngry')
     if tears: return f'{ex}_smallD_t' if m and m!='dash' else f'{ex}__t'
     if blink(t,seed) and ex not in('scream',): return f'{ex}__b'
     return f'{ex}_{"" if locked else (m or closed)}_{look}'

@@ -255,12 +255,13 @@ def build_world():
     b=SB(); R.seed(45)
     for k in range(34): a=R.uniform(0,6.283); r_=R.uniform(0,1)**.7; spike(b,(math.cos(a)*r_*1.6,0,math.sin(a)*r_*1.6),(math.cos(a)*r_*1.3,1.1-.6*r_,math.sin(a)*r_*1.3),R.uniform(.3,1.0)*(1.2-.6*r_),R.uniform(.06,.14),R.choice((GICE,ICE,CLAW)))
     b.put('Burst',.05); bpy.data.objects['Burst'].name='Burst'          # crystals that shoot out of a wall (towards +Y)
-    b=B(); b.cone((0,0,0),1.5,1.4,PLANK,24,r2=1.7); b.cone((0,0,1.15),1.56,.05,mat('water','#6fb8e0',.05,Coat_Weight=1.0)[0],24,r2=1.56); [b.cone((0,0,z),1.6+z*.1,.12,IRON,24,r2=1.6+z*.1) for z in(.25,1.0)]; place(b.obj('Tub'),(0,0,0)).name='Tub'
+    b=B(); b.cone((0,0,0),1.5,1.4,PLANK,24,r2=1.7); b.cone((0,0,1.36),1.60,.06,mat('water','#6fb8e0',.05,Coat_Weight=1.0)[0],24,r2=1.60); [b.cone((0,0,z),1.6+z*.1,.12,IRON,24,r2=1.6+z*.1) for z in(.25,1.0)]; place(b.obj('Tub'),(0,0,0)).name='Tub'
     b=B(); b.box((0,.0,1.0),(3.0,2.6,.5),CURT); b.box((0,1.35,2.4),(3.2,.6,4.4),CURT); [b.box((s_*1.65,0,1.7),(.5,2.7,1.5),CURT) for s_ in(-1,1)]; [b.box((s_*1.3,q,.35),(.3,.3,.7),DARK) for s_ in(-1,1) for q in(-1,1.3)]; place(b.obj('Armchair'),(0,0,0)).name='Armchair'
-    R.seed(6); b=B(); n=30; vs=[]
-    for i in range(n+1):
-        for j in range(9): a=i/n*2*math.pi; u=j/8; q=1.28+.30*u+.07*math.sin(a*9)*u; vs.append((q*1.12*math.cos(a),q*.80*math.sin(a),-u*2.1))
-    b.add(vs,[[i*9+j,(i+1)*9+j,(i+1)*9+j+1,i*9+j+1] for i in range(n) for j in range(8)],BLANK); place(b.obj('Blanket'),(0,0,0)).name='Blanket'      # round the shoulders, hangs from the chest
+    R.seed(6); b=B(); n=120; vs=[]; rows=[(.30,.50,.16),(.62,.80,.12),(.92,.99,.05),(1.03,1.06,-.16),(1.04,1.10,-.5),(1.04,1.14,-.9),(1.05,1.20,-1.35),(1.07,1.28,-1.8),(1.10,1.38,-2.25)]
+    for i in range(n+1):                                      # a blanket round the shoulders, like a cloak: neck, shoulder edge, then folds
+        for j,(u,w_,z) in enumerate(rows):
+            a=i/n*2*math.pi; ca,sa=math.cos(a),math.sin(a); q=(abs(ca)**5+abs(sa)**5)**(-1/5); f=(.085*math.sin(a*19+.8*math.sin(a*3))+.05*math.sin(a*8+1))*max(0,j-2)/6; vs.append(((2.10*u+f)*q*ca,(.74*w_+f)*q*sa,z+.03*math.sin(a*5)*(j>6)))
+    b.add(vs,[[i*9+j,(i+1)*9+j,(i+1)*9+j+1,i*9+j+1] for i in range(n) for j in range(8)],CURTB); place(b.obj('Blanket'),(0,0,0)).name='Blanket'
     text('THURSDAY',(0,0,0),.55,REDP,name='Calendar'); boxes('CalendarBoard',[((0,.08,0),(3.6,.1,2.2),PAPER),((0,.05,.95),(3.6,.14,.4),REDP)])
     b=B(); [b.box((0,-.02,0),(.30,.02,.05),FLK_,(0,a*math.pi/3,0)) for a in range(3)]; place(b.obj('Clip'),(0,0,0)).name='Clip'
     # the giant

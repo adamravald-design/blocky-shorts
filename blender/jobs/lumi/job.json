@@ -1,0 +1,23 @@
+{
+ "name": "never-take-your-hand-off-the-window",
+ "w": 1080,
+ "h": 1920,
+ "samples": 96,
+ "samples_cpu": 24,
+ "exp": 0.35,
+ "fur": 16000,
+ "parts": [
+  "kit.py",
+  "world_lumi.py",
+  "rig.py",
+  "giant.py"
+ ],
+ "build": "lumi_build.py",
+ "film": [
+  "film.py",
+  "lumi_shots.py"
+ ],
+ "project": "lumi",
+ "audio": "lumi.wav",
+ "frames": 4230
+}

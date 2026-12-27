@@ -18,3 +18,12 @@ Our own look at the frames (30 fps, 3900 frames, 720x960, 130 s; German dub, Eng
 - **Story:** planted oddity (the mountain grows every year) explained by the war itself; one wise line said twice with a new meaning; both strong sides make it worse; first try fails as a joke; the laughed-at power wins; silence with two children; the insult becomes the wish in the last line. Same table, parasol and angle first and last.
 - **Jokes behind the hero:** the same chicken again and again; the parents hug while he eats soup, bored; seasons change in the doorway in 1.5 s.
 - **Captions:** one word, 69 % of the height; moved to about 90 % when a face or the important thing is there. Last word stays through 5 s of joy without voice.
+
+## The world reacts on the word (owner asked for this, 2026-12-27)
+- "here's the weird part" (640-728): birds burst up, cloud shadow over the valley, clouds slide off the volcano, first smoke.
+- "every year it grows" (739-795): seasons change in the doorway, about 10 in 2 s; the mountain is a bit bigger each time.
+- The two sides blame each other (800-852): a puff of smoke behind them.
+- "worst power in the world" (1011-1053): sun out in about 0.6 s, storm, laundry blows; on "Mud" (1059-1065) it is a sunny day again. A joke made by the weather.
+- After the explosion the clouds turn into a burning spiral until the lava stops; then grey; one ray of sun at "silent" (3326); a sprout where the two hands meet (3423).
+- Changes stay: ash on both armies, the wall becomes the bridge with stairs, plants and flags.
+Rule for our storyboards: one line "world reacts" per spoken line, at least two things per shot.

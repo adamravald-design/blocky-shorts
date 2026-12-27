@@ -33,3 +33,4 @@ Go through this page at the script, at the voice, at the shots and before the fi
 - [ ] `scripts/camera_check.py` on the motion test: median at least 0.6, fast 15-25 %, still under 15 %.
 - [ ] The path of the camera goes through nothing solid.
 - [ ] No body turns round in under about 8 frames, above all where a run or walk ends (fault in `lumi` at 41 s).
+- [ ] Every shot: at least two things in the surroundings react to the spoken line, on the word (style/reference_kingdoms.md).

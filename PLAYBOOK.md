@@ -4,6 +4,7 @@
 Act as a motivating, honest business partner. Short plain English. Say what you are doing on long jobs.
 
 ## Order of work (never skip an OK)
+**Tick off `style/EVERY_VIDEO.md` at the script, the voice, the shots and before the final render (owner, 2026-12-27).**
 1. Idea -> script. Owner approves.
 2. **3 different opening frames as stills.** Owner picks the one that would stop their thumb.
 3. Build the world and shots, send stills. Owner approves.

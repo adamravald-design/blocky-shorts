@@ -4,12 +4,12 @@ name: World film
 on:
   workflow_dispatch:
     inputs:
-      scene: { description: "File in blender/scenes (without .py)", required: true, default: winter_intro }
+      scene: { description: "File in blender/scenes: a scene (.py) or a list of scenes (.txt), without the ending", required: true, default: winter_intro }
       kit: { description: "Folder in blender/kits", required: true, default: winter }
       machines: { description: "How many machines (max 20)", required: true, default: "20" }
       size: { description: "Picture size", required: true, default: "540 960" }
       samples: { description: "Quality", required: true, default: "12" }
-      frames: { description: "Which pictures, like 0-239", required: true, default: "0-239" }
+      frames: { description: "Which pictures, like 0-239, 240-3190:3 or 5,9", required: true, default: "0-239" }
       settings: { description: "Extra settings (json)", required: false, default: "{}" }
       audio: { description: "Sound file in public/audio (empty = none)", required: false, default: "" }
 
@@ -19,8 +19,8 @@ jobs:
     outputs: { parts: "${{ steps.m.outputs.parts }}" }
     steps:
       - id: m
-        env: { F: "${{ inputs.frames }}", N: "${{ inputs.machines }}" }
-        run: python3 -c "import os,json; a,b=map(int,os.environ['F'].split('-')); n=min(int(os.environ['N']),20,b-a+1); print('parts='+json.dumps([','.join(map(str,range(a+k,b+1,n)))+',' for k in range(n)]))" >> "$GITHUB_OUTPUT"
+        env: { N: "${{ inputs.machines }}" }
+        run: python3 -c "import os,json; print('parts='+json.dumps(list(range(min(int(os.environ['N']),20)))))" >> "$GITHUB_OUTPUT"
   draw:
     needs: plan
     runs-on: ubuntu-latest
@@ -35,13 +35,13 @@ jobs:
       - uses: actions/cache@v4
         with: { path: scans, key: "scans-${{ hashFiles('blender/get_scans.py', 'blender/dem.py') }}" }
       - run: mkdir -p scans/_dem && { [ -f scans/_dem/teton.npz ] || { python blender/get_scans.py scans/ && python blender/dem.py scans/ teton 43.741 -110.802 13 2; }; }
-      - env: { P: "${{ matrix.part }}", ST: "${{ inputs.settings }}", SCANS: "scans/", KIT: "blender/kits/${{ inputs.kit }}", SZ: "${{ inputs.size }}", SP: "${{ inputs.samples }}", SCN: "${{ inputs.scene }}" }
-        run: set -o pipefail; python blender/real_film.py "blender/scenes/$SCN.py" pictures $SZ "$SP" "$P" "$ST" 2>&1 | grep --line-buffered -E ">>>|Error|File|line "
-      - id: n
-        run: echo "n=$(echo '${{ matrix.part }}' | cut -d, -f1)" >> "$GITHUB_OUTPUT"
+      - env: { K: "${{ matrix.part }}", N: "${{ inputs.machines }}", F: "${{ inputs.frames }}", ST: "${{ inputs.settings }}", SCANS: "scans/", KIT: "blender/kits/${{ inputs.kit }}", SZ: "${{ inputs.size }}", SP: "${{ inputs.samples }}", SCN: "${{ inputs.scene }}" }
+        run: |
+          set -o pipefail; python blender/share.py "$SCN" "$F" "$K" "$N" > share.txt; cut -c1-150 share.txt
+          while read -r S P <&3; do python blender/real_film.py "blender/scenes/$S.py" pictures $SZ "$SP" "$P" "$ST" 2>&1 | grep --line-buffered -E ">>>|Error|File|line "; done 3< share.txt
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "pictures-${{ steps.n.outputs.n }}", path: "pictures/[0-9]*.png", retention-days: 5, compression-level: 0 }
+        with: { name: "pictures-${{ matrix.part }}", path: "pictures/[0-9]*.png", retention-days: 5, compression-level: 0 }
   film:
     needs: draw
     runs-on: ubuntu-latest

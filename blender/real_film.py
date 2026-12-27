@@ -13,7 +13,7 @@ sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=SPP; cy.use
 vl=sc.view_layers[0]; vl.use_pass_z=True; r=sc.render; r.use_persistent_data=True; r.resolution_x,r.resolution_y=PW,PH_; r.image_settings.media_type='MULTI_LAYER_IMAGE'; r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='16'; r.motion_blur_shutter=.5; r.motion_blur_position='CENTER'
 def rd(f): pt={p.name().split('.')[-1]:np.asarray(list(p.channels.values())[0].pixels) for p in OpenEXR.File(f).parts}; z=pt['Depth'].astype(np.float64); return pt['Combined'][...,:3],z[...,0] if z.ndim==3 else z
 tell('built in %.0f s, %d things'%(time.time()-T0,len(bpy.data.objects)))
-L=[int(q) for q in FRM.strip(",").split(',')] if ',' in FRM else (lambda a,s:list(range(int(a[0]),int(a[-1])+1,s)))(FRM.split(':')[0].split('-'),int(FRM.split(':')[1]) if ':' in FRM else 1)
+L=[f for q in FRM.strip(',').split(',') for f in (lambda a,st:range(int(a[0]),int(a[-1])+1,st))(q.split(':')[0].split('-'),int(q.split(':')[1]) if ':' in q else 1)]   # first-last[:step], any number of them with commas between
 def aim(o,c):                                                                     # c: place, turn (3x3), angle
     o.location=c[0]; o.rotation_mode='QUATERNION'; q=mu.Matrix(np.asarray(c[1]).tolist()).to_quaternion(); aim.q=q if not hasattr(aim,'q') or aim.q.dot(q)>=0 else -q; o.rotation_quaternion=aim.q; cam.angle=c[2]
 raw=OUTD+'/_%d.exr'%os.getpid(); r.filepath=raw

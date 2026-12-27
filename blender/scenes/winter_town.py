@@ -312,7 +312,7 @@ class E4:
 class E5:
     def act(s,f):
         r=light('gold'); caps(); ps,lc=facepose((2.0,-96,z_(GX)+17.5),0,back=7.0,up=1.2,k=3.0); gr=ramp(f,2972,2992); sm=ramp(f,2990,2998); q=WI.pose(f,ps,lc,0,(0,-126,z_(GX)+7),3.0,soft=1.0,roll=.10*math.sin(f*.12)*sm,gaze=(0,-.15)); SCF.set(f,q,3.0,0,float(gr),.7); z=z_(GX)
-        for P,x,y,fc,yw in((GP_,-3.4,-111.5,say(f,'happyArcs',talk=False),2.6),(K,-.6,-112.2,'smug__' if f<2995 else 'happyArcs__',2.9)): l=(x,y,gh(x,y)); w=ramp(f,2996,3005); y_=lerp(yw,yw-2.7+.1,w); p=lookat(breath(f,x),l,float(y_),lerp((2,-98,z+17),(0,-126,z+5),w)); p=arm(p,'L' if P is GP_ else 'R',(.25,-.35,.9),ramp(f,2972,2980)*(1-w)); act(P,l,float(y_),p,fc)
+        for P,x,y,fc,yw in((GP_,-3.4,-111.5,say(f,'happyArcs',talk=False),2.6),(K,-.6,-112.2,'smug__' if f<2995 else 'happyArcs__',2.9)): l=(x,y,gh(x,y)); w=ramp(f,2994,3009); y_=lerp(yw,yw-2.7+.1,w); p=lookat(breath(f,x),l,float(y_),lerp((2,-98,z+17),(0,-126,z+5),w)); p=arm(p,'L' if P is GP_ else 'R',(.25,-.35,.9),ramp(f,2972,2980)*(1-w)); act(P,l,float(y_),p,fc)
         people(f,-110,-80,'cheer',(0,-96,14),t0=2990,skip=lambda x,y:abs(x)<14); faces('happyArcs_bigD_'); flk(f,(0,-112,8),(0,-126,z+6),(.6,.2,-2.6),.6); return r
     def cam(s,f): z=z_(GX); return ck(f,[(2968,(.4,-130.5,z+5.0),(.2,-104,z+11.4),54),(3017,(-.4,-127.5,z+5.2),(-.2,-104,z+11.0),54)])
 @shot(3017,3083)

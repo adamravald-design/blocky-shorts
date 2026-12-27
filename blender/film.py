@@ -35,6 +35,8 @@ def who(n):
     if n not in P: P[n]=Person(CAST[n][0],CAST[n][1],n); P[n].show(False)
     return P[n]
 USED=set(); GI=Giant({k:v for k,v in np.load(G['dir']+'/faces.npz').items()},fur=int(G.get('fur',16000))); PROPS={o.name:o for o in COLS['props'].objects}; COPY={}
+for o_ in PROPS.values(): o_.hide_render=True
+GI.show(False)
 def put(n,pose,loc,yaw=0,face='blank__',ground=True):
     a=who(n); a.setface(face); a.solve(pose,loc,yaw); a.apply(); 
     if n not in USED: USED.add(n); a.show(True)
@@ -60,6 +62,7 @@ def gmix(a,b,w):
         x,y=a['hands'][sd],b['hands'][sd]; h={}; cv=lambda q:np.array([ (c if isinstance(c,(tuple,list)) else (c*.75,c,c*.8)) for c in (HANDP[q] if isinstance(q,str) else q)],float)
         for k in set(x)|set(y):
             if k=='curl': h[k]=[tuple(r) for r in cv(x.get(k,'relax'))*(1-w)+cv(y.get(k,'relax'))*w]
+            elif k=='fan': h[k]=f(x.get(k,FANG) if x.get(k) is not None else FANG,y.get(k,FANG) if y.get(k) is not None else FANG)
             elif k=='press': h[k]=x.get(k) if w<.5 and x.get(k) is not None else y.get(k) if y.get(k) is not None else x.get(k)
             elif k=='pressw': h[k]=f(x.get(k,(0,)*5),y.get(k,(0,)*5))
             elif k=='el' and (k not in x or k not in y): h[k]=x.get(k,y.get(k))
@@ -96,10 +99,10 @@ def spread(i,c,r):                                                            # 
 # ---- snow in the air, snow thrown up, footprints
 def cloud(name,n,r,m,sub=1):
     bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=1); v=np.array([p.co for p in bm.verts]); f=np.array([[q.index for q in x.verts] for x in bm.faces]); bm.free(); me=bpy.data.meshes.new(name); rg=np.random.default_rng(5); me.from_pydata(np.zeros((n*len(v),3)),[],(f[None]+np.arange(n)[:,None,None]*len(v)).reshape(-1,3)); me.materials.append(m); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new(name,me); sc.collection.objects.link(o); return dict(o=o,v=v,n=n,r=r*rg.uniform(.5,1.35,n),b=rg.uniform(0,1,(n,3)),w=rg.uniform(0,6.28,(n,3)),s=rg.uniform(.7,1.3,n))
-FLK=cloud('Flakes',2600,.045,SNOW); BIT=cloud('Bits',900,.075,SNOW)
+FLK=cloud('Flakes',2600,.042,SNOW,2); BIT=cloud('Bits',900,.075,SNOW)
 def snowfall(t,box=26,fall=3.2,wind=(0.6,0),n=2600,size=1.0,center=None,keep=None):
     """Falls in a box in front of the camera; keep(points) -> which of them may be seen (not inside a house)."""
-    c=np.asarray(center if center is not None else CAM['p']+(CAM['q']-CAM['p'])/max(1e-6,np.linalg.norm(CAM['q']-CAM['p']))*box*.45); L=A3(box,box,box); d=FLK; v=np.c_[wind[0]*d['s']*t+.5*np.sin(t*1.1+d['w'][:,0]),wind[1]*d['s']*t+.5*np.cos(t*.9+d['w'][:,1]),-fall*d['s']*t]; p=d['b']*L+v; p=c-L/2+np.mod(p-(c-L/2),L); vis=np.arange(d['n'])<n; vis&=np.linalg.norm(p-CAM['p'],axis=1)>1.4
+    c=np.asarray(center if center is not None else CAM['p']+(CAM['q']-CAM['p'])/max(1e-6,np.linalg.norm(CAM['q']-CAM['p']))*box*.45); L=A3(box,box,box); d=FLK; v=np.c_[wind[0]*d['s']*t+.5*np.sin(t*1.1+d['w'][:,0]),wind[1]*d['s']*t+.5*np.cos(t*.9+d['w'][:,1]),-fall*d['s']*t]; p=d['b']*L+v; p=c-L/2+np.mod(p-(c-L/2),L); vis=np.arange(d['n'])<n; vis&=np.linalg.norm(p-CAM['p'],axis=1)>2.6
     if keep is not None: vis&=keep(p)
     s=np.where(vis,d['r']*size,0); d['o'].data.vertices.foreach_set('co',(p[:,None]+d['v'][None]*s[:,None,None]).astype(np.float32).ravel()); d['o'].data.update(); d['o'].hide_render=False
 OUT=lambda p:p[:,1]<-.9
@@ -153,7 +156,7 @@ CUR=[None]; NFR=0; EXPO=G.get('exp',.35)
 def begin(s):
     for c in sc.collection.children:
         if c.name in COLS: c.hide_render=c.name not in s['sets'] and c.name not in('props','giant','misc')
-    setsky(s['sky']); [spread(i,(0,0,-999),-50) for i in range(4)]; O_['HLampLight'].data.energy=800; O_['DoorL'].rotation_euler=O_['DoorR'].rotation_euler=(0,0,0); O_['T_sash'].location.z=0
+    setsky(s['sky']); [spread(i,(0,0,-999),-50) for i in range(4)]; O_['HLampLight'].data.energy=800; O_['DoorL'].rotation_euler=O_['DoorR'].rotation_euler=(0,0,0); O_['T_sash'].location.z=0; O_['N_sash'].location.z=FZ; O_['N'].location.z=FZ
     if 'patch' in s: s['P']=s.get('P') or s['patch'](); open_ground(s['P'])
     else: open_ground(None)
     for n in('key','rim','fill'): light(n,(0,0,50),(0,0,0),0)
@@ -165,7 +168,8 @@ def scene_at(f):
         for x in SHOTS:
             if x.get('P'): x['P'].o.hide_render=True
         begin(s); CUR[0]=s
-    before=set(USED); USED.clear(); keep=before
+    before=set(USED); USED.clear(); keep=before; PUFFS_USED[0]=0
+    for o in PUFFS: o.hide_render=True
     for n in keep:                                                             # everything stays hidden unless this picture asks for it
         if isinstance(n,tuple): (PROPS.get(n[1]) or COPY.get(n[1])).hide_render=True
     ex=s.get('exp',0); sc.view_settings.exposure=EXPO+ex; s['t']=t; args=[t]; s['fn'](t,s.get('D')) if s.get('setup') else s['fn'](t)

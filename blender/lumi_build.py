@@ -103,7 +103,7 @@ def neighbour(i,x,paint,kidheight=1):                        # one house of the 
 def build_world():
     global PANEM,CURTB,ICEP,SNOWT,BULBC,WALLS,SHADE,FS
     PANEM=paneM(); CURTB,_,_=mat('curtainb','#5b8fc8',.9,Sheen_Weight=.5); ICEP=wood('icep','#a8cbe8','#7fa8cc',.2); SNOWT,_,_=mat('snowt','#eef4fc',.8,Sheen_Weight=.4); BULBC=glow('bulbc','#9fdcff',30); SHADE=glow('shade','#ffcf8a',5); WALLS=[wood('w1','#6b4a34','#4c3222',.2),wood('w2','#8a6a3e','#5e4526',.2),wood('w3','#6e3f38','#4a2a25',.2),wood('w4','#4d6a58','#33493c',.2)]; FS=frostmask()
-    WALLK=wood('wallk','#b98a5a','#8a6138',.2); WALLB=wood('wallb','#5f86b4','#45658c',.2); BRASS,_,_=mat('brass','#c8923a',.3,Metallic=1); DOORM=wood('doorm','#4fb0a6','#2f6a66',.25); FIRE=glow('fire','#ff7a26',26); PAPER,_,_=mat('paper','#fbf8ee',.9); INKM,_,_=mat('inkm','#1b2a55',.9); REDP,_,_=mat('redp','#d8261e',.8); PORC,_,_=mat('porc','#f2f4f8',.18,Coat_Weight=.6); SOUP,_,_=mat('soup','#d8692a',.15,Coat_Weight=.5); BLANK,_,_=mat('blanket','#c8402e',1,Sheen_Weight=.6); BLANK2,_,_=mat('blanket2','#e8c070',1,Sheen_Weight=.6); WOOL,_,_=mat('wool','#f6f8fc',.95,Sheen_Weight=.8); WOOLB,_,_=mat('woolb','#7fb8ea',.95,Sheen_Weight=.8); SPUD=mat('spud','#b07a3c',.85)[0]; STEEL,_,_=mat('steel','#9aa4ae',.28,Metallic=1)
+    WALLK=wood('wallk','#8d6f56','#63493a',.2); WALLB=wood('wallb','#5f86b4','#45658c',.2); FLK_=glow('flk','#7fc8ff',1.6); BRASS,_,_=mat('brass','#c8923a',.3,Metallic=1); DOORM=wood('doorm','#4fb0a6','#2f6a66',.25); FIRE=glow('fire','#ff7a26',26); PAPER,_,_=mat('paper','#fbf8ee',.9); INKM,_,_=mat('inkm','#1b2a55',.9); REDP,_,_=mat('redp','#d8261e',.8); PORC,_,_=mat('porc','#f2f4f8',.18,Coat_Weight=.6); SOUP,_,_=mat('soup','#d8692a',.15,Coat_Weight=.5); BLANK,_,_=mat('blanket','#c8402e',1,Sheen_Weight=.6); BLANK2,_,_=mat('blanket2','#e8c070',1,Sheen_Weight=.6); WOOL,_,_=mat('wool','#f6f8fc',.95,Sheen_Weight=.8); WOOLB,_,_=mat('woolb','#7fb8ea',.95,Sheen_Weight=.8); SPUD=mat('spud','#b07a3c',.85)[0]; STEEL,_,_=mat('steel','#9aa4ae',.28,Metallic=1)
     # ---- the ground: fine in front of the houses, where people walk
     cset('ground'); xs=np.concatenate([np.arange(-190,-126,4.0),np.arange(-126,64,.5),np.arange(64,150,4.0)]); ys=np.concatenate([np.arange(-70,-34,2.0),np.arange(-34,1.0,.5),np.arange(1,60,1.6),np.arange(60,240,4.0)]); vs=[(x,y,(GH-1.5 if y>.6 and y<24.5 and 29.0<x<59.5 else gz(x,y)-.15-(1.2 if (y>.6 and y<24 and ((-9.8<x<59) or min(abs(x-q) for q in STREET)<7.0)) else 0))) for x in xs for y in ys]; m=len(ys); me=bpy.data.meshes.new('ground'); me.from_pydata(vs,[],[[i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1] for i in range(len(xs)-1) for j in range(m-1)]); me.materials.append(SNOW); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=place(me,(0,0,0)); o.name='GROUND'
     # ---- the village on the hills behind, pines
@@ -145,9 +145,9 @@ def build_world():
     for k in range(5): p=Lp[8+k*7]; b.cone((p.x,p.y,-.3),.35,max(.1,p.z),GICE,7,r2=.22)
     place(b.obj('slide'),(0,0,0)); G['slide']=[list(p) for p in Lp]
     # ---- our house, outside
-    cset('house'); homefront(RED,9.9,11.6,6.4,22)
-    with moved(LX,0,0): homefront(RED,9.9,11.6,6.4,22)
-    windowframe(); 
+    cset('house'); homefront(RED,9.9,11.6,6.4,16)
+    with moved(LX,0,0): homefront(RED,9.9,11.6,6.4,16)
+    windowframe(); boxes('seam',[((9.9,-.45,5.6),(.7,.5,12.2),TRIM)])
     with moved(LX,0,0): windowframe()
     b=SB(); R.seed(12); x=29.9; pl=.88
     while x<58.6:                                             # the lower part with the front door and the kitchen window
@@ -166,6 +166,7 @@ def build_world():
     for s_ in(-1,1): b.box((DOORX+s_*3.45,-.95,FZ+1.6),(.28,.28,3.6),TRIM); b.box((DOORX+s_*3.45,-4.1,FZ+.4),(.28,.28,3.4),TRIM); b.box((DOORX+s_*3.45,-2.5,FZ+2.6),(.2,3.5,.2),TRIM,(math.atan2(1.2,3.2),0,0)); b.box((DOORX+s_*3.95,-.9,FZ+5.2),(.5,.5,.8),FLAME)
     b.put('lowfront',.11,.12); lamp('POINT',(DOORX-3.6,-2.0,FZ+5.6),'#ffb060',230,.4); lamp('POINT',(DOORX+3.6,-2.0,FZ+5.6),'#ffb060',230,.4)
     with moved(KITX,0,FZ): windowframe()
+    with moved(KITX,0,FZ): boxes('N_sash',[((0,.03,WZ0+.12),(5.7,.16,.24),TRIM),((0,.03,WZ1-.12),(5.7,.16,.24),TRIM),((-2.75,.03,5.15),(.24,.16,6.1),TRIM),((2.75,.03,5.15),(.24,.16,6.1),TRIM)])
     pane('K',0,0,.55,4,(-.62,3.95,2.3),700,750); pane('L',LX,0,.30,5,(-.35,3.35,3.4),700,750); pane('N',KITX,FZ,.38,6)
     # ---- inside: two rooms, corridor, stairs, hall with kitchen
     cset('kroom'); bedroom(0,WALL,TRIM,(RUG,CURT),QUILT,5.0)
@@ -196,7 +197,7 @@ def build_world():
     b.box((50.6,8.0,FZ+2.35),(6.4,3.8,.28),PLANK); [b.box((50.6+sx*2.8,8.0+sy*1.5,FZ+1.1),(.34,.34,2.3),PLANK) for sx in(-1,1) for sy in(-1,1)]; [b.cone((x,y,FZ),.55,1.35,PLANK,12,r2=.62) for x,y in((48.4,11.2),(52.8,11.2))]
     b.box((55.6,17.5,FZ+2.0),(4.2,3.2,4.0),IRON); b.box((55.6,15.85,FZ+1.7),(2.6,.16,1.7),FIRE); [b.box((54.5+k*.55,15.72,FZ+1.7),(.10,.12,1.8),IRON) for k in range(5)]; b.box((55.6,17.5,FZ+4.05),(4.6,3.6,.22),STEEL); b.cone((56.4,18.2,FZ+4.1),.42,8.2,IRON,14,r2=.42); b.cone((54.7,17.2,FZ+4.15),.8,.75,CURT,20,r2=.86)
     b.box((57.2,7,FZ+1.75),(1.9,9,3.5),TRIM); b.box((57.1,7,FZ+3.6),(2.2,9.2,.2),PLANK); [b.box((57.7,7,z),(1.0,8,.18),PLANK) for z in(FZ+6,FZ+8)]; [b.cone((57.6,3.6+k*.95,FZ+6.1+2*(k%2)),.32,.5,(PORC,CURTB,OCH,PORC)[k%4],14,r2=.38) for k in range(8)]
-    place(b.obj('hall'),(0,0,0)); lamp('POINT',(55.4,14.4,FZ+2.4),'#ff7a30',700,.5); lamp('POINT',(50.6,8,FZ+8.2),'#ffb060',1300,.5); lamp('POINT',(36,19.5,4.4),'#ffb468',900,.6); lamp('POINT',(34,12,2),'#ffae60',1100,.6); lamp('AREA',(47,3.2,4.6),'#ffd2a0',600,3,(49,8,-3))
+    place(b.obj('hall'),(0,0,0)); lamp('POINT',(55.4,14.4,FZ+2.4),'#ff8a48',520,.5); lamp('POINT',(50.6,8,FZ+8.2),'#ffd3a0',900,.5); lamp('POINT',(36,19.5,4.4),'#ffd0a0',700,.6); lamp('POINT',(34,12,2),'#ffcf9c',800,.6); lamp('AREA',(47,3.2,4.6),'#ffe6cc',450,3,(49,8,-3))
     # the lamp it will touch, by the door
     b=B(); b.cone((DOORX+4.2,2.6,FZ),.55,.22,BRASS,20,r2=.5); b.cone((DOORX+4.2,2.6,FZ+.2),.09,5.2,BRASS,10,r2=.09); place(b.obj('HLamp'),(0,0,0)); b=B(); b.cone((0,0,0),1.05,1.35,SHADEH,24,r2=.6); o=place(b.obj('HLampShade'),(DOORX+4.2,2.6,FZ+5.0)); l=lamp('POINT',(DOORX+4.2,2.6,FZ+5.5),'#ffb060',800,.5); l.name='HLampLight'
     # the front door: planks in two halves with a jagged crack between them
@@ -221,7 +222,7 @@ def build_world():
         for k in range(28): a=k/28*6.283; b.blob((1.1*math.cos(a),17.0+1.1*math.sin(a),8.8),(.14,.14,.08),LINER,2,0); b.cone((.95*math.cos(a),17+.95*math.sin(a),7.4),.02,1.4,LINE,4,r2=.025)
         for k in range(9): b.box((-16,19.4,1+k*.9),(7,.24,.22),PLANK)
         [b.box((-16+q*3.4,19.4,4.8),(.3,.4,9.4),PLANK) for q in(-1,1)]
-        b.box((0,-2,.28),(5.2,8.6,.5),MATB); b.blob((0,-3.4,.95),(1.75,3.1,.62),BLANK,4,.10,1.4); b.blob((0,.55,.82),(1.35,.8,.36),PILL,4,.12,1.4); b.blob((3.9,-4.6,.62),(.62,.62,.62),BALL,4,0); b.box((-3.8,-3.9,.55),(1.4,.9,1.1),BLU,(0,0,.3)); b.box((-3.7,-1.9,.9),(1.0,1.0,.08),PLANK); [b.box((-3.7+sx*.4,-1.9+sy*.4,.45),(.1,.1,.9),PLANK) for sx in(-1,1) for sy in(-1,1)]; b.cone((-3.7,-1.9,.95),.22,.55,SHADE,12,r2=.14)
+        b.box((0,-2,.28),(5.2,8.6,.5),MATB); b.blob((0,-3.0,.62),(2.15,3.1,1.75),BLANK,4,.08,1.6); b.blob((0,.55,.82),(1.35,.8,.36),PILL,4,.12,1.4); b.blob((3.9,-4.6,.62),(.62,.62,.62),BALL,4,0); b.box((-3.8,-3.9,.55),(1.4,.9,1.1),BLU,(0,0,.3)); b.box((-3.7,-1.9,.9),(1.0,1.0,.08),PLANK); [b.box((-3.7+sx*.4,-1.9+sy*.4,.45),(.1,.1,.9),PLANK) for sx in(-1,1) for sy in(-1,1)]; b.cone((-3.7,-1.9,.95),.22,.55,SHADE,12,r2=.14)
         place(b.obj('gym'),(0,0,0)); text('SCHOOL GYM',(11.5,19.3,9.5),2.0,LINER); lamp('AREA',(0,0,17),'#cfe0ff',900,14,(0,0,0)); lamp('POINT',(-3.7,-2.9,2.0),'#ffb060',160,.3); lamp('AREA',(9,-14,9),'#ffd9ae',420,3,(0,-2,1))
     # ---- the storm of seven winters ago
     cset('storm')
@@ -239,7 +240,7 @@ def build_world():
     mitten('MittenA'); mitten('MittenB')
     b=B(); b.cone((0,0,-2.6),.10,4.6,PLANK,10,r2=.10); b.box((0,0,2.05),(.75,.14,.14),PLANK); b.box((0,-.04,-3.3),(1.35,.10,1.6),STEEL,(.10,0,0)); place(b.obj('Shovel'),(0,0,0)).name='Shovel'
     for q in(1,2): R.seed(q); b=B(); b.blob((0,0,0),(.42,.34,.33),SPUD,4,.22,1.5); b.blob((.02,-.05,.29),(.20,.13,.07),PILL,3,.2,2); place(b.obj('Potato'),(0,0,0)).name=f'Potato{q}'
-    b=B(); b.cone((0,0,0),.45,.10,PORC,24,r2=.5); b.cone((0,0,.1),.5,.55,PORC,28,r2=.95); b.cone((0,0,.50),.80,.03,SOUP,28,r2=.86); place(b.obj('Bowl'),(0,0,0)).name='Bowl'
+    b=B(); b.cone((0,0,0),.45,.10,PORC,24,r2=.5); b.cone((0,0,.1),.5,.55,PORC,28,r2=.95); b.cone((0,0,.62),.84,.05,SOUP,28,r2=.86); place(b.obj('Bowl'),(0,0,0)).name='Bowl'
     for q in range(4): b=B(); b.box((0,0,0),(.34,.34,.34),CLEAR); place(b.obj('Cube'),(0,0,0)).name=f'Cube{q}'
     b=B(); b.cone((0,0,-1.6),.05,1.5,STEEL,8,r2=.05); b.blob((0,0,0),(.20,.10,.26),STEEL,3,0); place(b.obj('Spoon'),(0,0,0)).name='Spoon'
     b=B(); b.blob((0,0,0),(.55,.5,.95),WOOL,4,.06,1.5); b.blob((0,-.30,.62),(.34,.26,.34),mat('bskin','#dbe6f5',.6)[0],4,0); [b.blob((sx*.12,-.55,.66),(.045,.03,.055),BLACK,2,0) for sx in(-1,1)]; b.blob((0,.05,.85),(.44,.42,.36),WOOLB,4,.05,2); b.box((0,-.02,-.2),(1.16,1.06,.16),WOOLB,(0,.2,0)); place(b.obj('Baby'),(0,0,0)).name='Baby'
@@ -261,9 +262,13 @@ def build_world():
         for j in range(9): a=i/n*2*math.pi; u=j/8; q=1.28+.30*u+.07*math.sin(a*9)*u; vs.append((q*1.12*math.cos(a),q*.80*math.sin(a),-u*2.1))
     b.add(vs,[[i*9+j,(i+1)*9+j,(i+1)*9+j+1,i*9+j+1] for i in range(n) for j in range(8)],BLANK); place(b.obj('Blanket'),(0,0,0)).name='Blanket'      # round the shoulders, hangs from the chest
     text('THURSDAY',(0,0,0),.55,REDP,name='Calendar'); boxes('CalendarBoard',[((0,.08,0),(3.6,.1,2.2),PAPER),((0,.05,.95),(3.6,.14,.4),REDP)])
-    b=B(); [b.box((0,-.02,0),(.30,.02,.05),WOOL,(0,a*math.pi/3,0)) for a in range(3)]; place(b.obj('Clip'),(0,0,0)).name='Clip'
+    b=B(); [b.box((0,-.02,0),(.30,.02,.05),FLK_,(0,a*math.pi/3,0)) for a in range(3)]; place(b.obj('Clip'),(0,0,0)).name='Clip'
     # the giant
     cset('giant'); build_giant(); cset('misc')
     for m in(DOORM,WALLK,WALLB,FLOOR,PLANK,DARK,TRIM,CURT,RUG,IRON,BRASS,SHADEH,GRN,WALL,CURTB): frosty(m)
     freeze(''); bpy.context.view_layer.update()
-CLEAR,_,_=mat('clear','#e6f4ff',.05,Transmission_Weight=1.0,IOR=1.2); SHELL=icemat('shell','#4f9fe0','#eaf7ff',.86,.10); SHADEH=glow('shadeh','#ffcf8a',6)
+def shellM():                                                 # clear thick ice: you see the house through it, with white cracks and patches of frost
+    m,nt,b=mat('shell','#c4e6ff',.06,Transmission_Weight=1.0,IOR=1.10); L=nt.links; geo=node(nt,'ShaderNodeNewGeometry'); f=lambda op,a,c=None,c3=None:(lambda n:([L.new(q,n.inputs[k]) if hasattr(q,'links') else setattr(n.inputs[k],'default_value',q) for k,q in enumerate((a,c,c3)) if q is not None],n.outputs[0])[-1])(node(nt,'ShaderNodeMath',operation=op))
+    w=node(nt,'ShaderNodeTexNoise',i_Scale=.5,i_Detail=6); L.new(geo.outputs['Position'],w.inputs['Vector']); add=node(nt,'ShaderNodeVectorMath',operation='MULTIPLY_ADD'); L.new(w.outputs['Color'],add.inputs[0]); add.inputs[1].default_value=(1.6,1.6,1.6); L.new(geo.outputs['Position'],add.inputs[2]); v=node(nt,'ShaderNodeTexVoronoi',i_Scale=.33,feature='DISTANCE_TO_EDGE'); L.new(add.outputs[0],v.inputs['Vector']); cr=f('MULTIPLY',f('MAXIMUM',f('SUBTRACT',.022,v.outputs[0]),0),38.0); n=node(nt,'ShaderNodeTexNoise',i_Scale=.42,i_Detail=9,i_Roughness=.72); L.new(geo.outputs['Position'],n.inputs['Vector']); fr_=f('MULTIPLY',f('MAXIMUM',f('SUBTRACT',n.outputs[0],.53),0),4.2); k=f('MINIMUM',f('ADD',cr,fr_),.80)
+    d=node(nt,'ShaderNodeBsdfPrincipled'); d.inputs['Base Color'].default_value=srgb('#eef7ff'); d.inputs['Roughness'].default_value=.6; mx=node(nt,'ShaderNodeMixShader'); L.new(k,mx.inputs[0]); L.new(b.outputs[0],mx.inputs[1]); L.new(d.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],nt.nodes['Material Output'].inputs[0]); bp=node(nt,'ShaderNodeBump',i_Strength=.35,i_Distance=.2); L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal']); return m
+CLEAR,_,_=mat('clear','#e6f4ff',.05,Transmission_Weight=1.0,IOR=1.2); SHELL=shellM(); SHADEH=glow('shadeh','#ffcf8a',6)

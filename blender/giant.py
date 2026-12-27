@@ -107,8 +107,8 @@ class Giant:
             W0=fr(RW*hsz,w2); [setattr(o,'matrix_world',m4(W0)) for q,o in s.o.items() if q.startswith('palm'+sd)]; cv=h.get('curl','relax'); cv=HANDP[cv] if isinstance(cv,str) else cv; spd=h.get('spread',1.0); tips=[]; jn=[]
             for f in range(5):
                 c=cv[f]; c3=c if isinstance(c,(tuple,list)) else (c*.75,c,c*.8)
-                if f<4: M=W0@fr(ry(math.radians(FANG[f]*spd)*sg),(FX[f]*sg,0,3.2)); seg=[FLEN[f]*q[0]*.97 for q in FPART]
-                else: M=W0@fr(ry(math.radians(58)*sg),(1.15*sg,0,.9)); seg=[q[0] for q in TH]
+                if f<4: M=W0@fr(ry(math.radians(h['fan'][f] if h.get('fan') is not None else FANG[f]*spd)*sg),(FX[f]*sg,0,3.2)); seg=[FLEN[f]*q[0]*.97 for q in FPART]
+                else: M=W0@fr(ry(math.radians(h.get('thumb',58))*sg),(1.15*sg,0,.9)); seg=[q[0] for q in TH]
                 pr=h.get('press'); pw=h.get('pressw',(1,)*5)[f] if pr is not None else 0
                 for j in range(3):
                     if f==4 and j: M=M@fr(ry(-math.radians((20,12)[j-1])*sg),(0,0,0))

@@ -17,7 +17,8 @@
    },
    "sleeves": {
     "color": "#1c1c22",
-    "rib": "#121216"
+    "rib": "#121216",
+    "length": 0.72
    },
    "legs": {
     "color": "#8e9098",
@@ -41,7 +42,8 @@
     "trim": "#fff4dc"
    },
    "sleeves": {
-    "color": "#e8a030"
+    "color": "#e8a030",
+    "length": 0.72
    },
    "legs": {
     "color": "#3f6a8a",
@@ -66,7 +68,8 @@
     "trim": "#d8c08a"
    },
    "sleeves": {
-    "color": "#3d5a44"
+    "color": "#3d5a44",
+    "length": 0.72
    },
    "legs": {
     "color": "#4a3a2e",
@@ -87,7 +90,8 @@
     "trim": "#d8c08a"
    },
    "sleeves": {
-    "color": "#3d5a44"
+    "color": "#3d5a44",
+    "length": 0.72
    },
    "legs": {
     "color": "#4a3a2e",
@@ -110,7 +114,8 @@
     "color": "#3a7ab0"
    },
    "sleeves": {
-    "color": "#3a7ab0"
+    "color": "#3a7ab0",
+    "length": 0.72
    },
    "legs": {
     "color": "#3a3530",
@@ -134,7 +139,8 @@
     "trim": "#ffe8c0"
    },
    "sleeves": {
-    "color": "#d8663a"
+    "color": "#d8663a",
+    "length": 0.72
    },
    "legs": {
     "color": "#3a4a6a",
@@ -158,7 +164,8 @@
     "color2": "#e84a3a"
    },
    "sleeves": {
-    "color": "#ffffff"
+    "color": "#ffffff",
+    "length": 0.72
    },
    "legs": {
     "color": "#2f7ad0",
@@ -179,7 +186,8 @@
     "trim": "#e8b43c"
    },
    "sleeves": {
-    "color": "#2c3f7a"
+    "color": "#2c3f7a",
+    "length": 0.72
    },
    "legs": {
     "color": "#24242c",
@@ -203,7 +211,8 @@
     "trim": "#e8b43c"
    },
    "sleeves": {
-    "color": "#7a2c4a"
+    "color": "#7a2c4a",
+    "length": 0.72
    },
    "legs": {
     "color": "#24242c",
@@ -228,7 +237,8 @@
    },
    "sleeves": {
     "color": "#6ea6dc",
-    "cuff": "#ffffff"
+    "cuff": "#ffffff",
+    "length": 0.72
    },
    "legs": {
     "color": "#e6eefa",

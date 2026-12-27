@@ -255,10 +255,11 @@ export const armSide = (o: Outfit, skin: string) => {
       g.fillStyle = s.cuff; g.fillRect(0, 256 * 0.87, 128, 256 * 0.13);
       g.fillStyle = s.color; g.fillRect(0, 256 * 0.905, 128, 4); g.fillRect(0, 256 * 0.95, 128, 4);
     }
-    if (s.rib && len >= 1) {                                       // knit cuff: a darker ribbed band at the wrist, a crease above it
-      g.fillStyle = s.rib; g.fillRect(0, 256 * 0.86, 128, 256 * 0.14);
-      g.fillStyle = "rgba(255,255,255,0.06)"; for (let x = 6; x < 128; x += 12) g.fillRect(x, 256 * 0.86, 4, 256 * 0.14);
-      g.fillStyle = "rgba(0,0,0,0.22)"; if (finish.premium) ribs(g, 128, 256 * 0.86, 256); else { g.fillRect(0, 256 * 0.6, 128, 3); g.fillRect(0, 256 * 0.74, 128, 3); }
+    if (s.rib && len > 0.5) {                        // knit cuff: a darker ribbed band at the wrist (a shorter sleeve shows the hand below it), a crease above it
+      const e = 256 * len;
+      g.fillStyle = s.rib; g.fillRect(0, e - 256 * 0.14, 128, 256 * 0.14);
+      g.fillStyle = "rgba(255,255,255,0.06)"; for (let x = 6; x < 128; x += 12) g.fillRect(x, e - 256 * 0.14, 4, 256 * 0.14);
+      g.fillStyle = "rgba(0,0,0,0.22)"; if (finish.premium) ribs(g, 128, e - 256 * 0.14, e); else { g.fillRect(0, e - 256 * 0.4, 128, 3); g.fillRect(0, e - 256 * 0.26, 128, 3); }
     }
   });
 };

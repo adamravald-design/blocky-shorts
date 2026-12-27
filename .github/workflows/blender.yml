@@ -1,0 +1,61 @@
+name: Blender kit
+
+# Makes the zip the owner renders on their own PC, tries its START file on a real Windows machine, and can draw the pictures on many machines instead.
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "Folder in blender/jobs", required: true, default: town_test }
+      machines: { description: "Draw it here too, on this many machines (0 = no)", required: true, default: "0" }
+      size: { description: "Picture size when drawn here", required: true, default: 720x1280 }
+      samples: { description: "Quality when drawn here", required: true, default: "48" }
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm i --no-save playwright && npx playwright install --with-deps chromium && sudo apt-get install -y -qq ffmpeg python3-numpy
+      - id: m
+        env: { J: "${{ inputs.job }}", N: "${{ inputs.machines }}" }
+        run: |
+          read A B < <(jq -r '"\(.from) \(.to)"' "blender/jobs/$J/job.json")
+          node blender/bake.cjs "blender/jobs/$J/acting.json" bake "$A" "$B"
+          blender/make_kit.sh "$J" bake "kit.zip"
+          python3 - "$A" "$B" "$N" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys; a, b, n = map(int, sys.argv[1:]); t = b - a + 1; n = min(n, t, 20)
+          print("matrix=" + json.dumps([f"{a + t * k // n}-{a + t * (k + 1) // n - 1}" for k in range(n)]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: kit, path: kit.zip, retention-days: 14 }
+
+  windows:
+    needs: kit
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: kit }
+      - shell: cmd
+        env: { KIT_NOPAUSE: "1" }
+        run: |
+          mkdir "My Videos" && tar -xf kit.zip -C "My Videos"
+          cd "My Videos\klerk*" && call START.bat --quick
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-try, path: "My Videos/*/quick.mp4\nMy Videos/*/RESULT_quick.txt\n", retention-days: 3 }
+
+  draw:
+    needs: kit
+    if: needs.kit.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { part: "${{ fromJson(needs.kit.outputs.matrix) }}" } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: kit }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: unzip -q kit.zip && pip install -q bpy==5.3.1 && sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libegl1
+      - run: python klerk*/files/render.py -- --only ${{ matrix.part }} --size ${{ inputs.size }} --samples ${{ inputs.samples }} | grep --line-buffered -E ">>>|Error|File|line "
+      - uses: actions/upload-artifact@v4
+        with: { name: "pictures-${{ matrix.part }}", path: "klerk*/pictures/*.png", retention-days: 3 }

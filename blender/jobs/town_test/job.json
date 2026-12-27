@@ -1,0 +1,17 @@
+{
+ "name": "town_test",
+ "world": "world_snowtown.py",
+ "from": 0,
+ "to": 80,
+ "fps": 30,
+ "w": 1080,
+ "h": 1920,
+ "samples": 128,
+ "samples_cpu": 32,
+ "audio": "home.wav",
+ "exp": 0.15,
+ "sky": 0.45,
+ "street": 1,
+ "bulb": 520,
+ "audio_at": 20.5
+}

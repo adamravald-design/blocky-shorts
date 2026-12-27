@@ -45,7 +45,7 @@ def flk(f,c,eye,amount=1.0,far=True,size=1.0):
 def gust(c,amount=.8,h=9): return dict(kind='wall',y=c[1]-60,h=h,len=400,z0=c[2]-1,lo=(c[0]-34,c[1]-38,c[2]-1),hi=(c[0]+34,c[1]+30,c[2]+h),t=NOW[0]/30,move=(.3,1.5,-.05),scale=9,amount=amount,k=.030,steps=26,lit=(.34,.42,.56),shade=(.10,.15,.24),sd=3,rag=2)
 def puff(f,f0,n,c,r,dim=.4,**k):
     if not f0<=f<f0+n: return []
-    u=(f-f0)/n; e=1-(1-u)**2.6; q=r*(.3+.9*e); return [dict(dict(kind='puff',c=(c[0],c[1],c[2]+q*.3),r=(q*1.25,q,q*.7),lo=(c[0]-q*1.3,c[1]-q,c[2]-.2),hi=(c[0]+q*1.3,c[1]+q,c[2]+q*1.2),t=f/30,move=(0,0,-.3),scale=max(.5,r*.55),amount=1-u**1.5,soft=1.6,rag=3.0,k=3.2/max(.5,r),steps=20,lit=(1.1*dim,1.2*dim,1.5*dim),shade=(.4*dim,.5*dim,.75*dim)),**k)]
+    u=(f-f0)/n; e=1-(1-u)**2.6; q=r*(.3+.9*e); return [dict(dict(kind='puff',c=(c[0],c[1],c[2]+q*.3),r=(q*1.25,q,q*.7),lo=(c[0]-q*1.3,c[1]-q,c[2]-.2),hi=(c[0]+q*1.3,c[1]+q,c[2]+q*1.2),t=f/30,move=(0,0,-.3),scale=max(.5,r*.55),amount=k.pop('amount',1)*(1-u**1.5),soft=1.6,rag=3.0,k=3.2/max(.5,r),steps=20,lit=(1.1*dim,1.2*dim,1.5*dim),shade=(.4*dim,.5*dim,.75*dim)),**k)]
 def walkpose(W_,f,lean_=8.0,wild=1.0,lan='L'):                                    # he leans into the storm, one arm before his face, the lantern swings
     p,l,y=W_.at(f/30); l=A([l[0],l[1],gh(l[0],l[1])-.10]); g=math.sin(f*.23)+.5*math.sin(f*.51+1); p=lean(p,lean_+1.6*g*wild,1.6*g*wild); p=arm(p,lan,(.18,-.84+.05*g,-.12)); o='R' if lan=='L' else 'L'; p=arm(p,o,(-.10,-.80,.52+.06*g),wild*.9); return p,l,y
 def carry(f,l,yaw,e=2600,fl=1.0,wild=1.0,sd='L'): H=K.hand(sd); lantern(tuple(H),yaw,((.10+.20*wild)*math.sin(f*.31)+.18*wild,.14*wild*math.sin(f*.23+1)),fl*flick(f),e,tuple(rz(yaw)@A([0,-1.0,-.1]))); return H
@@ -101,7 +101,7 @@ class R4:
     fr=staticmethod(lambda x:1112+(x+22)*1.02)
     def act(s,f):
         r=light('storm'); fx=(f-1112)/1.02-22 if f>1112 else -40; FRI.inputs[1].default_value,FRI.inputs[2].default_value=fx-.6,fx+.6; WAVT[0].inputs['Location'].default_value=(-f/30*3.0,0,0); WAVT[1].inputs['W'].default_value=f/30*.8; fish(f,s.fr); p,l,y=walkpose(W2,f,6,.8); l[2]=BRZ(l[1])-.02; st=ramp(f,1132,1137); p=mix(p,lean(breath(f),-8),st) if f>1132 else p; q=W2.at(min(f,1135)/30)[1]; l=A([q[0],q[1],BRZ(q[1])-.02]); p=arm(p,'L',(.18,-.84,-.12)); p=lookat(p,l,y,(clamp((fx+4)/20)*12-6,262,WZ+4),st); act(K,l,y,p,'worried__' if f<1133 else 'shock__'); carry(f,l,y,3000,wild=.8); r['vols']=[gust((0,258,WZ),.55,8)]; keylight((-24,240,26),(0,262,0),9000,'#8fb8ff',16); flk(f,(0,258,5),(0,282,8)); return r
-    def cam(s,f): z=WZ; return ck(f,[(1107,(-19,283,z+8.5),(-12,258,z+1.5),58),(1130,(-13,282,z+6.2),(-6.0,258,z+2.6),56),(1174,(-9.5,277,z+5.2),(-1.2,254,z+3.8),52)],hand=1.4,shake=.0015)
+    def cam(s,f): z=WZ; return ck(f,[(1107,(-12.5,283,z+10.5),(-9,258,z+1.5),58),(1130,(-10.5,281,z+7.6),(-5.0,257,z+2.8),56),(1174,(-8.5,277,z+5.6),(-1.2,254,z+3.8),52)],hand=1.4,shake=.0015)
 # ================================================================ forty pairs of feet
 FP=Patch(-11,11,302,350,.115,SNOWG); R.seed(77)
 for i in range(24):
@@ -119,7 +119,7 @@ class R5a:
 class R5b:
     def act(s,f):
         r=light('storm'); L_=stand_l(*KF); FP.set(f); p=lean(breath(f),4); p=arm(p,'L',(.10,-.86,-.05)); act(K,L_,math.pi,head(p,8*math.sin(f*.09),14),'shock__d'); carry(f,L_,math.pi,3600,wild=.6); keylight((-17,330,7),(0,328,0),5200,'#8db6ff',12); flk(f,(0,316,9),(0,304,12),.7); r['focus']=16; r['haze']['d']=170; return r
-    def cam(s,f): z=gh(*KF); return ck(f,[(1203,(2.2,302.2,z+5.6),(.2,310,z+.6),54),(1232,(1.6,300.6,z+12.5),(.2,317,z),56),(1266,(0,303.0,z+21.0),(0,325,z),58)],hand=1.2)
+    def cam(s,f): z=gh(*KF); return ck(f,[(1203,(2.2,302.2,z+5.6),(.2,310,z+.6),54),(1232,(1.6,300.6,z+12.5),(.2,317,z),56),(1266,(.6,296.5,z+19.5),(.1,317.5,z),58)],hand=1.2)
 @shot(1266,1323)
 class R5c:
     def act(s,f):
@@ -173,7 +173,7 @@ class R11:
 class R12:
     def act(s,f):
         r=light('moonlit'); lk=math.sin((f-1720)*.13); winter_scared(f,(9*lk,HP[1]+26,HP[2]+8+4*math.sin(f*.09)),soft=.0,head=(1.0,HP[1]-15,16.0),shake=1.25,lift=1.45,roll=.14*lk); K_=in_palm(f); PB.set(f,[]); p=lean(breath(f),-6); p=lookat(p,K_,0,(1,HP[1]-15,HP[2]+17)); p=arm(arm(p,'L',(.35,-.3,-.9)),'R',(.35,-.3,-.9)); act(K,K_,0,p,'worried__u'); lantern(tuple(K.hand('R')),0,(.1,.05),0); flk(f,(0,HP[1],10),(0,HP[1]+13,6),.6); r['focus']=16; r['haze']['d']=300; return r
-    def cam(s,f): z=HP[2]; y=HP[1]; return ck(f,[(1720,(2.4,y+15.5,z+6.4),(.6,y-10,z+12.0),58),(1778,(1.2,y+13.0,z+6.8),(.7,y-10,z+13.0),58)],shake=.0022)
+    def cam(s,f): z=HP[2]; y=HP[1]; return ck(f,[(1720,(3.4,y+19.5,z+12.5),(.6,y-10,z+11.5),52),(1778,(2.0,y+17.0,z+12.5),(.7,y-10,z+12.3),52)],shake=.0022)
 FTEAR=put((lambda b:(b.blob((0,0,0),(.8,.8,1.1),ICE,2,.1),b.obj('icetear'))[1])(B()),(0,0,0))[0]; HIDE.append(FTEAR)
 @shot(1778,1829)
 class R13:
@@ -210,8 +210,8 @@ class R17:
 @shot(2075,2161)
 class R18:
     def act(s,f):
-        r=light('calm'); PB.set(f,[]); o_=ramp(f,2078,2104); bl=punch(f,2124,7); m=touch(f,.0,.22+.78*o_,head=(1.6,-11.5,14.5),roll=.12*ramp(f,2100,2125),gaze=(0,-.12)); c=reachtip(f,1.0,m,'happyArcs__' if f>2112 else 'shock__',lambda p:lookat(p,HT,0,HT+A([1.6,-11.5,14]))); LANL.hide_render=False; LANL.location=tuple(c+A([-.55,-.35,.65])); LANL.data.energy=600; hd=WI.q['headp']; keylight(tuple(hd+A([-9,13,5])),tuple(hd),2400*o_,'#ffcf9e',7); keylight(tuple(hd+A([10,8,9])),tuple(hd),1300,'#a9c8ff',7,KEY2); flk(f,(0,HT[1]-3,10),s.cam(f)[0],.8,size=1.1); r['focus']=16; r['grade']['glow']=.6; return r
-    def cam(s,f): z=HT[2]; return ck(f,[(2075,(-1.8,HT[1]+13.0,z+6.0),(1.2,HT[1]-11,z+13.0),54),(2105,(-.8,HT[1]+13.0,z+8.4),(1.4,HT[1]-11,z+13.6),54),(2161,(.6,HT[1]+11.4,z+9.8),(1.6,HT[1]-11,z+14.0),54)])
+        r=light('calm'); PB.set(f,[]); o_=ramp(f,2078,2104); bl=punch(f,2124,7); m=touch(f,.0,.22+.78*o_,head=(1.6,-11.5,16.0),look=lerp(HT+A([0,0,4.5]),HT+A([-.4,13,11.5]),ramp(f,2096,2122)),roll=.12*ramp(f,2100,2125),gaze=(0,-.30*ramp(f,2100,2122))); c=reachtip(f,1.0,m,'happyArcs__' if f>2112 else 'shock__',lambda p:lookat(p,HT,0,HT+A([1.6,-11.5,16.5]))); LANL.hide_render=False; LANL.location=tuple(c+A([-.55,-.35,.65])); LANL.data.energy=600; hd=WI.q['headp']; keylight(tuple(hd+A([-9,13,5])),tuple(hd),2400*o_,'#ffcf9e',7); keylight(tuple(hd+A([10,8,9])),tuple(hd),1300,'#a9c8ff',7,KEY2); flk(f,(0,HT[1]-3,10),s.cam(f)[0],.8,size=1.1); r['focus']=16; r['grade']['glow']=.6; return r
+    def cam(s,f): z=HT[2]; return ck(f,[(2075,(-1.8,HT[1]+15.0,z+8.0),(1.2,HT[1]-11,z+14.8),54),(2105,(-.8,HT[1]+15.0,z+12.0),(1.6,HT[1]-11,z+14.8),54),(2161,(.2,HT[1]+12.4,z+12.6),(2.6,HT[1]-11,z+14.6),54)])
 # ================================================================ over the river, through the trees
 def longstring(): Y=np.r_[np.linspace(150,246,96),np.linspace(246.5,276,40),np.linspace(277,360,84)]; X=1.0+.9*np.sin(Y*.16)*np.where((Y>244)&(Y<279),.25,1); STR.set(np.stack([X,Y,[(BRZ(y) if 246<y<276.2 else gh(x,y))+.10 for x,y in zip(X,Y)]],1))
 @shot(2718,2748)

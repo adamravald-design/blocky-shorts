@@ -88,7 +88,7 @@ def flick(f): t=f/30; return 1+.10*math.sin(t*13)+.07*math.sin(t*23+1)+.04*math.
 class Snow:
     def __init__(s,n=2600,box=(44,44,24),r=(.022,.06),seed=3,m=None):
         rg=np.random.default_rng(seed); s.p=rg.uniform(0,1,(n,3)); s.box=A(box,float); s.r=rg.uniform(*r,n); s.v=rg.uniform(.75,1.25,n); s.w=rg.uniform(0,6.28,n); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1); s.b=A([v.co for v in bm.verts]); F=A([[q.index for q in f.verts] for f in bm.faces]); bm.free(); k=len(s.b); me=bpy.data.meshes.new('snowair'); F=(F[None]+np.arange(n)[:,None,None]*k).reshape(-1,3); me.vertices.add(n*k); me.loops.add(F.size); me.loops.foreach_set('vertex_index',F.ravel().astype(np.int32)); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.arange(0,F.size,3,dtype=np.int32)); me.update(calc_edges=True); me.materials.append(m or FLAKE); s.o=bpy.data.objects.new('snowair',me); col.objects.link(s.o); s.o.hide_render=True
-    def set(s,center,off,vel=(0,0,0),eye=None,size=1.0,near=2.2,amount=1.0):      # off: how far the wind has carried everything; vel: units a second now (for the stretch)
+    def set(s,center,off,vel=(0,0,0),eye=None,size=1.0,near=5.0,amount=1.0):      # off: how far the wind has carried everything; vel: units a second now (for the stretch)
         c=np.asarray(center,float); P=(s.p*s.box+np.asarray(off,float)[None]*s.v[:,None]); P[:,0]+=.25*np.sin(s.w+off[2]*.9); P=(P-c+s.box/2)%s.box+c-s.box/2; r=s.r*size*(np.arange(len(s.r))<amount*len(s.r)); 
         if eye is not None: d=np.linalg.norm(P-np.asarray(eye,float),axis=1); r=r*np.clip((d-near)/1.5,0,1)
         v=np.asarray(vel,float)/60*.8; Q=s.b[None]*r[:,None,None]; L=np.linalg.norm(v)

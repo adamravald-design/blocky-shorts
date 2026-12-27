@@ -27,7 +27,7 @@ def flk(f,c,eye,wind=(1.2,.4,-4.6),amount=.8,far=None):
 def fog(y,h=26,amount=1.0,**k): return dict(dict(kind='wall',y=y,h=h,len=120,z0=-1,lo=(-60,y-24,-3),hi=(60,min(y+90,120),h*1.9),t=NOW[0]/30,move=(0,.55,-.12),scale=15,amount=amount,k=.11,steps=40,lit=(1.05,1.08,1.12),shade=(.46,.54,.66),sd=5),**k)
 def puff(f,f0,n,c,r,**k):                                                          # a small cloud of snow where something lands
     if not f0<=f<f0+n: return []
-    u=(f-f0)/n; e=1-(1-u)**2.6; q=r*(.3+.9*e); return [dict(dict(kind='puff',c=(c[0],c[1],c[2]+q*.3),r=(q*1.25,q,q*.7),lo=(c[0]-q*1.3,c[1]-q,c[2]-.2),hi=(c[0]+q*1.3,c[1]+q,c[2]+q*1.2),t=f/30,move=(0,0,-.3),scale=max(.5,r*.55),amount=1-u**1.5,soft=1.6,rag=3.0,k=3.2/max(.5,r),steps=20,lit=(1.1,1.1,1.1),shade=(.5,.56,.66)),**k)]
+    u=(f-f0)/n; e=1-(1-u)**2.6; q=r*(.3+.9*e); return [dict(dict(kind='puff',c=(c[0],c[1],c[2]+q*.3),r=(q*1.25,q,q*.7),lo=(c[0]-q*1.3,c[1]-q,c[2]-.2),hi=(c[0]+q*1.3,c[1]+q,c[2]+q*1.2),t=f/30,move=(0,0,-.3),scale=max(.5,r*.55),amount=k.pop('amount',1)*(1-u**1.5),soft=1.6,rag=3.0,k=3.2/max(.5,r),steps=20,lit=(1.1,1.1,1.1),shade=(.5,.56,.66)),**k)]
 # the crowd along the road
 R.seed(12); BGC=[]
 for sd in(-1,1):
@@ -290,7 +290,7 @@ class E2:
         r=light('gold'); caps(); z=gh(*PX); L_=(PX[0],PX[1],z); t0=2836; lvl=lerp(8.5,-1.2,ramp(f,t0,t0+12)); FZ(z+float(lvl)); g=f-t0-8; sh=math.sin(f*2.4)*.05*(ramp(f,2829,2835)-ramp(f,2846,2856)); p=lean(pinepose(f),0,60*sh*.6); dn=ramp(f,2851,2861); p=mix(p,lean(arm(arm(breath(f),'L',(.75,-.25,-.35)),'R',(.75,-.25,-.35)),-3),dn); p=head(p,(26*math.sin((f-2846)*.4)*(ramp(f,2848,2851)-ramp(f,2860,2866))),-12*(1-ramp(f,2844,2850))); act(PI,L_,.35-.2*dn,p,'shock__' if f<2852 else 'happyArcs_o_' if f<2856 else 'happyArcs__',.45*punch(f,2848,9))
         for i in range(6): t_=(1,-1,1,-1,1,-1)[i]; a_='LR'[i%2]; at=(1.75,1.7,1.15,1.1,.55,.5)[i]; place4(COATS[i],coat_on(i,a_,at,.05*math.sin(f*.12+i)+sh*3))
         for i,(o,a,sp,vz,s_) in enumerate(SHR+[None]*0): zz=lerp(7.5,1,(i%8)/8); t1=t0+12*(8.5-zz)/9.7; v=(f-t1)/30; place4(o,fr_(axang(nrm(A([math.cos(a),math.sin(a),.4])),v*9),(PX[0]+math.cos(a)*(.8+sp*.8*v),PX[1]+math.sin(a)*(.8+sp*.8*v),max(z+.12,z+zz+vz*.5*v-14*v*v)))@np.diag([s_*.8]*3+[1.]),0<v<1.6)
-        for P,x,y,fc in((K,2.6,-151.4,'smug__' if f>2850 else 'shock__l'),(GP_,5.0,-150.2,'happyArcs__')): l=(x,y,gh(x,y)); p=lookat(breath(f,x),l,-.55,(PX[0],PX[1],z+4.7)); act(P,l,-.55,p,fc)
+        for P,x,y,fc in((K,9.6,-151.4,'smug__' if f>2850 else 'shock__l'),(GP_,12.0,-150.2,'happyArcs__')): l=(x,y,gh(x,y)); p=lookat(breath(f,x),l,-.55,(PX[0],PX[1],z+4.7)); act(P,l,-.55,p,fc)
         people(f,-146,-110,'worry' if f<2850 else 'cheer',(PX[0],PX[1],6),t0=2848); faces('shock__' if f<2848 else 'happyArcs_bigD_'); r['vols']=puff(f,t0+2,26,(PX[0],PX[1],z+5),2.4,amount=.6,move=(0,0,-.9)); flk(f,(-3,-150,8),(0,-164,z+5),(.6,.2,-2.6),.55); return r
     def cam(s,f): z=z_(PX); return ck(f,[(2820,(-.4,-166.0,z+4.6),(-1.5,-150,z+4.2),50),(2867,(-1.6,-163.8,z+4.6),(-2.2,-150,z+4.3),50)],shake=hit(f,2837,.005,5))
 @shot(2867,2910)
@@ -319,7 +319,7 @@ class E5:
 class E6:
     def act(s,f):
         r=light('gold'); caps(True); t0=3052; z=k0; ps,lc=facepose((5.3,-169.2,z+16.4),.10,back=7.4,up=1.2,k=2.9); L_=(KP[0],KP[1],k0-.05); hitp=punch(f,t0,9); tip=keyf(f,[(3017,(4.6,-192.5,z+13)),(t0-8,(1.4,-195.8,z+8.4)),(t0,(.25,-196.9,z+6.05)),(t0+3,(.25,-196.9,z+5.9)),(t0+16,(4.6,-193.2,z+11.5)),(3083,(5.2,-193,z+12.5))]); m=A(tip); q=WI.pose(f,{**ps},lc,.10,(KP[0]+.4,KP[1]-6,k0+5),2.9,soft=1.0,tips=m,side='L',roll=-.10,worldhand=dict(L=dict(w=m+A([4.5,8,9]),z=nrm(A([-.40,-.42,-.82])),y=A([-.30,-.75,.55]),curl='point',el=m+A([14,26,10]),size=.72))); SCF.set(f,q,2.9,.10,1.0,.6)
-        sip=.5+.5*math.sin(f/30*4.2-1); w=ramp(f,3058,3066); p=lean(breath(f),1.5*sip+7*hitp); p=arm(p,'R',(.02,-.93,-.22+.05*sip)); p=head(p,0,4+3*sip*(1-w)+15*hitp-8*w); act(K,L_,.10,p,say(f,'deadpan',talk=False) if f<t0 else 'holdTight__' if f<t0+7 else 'smug__' if f<3070 else 'happyArcs__',-.14*hitp); holdmug(f,True); CAPH.hide_render=bool(f>=t0); top=(K.J['head']@A([0,0,HEADTOP+.15,1]))[:3]
+        sip=.5+.5*math.sin(f/30*4.2-1); w=ramp(f,3058,3066); p=lean(breath(f),1.5*sip+7*hitp); p=arm(p,'R',(.02,-.93,-.22+.05*sip)); p=head(p,0,4+3*sip*(1-w)+15*hitp-8*w); act(K,L_,.10,p,say(f,'deadpan',talk=False) if f<t0 else 'holdTight__' if f<t0+7 else 'happyArcs__',-.14*hitp); holdmug(f,True); CAPH.hide_render=bool(f>=t0); top=(K.J['head']@A([0,0,HEADTOP+.15,1]))[:3]
         for o,a_,v_,s_,up in CLUMP:
             u=(f-t0+.5)/30; o.hide_render=not(0<u<1.2)
             if not o.hide_render: zz=top[2]+up*u-14.7*u*u; o.location=(top[0]+math.cos(a_)*(.35+v_*2.6*u),top[1]+math.sin(a_)*(.35+v_*2.6*u),max(k0+.05,zz)); o.scale=(s_,)*3; o.rotation_euler=(u*5*v_,u*4,a_)

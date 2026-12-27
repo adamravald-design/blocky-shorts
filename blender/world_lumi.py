@@ -48,58 +48,70 @@ def strands(roots,name='mane',pts=9,w=.05,seed=1,face=None):           # roots: 
     for k in range(1,pts):
         g=min(1,.30+.62*k/pts*1.6); d=d*(1-g)+np.array([0,0,-1.0])*g; d/=np.linalg.norm(d,axis=1,keepdims=True); wv=np.c_[np.sin(ph[:,0]+k*.9),np.cos(ph[:,1]+k*.8),np.zeros(n)]*.10; q=d+wv; c=c+q*(L/(pts-1))[:,None]; out[:,k]=c
     if face:                                                  # face=(mask matrix, size): no strand hangs in front of it
-        Mi=np.array(face[0].inverted()); q=(np.concatenate([out,np.ones((n,pts,1))],2)@Mi.T)[...,:3]/face[1]; bad=((q[...,1]<.12)&(np.abs(q[...,0])<.98-.2*np.clip(-q[...,2],0,1.5))&(q[...,2]>-2.2)&(q[...,2]<1.45)).any(1); out=out[~bad]; n=len(out)
+        Mi=np.array(face[0].inverted()); q=(np.concatenate([out,np.ones((n,pts,1))],2)@Mi.T)[...,:3]/face[1]; bad=((q[...,1]<.12)&(np.abs(q[...,0])<.98-.2*np.clip(-q[...,2],0,1.5))&(q[...,2]>-2.2)&(q[...,2]<1.45)).any(1)&(rg.uniform(0,1,n)>.012); out=out[~bad]; n=len(out)
     h=bpy.data.hair_curves.new(name); h.add_curves([pts]*n); h.materials.append(FURM); o=bpy.data.objects.new(name,h); col.objects.link(o); h.position_data.foreach_set('vector',out.astype(np.float32).ravel()); a=h.attributes.get('radius') or h.attributes.new('radius','FLOAT','POINT'); rad=w*rg.uniform(.6,1.3,n)[:,None]*(1-t[None]**1.7*.93); a.data.foreach_set('value',rad.astype(np.float32).ravel())
-    tn=h.attributes.new('tone','FLOAT_COLOR','CURVE'); u=rg.uniform(0,1,n)[:,None]; A_,B_=np.array(srgb('#7fa9d6')),np.array(srgb('#f4f9ff')); tn.data.foreach_set('color',(A_*(1-u)+B_*u).astype(np.float32).ravel()); return o
+    tn=h.attributes.new('tone','FLOAT_COLOR','CURVE'); u=rg.uniform(0,1,n)[:,None]; A_,B_=np.array(srgb('#2c3f58')),np.array(srgb('#d5e4f2')); tn.data.foreach_set('color',(A_*(1-u)+B_*u).astype(np.float32).ravel()); return o
 def eyeball(sg):                                              # a real eye for the end: white, a blue iris with rays, a wide black pupil, wet
     m,nt,b=mat('eyeball','#f7fbff',.12,Coat_Weight=1.0,Coat_Roughness=.02); L=nt.links; tc=node(nt,'ShaderNodeTexCoord'); s=node(nt,'ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],s.inputs[0]); cb=node(nt,'ShaderNodeCombineXYZ'); L.new(s.outputs[0],cb.inputs[0]); L.new(s.outputs[2],cb.inputs[1]); ln=node(nt,'ShaderNodeVectorMath',operation='LENGTH'); L.new(cb.outputs[0],ln.inputs[0])
     r=node(nt,'ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=srgb('#02050c'); e[1].position=1; e[1].color=srgb('#f4f9ff')
     for q,c in((.335,'#02050c'),(.36,'#7fe4ff'),(.50,'#2f9be8'),(.60,'#134a94'),(.625,'#0c2c5c'),(.66,'#f4f9ff')): k=e.new(q); k.color=srgb(c)
     L.new(ln.outputs['Value'],r.inputs[0]); L.new(r.outputs[0],b.inputs['Base Color']); L.new(r.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.22; return m
 BLUSH,_,_=mat('blush','#e88aa0',.7)
+def branch(b,p,d,L,r,deep=2):                                 # one crooked, broken ice branch that forks
+    p=V(p); d=V(d).normalized(); n=5
+    for k in range(n):
+        q=p+d*(L/n); r1=r*(1-(k+1)/n*.82); shard(b,p,q+d*r*.3,r*(1-k/n*.82),r1,GICE if k<3 else CLAW,6,.22)
+        if deep and k in(1,2,3) and R.random()<.8: e=(d+V((R.uniform(-1,1),R.uniform(-.5,.5),R.uniform(-.3,.9)))*.9).normalized(); branch(b,q,e,L*R.uniform(.28,.5),r1*.75,deep-1)
+        p=q; d=(d+V((R.uniform(-.42,.42),R.uniform(-.25,.25),R.uniform(-.12,.34)))).normalized()
+    spike(b,p,d,L*.22,r*.2)
 def mask(M,s=1.0,mouth=0.0,soft=0.0,seed=3,look=(0,0)):
-    """The face, looks to -Y. soft=0: hateful (blank black slanted eyes, heavy ice brows pulled down, a torn mouth full of ice teeth); soft=1: kind (round real eyes, brows up, a small smile).
-    mouth: how far it is open (soft=0). look: where the real eyes look, right and up."""
-    a_=1-soft; tilt=.52*a_-.20*soft; sh_={}; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=160,v_segments=120,radius=1); bm.verts.index_update(); g=lambda dx,dz,a,c:math.exp(-(dx/a)**2-(dz/c)**2); ez=.13; ex=.36
-    def rot(X,Z,sg): dx,dz=sg*X-ex,Z-ez; c,s_=math.cos(tilt),math.sin(tilt); return dx*c+dz*s_,-dx*s_+dz*c          # along the eye and across it: the inner corner is the low one when it is angry
-    my=lambda X:-.52*a_-.56*soft-(.75*a_-1.7*soft)*X*X                    # the line of the mouth: corners down, later up
-    for v in bm.verts:
-        x,y,z=v.co; X,Z=x,z; w=1.0-(.36*a_+.24*soft)*max(0,-z)**1.5; x*=w; y*=.86 if y>0 else .95; z*=1.48-.16*soft; f=1 if y<0 else 0
-        if f:
-            d=0; sd=0
-            for sg in(-1,1):
-                u,t=rot(X,Z,sg); d+=(.52*a_+.34*soft)*g(u,t,.27,.13*a_+.20*soft); d-=(.26*a_+.05*soft)*g(u,t-.25,.36,.10); d-=.15*g(sg*X-.52,Z+.20,.17,.13); d+=.13*a_*g(sg*X-.50,Z+.48,.13,.22); sd=max(sd,(1.0*a_+.25*soft)*g(u,t,.33,.20)); sd+=.5*a_*g(sg*X-.50,Z+.48,.12,.20)
-            d-=.15*g(X,Z+.05,.075,.24); d+=.10*a_*(g(X-.10,Z-.40,.03,.12)+g(X+.10,Z-.40,.03,.12)); wd=.46*a_+.25*soft; e_=g(X,Z-my(X),wd,.022+.15*mouth*a_)*(1 if abs(X)<wd*1.6 else 0); d+=(.05+.45*mouth*a_)*e_; y+=d; sh_[v.index]=min(1,sd+e_*min(1,.35+mouth*2*a_+.6*soft)*(1 if a_>.5 else 1.3))
-        n_=N.noise(V((X*2.3,y*2.3,Z*2.3+seed)))*.045+N.noise(V((X*7,y*7,Z*7)))*(.016*a_+.006*soft); v.co=V((x,y,z))*(1+n_)
-    zs=1.48-.16*soft; from_=mu.bvhtree.BVHTree.FromBMesh(bm); front=lambda X,Z:(from_.ray_cast(V((X,-3,Z)),V((0,1,0)))[0] or V((X,0,Z))).y      # the skin under a point
-    me=bpy.data.meshes.new('mask'); bm.to_mesh(me); at=me.attributes.new('shade','FLOAT','POINT'); at.data.foreach_set('value',[sh_.get(i,0) for i in range(len(me.vertices))]); fm=FACEM.copy(); fm.node_tree.nodes['cracks'].inputs['To Min'].default_value=.8*a_+.22*soft; me.materials.append(fm); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new('mask',me); col.objects.link(o); K=M@mu.Matrix.Scale(s,4); o.matrix_world=K; bm.free()
-    b=SB(); R.seed(seed); K3=K.to_3x3().normalized()
+    """The face, looks to -Y. soft=0: haunting (a starved skull of old ice, blank black holes for eyes with black frozen tears, the jaw hangs open too far, threads of ice across the mouth);
+    soft=1: the same head, kind (round real eyes, fuller cheeks, a small smile). mouth: how far the jaw hangs (soft=0). look: where the real eyes look, right and up."""
+    a_=1-soft; jaw=mouth*a_; tilt=.60*a_-.16*soft; ex,ez=.335,.15; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=260,v_segments=220,radius=1); P=np.array([v.co for v in bm.verts]); X,Y,Z=P.T; A=np.abs(X)
+    g=lambda dx,dz,a,c,p=1.0:np.exp(-((dx/a)**2+(dz/c)**2)**p); fr=np.clip(-Y*2.2,0,1)
+    u=(A-ex)*math.cos(tilt)+(Z-ez)*math.sin(tilt); t=-(A-ex)*math.sin(tilt)+(Z-ez)*math.cos(tilt)
+    mw,mh,mz=.19*a_+.23*soft,.022+.27*jaw,-.56-.10*jaw; line=mz*a_+soft*(-.60+1.9*X*X); mth=g(X,Z-line,mw,mh,1.7 if jaw>.1 else 1)
+    d=(.46*a_+.30*soft)*g(u,t,.25*a_+.24*soft,.165*a_+.20*soft,1.6)-(.25*a_+.03*soft)*g(u,t-.245*a_-.29*soft,.36,.085)-(.17*a_+.05*soft)*g(A-.52,Z+.13,.17,.085)+.34*a_*g(A-.44,Z+.47,.13,.25,1.2)+.13*a_*g(A-.70,Z-.42,.15,.26)
+    d+=-(.10*a_+.13*soft)*g(X,Z+.02,.055,.22)+.16*a_*g(A-.055,Z+.235,.026,.07)+.05*a_*(g(A-.09,Z-.42,.03,.13)+g(X-.02,Z-.62,.05,.05))+(.05+.50*jaw)*mth-.05*jaw*g(X,Z-line,mw*1.45,mh*1.25)
+    nz=np.array([N.noise(V((x*2.3,y*2.3,z*2.3+seed)))*.05+(N.noise(V((x*6,y*6,z*4)))*.030+N.noise(V((x*17,y*17,z*11)))*.009)*a_ for x,y,z in P]); w=(.86*a_+.93*soft)*(1-(.40*a_+.26*soft)*np.clip(-Z,0,1)**1.3)*(1-.06*a_*np.clip(Z,0,1)); zs=1.55*a_+1.36*soft; z=Z*zs-.42*jaw*np.clip((-Z-.38)/.62,0,1)**1.0*zs*.8
+    Q=np.c_[X*w,np.where(Y>0,Y*.86,Y*.92)+d*fr,z]*(1+nz)[:,None]
+    wob=np.array([.022*N.noise(V((zz*5,3,seed)))+.010*N.noise(V((zz*14,9,seed))) for zz in Z]); tr=0
+    for off,ln,wd in((0,1.0,.030),(-.10,.55,.017),(.09,.42,.014),(.045,.75,.012)): top=ez-.10; tr=np.maximum(tr,np.exp(-((A-ex-off-wob*(1 if off else 1.4))/wd)**2)*np.clip((top-Z)/.05,0,1)*np.clip((Z-(top-ln))/.25,0,1))
+    sh=np.clip(a_*(1.25*g(u,t,.265,.180,1.45)+.36*g(u,t,.40,.33)+.55*g(A-.44,Z+.47,.14,.27)+.8*g(A-.055,Z+.235,.03,.075)+.92*tr)+soft*.22*g(u,t,.33,.27)+(1.3*min(1,jaw*3)+.75*soft)*mth+.35*jaw*g(X,Z-line,mw*1.6,mh*1.4),0,1)*fr
+    for v,q in zip(bm.verts,Q): v.co=q
+    tree=mu.bvhtree.BVHTree.FromBMesh(bm); front=lambda x,zz:(tree.ray_cast(V((x,-3,zz)),V((0,1,0)))[0] or V((x,-.3,zz))).y; me=bpy.data.meshes.new('mask'); bm.to_mesh(me); bm.free(); at=me.attributes.new('shade','FLOAT','POINT'); at.data.foreach_set('value',sh.astype(np.float32))
+    fm=FACEM.copy(); fm.node_tree.nodes['cracks'].inputs['To Min'].default_value=.85*a_+.18*soft; fm.node_tree.nodes['age'].inputs['To Max'].default_value=.95*a_+.12*soft; me.materials.append(fm); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new('mask',me); col.objects.link(o); K=M@mu.Matrix.Scale(s,4); o.matrix_world=K
+    b=SB(); R.seed(seed); K3=K.to_3x3().normalized(); zt=lambda Zu:Zu*zs-.42*jaw*max(0,min(1,(-Zu-.38)/.62))*zs*.8
+    def ball(mt,T): bb=bmesh.new(); bmesh.ops.create_uvsphere(bb,u_segments=64,v_segments=48,radius=1); eb=bpy.data.meshes.new('eye'); bb.to_mesh(eb); bb.free(); eb.materials.append(mt); eb.polygons.foreach_set('use_smooth',[True]*len(eb.polygons)); q=bpy.data.objects.new('eye',eb); col.objects.link(q); q.matrix_world=T
     for sg in(-1,1):
-        c=V((sg*ex,0,ez*zs)); c.y=front(c.x,c.z)
-        T=K@mu.Matrix.Translation(c)@mu.Matrix.Rotation(-sg*tilt,4,'Y')
-        if soft<.5:
-            bb=bmesh.new(); bmesh.ops.create_uvsphere(bb,u_segments=40,v_segments=30,radius=1); eb=bpy.data.meshes.new('hole'); bb.to_mesh(eb); bb.free(); eb.materials.append(BLACK); eb.polygons.foreach_set('use_smooth',[True]*len(eb.polygons)); q=bpy.data.objects.new('hole',eb); col.objects.link(q); q.matrix_world=T@mu.Matrix.Translation((0,.03,-.01))@mu.Matrix.Diagonal((.30,.15,.20,1))
+        c=V((sg*ex*w[0] if False else sg*ex*(.86*a_+.93*soft),0,ez*zs)); c.y=front(c.x,c.z)
+        if soft<.5: ball(BLACK,K@mu.Matrix.Translation(c+V((0,.12,0)))@mu.Matrix.Rotation(-sg*tilt,4,'Y')@mu.Matrix.Diagonal((.22,.15,.19,1)))
         else:
-            bb=bmesh.new(); bmesh.ops.create_uvsphere(bb,u_segments=64,v_segments=48,radius=1); eb=bpy.data.meshes.new('eye'); bb.to_mesh(eb); bb.free(); eb.materials.append(eyeball(sg)); eb.polygons.foreach_set('use_smooth',[True]*len(eb.polygons)); q=bpy.data.objects.new('eye',eb); col.objects.link(q); r_=.325; q.matrix_world=K@mu.Matrix.Translation(c+V((0,.17,0)))@mu.Matrix.Rotation(look[0],4,'Z')@mu.Matrix.Rotation(-look[1],4,'X')@mu.Matrix.Scale(r_,4)
-            for dx,dz,rr in((-.09,.115,.052),(.08,-.065,.024)): b.blob(K@V((c.x+dx+look[0]*.12,c.y+.17-math.sqrt(max(.01,r_*r_-dx*dx-dz*dz))-.004,c.z+dz)),(rr*s,rr*s,rr*s),SPARK,2,0)
-        for k in range(5):                                    # brows: a row of ice splinters. Angry: heavy, down to the nose. Kind: thin and lifted in the middle
-            u=(k-2)/2; L=.34*a_+.21*soft; ca,sa=math.cos(tilt),math.sin(tilt); up=.235*a_+.47*soft; X=sg*(ex+u*L*ca-up*sa*a_); Z=ez*zs+u*L*sa*1.25+up*ca+.02*soft; y=front(X,Z)-.05; r=(.105 if a_>.5 else .055)*(1-.25*abs(u))
-            shard(b,K@V((X-sg*.12*ca,y-(.05*(1-u) if a_>.5 else 0),Z-.12*sa*1.25)),K@V((X+sg*.13*ca,y+.02,Z+.13*sa*1.25)),r*s,r*.8*s,GICE,6,.2)
-            if a_>.5: spike(b,K@V((X,y,Z)),K3@V((sg*(.55+.5*u),-.35,1)),R.uniform(.22,.40)*s,.06*s,GICE)
-    if mouth*a_>.15:
-        n=11; h_=.25*mouth
-        for k in range(n):                                    # crooked ice teeth, long ones by the corners
-            u=(k-(n-1)/2)/((n-1)/2); X=u*.47; Z0=my(X)*zs; hh=h_*(1.05-.55*u*u); long=1.25 if abs(abs(u)-.6)<.15 else .8
-            for z in(-1,1): Z=Z0+z*hh*1.05; y=front(X,Z)+.02; spike(b,K@V((X,y,Z)),K3@V((R.uniform(-.12,.12),-.06,-z)),hh*1.15*long*R.uniform(.7,1.1)*s,.042*s,TOOTH)
-        bb=B(); bb.blob(K@V((0,front(0,my(0)*zs)+.02,my(0)*zs)),(.47*s,.12*s,h_*1.15*s),BLACK,3,0); place(bb.obj('throat'),(0,0,0))
-    for k in range(17): a=(k-8)/8*1.25; spike(b,K@V((math.sin(a)*.66,-.12+R.uniform(-.1,.2),(1.12*math.cos(a*.8)+.02)*zs/1.48)),K3@V((math.sin(a)*.9,R.uniform(-.15,.15),math.cos(a)*1.0)),(1.0+.9*math.cos(a)**2*R.uniform(.5,1.2))*s*(1.25 if k%2==0 else .7),.105*s,GICE if k%3 else CLAW)
+            r_=.30; ball(eyeball(sg),K@mu.Matrix.Translation(c+V((0,.14,0)))@mu.Matrix.Rotation(look[0],4,'Z')@mu.Matrix.Rotation(-look[1],4,'X')@mu.Matrix.Scale(r_,4))
+            for dx,dz,rr in((-.085,.105,.046),(.075,-.06,.022)): b.blob(K@V((c.x+dx+look[0]*.12,c.y+.14-math.sqrt(max(.01,r_*r_-dx*dx-dz*dz))-.004,c.z+dz)),(rr*s,rr*s,rr*s),SPARK,2,0)
+        for k in range(6):                                    # brows of thin frost splinters, low and slanted or lifted
+            q=(k-2.5)/2.5; L=.25*a_+.21*soft; up=.33*a_+.43*soft; x=sg*(ex*.9+q*L); zz=ez*zs+q*L*math.tan(tilt)*1.3+up; y=front(x,zz); spike(b,K@V((x-sg*.05,y+.01,zz)),K3@V((sg*1,-.12,math.tan(tilt)*1.3+R.uniform(-.1,.25))),R.uniform(.16,.24)*s,.030*s,GICE)
+    if jaw>.15:
+        top,bot=zt(mz+mh*.92),zt(mz-mh*.92)
+        for k in range(9):                                    # threads of ice that never let go, thin in the middle
+            x=(k-4)/4*mw*.74+R.uniform(-.012,.012); f=math.sqrt(max(.05,1-(x/mw/1.0)**2)); z1,z2=(top+bot)/2+(top-bot)/2*f*1.04,(top+bot)/2-(top-bot)/2*f*1.04; p1,p2=V((x,front(x,z1+.03)+.05,z1+.02)),V((x+R.uniform(-.03,.03),front(x,z2-.03)+.05,z2-.02)); m_=p1.lerp(p2,R.uniform(.4,.6)); full=R.random()<.6
+            spike(b,K@p1,K3@(m_-p1 if full else V((0,0,-1))),((m_-p1).length*1.12 if full else R.uniform(.16,.34))*s,.026*s,TOOTH); spike(b,K@p2,K3@(m_-p2 if full else V((0,0,1))),((m_-p2).length*1.12 if full else R.uniform(.10,.24))*s,.026*s,TOOTH)
+    for k in range(int(26*a_)):                               # icicles along the jaw and the cheekbones, like a frozen beard
+        q=R.uniform(-1,1); zu=-.98+.62*abs(q)**1.6; x=q*.50*(1-.35*(abs(q)<.3)); zz=zt(zu); y=front(x,zz+.04)+.05; spike(b,K@V((x,y,zz+.03)),(R.uniform(-.05,.05),-.03,-1),R.uniform(.18,.75)*s,R.uniform(.022,.045)*s,R.choice((ICE,CLAW,TOOTH)))
+    for sg in(-1,1):                                          # a crown of broken branches, never even
+        branch(b,K@V((sg*.40,.10,1.05*zs/1.55*1.1)),K3@V((sg*.75,.05,1)),R.uniform(2.0,2.5)*s,.105*s)
+        for k in range(4): a=R.uniform(.35,1.45); branch(b,K@V((sg*math.sin(a)*.62,R.uniform(.05,.4),1.25*math.cos(a)*zs/1.55+.12)),K3@V((sg*math.sin(a),R.uniform(-.1,.5),math.cos(a)*.9+.15)),R.uniform(.7,1.5)*s,.06*s,1)
     b.put('crown',.05*s); return o
 SPARK=glow('spark','#ffffff',6); TOOTH,_,_=mat('tooth','#e6f4ff',.12,Subsurface_Weight=.3)
 FACEM=snowmat(); FACEM.name='facesnow'; FACEM.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=srgb('#cfe2f7')
-def _face():                                                  # dark hollows round the eyes and mouth, thin blue cracks
-    nt=FACEM.node_tree; L=nt.links; b=nt.nodes['Principled BSDF']; at=node(nt,'ShaderNodeAttribute',attribute_name='shade'); mx=node(nt,'ShaderNodeMix',data_type='RGBA'); mx.inputs[6].default_value=srgb('#c4d8ee'); mx.inputs[7].default_value=srgb('#16294a'); L.new(at.outputs['Fac'],mx.inputs[0]); tc=node(nt,'ShaderNodeTexCoord'); no=node(nt,'ShaderNodeTexNoise',i_Scale=2.5,i_Detail=4); L.new(tc.outputs['Object'],no.inputs['Vector']); v=node(nt,'ShaderNodeTexVoronoi',i_Scale=2.1,feature='DISTANCE_TO_EDGE'); ma=node(nt,'ShaderNodeMix',data_type='RGBA'); ma.inputs[0].default_value=.22; L.new(tc.outputs['Object'],ma.inputs[6]); L.new(no.outputs[1],ma.inputs[7]); L.new(ma.outputs[2],v.inputs['Vector']); mr=node(nt,'ShaderNodeMapRange'); mr.name='cracks'; mr.inputs['From Max'].default_value=.022; mr.inputs['To Min'].default_value=.75; mr.inputs['To Max'].default_value=0; L.new(v.outputs[0],mr.inputs['Value']); m2=node(nt,'ShaderNodeMix',data_type='RGBA'); m2.inputs[7].default_value=srgb('#2c5c94'); L.new(mr.outputs[0],m2.inputs[0]); L.new(mx.outputs[2],m2.inputs[6]); L.new(m2.outputs[2],b.inputs['Base Color'])
+def _face():                                                  # old ice: grey blue, blotched and dirty, thin dark cracks; "shade" goes to black (eyes, mouth, tears)
+    nt=FACEM.node_tree; L=nt.links; b=nt.nodes['Principled BSDF']; tc=node(nt,'ShaderNodeTexCoord'); no=node(nt,'ShaderNodeTexNoise',i_Scale=2.5,i_Detail=4); L.new(tc.outputs['Object'],no.inputs['Vector'])
+    mix=lambda f,a,c:(lambda n:([L.new(q,n.inputs[k]) if hasattr(q,'links') else setattr(n.inputs[k],'default_value',q) for k,q in((0,f),(6,a),(7,c))],n.outputs[2])[-1])(node(nt,'ShaderNodeMix',data_type='RGBA'))
+    bl=node(nt,'ShaderNodeTexNoise',i_Scale=1.7,i_Detail=9,i_Roughness=.68,i_Distortion=1.6); mp=node(nt,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.5,1.5,.6); L.new(tc.outputs['Object'],mp.inputs[0]); L.new(mp.outputs[0],bl.inputs['Vector']); ag=node(nt,'ShaderNodeMapRange'); ag.name='age'; ag.inputs['From Min'].default_value=.44; ag.inputs['From Max'].default_value=.74; L.new(bl.outputs[0],ag.inputs['Value'])
+    v=node(nt,'ShaderNodeTexVoronoi',i_Scale=2.6,feature='DISTANCE_TO_EDGE'); L.new(mix(.35,tc.outputs['Object'],no.outputs[1]),v.inputs['Vector']); mr=node(nt,'ShaderNodeMapRange'); mr.name='cracks'; mr.inputs['From Max'].default_value=.016; mr.inputs['To Min'].default_value=.8; mr.inputs['To Max'].default_value=0; L.new(v.outputs[0],mr.inputs['Value']); at=node(nt,'ShaderNodeAttribute',attribute_name='shade')
+    c=mix(ag.outputs[0],srgb('#c3d6e8'),srgb('#4d6a8a')); c=mix(mr.outputs[0],c,srgb('#1a2c44')); c=mix(at.outputs['Fac'],c,srgb('#02040a')); L.new(c,b.inputs['Base Color']); b.inputs['Subsurface Weight'].default_value=.12
 _face()
-def giant(foot,shoulder,head,look,hands,H=1.0,seed=2,mouth=0.0,fur=30000,soft=0.0,gaze=(0,0)):
+def giant(foot,shoulder,head,look,hands,H=1.0,seed=2,mouth=0.0,fur=30000,soft=0.0,gaze=(0,0),roll=0.0):
     """A tall thin thing of ice bones under a cloak of snow, long white hair, icicles everywhere. foot, shoulder, head: places; look: what the face turns to;
     hands: [(wrist matrix, side, spread, elbow place, scale)]"""
     R.seed(seed); foot,shoulder,head=V(foot),V(shoulder),V(head); b=SB(); roots=[]; mid=foot.lerp(shoulder,.55); sp=[]
@@ -107,7 +119,7 @@ def giant(foot,shoulder,head,look,hands,H=1.0,seed=2,mouth=0.0,fur=30000,soft=0.
     for sx in(-1,1): b.blob(shoulder+V((sx*2.1*H,0,.35*H)),(2.0*H,1.7*H,1.25*H),SNOW,3,.35,1.6); [spike(b,shoulder+V((sx*R.uniform(1.2,3.6),R.uniform(-.8,1),1.0))*H,(sx*R.uniform(.2,.9),R.uniform(-.3,.3),1),R.uniform(1.4,3.4)*H,.26*H,GICE) for _ in range(8)]
     for p,r in sp[2:]:                                        # a fringe of icicles round the cloak, layer over layer
         for _ in range(20): a=R.uniform(0,6.283); spike(b,p+V((math.cos(a)*r*1.12,math.sin(a)*r*1.0,R.uniform(-.3,.3)*r)),(math.cos(a)*.10,math.sin(a)*.10,-1),R.uniform(1.0,3.4)*H,R.uniform(.09,.2)*H,R.choice((GICE,GICE,ICE)))
-    neck=shoulder.lerp(head,.5); b.blob(neck,(1.3*H,1.3*H,1.5*H),SNOW,3,.3,1.5); hd=head; F=(V(look)-hd).normalized(); M=mu.Matrix.Translation(hd)@F.to_track_quat('-Y','Z').to_matrix().to_4x4(); hs=2.55*H; mask(M,hs,mouth,soft,look=gaze)
+    neck=shoulder.lerp(head,.5); b.blob(neck,(1.3*H,1.3*H,1.5*H),SNOW,3,.3,1.5); hd=head; F=(V(look)-hd).normalized(); M=mu.Matrix.Translation(hd)@F.to_track_quat('-Y','Z').to_matrix().to_4x4()@mu.Matrix.Rotation(roll,4,'Y'); hs=2.35*H; mask(M,hs,mouth,soft,look=gaze)
     for _ in range(int(fur*.5)):                              # hair from the back of the head, down over the shoulders
         a=R.uniform(-2.3,2.3); q=V((math.sin(a)*.84,R.uniform(.05,.8),1.25*math.cos(a*.7)*R.uniform(.6,1))); roots.append((M@(q*hs),M.to_3x3()@V((math.sin(a)*.9,.6,.25)),R.uniform(4,10.5)*H))
     for _ in range(int(fur*.22)): a=R.uniform(0,6.283); d=V((math.cos(a),math.sin(a),R.uniform(.1,1))).normalized(); roots.append((shoulder+V((d.x*3.2,d.y*1.6,.2+d.z*1.3))*H,d,R.uniform(1.5,4.5)*H))

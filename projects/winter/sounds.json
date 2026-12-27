@@ -30,17 +30,17 @@
 {
 "t": 0.433,
 "type": "whoosh_air",
-"gain": 5
+"gain": 8
 },
 {
 "t": 1.367,
 "type": "lx_hand",
-"gain": 2
+"gain": 7
 },
 {
 "t": 1.433,
 "type": "lx_crack",
-"gain": -3
+"gain": 1
 },
 {
 "t": 1.667,
@@ -65,27 +65,27 @@
 {
 "t": 3.0,
 "type": "lx_step",
-"gain": 7
+"gain": 11
 },
 {
 "t": 3.0,
 "type": "boom",
-"gain": 1
+"gain": 7
 },
 {
 "t": 3.033,
 "type": "thud",
-"gain": 3
+"gain": 6
 },
 {
 "t": 3.1,
 "type": "crowd_panic",
-"gain": -5
+"gain": -1
 },
 {
 "t": 3.233,
 "type": "lx_freeze",
-"gain": 3
+"gain": 7
 },
 {
 "t": 3.6,

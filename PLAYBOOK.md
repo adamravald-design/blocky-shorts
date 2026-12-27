@@ -46,6 +46,11 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - Test every script: one sentence a child can repeat with a secret in it (first 3-5 s); about someone close to Klerk; ONE question held to the end, no tour of jokes; a twist that turns the first sentence around; the viewer can put himself in it.
 - After a video that does well: two or three more from the same family at once.
 
+## How to tell it (`style/STORYTELLING.md`, 47 scripts compared, 2026-12-27): read before every script
+- A rule that puts a PERSON on the spot (picked, asked, tested, limited); someone Klerk loves with one habit; one spoken line that comes back three times and changes meaning; a truth that explains two odd details; he wins by using the rule.
+- Comes for them at ~37 %, truth at ~58 %, hardest moment at ~74 %. First real danger still by second ~12.
+- We tell a third less story per minute than every hit (2.7 against 4.2 words per second). Next script: 3.3-3.8, joined sentences, pauses only before the hits; test one voice take first.
+
 ## Look and sound
 - style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.
 - Text is readable and scenes change with the narration (scripts/pace.py). At most one popup at a time.

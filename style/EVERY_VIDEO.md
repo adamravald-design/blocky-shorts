@@ -26,3 +26,9 @@ Go through this page at the script, at the voice, at the shots and before the fi
 **Sound**: one sound per action, on its frame. Klerk screams with his own voice. No music.
 
 **After**: 48 h numbers in videos.csv, and what we learned goes into this page.
+
+## Camera (measured on a 11.5M video, 2026-12-27; see style/reference_wqS5del6NU0.md)
+- [ ] The camera flies between the things the voice names: drift 0.3-1.5 s, fly 0.3-0.8 s, slow down, cut on the calm.
+- [ ] About one shot per 3 s, each with 2-5 things to see; at least five flights through or past something (door, window, tower, wall).
+- [ ] `scripts/camera_check.py` on the motion test: median at least 0.6, fast 15-25 %, still under 15 %.
+- [ ] The path of the camera goes through nothing solid.

@@ -17,6 +17,10 @@ L=[int(q) for q in FRM.strip(",").split(',')] if ',' in FRM else (lambda a,s:lis
 def aim(o,c):                                                                     # c: place, turn (3x3), angle
     o.location=c[0]; o.rotation_mode='QUATERNION'; q=mu.Matrix(np.asarray(c[1]).tolist()).to_quaternion(); aim.q=q if not hasattr(aim,'q') or aim.q.dot(q)>=0 else -q; o.rotation_quaternion=aim.q; cam.angle=c[2]
 raw=OUTD+'/_%d.exr'%os.getpid(); r.filepath=raw
+if G.get('dry'):                                                                  # only the acting, no drawing: which faces are used, how fast bodies turn and cameras move
+    CM=[]
+    for f in L: frame(f); c=camera(f); CM.append((f,np.asarray(c[0]).tolist(),np.asarray(c[1]).tolist(),float(c[2])))
+    json.dump(dict(faces=sorted(globals().get('FACES_USED',FACE_IMG)),track={k:[(q[0],q[1].tolist(),float(q[2])) for q in v] for k,v in globals().get('TRACK',{}).items()},miss=globals().get('MISS',[]),cam=CM),open(OUTD+'/dry.json','w')); tell('dry run done'); sys.stdout.flush(); os._exit(0)
 for f in L:
     out=OUTD+'/%05d.png'%f
     if os.path.exists(out): continue

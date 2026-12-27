@@ -1,0 +1,131 @@
+{
+ "grandpa": {
+  "skin": "#d49f7c",
+  "hair": {
+   "style": "tonsure",
+   "color": "#e9e6df"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "stripes",
+    "color": "#3f6a55",
+    "color2": "#e8dcc0",
+    "bands": 4
+   },
+   "sleeves": {
+    "color": "#3f6a55",
+    "rib": "#2c4c3d",
+    "length": 0.8
+   },
+   "legs": {
+    "color": "#6b5340",
+    "shoes": "#3a2a20"
+   },
+   "scarf": {
+    "color": "#c8281e",
+    "stripe": "#a81c14"
+   }
+  }
+ },
+ "pine": {
+  "skin": "#e2b48f",
+  "hair": {
+   "style": "chefHat",
+   "color": "#f6f2ea"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#f2efe6",
+    "trim": "#c8281e"
+   },
+   "sleeves": {
+    "color": "#f2efe6",
+    "length": 0.7
+   },
+   "legs": {
+    "color": "#4b5a72",
+    "shoes": "#2c2c34"
+   },
+   "apron": {
+    "color": "#ffffff",
+    "strap": "#dddddd"
+   }
+  }
+ },
+ "woman1": {
+  "skin": "#8f5a3c",
+  "hair": {
+   "style": "long",
+   "color": "#1c1412"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#7a3f7c",
+    "trim": "#f0d8f0"
+   },
+   "sleeves": {
+    "color": "#7a3f7c",
+    "length": 0.8
+   },
+   "legs": {
+    "color": "#2f3a5a",
+    "shoes": "#d8b06a"
+   },
+   "scarf": {
+    "color": "#e8c040",
+    "stripe": "#c89a20"
+   }
+  }
+ },
+ "woman2": {
+  "skin": "#efc6a4",
+  "hair": {
+   "style": "ponytail",
+   "color": "#d0a040"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "stripes",
+    "color": "#2f7a8c",
+    "color2": "#f3e6cc",
+    "bands": 5
+   },
+   "sleeves": {
+    "color": "#2f7a8c",
+    "length": 0.8
+   },
+   "legs": {
+    "color": "#5b4636",
+    "shoes": "#f4f0e8"
+   }
+  }
+ },
+ "man1": {
+  "skin": "#5d3a28",
+  "hair": {
+   "style": "beanie",
+   "color": "#c8702a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#4d6b3a",
+    "trim": "#e8dcc0"
+   },
+   "sleeves": {
+    "color": "#4d6b3a",
+    "length": 0.85
+   },
+   "legs": {
+    "color": "#3a3a44",
+    "shoes": "#6b4a30"
+   },
+   "scarf": {
+    "color": "#f0ece0",
+    "stripe": "#7a9ab0"
+   }
+  }
+ }
+}

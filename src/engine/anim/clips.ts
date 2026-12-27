@@ -432,3 +432,22 @@ clips.add("handOnGlass", { tracks: { "R.shoulderPitch": [{ f: 0, v: 0 }, { f: 5,
 clips.add("handOnGlassL", { tracks: Object.fromEntries(Object.entries(clips.get("handOnGlass").tracks).map(([k, v]) => [k.replace(/^([LR])\./, (_, a) => (a === "L" ? "R." : "L.")), v])) });
 // he stands along the window: the right arm straight out to the side, palm on the pane, leaning away from it, the face turned to us
 clips.add("handOnGlassSide", { tracks: { "R.shoulderRoll": [{ f: 0, v: 0 }, { f: 5, v: 94, ease: "settle" }], "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 6, v: -10 }], "L.shoulderRoll": [{ f: 0, v: 0 }, { f: 6, v: 20 }], headYaw: [{ f: 0, v: 0 }, { f: 6, v: 24 }], headPitch: [{ f: 0, v: 0 }, { f: 6, v: -5 }], torsoPitch: [{ f: 0, v: 0 }, { f: 5, v: -5 }] } });
+// ---- true steps (lumi, 2026-12-27): a foot is planted, stays exactly where it stands while the body rolls over it from heel to toe, then swings forward clear of the ground.
+// The body rides on the planted foot, so nothing slides or sinks. GAIT_STRIDE = ground covered by one loop; reel.ts ties the clip to the distance walked.
+export const GAIT_STRIDE: Record<string, number> = {};
+const HEEL = -0.59, TOE = 0.79, LEG_ = 2, rad = Math.PI / 180;
+const gait = (name: string, period: number, reach: number, stance: number, o: { lean: number; arm: number; armBase?: number; lift: number; hop?: number; roll?: number; head?: number; open?: number }) => {
+  const at = (th: number) => { const c = th > 0 ? HEEL : TOE; return c * Math.cos(th) + LEG_ * Math.sin(th) - c; };   // how far ahead of the hip the resting corner is, joined over heel and toe
+  const m = reach * rad, D = at(m) - at(-m), ST = period * stance, v = D / ST, theta = (x: number) => { let a = -m, b = m; for (let i = 0; i < 50; i++) { const c = (a + b) / 2; if (at(c) < x) a = c; else b = c; } return (a + b) / 2; };
+  GAIT_STRIDE[name] = v * period;
+  const leg = (f: number) => { const q = ((f % period) + period) % period; if (q < ST) return { th: theta(at(m) - v * q), up: 0, down: true }; const u = (q - ST) / (period - ST); return { th: -m + 2 * m * (u * u * (3 - 2 * u)), up: o.lift * Math.sin(Math.PI * u) ** 1.2, down: false }; };
+  const low = (l: { th: number; up: number }) => { const t = o.lean * rad; return (LEG_ + l.up) * Math.cos(t) + Math.min(...[HEEL, TOE].map((c) => -LEG_ * Math.cos(l.th) + c * Math.sin(l.th))); };   // height of the lowest corner when the root is at 0
+  const n = period, ride = (f: number) => { const a = leg(f), b = leg(f + period / 2); if (a.down || b.down) return Math.max(...[a, b].filter((x) => x.down).map((x) => -low(x)));
+    const h = period / 2, e = ((f % h) + h) % h, s0 = ST % h, u = (e - s0) / (h - s0); return -low({ th: m, up: 0 }) + (o.hop ?? 0) * 4 * u * (1 - u); };       // both feet in the air: a small flight
+  clips.add(name, bake(n, (f) => { const a = leg(f), b = leg(f + period / 2), w = (f / period) * Math.PI * 2, sw = Math.cos(w - ST / period * Math.PI * 0.5);
+    return { "L.hipPitch": a.th / rad + o.lean, "R.hipPitch": b.th / rad + o.lean, "L.hipLift": a.up, "R.hipLift": b.up, rootY: ride(f), torsoPitch: o.lean, torsoRoll: (o.roll ?? 0) * Math.sin(w), headRoll: -(o.roll ?? 0) * 0.7 * Math.sin(w), headPitch: (o.head ?? 0) + 1.2 * Math.cos(w * 2),
+      "L.shoulderPitch": (o.armBase ?? 0) - o.arm * sw, "R.shoulderPitch": (o.armBase ?? 0) + o.arm * sw, ...pair("shoulderRoll", o.open ?? 3) }; }, true));
+};
+gait("walkTrue", 24, 25, 0.5, { lean: 2, arm: 24, lift: 0.26, roll: 1.6 });
+gait("runTrue", 16, 40, 0.38, { lean: 13, arm: 58, armBase: 8, lift: 0.62, hop: 0.34, roll: 2.4, head: -8, open: 9 });
+gait("runScared", 14, 40, 0.38, { lean: 17, arm: 16, armBase: 152, lift: 0.62, hop: 0.36, roll: 3, head: -12, open: 16 });   // arms up, screaming

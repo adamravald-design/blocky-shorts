@@ -34,7 +34,7 @@ def hand(M,side=1,spread=1.0,curl=(.0,.0,.0,.0,.0),s=1.0,seed=5,hang=True):
         for sg,(f,r0,r1) in enumerate(((.40,.37,.31),(.33,.32,.25),(.40,.25,.15))):
             e=d.copy(); e=V((e.x*math.cos(c*sg),-math.sin(c*(sg+.4))*1.0,e.z*math.cos(c*sg))).normalized(); q=p+e*L*f*.97; shard(b,K@V((p.x*side,p.y,p.z)),K@V((q.x*side,q.y,q.z)),r0*s,r1*s,GICE if sg<2 else CLAW,7,.12)
             j_=K@V((p.x*side,p.y,p.z)); b.blob(j_,((r0+.07)*s,(r0+.05)*s,(r0+.02)*s),GICE,2,.35,2); b.blob(j_+(K.to_3x3()@V((0,-r0*.8,.0))),(.36*s,.13*s,.30*s),SNOW,3,.45,2.4) if sg==0 else [spike(b,j_,K.to_3x3()@V((R.uniform(-.7,.7),-1,R.uniform(-.1,.5))),R.uniform(.5,.95)*s,.13*s) for _ in range(3)]; p=q
-            if sg==2: spike(b,K@V((q.x*side,q.y,q.z)),(K.to_3x3()@V((e.x*side,e.y,e.z))),1.0*s,.25*s); tips.append(q)
+            if sg==2: spike(b,K@V((q.x*side,q.y,q.z)),(K.to_3x3()@V((e.x*side,e.y,e.z))),1.75*s,.135*s); tips.append(q)
     p=V((1.15,0,.9)); 
     for f,r0,r1,a in((1.5,.5,.44,58),(1.35,.44,.34,38),(1.1,.34,.24,26)):
         a=math.radians(a); e=V((math.sin(a),-math.sin(curl[4]),math.cos(a))).normalized(); q=p+e*f; shard(b,K@V((p.x*side,p.y,p.z)),K@V((q.x*side,q.y,q.z)),r0*s,r1*s,GICE if f>1.2 else CLAW); spike(b,K@V((p.x*side,0,p.z)),K.to_3x3()@V((.5*side,-1,.2)),.6*s,.13*s); p=q

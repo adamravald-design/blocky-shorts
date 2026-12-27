@@ -197,7 +197,7 @@ export class Avatar {
       this.shoulder[s].rotation.set(-pitch * d2r, 0, sx * roll * d2r * (Math.cos(pitch * d2r) >= 0 ? 1 : -1));
       const swing = v(`${s}.shoulderSwing`);                          // a raised arm carried across, toward the middle of the body (a finger on the lips)
       if (swing) this.shoulder[s].quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -sx * swing * d2r));
-      this.hip[s].rotation.set(-v(`${s}.hipPitch`) * d2r, 0, 0);
+      this.hip[s].rotation.set(-v(`${s}.hipPitch`) * d2r, 0, 0); this.hip[s].position.y = 2 + v(`${s}.hipLift`);   // hipLift: a stepping foot is lifted clear of the ground (stiff legs have no knee)
     }
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
     if (this.robe && this.robeRest) {                                 // each side of the robe swings with its leg (a little less), the middle in between

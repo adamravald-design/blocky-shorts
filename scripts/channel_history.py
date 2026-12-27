@@ -4,7 +4,7 @@ import sys,json,re,time,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from yt_public import walk,items
-H={"User-Agent":"Mozilla/5.0","Accept-Language":"en"}; OUT=sys.argv[1]
+H={"User-Agent":"Mozilla/5.0","Accept-Language":"en"}; OUT=sys.argv[1]; __import__("os").makedirs(OUT,exist_ok=True)
 def get(u,body=None):
     for k in range(4):
         try:

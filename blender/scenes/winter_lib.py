@@ -195,7 +195,7 @@ def frame(f):
         for o in HIDE: o.hide_render=True
         for c in CROWD: c.show(False)
         for P in PEOPLE_: P.show(False)
-        WI.hide(); KEY_.hide_render=KEY2.hide_render=True; frame.cur=s
+        WI.hide(); WI.GI.sad=0.0; KEY_.hide_render=KEY2.hide_render=True; frame.cur=s
     r=s.act(f); r.setdefault('vols',[]); r.setdefault('focus',8); return r
 frame.cur=None; PEOPLE_=[]
 def camera(f): s=frame.cur; return s.cam(f)

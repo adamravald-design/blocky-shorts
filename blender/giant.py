@@ -62,10 +62,13 @@ def freeze(prefix='G_'):                                     # turn remeshed sno
 HANDP={'flat':(0,0,0,0,0),'claw':(.35,.35,.35,.35,.3),'hook':(.7,.75,.8,.85,.6),'grip':(.75,.8,.8,.75,.8),'point':(1.40,1.32,1.25,-.02,.95),'relax':(.28,.34,.40,.46,.25),'back':(-.35,-.38,-.38,-.35,-.25)}
 class Giant:
     def __init__(s,faces,fur=16000,k=1.0,seed=2,prefix='G_'):
-        s.k=k; O=bpy.data.objects; s.o={o.name[2:]:o for o in O if o.name.startswith(prefix) and o.type=='MESH'}; s.FV,s.FS,s.FC=faces['v'],faces['s'],faces['c']; s.lastc=None; s.body=[(o,np.array([v.co for v in o.data.vertices])) for n,o in s.o.items() if n.startswith('body')]
+        s.k=k; O=bpy.data.objects; s.o={o.name[2:]:o for o in O if o.name.startswith(prefix) and o.type=='MESH'}; s.FV,s.FS,s.FC=faces['v'],faces['s'],faces['c']; s.lastc=None; s.sad=0.0; s._sad(); s.body=[(o,np.array([v.co for v in o.data.vertices])) for n,o in s.o.items() if n.startswith('body')]
         rg=np.random.default_rng(seed); n1,n2=int(fur*.64),int(fur*.36); a=rg.uniform(-2.3,2.3,n1); s.h1=np.c_[np.sin(a)*.84,rg.uniform(.05,.8,n1),1.25*np.cos(a*.7)*rg.uniform(.6,1,n1)]; s.d1=np.c_[np.sin(a)*.9,np.full(n1,.6),np.full(n1,.25)]; a=rg.uniform(0,6.283,n2); d=np.c_[np.cos(a),np.sin(a),rg.uniform(.1,1,n2)]; d/=np.linalg.norm(d,axis=1,keepdims=True); s.h2=np.c_[d[:,0]*3.2,d[:,1]*1.6,.2+d[:,2]*1.3]; s.d2=d
         nn=n1+n2; s.n1=n1; s.L=np.r_[rg.uniform(4,10.5,n1),rg.uniform(1.5,4.5,n2)]*rg.uniform(.75,1.1,nn); s.pts=9; s.ph=rg.uniform(0,6.28,(nn,3)); s.keep=np.ones(nn,bool); s.rnd=rg.uniform(0,1,nn)>.012; s.hair=None; s.nn=nn; s.rad=rg.uniform(.6,1.3,nn); s.tn=rg.uniform(0,1,nn); s.vis=True; s.J={}; s._cull=False
         c=[o for n,o in s.o.items() if n.startswith('mask')][0]; s.mask=c; s.fm=c.data.materials[0]; s.last=None
+    def _sad(s):                                              # the kind face with its smile smoothed out and a mouth that turns down
+        v,sh=s.FV[2],s.FS[2]; x,z=v[:,0],v[:,2]; f=v[:,1]<.1; m=f&(z<-.42)&(np.abs(x)<.45); g=m&(sh>.02); z0=-.80+4.1*x*x; near=m&(np.abs(z-z0)<.16); a=np.c_[sh[near],np.ones(near.sum()),x[near],z[near],x[near]**2,z[near]**2,x[near]*z[near]]
+        k=np.linalg.lstsq(a,v[near,1],rcond=None)[0][0]; new=np.where(m,.80*np.exp(-((z-(-.735-1.55*x*x))/.021)**2)*np.clip((.31-np.abs(x))/.12,0,1),0); w=v.copy(); w[:,1]+=np.where(m,k*(new-sh),0); q=np.where(m,new,sh); s.FVS,s.FSS=w-v,q-sh
     def show(s,v):
         s.vis=v
         for o in s.o.values(): o.hide_render=not v
@@ -85,7 +88,7 @@ class Giant:
             u=np.clip(V0[:,2]/SPN,-.3,1.25); c=np.clip(u,0,1)[:,None]; ctr=foot*(1-c)**2+m1*2*c*(1-c)+shoulder*c*c; tg=2*(1-c)*(m1-foot)+2*c*(shoulder-m1); tg/=np.linalg.norm(tg,axis=1,keepdims=True); ctr=ctr+tg*((u-np.clip(u,0,1))[:,None]*SPN*k); xx=np.cross(np.tile(Rb@np.array([0,1.,0]),(len(tg),1)),tg); xx/=np.linalg.norm(xx,axis=1,keepdims=True); yy=np.cross(tg,xx); sw=1+.02*np.sin(t*1.7+V0[:,2]*.4)[:,None]; P=ctr+(xx*V0[:,:1]+yy*V0[:,1:2])*k*sw; o.matrix_world=mu.Matrix(); o.data.vertices.foreach_set('co',P.astype(np.float32).ravel()); o.data.update()
         tgE=nrm(shoulder-m1); xE=nrm(np.cross(Rb@np.array([0,1.,0]),tgE)); yE=np.cross(tgE,xE); RS=np.stack([xE,yE,tgE],1)
         # head
-        F=nrm(look-headp); x=nrm(np.cross(-F,np.asarray(up,float))); RH=np.stack([x,-F,np.cross(x,-F)],1)@ry(roll); hs=2.35*k; MH=fr(RH*hs,headp); s.MH=MH; w0=(1-soft)*(1-mouth); w1=(1-soft)*mouth; FVt=s.FV[0]*w0+s.FV[1]*w1+s.FV[2]*soft; sh=s.FS[0]*w0+s.FS[1]*w1+s.FS[2]*soft; key=(round(mouth,3),round(soft,3))
+        F=nrm(look-headp); x=nrm(np.cross(-F,np.asarray(up,float))); RH=np.stack([x,-F,np.cross(x,-F)],1)@ry(roll); hs=2.35*k; MH=fr(RH*hs,headp); s.MH=MH; w0=(1-soft)*(1-mouth); w1=(1-soft)*mouth; FVt=s.FV[0]*w0+s.FV[1]*w1+(s.FV[2]+s.FVS*s.sad)*soft; sh=s.FS[0]*w0+s.FS[1]*w1+(s.FS[2]+s.FSS*s.sad)*soft; key=(round(mouth,3),round(soft,3),round(s.sad,2))
         if key!=s.last: s.mask.data.vertices.foreach_set('co',FVt.astype(np.float32).ravel()); s.mask.data.attributes['shade'].data.foreach_set('value',sh.astype(np.float32)); s.mask.data.update(); s.last=key; s.fm.node_tree.nodes['cracks'].inputs['To Min'].default_value=.85*(1-soft)+.18*soft; s.fm.node_tree.nodes['age'].inputs['To Max'].default_value=.95*(1-soft)+.12*soft
         s.mask.matrix_world=m4(MH)
         if key!=s.lastc: s.o['hard_spikes'].data.vertices.foreach_set('co',(s.FC[0]*(1-mouth)+s.FC[1]*mouth).astype(np.float32).ravel()); s.o['hard_spikes'].data.update(); s.lastc=key
@@ -97,6 +100,7 @@ class Giant:
             elif n.startswith('horns'): M=MH@fr(I3,(0,0,-.14*soft)); vis=True
             else: continue
             if 'm' in o: q=np.array(list(o['m'])).reshape(4,4); M=(MH@fr(I3,q[:3,3])@fr(rz(gaze[0])@rx(-gaze[1])*.30*(.6+.4*kind),(0,0,0))) if n.startswith('soft') else M@q
+            if s.sad and 'brow' in n: M=M@fr(ry((1 if q[0,3]>0 else -1)*.32*s.sad),(0,0,.03*s.sad)) if 'm' in o else M
             o.hide_render=not(vis and s.vis); o.matrix_world=m4(M)
         nk=(shoulder+headp)/2+np.array([0,0,.2]); [setattr(o,'matrix_world',m4(fr(s.bone(shoulder,headp)*np.array([k,k,k*max(.8,np.linalg.norm(headp-shoulder)/3)]),nk))) for n,o in s.o.items() if n.startswith('neck')]
         # arms and hands

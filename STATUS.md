@@ -16,7 +16,8 @@ _Last update: 2026-12-27_
 `hiding` (59 s, "When The Mountain Holds Its Breath") was rejected as boring: never post it.
 
 ## Next step
-0. **NOW: `lumi`, "Never Take Your Hand Off The Window" (141 s, made in Blender), is being drawn on the owner's PC (RTX 3060 12 GB) since 2026-12-27 ~22:00 Helsinki** from `klerk-lumi.zip` (`blender/make_film_kit.sh lumi <people> <zip>`, commit 46ea382). Post text: `projects/lumi/publish.md`. Waiting for the finished MP4 and RESULT.txt, then the owner posts by hand. Do not change the shots any more: the owner said the last fault (Klerk's body turns in 3 frames at 41 s) is fine in this one.
+0. **NOW: an "In this world ..." story made with `style/MASTER_RECIPE.md` (owner, 2026-12-27).** Three ideas in `pitches/2026-12-27-in-this-world.md`, waiting for his pick; also his choice of look: browser code as before, or Blender run by code in the cloud (his PC does nothing).
+   `lumi`, "Never Take Your Hand Off The Window", is STOPPED at the owner's request ("stop the never take your hand"); drawing on his PC was dropped (10-15 h). Everything is saved; do not continue it unless he asks. Known fault for next time: Klerk's body turns in 3 frames at 41 s.
    Tools made for it, use them next time: `blender/film_check.py` (bodies, hidden faces, mouths behind the words; run at most 130 frames at a time), `drift()` in `blender/film.py`, `.github/workflows/film.yml` (draft in the cloud, about 20-45 min) + `blender/film_join.py` (words and sound on the pictures). Draft numbers: camera median 0.53, still 3 %, fast 14.5 %.
 1. About 24 h after posting, the owner sends Studio screenshots of `hiding2`. Log them in videos.csv. Look at stayed %, seconds 4-8 and the window scene (27-31 s).
 2. High stayed % -> part 2 of the same story ("there are two", the eye in the sky). Low stayed % -> change only the opening next time. A drop in the middle -> cut that scene.

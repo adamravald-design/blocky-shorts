@@ -318,7 +318,7 @@ class E5:
 @shot(3017,3083)
 class E6:
     def act(s,f):
-        r=light('gold'); caps(True); t0=3052; z=k0; ps,lc=facepose((5.6,-167,z+17.0),.10,back=8.0,up=1.4,k=2.9); L_=(KP[0],KP[1],k0-.05); hitp=punch(f,t0,9); tip=keyf(f,[(3017,(4.6,-192.5,z+13)),(t0-8,(1.4,-195.8,z+8.4)),(t0,(.25,-196.9,z+6.05)),(t0+3,(.25,-196.9,z+5.9)),(t0+16,(4.6,-193.2,z+11.5)),(3083,(5.2,-193,z+12.5))]); m=A(tip); q=WI.pose(f,{**ps},lc,.10,(KP[0]+.4,KP[1]-6,k0+5),2.9,soft=1.0,tips=m,side='L',roll=-.10,worldhand=dict(L=dict(w=m+A([4.5,8,9]),z=nrm(A([-.40,-.42,-.82])),y=A([-.30,-.75,.55]),curl='point',el=m+A([14,26,10]),size=.72))); SCF.set(f,q,2.9,.10,1.0,.6)
+        r=light('gold'); caps(True); t0=3052; z=k0; ps,lc=facepose((5.3,-169.2,z+16.4),.10,back=7.4,up=1.2,k=2.9); L_=(KP[0],KP[1],k0-.05); hitp=punch(f,t0,9); tip=keyf(f,[(3017,(4.6,-192.5,z+13)),(t0-8,(1.4,-195.8,z+8.4)),(t0,(.25,-196.9,z+6.05)),(t0+3,(.25,-196.9,z+5.9)),(t0+16,(4.6,-193.2,z+11.5)),(3083,(5.2,-193,z+12.5))]); m=A(tip); q=WI.pose(f,{**ps},lc,.10,(KP[0]+.4,KP[1]-6,k0+5),2.9,soft=1.0,tips=m,side='L',roll=-.10,worldhand=dict(L=dict(w=m+A([4.5,8,9]),z=nrm(A([-.40,-.42,-.82])),y=A([-.30,-.75,.55]),curl='point',el=m+A([14,26,10]),size=.72))); SCF.set(f,q,2.9,.10,1.0,.6)
         sip=.5+.5*math.sin(f/30*4.2-1); w=ramp(f,3058,3066); p=lean(breath(f),1.5*sip+7*hitp); p=arm(p,'R',(.02,-.93,-.22+.05*sip)); p=head(p,0,4+3*sip*(1-w)+15*hitp-8*w); act(K,L_,.10,p,say(f,'deadpan',talk=False) if f<t0 else 'holdTight__' if f<t0+7 else 'smug__' if f<3070 else 'happyArcs__',-.14*hitp); holdmug(f,True); CAPH.hide_render=bool(f>=t0); top=(K.J['head']@A([0,0,HEADTOP+.15,1]))[:3]
         for o,a_,v_,s_,up in CLUMP:
             u=(f-t0+.5)/30; o.hide_render=not(0<u<1.2)

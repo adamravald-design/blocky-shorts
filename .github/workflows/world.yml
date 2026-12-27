@@ -1,0 +1,57 @@
+name: World film
+
+# Draws a moving scene in the real-looking world (blender/real_film.py) on many machines at once and puts the pictures together.
+on:
+  workflow_dispatch:
+    inputs:
+      scene: { description: "File in blender/scenes (without .py)", required: true, default: winter_intro }
+      kit: { description: "Folder in blender/kits", required: true, default: winter }
+      machines: { description: "How many machines (max 20)", required: true, default: "20" }
+      size: { description: "Picture size", required: true, default: "540 960" }
+      samples: { description: "Quality", required: true, default: "12" }
+      frames: { description: "Which pictures, like 0-239", required: true, default: "0-239" }
+      settings: { description: "Extra settings (json)", required: false, default: "{}" }
+      audio: { description: "Sound file in public/audio (empty = none)", required: false, default: "" }
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { parts: "${{ steps.m.outputs.parts }}" }
+    steps:
+      - id: m
+        env: { F: "${{ inputs.frames }}", N: "${{ inputs.machines }}" }
+        run: python3 -c "import os,json; a,b=map(int,os.environ['F'].split('-')); n=min(int(os.environ['N']),20,b-a+1); print('parts='+json.dumps([','.join(map(str,range(a+k,b+1,n)))+',' for k in range(n)]))" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { part: "${{ fromJson(needs.plan.outputs.parts) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -q bpy==5.3.1 OpenEXR pillow scipy numpy && sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libegl1
+      - uses: actions/cache@v4
+        with: { path: scans, key: "scans-${{ hashFiles('blender/get_scans.py', 'blender/dem.py') }}" }
+      - run: mkdir -p scans/_dem && { [ -f scans/_dem/teton.npz ] || { python blender/get_scans.py scans/ && python blender/dem.py scans/ teton 43.741 -110.802 13 2; }; }
+      - env: { P: "${{ matrix.part }}", ST: "${{ inputs.settings }}", SCANS: "scans/", KIT: "blender/kits/${{ inputs.kit }}", SZ: "${{ inputs.size }}", SP: "${{ inputs.samples }}", SCN: "${{ inputs.scene }}" }
+        run: set -o pipefail; python blender/real_film.py "blender/scenes/$SCN.py" pictures $SZ "$SP" "$P" "$ST" 2>&1 | grep --line-buffered -E ">>>|Error|File|line "
+      - id: n
+        run: echo "n=$(echo '${{ matrix.part }}' | cut -d, -f1)" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "pictures-${{ steps.n.outputs.n }}", path: "pictures/[0-9]*.png", retention-days: 5, compression-level: 0 }
+  film:
+    needs: draw
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "pictures-*", path: pictures, merge-multiple: true }
+      - env: { AU: "${{ inputs.audio }}" }
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null; ls pictures | wc -l; A=(); [ -n "$AU" ] && A=(-i "public/audio/$AU" -map 0:v -map 1:a -c:a aac -b:a 192k -shortest)
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'pictures/*.png' "${A[@]}" -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p film.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: film.mp4, retention-days: 14, compression-level: 0 }

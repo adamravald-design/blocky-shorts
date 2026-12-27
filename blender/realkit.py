@@ -22,12 +22,18 @@ def mixc(nt,f,a,c,mode='MIX'):
     return n.outputs[2]
 def ramp2(nt,x,a,b_): n=node(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); nt.links.new(x,n.inputs[0]); n.inputs[1].default_value=a; n.inputs[2].default_value=b_; return n.outputs[0]
 # where winter has reached: 0 in our town, 1 past the gate (world y), with a ragged edge
-FROST=G.get('frost',(-14,26))
+FROST=G.get('frost',(-14,26)); FRONT=[]; SPOT=G.get('spot')                            # FRONT: every place where the edge of winter can be moved while a film runs; SPOT (x,y,r): a small round piece of winter
+def front_at(a,b_):
+    for n in FRONT: n.inputs[1].default_value=a; n.inputs[2].default_value=b_
+def frostline(nt,y,pos):
+    n=node(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); nt.links.new(y,n.inputs[0]); n.inputs[1].default_value,n.inputs[2].default_value=FROST; FRONT.append(n); f=n.outputs[0]
+    if SPOT: v=node(nt,'ShaderNodeVectorMath',operation='SUBTRACT'); nt.links.new(pos,v.inputs[0]); v.inputs[1].default_value=(SPOT[0],SPOT[1],0); q=node(nt,'ShaderNodeSeparateXYZ'); nt.links.new(v.outputs[0],q.inputs[0]); r=M2(nt,'SQRT',M2(nt,'ADD',M2(nt,'MULTIPLY',q.outputs[0],q.outputs[0]),M2(nt,'MULTIPLY',q.outputs[1],q.outputs[1]))); nz=node(nt,'ShaderNodeTexNoise',i_Scale=.9,i_Detail=6); nt.links.new(pos,nz.inputs['Vector']); r=M2(nt,'ADD',r,M2(nt,'MULTIPLY_ADD',nz.outputs[0],2.4,-1.2)); f=M2(nt,'MAXIMUM',f,M2(nt,'SUBTRACT',1.0,ramp2(nt,r,SPOT[2]-.5,SPOT[2]+.35)))
+    return f
 def snowed(nt,b,colr,rough,bump,amount=1.0,all_over=None,up=(.42,.68)):
     """snow lies on everything that looks up, where winter is; `amount` can also be a socket"""
     L=nt.links; g=node(nt,'ShaderNodeNewGeometry'); s=node(nt,'ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'],s.inputs[0]); p=node(nt,'ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],p.inputs[0])
     nz=node(nt,'ShaderNodeTexNoise',i_Scale=.09,i_Detail=8,i_Roughness=.65); L.new(g.outputs['Position'],nz.inputs['Vector']); wob=M2(nt,'MULTIPLY_ADD',nz.outputs[0],60,-30)
-    y=M2(nt,'ADD',p.outputs[1],wob); y=M2(nt,'ADD',y,M2(nt,'MULTIPLY',p.outputs[0],.35)); fr=ramp2(nt,y,*FROST) if all_over is None else ramp2(nt,M2(nt,'ADD',p.outputs[2],M2(nt,'MULTIPLY',wob,2.2)),*G.get('snowline',(190,400))) if all_over=='height' else all_over
+    y=M2(nt,'ADD',p.outputs[1],wob); y=M2(nt,'ADD',y,M2(nt,'MULTIPLY',p.outputs[0],.35)); fr=frostline(nt,y,g.outputs['Position']) if all_over is None else ramp2(nt,M2(nt,'ADD',p.outputs[2],M2(nt,'MULTIPLY',wob,2.2)),*G.get('snowline',(190,400))) if all_over=='height' else all_over
     n2=node(nt,'ShaderNodeTexNoise',i_Scale=.6,i_Detail=9,i_Roughness=.7); L.new(g.outputs['Position'],n2.inputs['Vector']); q=M2(nt,'MULTIPLY_ADD',n2.outputs[0],.55,-.27); flat=ramp2(nt,M2(nt,'ADD',s.outputs[2],q),*up)
     f=M2(nt,'MULTIPLY',fr,flat); f=M2(nt,'MULTIPLY',f,amount); fine=ptex(nt,'snow_02','Diffuse',9,True)
     c=mixc(nt,f,colr,mixc(nt,.5,fine,srgb('#eef3fa'))); L.new(c,b.inputs['Base Color']); r=node(nt,'ShaderNodeMix'); L.new(f,r.inputs[0]); L.new(rough,r.inputs[2]) if hasattr(rough,'links') else setattr(r.inputs[2],'default_value',rough); r.inputs[3].default_value=.6; L.new(r.outputs[0],b.inputs['Roughness'])

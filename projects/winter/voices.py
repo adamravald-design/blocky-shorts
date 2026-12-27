@@ -13,6 +13,8 @@ for i,x in enumerate(W):
     if key and i+1<len(W):
         used.add(key); t1=W[i+1]['t']; c=quiet(max(x['t']+.6*(x['end']-x['t']),t1-.40),t1+.02); s=X[last:c].copy(); s[-240:]*=np.linspace(1,0,240); out+=[s,np.zeros(int(HOLD[key]*SR))]; X[c:c+240]*=np.linspace(0,1,240); last=c; add+=HOLD[key]
 assert used==set(HOLD),set(HOLD)-used
+for p,x in zip(T,T[1:]):                                                           # a word the listener gave no length: it begins right after the pause behind the word before it
+    if x['end']-x['t']<.02: x['t']=round(p['end']+.15,3)
 out.append(X[last:]); Y=np.concatenate([A[:int(START*SR)],np.zeros(max(0,int(START*SR)-len(A))),*out]); w=wave.open(D+'/audio/narration.wav','w'); w.setparams((1,2,SR,0,'NONE','')); w.writeframes(np.clip(Y,-32767,32767).astype(np.int16).tobytes()); w.close()
 json.dump(dict(speech_end=T[-1]['end'],words=I+T),open(D+'/words.json','w'),indent=0); open(D+'/script.txt','w').write(' '.join(x['w'] for x in I+T))
 print('%.2f s, %d words'%(len(Y)/SR,len(I+T)))

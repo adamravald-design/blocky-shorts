@@ -24,7 +24,7 @@ bed(825,1004,'hx_wind',-13); on(848,'pop',-3); on(856,'lx_drag',-13); on(866,'pi
 bed(1004,1107,'hx_wind',2); steps(1004,1068,15,-3); on(1040,'whoosh_air',2); on(1047,'thunder',-6); on(1050,'m_step',2); on(1066,'m_step2',2)
 on(1070,'rope_creak',2); on(1077,'snap',7); on(1078,'lx_crack',7); on(1080,'creak',4); on(1099,'boom',7); on(1100,'lx_shatter',0); on(1084,'lx_run',-3)
 bed(1107,1203,'hx_wind',-1); [on(q,'splash',-6) for q in(1108,1114,1120)]; on(1112,'lx_freeze',7); on(1126,'lx_crack2',2); [on(q,'lx_tick',0) for q in(1118,1130,1138,1146)]; on(1150,'lx_freeze',2); on(1134,'breath',-5)
-on(1183,'lx_tap',-5); on(1194,'riser',-6); bed(1203,1335,'hx_wind',-6); on(1206,'whoosh_air',-3); on(1250,'lx_hum2',-9); on(1268,'whoosh_air',-3); on(1290,'m_breath',2); on(1300,'riser_fear',-6)
+on(1183,'lx_tap',-5); on(1194,'riser',-13); bed(1203,1335,'hx_wind',-6); on(1208,'whoosh_air',-10); on(1250,'lx_hum2',-9); on(1268,'whoosh_air',-3); on(1290,'m_breath',2); on(1300,'riser_fear',-6)
 steps(1310,1334,12,-3); on(1323,'m_step',3); on(1335,'boom',8); on(1336,'m_step',5); bed(1340,1476,'hx_wind',-12); on(1350,'breath',-3); on(1374,'lx_drag',3); on(1384,'creak',1); on(1398,'rope_creak',0); on(1406,'m_neck',4); on(1428,'m_breath',5); on(1444,'riser_fear',-4); on(1452,'m_jaw',3)
 on(1480,'whoosh_air',5); on(1488,'crackle',2); on(1496,'hiss',-3)
 # the dark

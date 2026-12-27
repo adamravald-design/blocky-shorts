@@ -389,5 +389,187 @@
   "licence": "ElevenLabs speech, owner's Creator plan",
   "source": "elevenlabs",
   "kind": "oneshot"
+ },
+ "lm_door": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_drag": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_freeze": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_giggle": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_hand": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_hum": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_sash": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_shatter": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_snowrun": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lm_stairs": {
+  "title": "ice and house sound for \"Never Take Your Hand Off The Window\"",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_crack": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_crack2": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_drag": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_freeze": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_giggle": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_hand": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_hum": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_hum2": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_run": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_sash": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_shatter": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_snow": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_stairs": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_step": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_tap": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "lx_tick": {
+  "title": "ice and house sound, cut by scripts/sfx_lumi.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
  }
 }

@@ -72,3 +72,25 @@ Layer them like the reference: whoosh (anticipation, 2–3 frames early) → shi
 | `w_crowd`, `w_crowd2` | 2.4 s | people running and shouting | the runs |
 | `w_ripple`, `w_plip` | 1.3 / 0.7 s | bath water moves / two ripples meet | the bath |
 | `w_scream`, `w_yell` | 1.9 / 0.95 s | Klerk himself, long / short | his own fright, never a monster's |
+
+## Ice and window (`lumi`)
+Cut by `scripts/sfx_lumi.py` from the `lm_` originals (ElevenLabs).
+
+| Sound | What it is |
+|---|---|
+| `lx_freeze` | ice spreads over glass |
+| `lx_tick` | small ice ticks, freezing |
+| `lx_hand` | a giant ice hand lands on glass |
+| `lx_tap` | one ice finger taps |
+| `lx_crack` | ice cracks |
+| `lx_crack2` | a long crack |
+| `lx_giggle` | Lumi giggles |
+| `lx_drag` | something huge drags in snow |
+| `lx_snow` | steps in snow |
+| `lx_run` | running in snow |
+| `lx_step` | one giant step |
+| `lx_hum` | low cold hum |
+| `lx_hum2` | warmer hum (the kind giant) |
+| `lx_sash` | a window slides up |
+| `lx_stairs` | running on stairs |
+| `lx_shatter` | ice breaks to bits |

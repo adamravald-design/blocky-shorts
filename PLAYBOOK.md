@@ -41,6 +41,11 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 
 - **Scary, then wholesome, with a happy ending (owner, 2026-12-26; replaces "the ending must leave the fear standing" from 2026-12-25).** The fear is real until the end, then love + the rule solve it, everybody comes back, and the scary thing turns out to have a reason. Model: pitches/2026-12-26-breakdown-what-should-i-be.md (14.6M in 34 h).
 
+## What blows up (research 2026-12-27, `pitches/2026-12-27-blowup-research.md`)
+- Story channels in our style got their first 1M video at number 7 (middle), 36 of 40 within 20. Hits and ordinary videos look the same; the story differs, and chance is large. So: many good tries.
+- Test every script: one sentence a child can repeat with a secret in it (first 3-5 s); about someone close to Klerk; ONE question held to the end, no tour of jokes; a twist that turns the first sentence around; the viewer can put himself in it.
+- After a video that does well: two or three more from the same family at once.
+
 ## Look and sound
 - style/PREMIUM_SKILLSET.md (look, motion, world, pacing). A connected, detailed, finished world; not rows of copies.
 - Text is readable and scenes change with the narration (scripts/pace.py). At most one popup at a time.

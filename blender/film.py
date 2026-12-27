@@ -15,9 +15,20 @@ def pchip(T,X,t):
         a,b=d[i-1],d[i]; w1,w2=2*h[i]+h[i-1],h[i]+2*h[i-1]; m[i]=np.where(a*b>0,(w1+w2)/(w1/np.where(a==0,1,a)+w2/np.where(b==0,1,b)),0)
     m[0],m[-1]=d[0]*.6,d[-1]*.6; t=clamp(t,T[0],T[-1]); i=min(n-2,max(0,int(np.searchsorted(T,t,'right'))-1)); u=(t-T[i])/h[i]; return (2*u**3-3*u*u+1)*X[i]+(u**3-2*u*u+u)*h[i]*m[i]+(-2*u**3+3*u*u)*X[i+1]+(u**3-u*u)*h[i]*m[i+1]
 CAMO=bpy.data.cameras.new('film'); CO=bpy.data.objects.new('film',CAMO); sc.collection.objects.link(CO); CAMO.sensor_fit='VERTICAL'; CAMO.clip_end=3000; CAMO.clip_start=.04; sc.camera=CO; CAM=dict(p=np.zeros(3),q=np.array([0,1.,0]),fov=50)
+DRIFT={}                                                                           # shot: how much of the drone drift it gets (1 = normal, negative = the other way)
+def drift(T,X,k):
+    """While the picture is held the camera glides round what it looks at and closes in a little, on in the direction it came from (the winners' cameras are still 7 % of the time, ours were 30 %)."""
+    X=X.copy(); O=X.copy(); n=len(T)
+    if not k: return X
+    for i in range(n-1):
+        dt=T[i+1]-T[i]; d=np.linalg.norm(O[i,3:6]-O[i,:3])
+        if dt<.25 or np.linalg.norm(O[i+1,:3]-O[i,:3])>.16*d*max(dt,.6) or np.linalg.norm(O[i+1,3:6]-O[i,3:6])>.2*d*max(dt,.6): continue
+        f=(O[i,3:6]-O[i,:3])/d; sd=np.array([f[1],-f[0],0]); sd/=max(1e-6,np.linalg.norm(sd)); mv=O[i,:3]-O[i-1,:3] if i else (O[i+2,:3]-O[i+1,:3] if n>i+2 else O[i+1,:3]-O[i,:3]); g=1. if mv@sd>=0 else -1.; own=(O[i+1,:3]-O[i,:3])@sd; g=np.sign(own) if abs(own)>.02*d else g
+        A=min(.065*d*dt,.15*d)*k; F=min(.02*d*dt,.045*d)*abs(k); X[i,:3]+=-g*A*sd-F*f; X[i+1,:3]+=g*A*sd+F*f
+    return X
 def fly(t,keys,shake=0,focus=None,fstop=2.8):
     """keys=[(time,(x,y,z),(tx,ty,tz),fov[,roll])]. Two keys close together = a drift; far apart = a flight."""
-    T=[k[0] for k in keys]; X=np.array([[*k[1],*k[2],k[3],k[4] if len(k)>4 else 0] for k in keys],float); v=pchip(T,X,t); p,q=v[:3].copy(),v[3:6].copy(); h=A3(math.sin(t*1.3)+.5*math.sin(t*2.9+1),.4*math.sin(t*1.1+2),math.sin(t*1.7+3)+.4*math.sin(t*3.1))*.010; d=np.linalg.norm(q-p); p+=h*min(1,d/12)
+    T=[k[0] for k in keys]; X=np.array([[*k[1],*k[2],k[3],k[4] if len(k)>4 else 0] for k in keys],float); n_=CUR[0]['name'].split()[0] if CUR[0] else ''; X=drift(T,X,DRIFT.get(n_,1.)); v=pchip(T,X,t); p,q=v[:3].copy(),v[3:6].copy(); h=A3(math.sin(t*1.3)+.5*math.sin(t*2.9+1),.4*math.sin(t*1.1+2),math.sin(t*1.7+3)+.4*math.sin(t*3.1))*.010; d=np.linalg.norm(q-p); p+=h*min(1,d/12)
     if shake: q=q+A3(math.sin(t*61),math.sin(t*47+1),math.sin(t*53+2))*shake*d*.012
     if CUR[0] and CUR[0]['name'].split()[0] in FRAME: q[2]-=pchip(*zip(*[(k[0],[k[1]]) for k in FRAME[CUR[0]['name'].split()[0]]]),t)[0]*2*np.linalg.norm(q-p)*math.tan(v[6]*D2/2)      # faces stay above the words
     CO.location=p; CO.rotation_euler=((V(q)-V(p)).to_track_quat('-Z','Y').to_matrix().to_4x4()@mu.Matrix.Rotation(v[7]*D2,4,'Z')).to_euler(); CAMO.angle=v[6]*D2; CAM.update(p=p,q=q,fov=v[6]); CAMO.dof.use_dof=False

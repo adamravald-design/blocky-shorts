@@ -49,6 +49,19 @@ def finish(sp,dp,t):
     if '--plain' not in ARGV: caption(a,t)
     im.pixels.foreach_set(a.ravel()); im.filepath_raw=dp; im.file_format='PNG'; im.save(); bpy.data.images.remove(im)
 LAST=int(round(SHOTS[-1]['t1']*FPS))-1; fr=list(range(0,LAST+1)); fr=[60,2000] if QUICK else fr; one=[int(q) for q in optn('--only').split('-')] if optn('--only') else None; fr=[f for f in fr if not one or one[0]<=f<=one[-1]]; PD=OUTD+('/pictures_quick' if QUICK else '/pictures'); os.makedirs(PD,exist_ok=True); fn=lambda f:'%s/%05d.png'%(PD,f)
+# ---- the best quality this computer can finish in JOB['hours']: three heavy and light moments are drawn coarse and fine once, the choice is kept for the next start
+QF=OUTD+'/quality.txt'
+if JOB.get('hours') and (kind or '--test-quality' in ARGV) and not QUICK and not one and not optn('--samples'):
+    if os.path.exists(QF): spp=int(open(QF).read().split()[0])
+    else:
+        tell('Testing how fast your graphics card is (a few minutes, the first picture is slow) ...'); sc.render.filepath=PD+'/_raw.png'; lo,hi=8,40; C0=[]; C1=[]
+        for n_,f in enumerate([JOB['test'][0]]+JOB['test']):
+            q=[]
+            for v in(lo,hi): scene_at(f+(v==hi)); cy.samples=v; t=time.time(); bpy.ops.render.render(write_still=True); q.append(time.time()-t)
+            if n_: k=max(1e-4,(q[1]-q[0])/(hi-lo)); C1.append(k); C0.append(max(0,q[0]-lo*k)+2)
+        c0,c1=sum(C0)/len(C0),sum(C1)/len(C1); spp=int(max(24,min(JOB['samples'],(JOB['hours']*3600/len(fr)-c0)/c1))); os.remove(PD+'/_raw.png')
+        open(QF,'w').write('%d   samples per picture. %.1f s fixed + %.3f s per sample. Delete this file to test again, or write another number (24 = fast, 96 = finest).\n'%(spp,c0,c1)); tell('Quality %d chosen: about %.1f hours for the whole video.'%(spp,(c0+c1*spp)*len(fr)/3600))
+    cy.samples=spp
 todo=[f for f in fr if not os.path.exists(fn(f))]; T=[]; tell('Drawing with: %s. %d of %d pictures left.'%(name,len(todo),len(fr)))
 for k,f in enumerate(todo):
     t=time.time(); s=scene_at(f); sc.render.filepath=PD+'/_raw.png'; bpy.ops.render.render(write_still=True); finish(PD+'/_raw.png',PD+'/_done.png',f/FPS); os.replace(PD+'/_done.png',fn(f)); T.append(time.time()-t); per=sorted(T[1:] or T)[len(T[1:] or T)//2]

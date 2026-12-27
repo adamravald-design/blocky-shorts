@@ -19,5 +19,12 @@
  ],
  "project": "lumi",
  "audio": "lumi.wav",
- "frames": 4230
+ "frames": 4230,
+ "hours": 10,
+ "test": [
+  300,
+  1000,
+  2050,
+  3280
+ ]
 }

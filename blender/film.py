@@ -5,6 +5,7 @@ A3=lambda *v:np.array(v,float); COLS={c.name:c for c in bpy.data.collections}
 def shot(name,t0,t1,sets,sky='night',**k):
     def deco(f): SHOTS.append(dict(name=name,t0=t0,t1=t1,sets=sets,sky=sky,fn=f,init=None,**k)); return f
     return deco
+CUR=[None]; FRAME={}                                                                      # shot: [(second, how far everything moves up, in picture heights)]
 # ---- the camera: slow drift, quick flight, slow drift; never overshoots a place
 def pchip(T,X,t):
     T=np.asarray(T,float); X=np.asarray(X,float); n=len(T); 
@@ -18,6 +19,7 @@ def fly(t,keys,shake=0,focus=None,fstop=2.8):
     """keys=[(time,(x,y,z),(tx,ty,tz),fov[,roll])]. Two keys close together = a drift; far apart = a flight."""
     T=[k[0] for k in keys]; X=np.array([[*k[1],*k[2],k[3],k[4] if len(k)>4 else 0] for k in keys],float); v=pchip(T,X,t); p,q=v[:3].copy(),v[3:6].copy(); h=A3(math.sin(t*1.3)+.5*math.sin(t*2.9+1),.4*math.sin(t*1.1+2),math.sin(t*1.7+3)+.4*math.sin(t*3.1))*.010; d=np.linalg.norm(q-p); p+=h*min(1,d/12)
     if shake: q=q+A3(math.sin(t*61),math.sin(t*47+1),math.sin(t*53+2))*shake*d*.012
+    if CUR[0] and CUR[0]['name'].split()[0] in FRAME: q[2]-=pchip(*zip(*[(k[0],[k[1]]) for k in FRAME[CUR[0]['name'].split()[0]]]),t)[0]*2*np.linalg.norm(q-p)*math.tan(v[6]*D2/2)      # faces stay above the words
     CO.location=p; CO.rotation_euler=((V(q)-V(p)).to_track_quat('-Z','Y').to_matrix().to_4x4()@mu.Matrix.Rotation(v[7]*D2,4,'Z')).to_euler(); CAMO.angle=v[6]*D2; CAM.update(p=p,q=q,fov=v[6]); CAMO.dof.use_dof=False
 # ---- light: three film lamps that follow what matters
 FL={}
@@ -76,6 +78,11 @@ GD=dict(mouth=0.,soft=0.,gaze=(0,0),roll=0.,wind=.35)
 def giant_at(t,p,life=1.0):
     p=dict(p); b=math.sin(t*1.5)*.10*life; p['shoulder']=np.asarray(p['shoulder'],float)+A3(.08*math.sin(t*.9)*life,0,b); p['headp']=np.asarray(p['headp'],float)+A3(.10*math.sin(t*.9+.4)*life,.05*math.sin(t*1.2)*life,b*1.2); p['roll']=p.get('roll',0)+.02*math.sin(t*1.1)*life; GI.pose(**p,t=t); 
     if 'giant' not in USED: USED.add('giant'); GI.show(True); GI.last=GI.lastc=None; GI.pose(**p,t=t)
+    st=CUR[0] and 'storm' in CUR[0]['sets']; H=None                             # a hand never goes under the snow: it presses .3 into it and rests there
+    for sd,h in p.get('hands',{}).items():
+        Q=[np.asarray(q)[:3] for q in list(GI.J[sd]['joints'])+list(GI.J[sd]['tips'])]; lo=min(q[2]-(sgz(q[0],q[1]) if st else gz(q[0],q[1])) for q in Q if st or q[1]<.4) if any(st or q[1]<.4 for q in Q) else 0
+        if lo<-.3: H=H or dict(p['hands']); H[sd]={**h,'w':np.asarray(h['w'],float)+A3(0,0,-lo-.3)}
+    if H: p['hands']=H; GI.pose(**p,t=t)
     return GI
 # ---- frost on a window: melts round warm places, grows from cold ones, water runs down
 PS={}
@@ -157,7 +164,7 @@ def steps_of(walk,k,t0=None,pose=None,name=None):
     return [o[:6] for o in out]
 def pressed(steps,t): return [(x,y,h,w,l,clamp((t-t0)/.10)) for t0,x,y,h,w,l in steps if t>=t0]
 # ---- draw one picture
-CUR=[None]; NFR=0; EXPO=G.get('exp',.35)
+NFR=0; EXPO=G.get('exp',.35)
 def begin(s):
     for c in sc.collection.children:
         if c.name in COLS: c.hide_render=c.name not in s['sets'] and c.name not in('props','giant','misc')

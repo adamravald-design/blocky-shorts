@@ -27,6 +27,11 @@ Question from the owner: how many videos did it take, and what made the video re
 - **Title length: no effect.** Title words over 5,570 videos: "monster" and contests ("world's slowest ... race") do better than the same channel's other videos; "everyone/everybody" does worse; giants, "never", "in this town" are inside the noise.
 - Good, well-built stories by the same maker also stop at 37K (snow globe, memory snow, snowball war). Chance is large: the answer is many good tries.
 
+## How long the hits are (checked 2026-12-27, 50 videos over 1M and 50 under 50K, same 34 channels)
+- Over 1M: middle 2:31; 42 of 50 run 2:00-3:00, only 3 of 50 run 1:01-1:30 and 2 are under a minute.
+- Their ordinary videos are almost as long (middle 2:15 without videos too new to judge), so length alone does not make a hit. It is the normal format of these channels now.
+- Short ones that did hit: Jimmy Stories 0:59 and 1:05 (2.9M, 1.8M).
+
 ## What the hits share (my reading of the scripts, not proof)
 1. One sentence that a child can repeat, in the first 3-5 seconds, with a secret in it: "Every night at 9, my parents lock my bedroom door from the outside. Just mine." (1.8M) / "My dad has three words left." (2.4M) / "We build the wall higher every day. It keeps the giants out. Nobody has ever seen a giant." (3.7M)
 2. It is about someone close (dad, mom, little sister, dog), not only about a town.
@@ -41,7 +46,7 @@ The channels that kept growing repeated the FAMILY of the hit, not the same stor
 ## For Klerk
 - 8 public videos: normal to not have hit yet. Give it about 20 good ones before judging the style.
 - Next scripts: test them against points 1-5 above. `wave` lost its viewers during the joke row, which fits point 3.
-- Tell in one line, one person close to Klerk, one question, one turn. 60-130 s. Fewer places and shots, so that more videos get made.
+- Tell in one line, one person close to Klerk, one question, one turn. About 2:00-2:30 as the normal length, 60-70 s for a very simple scary one. Fewer places and shots, so that more videos get made.
 - The number that decides: "stayed to watch". Mountain 66.7 % (16.9K views), gravity 60.2, fridge 60.1, camp 59.9.
 - When one passes step 1 clearly, make the next two or three from the same family at once.
 - Ask the owner for Studio > Audience (countries, age) to look for the reason behind step 1.

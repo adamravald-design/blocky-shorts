@@ -29,7 +29,7 @@ def act(P,loc,yaw,p,face=None,up=0.0,show=True,feet=True):
     if face: P.setface(face)
     if up: p=dict(p); p['up']=p.get('up',0.)+up
     P.solve(p,loc,yaw,feet=feet); P.apply(); P.show(show); TRACK.setdefault(P.name,[]).append((NOW[0],np.asarray(loc,float).copy(),yaw)); return P
-TRACK={}; NOW=[0]
+TRACK={}; NOW=[0,None]
 # ---- more people out of few: copies of one posed person, each with a life of its own
 class Copy:
     def __init__(s,P,loc,yaw,k,i): s.P,s.loc,s.yaw,s.k,s.i=P,np.array(loc,float),yaw,k,i; s.parts=[(j,o.copy()) for j,L in P.parts.items() for o in L]; [col.objects.link(o) for _,o in s.parts]; s.ph=(i*2.399)%6.283; s.rz=(i*.618)%1; s.J=None; s.vis=None; s.show(False)
@@ -88,12 +88,15 @@ def flick(f): t=f/30; return 1+.10*math.sin(t*13)+.07*math.sin(t*23+1)+.04*math.
 class Snow:
     def __init__(s,n=2600,box=(44,44,24),r=(.022,.06),seed=3,m=None):
         rg=np.random.default_rng(seed); s.p=rg.uniform(0,1,(n,3)); s.box=A(box,float); s.r=rg.uniform(*r,n); s.v=rg.uniform(.75,1.25,n); s.w=rg.uniform(0,6.28,n); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1); s.b=A([v.co for v in bm.verts]); F=A([[q.index for q in f.verts] for f in bm.faces]); bm.free(); k=len(s.b); me=bpy.data.meshes.new('snowair'); F=(F[None]+np.arange(n)[:,None,None]*k).reshape(-1,3); me.vertices.add(n*k); me.loops.add(F.size); me.loops.foreach_set('vertex_index',F.ravel().astype(np.int32)); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.arange(0,F.size,3,dtype=np.int32)); me.update(calc_edges=True); me.materials.append(m or FLAKE); s.o=bpy.data.objects.new('snowair',me); col.objects.link(s.o); s.o.hide_render=True
-    def set(s,center,off,vel=(0,0,0),eye=None,size=1.0,near=5.0,amount=1.0):      # off: how far the wind has carried everything; vel: units a second now (for the stretch)
+    used=[]
+    def set(s,*q,**k): Snow.used.append((s,q,k)); s.o.hide_render=False                # drawn when the camera of the picture is known: flakes keep away from the real lens
+    def draw(s,center,off,vel=(0,0,0),eye=None,size=1.0,near=5.0,amount=1.0):      # off: how far the wind has carried everything; vel: units a second now (for the stretch)
         c=np.asarray(center,float); P=(s.p*s.box+np.asarray(off,float)[None]*s.v[:,None]); P[:,0]+=.25*np.sin(s.w+off[2]*.9); P=(P-c+s.box/2)%s.box+c-s.box/2; r=s.r*size*(np.arange(len(s.r))<amount*len(s.r)); 
         if eye is not None: d=np.linalg.norm(P-np.asarray(eye,float),axis=1); r=r*np.clip((d-near)/1.5,0,1)
+        if NOW[1] is not None: d=np.linalg.norm(P-NOW[1],axis=1); r=r*np.clip((d-np.maximum(near*.8,s.r*size*70))/1.5,0,1)
         v=np.asarray(vel,float)/60*.8; Q=s.b[None]*r[:,None,None]; L=np.linalg.norm(v)
         if L>1e-4: u=v/L; Q=Q+(Q@u)[...,None]*u*(L/np.maximum(r,1e-3))[:,None,None]*(r>0)[:,None,None]
-        s.o.data.vertices.foreach_set('co',(P[:,None]+Q).astype(np.float32).ravel()); s.o.data.update(); s.o.hide_render=False
+        s.o.data.vertices.foreach_set('co',(P[:,None]+Q).astype(np.float32).ravel()); s.o.data.update()
 # ---- snow on the ground that remembers feet
 class Patch:
     """a fine piece of ground x0..x1, y0..y1; marks: (picture, x, y, half width, half length, depth, turn). A mark sinks in during three pictures and stays."""
@@ -172,7 +175,7 @@ def ck(f,KS,hand=1.0,shake=0.0,s=0.0):                                          
     def curve(j):                                                                 # a smooth way through all the keys
         g=lambda i_:np.asarray(KS[i_][j],float); p1,p2=g(i),g(i+1); T_=lambda i_:KS[i_][0]; m1=(p2-p1) if i==0 else (p2-g(i-1))/(T_(i+1)-T_(i-1))*(b[0]-a[0]); m2=(p2-p1) if i+2>=n else (g(i+2)-p1)/(T_(i+2)-T_(i))*(b[0]-a[0]); u_=max(-.03,min(1.03,u)); return (2*u_**3-3*u_**2+1)*p1+(u_**3-2*u_**2+u_)*m1+(-2*u_**3+3*u_**2)*p2+(u_**3-u_**2)*m2
     e=curve(1)+A([noise1(t,5+s),0,noise1(t,8+s)])*.05*hand; R_=rot_(e,curve(2),float(curve(4))+.010*hand*noise1(t,2+s))
-    if shake: R_=R_@rx(shake*math.sin(f*2.3))@ry(shake*math.sin(f*1.9+1))
+    if shake: R_=R_@rx(shake*math.sin(f*1.45))@ry(shake*math.sin(f*1.17+1))
     return e,R_,math.radians(float(curve(3)))
 def hit(f,f0,a=.010,d=6.0): return a*math.exp(-(f-f0)/d) if f>=f0 else 0.0        # how much the picture shakes after something heavy lands
 SHOTS=[]
@@ -196,6 +199,8 @@ def frame(f):
         for c in CROWD: c.show(False)
         for P in PEOPLE_: P.show(False)
         WI.hide(); WI.GI.sad=0.0; KEY_.hide_render=KEY2.hide_render=True; frame.cur=s
-    r=s.act(f); r.setdefault('vols',[]); r.setdefault('focus',8); return r
+    Snow.used.clear(); r=s.act(f); NOW[1]=np.asarray(s.cam(f)[0],float)
+    for q in Snow.used: q[0].draw(*q[1],**q[2])
+    r.setdefault('vols',[]); r.setdefault('focus',8); return r
 frame.cur=None; PEOPLE_=[]
 def camera(f): s=frame.cur; return s.cam(f)

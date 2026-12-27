@@ -146,23 +146,23 @@ class R8:
 SBIT=[(R.uniform(-3.4,3.4),R.uniform(-3.2,2.2),R.uniform(.05,.14),R.uniform(0,6.28),R.uniform(.6,1.4)) for _ in range(70)]; b=B(); b.blob((0,0,0),(1,1,.8),SNOWM,2,.5); CLM=b.obj('clump'); SBO=[put(CLM,(0,0,0))[0] for _ in SBIT]; HIDE+=SBO
 def hops(f,c,z,on=1.0,sp=1.0):                                                    # crumbs of snow that jump when the ground shakes
     for o,(x,y,s_,ph,v) in zip(SBO,SBIT): q=(f*.105*v+ph)%1; place4(o,fr_(rx(q*3)@rz(ph),(c[0]+x*sp,c[1]+y*sp,z+s_*.5+on*1.1*v*4*q*(1-q)))@np.diag([s_]*3+[1.]))
-def shiver(f,a=1.0): return A([math.sin(f*2.7),math.sin(f*2.2+1),math.sin(f*3.1+2)])*.035*a
+def shiver(f,a=1.0): return A([math.sin(f*1.22),math.sin(f*1.03+1),math.sin(f*1.37+2)])*.030*a
 @shot(1542,1604)
 class R9:
     def act(s,f):
-        r=light('dark'); PB.set(f); q=shiver(f,1.2); L_=stand_l(*KS)+q; sh=.03*math.sin(f*2.9); p=lean(breath(f),-3,3*sh*20*.3); p=arm(arm(p,'L',(.55,-.35,-.75)),'R',(.42,-.55,-.55)); lk=ramp(f,1552,1560)-ramp(f,1564,1572); lk2=ramp(f,1584,1592); p=head(p,48*lk-36*(ramp(f,1566,1574)-ramp(f,1578,1584)),30*lk2); act(K,L_,0,p,'shock__' if f<1556 else 'worried__l' if f<1566 else 'worried__r' if f<1582 else 'shock__d'); lantern(tuple(K.hand('R')),0,(.12*math.sin(f*2.1),.12*math.sin(f*1.7)),0); keylight((6,KS[1]+4,L_[2]+9),(0,KS[1],L_[2]+3),420,'#86b0ff',4); keylight((-4,KS[1]-8,L_[2]+4),(0,KS[1],L_[2]+4),85,'#9fc0ff',3,KEY2); hops(f,KS,L_[2]+.14,ramp(f,1572,1582)); SN.set((0,KS[1],4),A([0,-1,-3.])*f/30,(0,-1,-3),(0,KS[1]-9,L_[2]+3),amount=.35); return r
+        r=light('dark'); PB.set(f); q=shiver(f,1.2); L_=stand_l(*KS)+q; sh=.03*math.sin(f*1.3); p=lean(breath(f),-3,3*sh*20*.3); p=arm(arm(p,'L',(.55,-.35,-.75)),'R',(.42,-.55,-.55)); lk=ramp(f,1552,1560)-ramp(f,1564,1572); lk2=ramp(f,1584,1592); p=head(p,48*lk-36*(ramp(f,1566,1574)-ramp(f,1578,1584)),30*lk2); act(K,L_,0,p,'shock__' if f<1556 else 'worried__l' if f<1566 else 'worried__r' if f<1582 else 'shock__d'); lantern(tuple(K.hand('R')),0,(.10*math.sin(f*1.1),.10*math.sin(f*.9)),0); keylight((6,KS[1]+4,L_[2]+9),(0,KS[1],L_[2]+3),420,'#86b0ff',4); keylight((-4,KS[1]-8,L_[2]+4),(0,KS[1],L_[2]+4),85,'#9fc0ff',3,KEY2); hops(f,KS,L_[2]+.14,ramp(f,1572,1582)); SN.set((0,KS[1],4),A([0,-1,-3.])*f/30,(0,-1,-3),(0,KS[1]-9,L_[2]+3),amount=.35); return r
     def cam(s,f): z=gh(*KS); return ck(f,[(1542,(.6,KS[1]-9.6,z+4.6),(0,KS[1],z+4.3),46),(1580,(.3,KS[1]-8.8,z+4.0),(0,KS[1],z+3.7),46),(1604,(.2,KS[1]-8.4,z+3.0),(0,KS[1],z+2.6),48)],shake=.004*ramp(f,1570,1582))
 # his hand lies in the snow, palm up, and Klerk stands in it
 LANL.data.color=srgb('#ffc890')[:3]; HK=3.4; HSZ=1.55; HP=A([0.0,P0[1]+2.0,0]); HP[2]=gh(HP[0],HP[1])
 def handpose(f,lift=0.0,shake=1.0,curl=(.30,.26,.24,.28,.30)):                    # places his left hand so that the middle of the palm is HP + lift
-    j=shiver(f,2.4*shake); R1=ry(.05); z_=nrm(A([-.12,1.0,.10])); y_=nrm(A([0,-.10,1.])); hs=HS*HK*HSZ; w=HP+A([0,0,lift-.10*hs-.15])-z_*1.9*hs+j; cv=[c+.05*shake*math.sin(f*2.3+i) for i,c in enumerate(curl)]; return dict(w=w,z=z_,y=y_,curl=cv,spread=1.15,size=HSZ,el=w+A([10,-10,4]))
+    j=shiver(f,2.4*shake); R1=ry(.05); z_=nrm(A([-.12,1.0,.10])); y_=nrm(A([0,-.10,1.])); hs=HS*HK*HSZ; w=HP+A([0,0,lift-.10*hs-.15])-z_*1.9*hs+j; cv=[c+.022*shake*math.sin(f*1.12+i*.9) for i,c in enumerate(curl)]; return dict(w=w,z=z_,y=y_,curl=cv,spread=1.15,size=HSZ,el=w+A([10,-10,4]))
 def winter_scared(f,look,soft=0.0,head=(1.5,None,17.0),shake=1.0,lift=0.0,roll=.12,mouth=0.0,gaze=(0,0),curl=(.30,.26,.24,.28,.30),k=HK):
     hd=A([head[0],HP[1]-17.5 if head[1] is None else head[1],HP[2]+head[2]]); ps,lc=facepose(hd,math.pi,back=6.6,up=1.9,k=k,R_=H_((-1.6,-6.8,7.4),(.80,-.20,.55),(0,.9,.2),'relax',(-7,-1,3))); q=WI.pose(f,ps,lc,math.pi,look,k,soft,mouth,gaze,roll,1.0,shake*.75,.4,worldhand=dict(L=handpose(f,lift,shake,curl))); return q
 def in_palm(f,yaw=math.pi,dx=0.0): hs=HS*HK*HSZ; J=WI.GI.J['L']; return A([J['palm'][0]+dx,J['palm'][1],J['palm'][2]+.16*hs])
 @shot(1604,1673)
 class R10:
     def act(s,f):
-        w=ramp(f,1636,1668); r=light('dark','moonlit',.30*w); winter_scared(f,(0,HP[1]+30,HP[2]+10),shake=1.0,lift=.55); K_=in_palm(f); PB.set(f,[]); p=lean(breath(f),5); p=arm(arm(p,'L',(.5,-.35,-.78)),'R',(.35,-.45,-.7)); p=head(p,14*math.sin(f*.12),8+6*w); act(K,K_,1.45,p,'shock__d'); lantern(tuple(K.hand('R')),0,(.12*math.sin(f*2.1),.12*math.sin(f*1.7)),0); keylight((-9,K_[1]+5,K_[2]+11),tuple(K_+A([0,0,1])),900+1500*w,'#a9c8ff',4); keylight((9,K_[1]-3,K_[2]+8),tuple(K_),120+300*w,'#9fc0ff',4,KEY2); hops(f,K_,K_[2]+.02,1-.5*w,1.0-.25*w); SN.set((0,HP[1],4),A([0,-1,-3.])*f/30,(0,-1,-3),(0,HP[1]-9,3),amount=.35); return r
+        w=ramp(f,1636,1668); r=light('dark','moonlit',.30*w); winter_scared(f,(0,HP[1]+30,HP[2]+10),shake=1.0,lift=.55); K_=in_palm(f); PB.set(f,[]); p=lean(breath(f),5); p=arm(arm(p,'L',(.5,-.35,-.78)),'R',(.35,-.45,-.7)); p=head(p,14*math.sin(f*.12),8+6*w); act(K,K_,1.45,p,'shock__d'); lantern(tuple(K.hand('R')),0,(.10*math.sin(f*1.1),.10*math.sin(f*.9)),0); keylight((-9,K_[1]+5,K_[2]+11),tuple(K_+A([0,0,1])),900+1500*w,'#a9c8ff',4); keylight((9,K_[1]-3,K_[2]+8),tuple(K_),120+300*w,'#9fc0ff',4,KEY2); hops(f,K_,K_[2]+.02,1-.5*w,1.0-.25*w); SN.set((0,HP[1],4),A([0,-1,-3.])*f/30,(0,-1,-3),(0,HP[1]-9,3),amount=.35); return r
     def cam(s,f): z=HP[2]; y=HP[1]; return ck(f,[(1604,(9.6,y-.8,z+5.2),(0,y,z+5.4),42),(1640,(10.0,y+.6,z+6.4),(0,y,z+4.6),44),(1673,(10.0,y+3.4,z+10.4),(0,y+.6,z+2.8),48)],shake=.003)
 @shot(1673,1720)
 class R11:
@@ -182,14 +182,14 @@ class R13:
     def cam(s,f): z=HP[2]; y=HP[1]; return ck(f,[(1778,(.8,y+7.0,z+13.0),(1.0,y-15,z+16.0),56),(1829,(1.2,y+.5,z+14.4),(1.1,y-15,z+15.6),56)],shake=.0022)
 # ================================================================ so I ... nobody should have to walk home alone
 def kl_front(f,ex,talk=True,**k):
-    winter_scared(f,(0,HP[1]+2,HP[2]+5),soft=.22,head=(1.0,HP[1]-15,15.0),shake=k.get('sh',.9),lift=1.45,roll=.12); return in_palm(f)
+    winter_scared(f,(0,HP[1]+2,HP[2]+5),soft=.22,head=(1.0,HP[1]-15,15.0),shake=k.get('sh',.55),lift=1.45,roll=.12); return in_palm(f)
 @shot(1829,1838)
 class R14:
     def act(s,f): r=light('moonlit'); K_=kl_front(f,None); PB.set(f,[]); p=head(lean(breath(f),-2),0,-4); act(K,K_,0,p,say(f,'neutralTalk','u')); keylight((3.5,K_[1]-8,K_[2]+7),tuple(K_+A([0,0,4])),330,'#b8d0ff',4); flk(f,(0,HP[1],6),(0,HP[1]-9,6),.6); return r
     def cam(s,f): K_=HP+A([0,0,2.2]); return ck(f,[(1829,(.5,K_[1]-8.6,K_[2]+5.0),(0,K_[1],K_[2]+4.7),42),(1838,(.4,K_[1]-7.9,K_[2]+5.0),(0,K_[1],K_[2]+4.7),42)])
 @shot(1880,1952)
 class R15:
-    def act(s,f): r=light('moonlit'); K_=kl_front(f,None,sh=.9-.3*ramp(f,1920,1950)); PB.set(f,[]); g=ramp(f,1902,1914); p=lean(breath(f),-4+6*g); p=arm(p,'R',lerp((.12,-.2,-1),(.10,-.82,-.10),g)); p=arm(p,'L',(.14,-.15,-1)); p=lookat(p,K_,0,(1,HP[1]-15,HP[2]+14),.75); act(K,K_,0,p,say(f,'neutralTalk' if f<1900 else 'worried','u')); keylight((3.5,K_[1]-8,K_[2]+7),tuple(K_+A([0,0,4])),380,'#c4d6ff',4); keylight((-5,K_[1]+6,K_[2]+7),tuple(K_+A([0,0,4])),420,'#7fb0ff',3,KEY2); flk(f,(0,HP[1],6),(0,HP[1]-9,6),.6); return r
+    def act(s,f): r=light('moonlit'); K_=kl_front(f,None,sh=.55-.2*ramp(f,1920,1950)); PB.set(f,[]); g=ramp(f,1902,1914); p=lean(breath(f),-4+6*g); p=arm(p,'R',lerp((.12,-.2,-1),(.10,-.82,-.10),g)); p=arm(p,'L',(.14,-.15,-1)); p=lookat(p,K_,0,(1,HP[1]-15,HP[2]+14),.75); act(K,K_,0,p,say(f,'neutralTalk' if f<1900 else 'worried','u')); keylight((3.5,K_[1]-8,K_[2]+7),tuple(K_+A([0,0,4])),380,'#c4d6ff',4); keylight((-5,K_[1]+6,K_[2]+7),tuple(K_+A([0,0,4])),420,'#7fb0ff',3,KEY2); flk(f,(0,HP[1],6),(0,HP[1]-9,6),.6); return r
     def cam(s,f): K_=HP+A([0,0,2.2]); return ck(f,[(1880,(1.2,K_[1]-10.2,K_[2]+4.6),(0,K_[1],K_[2]+4.2),44),(1952,(.5,K_[1]-7.0,K_[2]+5.0),(-.05,K_[1],K_[2]+4.6),42)])
 # he climbs down and takes one finger of the other hand
 HT=A([-1.0,P0[1]-2.0,0]); HT[2]=gh(HT[0],HT[1])

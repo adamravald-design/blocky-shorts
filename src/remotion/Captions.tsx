@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
-export type Caption = { w: string; f: number }; // text as displayed, first frame
+export type Caption = { w: string; f: number; dy?: number }; // text as displayed, first frame, and how much lower than usual (part of the frame height) when the usual place would cover a face
 
 const FONT = "CaptionFont";
 // Poppins metrics (units per em 1000): ascender 1050, x-height 548
@@ -31,14 +31,14 @@ export const Captions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
   const frame = useCurrentFrame();
   const { height, width } = useVideoConfig();
   const ready = useCaptionFont();
-  let word: string | null = null;
-  for (const c of captions) if (c.f <= frame) word = c.w; else break;
+  let word: string | null = null, dy = 0;
+  for (const c of captions) if (c.f <= frame) { word = c.w; dy = c.dy ?? 0; } else break;
   if (!ready || word === null) return null;
   // size by width; place by the 3:4 design frame, which sits in the middle of a taller 9:16 frame (Engine.fitFov) -> 66 % down on 9:16
   const k = width / 720, size = CAPTION_TUNE.xHeight * EM_PER_XHEIGHT * k, a = Math.min(1, (width / height) / 0.75), y0 = (height * (1 - a)) / 2;
   const base: React.CSSProperties = {
     position: "absolute", left: 0, width, textAlign: "center", whiteSpace: "nowrap",
-    top: y0 + CAPTION_TUNE.baseline * (height * a / 960) - ASCENT * size, fontFamily: FONT, fontSize: size, lineHeight: 1.4, fontWeight: 700,
+    top: y0 + CAPTION_TUNE.baseline * (height * a / 960) - ASCENT * size + dy * height, fontFamily: FONT, fontSize: size, lineHeight: 1.4, fontWeight: 700,
     WebkitTextStroke: `${CAPTION_TUNE.outline * 2 * k}px #000`, paintOrder: "stroke fill", letterSpacing: 0,
   };
   const s = CAPTION_TUNE.shadow * k;

@@ -49,6 +49,9 @@ Act as a motivating, honest business partner. Short plain English. Say what you 
 - **Monster sounds are real recordings, layered (`scripts/sfx_monster.py`), never synthesised.** A phone cannot play below 150 Hz: footsteps need a slam and falling stones on top. Effects dip under the voice (`DUCK=11`), then `scripts/voice_clear.py <ep>` must say "hard to hear: none".
 - **One sound per action (owner, 2026-12-24).** A real hiccup and the spoken word "hic" sound double: keep the sound, drop the word. Same for any noise Klerk makes (sneeze, gulp, scream).
 - **Before the face may be seen:** `shade=0.04` on the stalker makes its head a black shape. Look at stills of the END of every shot too (camera tilts reveal things).
+- **Hidden lamps stay out of reach (`home`, 2026-12-26).** A light close to something that moves flashes white: a waving hand, fur, a snowflake, a face in a doorway. Keep lamps 5+ units from hands and faces and make them stronger instead; a carried lantern gets a `lamp` with `path`; no flakes within 3 units of a face light. Check a finished video with `scripts/glow.py <ep> <mp4>`.
+- **Blur switches itself on (`motionBlur` "auto") when the camera trembles**, then every frame of the shot is soft and 8 times slower to draw. Shots with a face and a small `shake` get `"motionBlur": "off"` or only the frames of the fast move (`[[69, 101]]`). The final must match the moving test the owner approved: compare the first second frame by frame.
+- **A word never covers a face:** `"dy": 0.11` on a caption puts it lower (part of the frame height).
 - **Pauses are exact:** write them in `voices.py` with `run((first, last, silence), ...)`. If a word measures as silent, its caption label is early (aligner error): correct the label, or the action on that word comes early too.
 
 ## Commands

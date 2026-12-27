@@ -102,10 +102,12 @@ vfx.add("firework", (p, seed) => {
   };
 });
 
-// { type: "lamp", pos: [x, y, z], color: "#ffb860", light: 6, reach: 16, flicker: 0.05 } -- a lantern's light on the street
+// { type: "lamp", pos: [x, y, z], color: "#ffb860", light: 6, reach: 16, flicker: 0.05, path: [[f, x, y, z], ...] } -- a lantern's light on the street
 vfx.add("lamp", (p, seed) => {
   const light = new THREE.PointLight(p.color ?? "#ffb860", p.light ?? 6, p.reach ?? 16, 2);
   light.position.set(...((p.pos ?? [0, 3, 0]) as [number, number, number]));
   const base = light.intensity, fl = p.flicker ?? 0.05;
-  return { object: light, update: (f) => { light.intensity = base * (1 - fl + fl * Math.sin(f * 0.43 + seed) * Math.sin(f * 0.17 + seed * 2)); } };
+  const path = p.path as [number, number, number, number][] | undefined;   // a lantern that is carried: [frame, x, y, z], straight between them
+  return { object: light, update: (f) => { light.intensity = base * (1 - fl + fl * Math.sin(f * 0.43 + seed) * Math.sin(f * 0.17 + seed * 2));
+    if (path) { let k = 1; while (k < path.length - 1 && f > path[k][0]) k++; const a = path[k - 1], b = path[k] ?? a, u = Math.min(1, Math.max(0, (f - a[0]) / Math.max(1, b[0] - a[0]))); light.position.set(a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u); } } };
 });

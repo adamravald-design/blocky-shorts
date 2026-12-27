@@ -14,7 +14,7 @@ export interface PostParams {
   exposure: number;
   bloom: { strength: number; radius: number; threshold: number };
   /** ambient occlusion (contact darkening in creases and under feet). radius in studs; omit or intensity 0 = off */
-  ao?: { radius: number; intensity: number };
+  ao?: { radius: number; intensity: number; res?: number };
   /** depth of field (set per shot from camera.dof); focus distance is updated every frame from stage.focus */
   dof?: { aperture: number; maxblur?: number };
   /** Display-space grade applied after tone mapping + sRGB encoding (like a video grade). */
@@ -133,7 +133,7 @@ export function makePipeline(
     };
     pass._restoreVisibility = () => { hidden.forEach((o) => (o.visible = true)); hidden.length = 0; };
     ao.updateGtaoMaterial({ radius: post.ao.radius, distanceExponent: 1, thickness: 1, scale: 1, samples: 16 });
-    ao.blendIntensity = post.ao.intensity;
+    ao.blendIntensity = post.ao.intensity; const res = post.ao.res ?? 1; if (res !== 1) { const size = ao.setSize.bind(ao); ao.setSize = (w: number, h: number) => size(Math.round(w * res), Math.round(h * res)); }   // res 0.5: soft shadows worked out at half size, half the time
     composer.addPass(ao);
   }
   if (post.dof && post.dof.aperture > 0) {

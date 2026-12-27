@@ -46,21 +46,43 @@ function carve() {
 }
 
 /** wet black locks: each one is tied to a vertex of a moving skin, springs out of it and hangs */
+// coat: "light" = the same coat, about 40% cheaper to draw (measured 2026-12-26): one strip per hair instead of two, 20% fewer, turned towards the camera but lit the way it grew, and no hair painted that is
+// outside the picture or on the far side. Needs post.ao.res 0.5 for the rest of the gain. Default "full" keeps older videos as they were.
+let LIGHT = false; const tune = { fewer: 0.8, wide: 0.68, aim: 0.6, splay: 0.75, far: 0.85, tip: 0.25 };
 function fur(src: THREE.BufferGeometry, pick: number[], len: (i: number, r: () => number) => number, w: number, seed: number, next = 0) {
-  const NB = 6, bl = new THREE.BufferGeometry(), p: number[] = [], nn: number[] = [], ix: number[] = [];
+  const light = LIGHT, NB = light ? 4 : 6, bl = new THREE.BufferGeometry(), p: number[] = [], nn: number[] = [], ix: number[] = [];
   for (let i = 0; i <= NB; i++) { const t = i / NB, k = (1 - t ** 1.6) * (0.65 + 0.7 * Math.sin(Math.min(1, t * 1.7) * Math.PI) * 0.5), z = 0.55 * Math.sin(t * Math.PI * 0.9) * (1 - 0.35 * t); for (const s of [-1, 0, 1]) { p.push(s * k, t, z * 0.3 + (s ? -0.004 : 0.01)); nn.push(s * 0.6, 0.15, 0.8); } }
   for (let i = 0; i < NB; i++) for (const s of [0, 1]) { const a = i * 3 + s; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+  if (light) { for (let i = 0; i <= NB; i++) for (const s of [0, 2]) p[(i * 3 + s) * 3] += (s - 1) * tune.tip; ix.length = 0; for (let i = 0; i < NB; i++) { const a = i * 3, b = a + 2; ix.push(a, b, a + 3, b, a + 5, a + 3); } }
   bl.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); bl.setAttribute("normal", new THREE.Float32BufferAttribute(nn, 3)); bl.setIndex(ix);
   const m = new THREE.InstancedMesh(bl, new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.46, metalness: 0.1, side: THREE.DoubleSide }), pick.length), r = rng(seed); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.part = true;
   const S = pick.map((i) => ({ i, L: len(i, r), w: w * (0.5 + 1.0 * r()), t: next ? r() : 0, j: [r() - 0.5, r() - 0.5, r() - 0.5], k: r() * 9, c: [noise(i * 0.013, 1, seed) - 0.5, noise(i * 0.013, 7, seed) - 0.5] })), tone = [C("#07070b"), C("#15141c"), C("#262430")]; S.forEach((_, i) => m.setColorAt(i, tone[r() < 0.6 ? 0 : r() < 0.7 ? 1 : 2]));
+  // black fur never shines white: a hair that brushes past a lamp would flash and bloom over the whole picture (home, shot 36)
+  const dim = (h: { fragmentShader: string }) => { h.fragmentShader = h.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight *= min(1.0, 0.3 / max(0.001, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))));\n#include <opaque_fragment>"); }; (m.material as THREE.MeshStandardMaterial).onBeforeCompile = dim;
+  const lit = new Float32Array(light ? S.length * 3 : 0), aLit = new THREE.InstancedBufferAttribute(lit, 3); if (light) { bl.setAttribute("aLit", aLit); const mt = m.material as THREE.MeshStandardMaterial; mt.side = THREE.FrontSide; mt.shadowSide = THREE.DoubleSide;   // turned to the camera, but lit the way it grew
+    mt.onBeforeCompile = (h) => { dim(h); h.vertexShader = h.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aLit;").replace("#include <defaultnormal_vertex>", `#include <defaultnormal_vertex>\n transformedNormal = normalMatrix * normalize(aLit + ${tune.splay.toFixed(3)} * sign(normal.x) * normalize(instanceMatrix[0].xyz));`); }; mt.customProgramCacheKey = () => "coat-light"; }
+  const all = new Float32Array(light ? S.length * 16 : 0), nrm = new Float32Array(light ? S.length * 3 : 0), tones = light ? Float32Array.from(m.instanceColor!.array as Float32Array) : new Float32Array(0), eye = V(0, 0, 0), inv = new THREE.Matrix4(), pv = new THREE.Matrix4(), frustum = new THREE.Frustum(), ball = new THREE.Sphere(); let dirty = false, shown = S.length;
+  if (light) { m.onBeforeShadow = () => { m.count = S.length; }; m.onAfterShadow = () => { m.count = shown; }; }
+  const arrange = (cam: THREE.Camera) => {   // called when the scene is about to be drawn: choose and turn the hairs for this camera
+    if (!dirty) return; dirty = false; m.updateWorldMatrix(true, false); eye.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv.copy(m.matrixWorld).invert()); frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(m.matrixWorld));
+    const A = m.instanceMatrix.array as Float32Array, B = m.instanceColor!.array as Float32Array; let c = 0, z = S.length;   // the painted hairs first, the hidden ones last: those only throw their shadow
+    for (let i = 0; i < S.length; i++) {
+      const o = i * 16, L = S[i].L, w = S[i].w * tune.wide, px = all[o + 12], py = all[o + 13], pz = all[o + 14]; let ex = eye.x - px, ey = eye.y - py, ez = eye.z - pz; const D = Math.hypot(ex, ey, ez); ex /= D; ey /= D; ez /= D;
+      ball.center.set(px + all[o + 4] / 2, py + all[o + 5] / 2, pz + all[o + 6] / 2); ball.radius = L * 0.8;
+      const hidden = -(ex * nrm[i * 3] + ey * nrm[i * 3 + 1] + ez * nrm[i * 3 + 2]) > tune.far || !frustum.intersectsSphere(ball), k = hidden ? --z : c++, q = k * 16; for (let j = 0; j < 16; j++) A[q + j] = all[o + j]; for (let j = 0; j < 3; j++) B[k * 3 + j] = tones[i * 3 + j]; if (hidden) continue;
+      const dx = all[o + 4] / L, dy = all[o + 5] / L, dz = all[o + 6] / L, a = tune.aim, b = (1 - a) / L, side = Math.sign(ex * all[o + 8] + ey * all[o + 9] + ez * all[o + 10]) || 1; for (let j = 0; j < 3; j++) lit[k * 3 + j] = side * all[o + 8 + j] / L; ex = a * ex + b * all[o + 8]; ey = a * ey + b * all[o + 9]; ez = a * ez + b * all[o + 10]; let X = dy * ez - dz * ey, Y = dz * ex - dx * ez, Z = dx * ey - dy * ex; const l = Math.hypot(X, Y, Z); if (l < 1e-3) continue; X /= l; Y /= l; Z /= l;
+      A[q] = X * w; A[q + 1] = Y * w; A[q + 2] = Z * w; A[q + 8] = (Y * dz - Z * dy) * L; A[q + 9] = (Z * dx - X * dz) * L; A[q + 10] = (X * dy - Y * dx) * L; }
+    shown = c; m.count = c; aLit.needsUpdate = m.instanceMatrix.needsUpdate = m.instanceColor!.needsUpdate = true; };
+  const hook = () => { let root: THREE.Object3D = m; while (root.parent) root = root.parent; const set = (root.userData.coats ??= new Set()) as Set<unknown>; if (set.has(arrange)) return; set.add(arrange); const was = root.onBeforeRender as (...a: any[]) => void; root.onBeforeRender = function (this: unknown, ...a: any[]) { was.apply(this, a); arrange(a[2]); } as typeof root.onBeforeRender; };
   const M = new THREE.Matrix4(), q0 = V(0, 0, 0), q1 = V(0, 0, 0), n = V(0, 0, 0), d = V(0, 0, 0), x = V(0, 0, 0), z = V(0, 0, 0);
   return { m, update(f: number, down: THREE.Vector3, puff = 0.62) {
     const P = src.attributes.position, Q = src.attributes.normal;
     S.forEach((s, i) => { n.fromBufferAttribute(Q as THREE.BufferAttribute, s.i); q0.fromBufferAttribute(P as THREE.BufferAttribute, s.i); if (next) { q1.fromBufferAttribute(P as THREE.BufferAttribute, s.i + next); q0.lerp(q1, s.t); } d.copy(n).multiplyScalar(puff).add(down); d.x += 0.9 * s.c[0] + 0.45 * s.j[0] + 0.05 * Math.sin(f * 0.06 + s.k); d.y += 0.35 * s.j[1]; d.z += 0.9 * s.c[1] + 0.45 * s.j[2] + 0.05 * Math.cos(f * 0.05 + s.k); d.normalize(); x.crossVectors(d, n); if (x.lengthSq() < 1e-5) x.set(1, 0, 0); x.normalize(); z.crossVectors(x, d);
-      M.makeBasis(x.multiplyScalar(s.w), d.multiplyScalar(s.L), z.multiplyScalar(s.L)); M.setPosition(q0.x - n.x * s.w * 0.6, q0.y - n.y * s.w * 0.6, q0.z - n.z * s.w * 0.6); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; } };
+      M.makeBasis(x.multiplyScalar(s.w), d.multiplyScalar(s.L), z.multiplyScalar(s.L)); M.setPosition(q0.x - n.x * s.w * 0.6, q0.y - n.y * s.w * 0.6, q0.z - n.z * s.w * 0.6); if (light) { M.toArray(all, i * 16); nrm[i * 3] = n.x; nrm[i * 3 + 1] = n.y; nrm[i * 3 + 2] = n.z; } else m.setMatrixAt(i, M); }); if (light) { dirty = true; hook(); } else m.instanceMatrix.needsUpdate = true; } };
 }
 
 function head(p: Record<string, any>) {
+  LIGHT = p.coat === "light"; if (LIGHT) p = { ...p, fur: (p.fur ?? 1) * tune.fewer };
   const S = (p.size ?? 9) / 2, g = new THREE.Group(); CARVED ??= carve(); const { base, N } = CARVED, KK = CARVED.K, geo = base.clone(), pos = new THREE.BufferAttribute(new Float32Array(N.length * 3), 3), col = new THREE.BufferAttribute(new Float32Array(N.length * 3), 3); geo.setAttribute("position", pos); geo.setAttribute("color", col);
   const hide = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.42 }); hide.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace("#include <opaque_fragment>", "#include <opaque_fragment>\n gl_FragColor.rgb *= smoothstep(0.004, 0.09, max(vColor.r, max(vColor.g, vColor.b)));"); };   // holes and throat swallow the light
   g.add(part(new THREE.Mesh(geo, hide))); const r = rng(77);
@@ -94,7 +116,7 @@ function head(p: Record<string, any>) {
 }
 
 vfx.add("knocker", (p) => {
-  const g = new THREE.Group(), S = p.size ?? 9, H = head(p), all = p.parts !== "head"; g.add(H.g); const D = p.fur ?? 1, skin: [string, string] = ["#cdc6be", "#8a838c"], ink: [string, string] = ["#08070b", "#15131a"];
+  const g = new THREE.Group(), S = p.size ?? 9, H = head(p), all = p.parts !== "head"; g.add(H.g); const D = (p.fur ?? 1) * (p.coat === "light" ? tune.fewer : 1), skin: [string, string] = ["#cdc6be", "#8a838c"], ink: [string, string] = ["#08070b", "#15131a"];
   const body = p.body ?? [[0, 0, 22, -12]], hip = p.hip ?? [[0, 0, 9, -22]], hands: K[] = p.hands ?? [[[0, -12, 0.6, 0]], [[0, 12, 0.6, 0]]], grip: K[] = p.grip ?? [[[0, 0, 0, 0, 0.2, 1, 0]], [[0, 0, 0, 0, 0.2, 1, 0]]];
   const pose = alive({ head: p.head, look: p.look, body, hands, quick: p.quick, idle: p.idle }, S / 22, 3), v3 = (a: number[]) => V(a[0], a[1], a[2]), key = (k: K, f: number) => V(glide(k, f, 1), glide(k, f, 2), glide(k, f, 3));
   const fade = (l: ReturnType<typeof limb>, rowsN: number, sides: number, at: number, to: [string, string], dark0 = 1.1) => { const c = l.mesh.geometry.attributes.color as THREE.BufferAttribute, q = new THREE.Color(), a = C(to[0]), b = C(to[1]); for (let i = 0; i < rowsN; i++) for (let j = 0; j <= sides; j++) { const k = i * (sides + 1) + j, t = i / (rowsN - 1), m = noise(i * 0.3, (j % sides) * 0.7, at * 9), s = smooth(at - 0.12, at + 0.12, t); q.setRGB(c.getX(k), c.getY(k), c.getZ(k)).lerp(a.clone().lerp(b, m), s).lerp(C("#0a0809"), smooth(dark0 - 0.04, dark0 + 0.02, t)); c.setXYZ(k, q.r, q.g, q.b); } return l; };

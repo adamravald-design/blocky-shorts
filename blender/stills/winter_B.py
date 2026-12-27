@@ -1,7 +1,8 @@
 # Still B: Winter bends down through the gate and holds out one hand. Everybody steps back. Klerk looks at us.
 src_=open(HERE+'/stills/winter_A.py',encoding='utf-8').read(); cut=lambda a,b:src_[src_.index(a):src_.index(b)]
+G.setdefault('melt',(-112,-88))
 exec(compile(cut('FAST=',"names=['dad'"),'winter_A_world','exec'))
-KP=(-3.5,-117.5); k0=gh(*KP)
+KP=(-3.1,-117.5); k0=gh(*KP)
 def look_at(P,p,loc,yaw,tgt):                                                      # turn the head towards a place
     d=rz(-yaw)@nrm(np.asarray(tgt,float)-(np.asarray(loc,float)+[0,0,4.6])); return head(p,math.degrees(math.atan2(d[0],-d[1])),-math.degrees(math.asin(d[2])))
 names=['dad','dadout','mom','girl','tobias','may1','may2']; R.seed(14); fc=['shock__','scream__','worried__','nervous__','hollowShock__','grittedAngry__','shock__']; sp={n:[] for n in names}

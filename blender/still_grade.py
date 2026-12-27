@@ -5,7 +5,7 @@ f=sys.argv[1]; J=json.load(open(f+'.json')); G=dict(J['G'],**(json.loads(sys.arg
 pt={p.name().split('.')[-1]:np.asarray(list(p.channels.values())[0].pixels) for p in OpenEXR.File(f+'.exr').parts}; im=pt['Combined'][...,:3].astype(np.float64); Z=pt['Depth'].astype(np.float64); Z=Z[...,0] if Z.ndim==3 else Z; H,W=Z.shape
 R=np.array(J['rot']); th=np.tan(J['fov']/2); yy,xx=np.mgrid[0:H,0:W]; d=np.stack([(2*(xx+.5)/W-1)*th*W/H,(1-2*(yy+.5)/H)*th,-np.ones((H,W))],-1)@R.T; P=np.array(J['loc'])+d*np.minimum(Z,1e5)[...,None]; dist=np.linalg.norm(P-np.array(J['loc']),axis=-1); sky=Z>5e4
 # haze: thicker low down (mean density along the ray), warmer towards the sun
-z0,z1=J['loc'][2],np.clip(P[...,2],-20,4000); hh=Hz['h']; dz=z1-z0; m=np.where(np.abs(dz)<1,np.exp(-z0/hh),(np.exp(-z0/hh)-np.exp(-z1/hh))/np.where(np.abs(dz)<1,1,dz)*hh); a=1-np.exp(-np.minimum(dist,Hz.get('far',6000))/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); col=np.array(Hz['c'])*Hz.get('k',1.0); im=im*(1-a[...,None])+col*a[...,None]
+z0,z1=J['loc'][2],np.clip(P[...,2],-20,4000); hh=Hz['h']; dz=z1-z0; m=np.where(np.abs(dz)<1,np.exp(-z0/hh),(np.exp(-z0/hh)-np.exp(-z1/hh))/np.where(np.abs(dz)<1,1,dz)*hh); a=1-np.exp(-np.minimum(dist,Hz.get('far',6000))/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); a=(lambda q:(q+np.roll(q,1,0)+np.roll(q,-1,0)+np.roll(q,1,1)+np.roll(q,-1,1))/5)(np.median(np.stack([np.roll(np.roll(a,i,0),j,1) for i in(-1,0,1) for j in(-1,0,1)]),0)); col=np.array(Hz['c'])*Hz.get('k',1.0); im=im*(1-a[...,None])+col*a[...,None]
 def blur(x,r):
     n=int(r*3); w=np.exp(-.5*(np.arange(-n,n+1)/r)**2); w/=w.sum()
     for ax in(0,1): x=np.apply_along_axis(lambda v:np.convolve(np.pad(v,n,'edge'),w,'valid'),ax,x)

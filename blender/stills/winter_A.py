@@ -40,7 +40,10 @@ put(b.obj('terraces'),(0,0,0))
 for k in range(26): sd=R.choice((-1,1)); y=R.uniform(-215,-18); x=sd*R.uniform(27,39); put(R.choice(A_),(x,y,gh(x,y)-.3),(0,0,R.uniform(0,6)),R.uniform(.6,1.1))
 # leaves on the ground of our side
 rg=np.random.default_rng(5); n=9000 if FAST else 42000; px=rg.normal(0,1,n)*24*np.sign(rg.uniform(-1,1,n)); py=rg.uniform(-225,18,n); z=ground_h(px,py)+.08; a=rg.uniform(0,6.28,n); s=rg.uniform(.14,.32,n); t=rg.uniform(-.12,.2,n); u=np.stack([np.cos(a)*s,np.sin(a)*s,t*s],-1); v=np.stack([-np.sin(a)*s*.7,np.cos(a)*s*.7,0*t],-1); c=np.stack([px,py,z],-1)
-q=np.stack([c-u,c-v,c+u,c+v],1).reshape(-1,3); b=B(); b.v=list(map(tuple,q)); b.f=[[4*i+j for j in range(4)] for i in range(n)]; [b.mi(m) for m in LEAF]; b.m=list(rg.integers(0,3,n)); b.r=list(rg.uniform(0,1,n)); put(b.obj('leaves'),(0,0,0))
+MAPLE=np.array([(-1.25,0),(-.55,.10),(-.75,.62),(-.25,.48),(-.12,1.0),(.25,.55),(.62,.72),(.55,.25),(1.15,0),(.55,-.25),(.62,-.72),(.25,-.55),(-.12,-1.0),(-.25,-.48),(-.75,-.62),(-.55,-.10)])*1.05
+if G.get('melt'): kp=rg.uniform(0,1,n)>np.clip((py-G['melt'][0])/(G['melt'][1]-G['melt'][0]),0,1)*.93; u,v,c,n=u[kp],v[kp],c[kp],int(kp.sum())     # leaves disappear under the frost
+curl_=rg.uniform(.0,.22,n)[:,None]; nm=np.array([0,0,1.])
+q=np.stack([c+u*m_[0]+v*1.35*m_[1]+nm*(curl_*(m_[0]**2+m_[1]**2)*.28) for m_ in MAPLE],1).reshape(-1,3); L_=len(MAPLE); b=B(); b.v=list(map(tuple,q)); b.f=[[L_*i+j for j in range(L_)] for i in range(n)]; [b.mi(m) for m in LEAF]; b.m=list(rg.integers(0,3,n)); b.r=list(rg.uniform(0,1,n)); put(b.obj('leaves'),(0,0,0))
 # ---- people
 def pose_person(P,p,loc,yaw): P.solve(p,loc,yaw); P.apply()
 def crowd(P,p,spots):
@@ -67,7 +70,7 @@ put(b.obj('flakes'),(0,0,0)); b=B()
 for i in range(150):
     d_=rg.uniform(14,190); y=-262+d_; x=rg.uniform(-.34,.34)*d_; z=23+rg.uniform(-.28,.42)*d_; s_=rg.uniform(.13,.3)*(1 if d_>40 else .6)
     if z<.5: continue
-    M_=mu.Matrix.Translation((x,y,z))@mu.Euler(rg.uniform(0,6.3,3)).to_matrix().to_4x4(); b.add([(-s_,0,0),(0,-s_*.6,.04),(s_*1.2,0,0),(0,s_*.6,.04)],[[0,1,2,3]],LEAF[i%3],M_)
+    M_=mu.Matrix.Translation((x,y,z))@mu.Euler(rg.uniform(0,6.3,3)).to_matrix().to_4x4(); b.add([(m_[0]*s_,m_[1]*s_*.9,.18*s_*(m_[0]**2)) for m_ in MAPLE],[list(range(len(MAPLE)))],LEAF[i%3],M_)
 put(b.obj('airleaves'),(0,0,0))
 # ---- light: a hard low sun from the left behind us, deep blue sky
 WD=bpy.data.worlds.new('w'); sc.world=WD; WD.use_nodes=True; nt=WD.node_tree; bg=nt.nodes['Background']; env=node(nt,'ShaderNodeTexEnvironment'); env.image=bpy.data.images.load(PH+'qwantani_puresky/qwantani_puresky.hdr'); mp=node(nt,'ShaderNodeMapping'); mp.inputs['Rotation'].default_value=(0,0,G.get('skyrot',2.6)); tc=node(nt,'ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],env.inputs[0]); hs=node(nt,'ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.8; nt.links.new(env.outputs[0],hs.inputs['Color']); nt.links.new(hs.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=G.get('sky',1.0)

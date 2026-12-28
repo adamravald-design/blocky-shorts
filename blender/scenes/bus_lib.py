@@ -64,7 +64,7 @@ def plan(lands,air,by,off,x=0.0,ahead=9):                                       
     S_=[]
     for i,T in enumerate(lands): ox,oy=off[i]; q=[(None,0,x+ox,by((T[0][0] if hasattr(T[0],'__len__') else T[0])-air-14)+oy)]; S_.append(q+[(t[0]-(t[3] if len(t)>3 else air),t[0],t[1],t[2]) if hasattr(t,'__len__') else (t-air,t,x+ox+.9*math.sin(i*2.1+t),by(t+ahead)+oy) for t in T])
     return S_
-def lamps(k,beam=1.0,spot=1.0): EY.default_value=EY0*(.03+.97*k); BEAM.default_value=BEAM0*k*beam; [setattr(o.data,'energy',LAMP0*k*spot+1) for o,_ in BU.lamps]
+def lamps(k,beam=1.0,spot=1.0): EY.default_value=EY0*(.03+.97*k); BEAM.default_value=BEAM0*k*beam; [setattr(o,'hide_render',beam<.01) for o in bpy.data.objects if o.name.split('.')[0]=='beam']; [setattr(o.data,'energy',LAMP0*k*spot+1) for o,_ in BU.lamps]
 def bus(f,W_,pos,yaw,pitch,roll,aim,spin=None):
     b_=W_.bump(f); M=mu.Matrix.Translation((pos[0]+.15*noise1(f/30*.8,3),pos[1],pos[2]-.55*b_+.12*noise1(f/30*1.1,1)))@mu.Matrix.Rotation(yaw+.012*noise1(f/30*.7,5),4,'Z')@mu.Matrix.Rotation(pitch+.012*b_,4,'X')@mu.Matrix.Rotation(roll+.022*W_.side(f)+.008*noise1(f/30*.9,8),4,'Y'); BU.pose(M,W_.feet(f),aim,f*.09 if spin is None else spin); LEGLOG.append((f,[tuple(map(tuple,q)) for q in BU.seg],[list(r) for r in M])); return M
 LEGLOG=[]; SOLIDS=[('shelter',(11.2,-2.6,0),(20.2,8.6,9.6)),('sign',(13.3,10.3,0),(13.9,13.7,11.2))]

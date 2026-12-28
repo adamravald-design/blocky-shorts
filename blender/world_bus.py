@@ -48,7 +48,7 @@ def bus_body(lit=True):
     b.box((0,y-7.35,.55),(9.0,.75,1.15),BLACK); [b.box((s*2.5,y-7.0,-.2),(.5,.8,.5),STEEL) for s in(-1,1)]
     X_=mu.Matrix.Rotation(math.pi/2,4,'X')
     for s in(-1,1): b.cone((s*3.5,y-6.55,2.9),1.12,.55,BLACK,24,ax=X_); b.cone((s*3.5,y-7.0,2.9),1.02,.18,CHROME,24,ax=X_,r2=.92); b.cone((s*3.5,y-7.05,2.9),.84,.16,EYE,24,ax=X_,r2=.7); b.box((s*3.5,y-6.9,1.62),(1.2,.3,.42),EYEA)
-    for s in(-1,1): b.box((s*5.15,y-4.9,5.2),(.16,.16,2.2),BLACK,(0,s*.35,0)); b.box((s*5.55,y-5.0,6.3),(1.15,.24,1.6),BLACK); b.box((s*5.55,y-4.86,6.3),(.95,.06,1.4),CHROME)         # mirrors
+    for s in(-1,1): b.box((s*5.05,y-4.9,5.2),(.16,.16,2.4),BLACK,(0,s*.20,0)); b.box((s*4.0,y-4.9,4.12),(1.95,.18,.18),BLACK); b.box((s*4.2,y-4.4,5.95),(2.0,.14,.14),BLACK,(0,0,-s*.42)); b.box((s*5.55,y-5.0,6.3),(1.15,.24,1.6),BLACK); b.box((s*5.55,y-4.86,6.3),(.95,.06,1.4),CHROME)         # mirrors
     # belly: beams, pipe, tank
     [b.box((s*2.1,mid-2,-.55),(.6,ln+5,.8),STEEL) for s in(-1,1)]; [b.box((0,q,-.6),(5.4,.4,.5),STEEL) for q in np.linspace(L0-4,L1-1.5,8)]; b.cone((3.3,L1+.2,-.9),.28,15,STEEL,10,ax=X_); b.box((-3.4,3,-.8),(1.8,4.2,1.5),BLACK)
     for q in(L0-3.7,8.2): b.cone((-4.6,q,-1.1),.32,9.2,STEEL,10,ax=mu.Matrix.Rotation(math.pi/2,4,'Y')); [b.box((s*3.0,q,-1.1),(.7,.9,.9),STEEL) for s in(-1,1)]

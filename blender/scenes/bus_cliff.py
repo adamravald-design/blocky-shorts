@@ -89,15 +89,17 @@ def klerk(f,face,tgt,lk=1.0):
     up=sum(hop(f,*h) for h in HOPS); land=sum(punch(f,h[0]+h[1],8) for h in HOPS); yaw=math.pi*ramp(f,TURN[0],TURN[0]+TURN[1])
     p=teeter(f); q=lean(rest(),-2+1.2*math.sin(t*2.1)+9*land,1.1*math.sin(t*1.2)); br=.03*math.sin(t*2.4); q=arm(arm(q,'L',(.28+br,-.18,-.9)),'R',(.24+br,-.2,-.9)); p=mix(p,q,ramp(f,372,396))
     sc_=max(ramp(f,472,476)-ramp(f,486,490),ramp(f,488,492)-ramp(f,502,512)); tr=.025*math.sin(f*2.3); p=mix(p,arm(arm(lean(p,-5),'L',(.9,-.25,.35+tr)),'R',(.9,-.25,.25-tr)),clamp(sc_))
-    g=ramp(f,510,522)-ramp(f,552,572); hk=punch(f,540,14); p=mix(p,arm(arm(lean(p,-9+7*hk),'L',(.10,-1,.52+tr)),'R',(.10,-1,.44-tr)),clamp(g))
+    g=ramp(f,510,522)-ramp(f,537,555); hk=punch(f,540,14); p=mix(p,arm(arm(lean(p,-9+7*hk),'L',(.10,-1,.52+tr)),'R',(.10,-1,.44-tr)),clamp(g))
     if up>0: k_=max((math.sin(math.pi*u)**.8*(1-smooth(clamp((u-.55)/.38))) for u in((f-h[0])/h[1] for h in HOPS) if 0<u<1),default=0.0); p['lL']=rx(.25*k_)@p['lL']; p['lR']=rx(-.18*k_)@p['lR']
     p=lookat(p,loc,yaw,tgt,lk); bag(.08*up-.10*land,.08*up); act(K,loc,yaw,p,face,up); return loc
 def teeter(f):                                                                     # arms swing like wheels, he tips over the edge and gets back
     u=(f-350)/30; k=math.exp(-max(0,u)*1.5)*ramp(f,346,352); a=u*2*math.pi*2.1; p=lean(rest(),(11*math.exp(-((f-355)/4.5)**2)-9*math.exp(-((f-366)/6)**2))*1.0,3*k*math.sin(a*.5)); c,s_=math.cos(a),math.sin(a)
     return mix(p,arm(arm(p,'L',(.75,-c,s_*.95+.1)),'R',(.75,c,-s_*.95+.1)),clamp(k*1.25))
 def look_at_lamps(M): return A(M@V((0,-18.4,3.0)))
+VALY=[o for o in bpy.data.objects if o.name.split('.')[0] in('valley','farside')]
 def common(f,aim,front=1.0,rim=1.0):
-    kb,ke=ramp(f,497,514)*(1-ramp(f,612,644)),ramp(f,592,640); BU.kn=[tuple(lerp(lerp((1.25,1,0),(1.25,.2,0),ke),q,kb)) for q in((2.5,0,-1),(5,0,0),(1.25,1,0))]; p,yw,pt,rl=body(f); M=bus(f,W,p,yw,pt,rl,aim); buslight(p,52000*front,45000*rim); IM.pose(f); IM.shiver(f); pebbles(f); return p,M
+    [setattr(o,'hide_render',S7b<=f<S8) for o in VALY]                          # behind his face there is only mist: no far edge of the hills
+    kb,ke=ramp(f,497,514)*(f<S8b),ramp(f,592,640); BU.kn=[tuple(lerp(lerp((1.25,1,0),(1.25,.2,0),ke),q,kb)) for q in((2.5,0,-1),(5,0,0),(1.25,1,0))]; p,yw,pt,rl=body(f); M=bus(f,W,p,yw,pt,rl,aim); buslight(p,52000*front,45000*rim); IM.pose(f); IM.shiver(f); pebbles(f); return p,M
 def sh(R_,e,f,a=.010): return R_@rx(W.shake(e,f,a)*math.sin(f*2.4))@ry(W.shake(e,f,a)*.7*math.sin(f*1.9+1))
 # ==== his class behind the windows: only their upper halves are ever seen (the floor of the bus is solid)
 KN=['c1','c2','c3','c4','c5','c6']; KP=[Person(n) for n in KN]; [p.setface('happyArcs_smileU_') for p in KP]; [p.show(False) for p in KP]
@@ -109,8 +111,8 @@ def children(M,f,show=True,wave=1.0):
     for n,(c,sd,y,j) in enumerate(CL):
         if not show or (sd>0 and not G.get('both')): c.show(False); continue
         s=-1 if sd<0 else 1; ph=n*1.9; w=math.sin(t*(8.4+.5*math.sin(ph))+ph); near='L' if (n//2)%2 else 'R'; oth='R' if near=='L' else 'L'; b=.10*abs(math.sin(t*5+ph))
-        p=lean(rest(),4+3*math.sin(t*3+ph),5*w*.5); p=arm(p,near,(.50+.34*w,-.28,.95)); p=arm(p,oth,(.55-.2*w,-.35,.8)) if n%3==0 else arm(p,oth,(.12,-.9,-.35)); p=head(p,8*math.sin(t*2+ph),2,6*w*.6)
-        yw=s*math.pi/2+.25*math.sin(ph); J=c.P.solve; c.P.k=c.k; c.J=c.P.solve(p,(0,0,0),yw,feet=False); L=M@mu.Matrix.Translation((sd*2.9,y,2.75+b)); [setattr(o,'matrix_world',L@m4x(c.J[j_])) for j_,o in c.parts]; c.show(True)
+        p=lean(rest(),4+3*math.sin(t*3+ph),5*w*.5); p=arm(p,near,(.42+.30*w,-.10,.95)); p=arm(p,oth,(.45-.2*w,-.14,.85)) if n%3==0 else arm(p,oth,(.10,-.45,-.88)); p=head(p,8*math.sin(t*2+ph),2,6*w*.6)
+        yw=s*math.pi/2+.25*math.sin(ph); J=c.P.solve; c.P.k=c.k; c.J=c.P.solve(p,(0,0,0),yw,feet=False); L=M@mu.Matrix.Translation((sd*2.45,y,2.75+b)); [setattr(o,'matrix_world',L@m4x(c.J[j_])) for j_,o in c.parts]; c.show(True)
 _p=PANE.node_tree.nodes['Principled BSDF']; _p.inputs['Alpha'].default_value=.12; INS=[q[0] for q in BU.stiff if q[0].type=='LIGHT']
 def inside(e): [setattr(o.data,'energy',e) for o in INS]
 WARM=lamp('POINT',(0,0,0),'#ffc27a',1,.8)
@@ -140,13 +142,13 @@ class Bend:                                                                     
 @shot(S7b,S8)
 class Softly:                                                                      # "Really, really softly."
     def act(s,f):
-        dusk(.30); HZ['d']=80; p,M=common(f,(P0[0],P0[1],3.4)); children(M,f,False); u=.5+.5*math.sin((f-549)/30*3.0); lamps(.40+.10*u,.0,.004); fc='worried__' if f<566 else 'worried_o_' if f<572 else 'mouthSmall__' if f<596 else 'mouthSmall__u'; tg=look_at_lamps(M); klerk(f,fc,tg); keylight((2.5,8,6.4),(.5,.6,4.4),1500+300*u,'#ffd9a6',5); return dict(vols=[fog(f,-20,5,.04)],focus=6)
+        dusk(.30); HZ['d']=80; p,M=common(f,(P0[0],P0[1],3.4)); children(M,f,False); u=.5+.5*math.sin((f-549)/30*3.0); lamps(.40+.10*u,.0,.004); fc='worried__' if f<566 else 'worried_o_' if f<572 else 'mouthSmall__' if f<596 else 'mouthSmall__u'; tg=look_at_lamps(M); klerk(f,fc,tg); keylight((2.5,8,6.4),(.5,.6,4.4),1500+300*u,'#ffd9a6',5); return dict(vols=[fog(f,-20,5,.04)],focus=6,haze=dict(HZ,skyk=1.0))
     def cam(s,f): return ck(f,[(S7b,(-4.6,5.6,4.7),(.4,.4,4.1),56),(585,(-4.1,5.2,4.5),(.4,.5,4.2),52),(S8,(-3.8,5.0,4.4),(.4,.5,4.3),51)],hand=1.0,s=5)
 @shot(S8,S8b)
 class Windows:                                                                     # "Then I saw the windows."
     def act(s,f):
-        dusk(.45); HZ['d']=170; p,M=common(f,(P0[0],-20,3.4)); inside(5000); children(M,f); lamps(.45,.0,.02); klerk(f,'shock__',A(M@V((-4.4,0,6.4))) if f>612 else lerp(look_at_lamps(M),A(M@V((-4.4,0,6.4))),ramp(f,603,612))); keylight((-24,-12,22),(-2,14,14),9000,'#ffd9a6',10); keylight((-6,-10,8),(.5,.6,4.4),2600,'#ffe6c4',5,KEY2); return dict(vols=[],focus=12)
-    def cam(s,f): return ck(f,[(S8,(-4.9,-11.6,2.8),(-.1,6,7.6),67),(621,(-13.0,-6.5,12.5),(-2.6,14,15.2),64),(S8b,(-21,6.0,28.0),(-3.4,21,25.6),58)],hand=1.0,s=6)
+        dusk(.45); HZ['d']=170; p,M=common(f,(P0[0],-20,3.4)); inside(5000); children(M,f); lamps(.45,.0,.02); klerk(f,'shock__',A(M@V((-4.4,0,6.4))) if f>612 else lerp(look_at_lamps(M),A(M@V((-4.4,0,6.4))),ramp(f,603,612))); keylight((-24,-12,22),(-2,14,14),9000,'#ffd9a6',10); keylight((-6,-10,8),(.5,.6,4.4),2600,'#ffe6c4',5,KEY2); return dict(vols=[],focus=12,haze=dict(HZ,skyk=1.0))
+    def cam(s,f): return ck(f,[(S8,(-12.5,12.5,8.0),(-3.4,16.5,16.5),68),(S8b,(-15.5,15.0,26.4),(-4.2,19.6,24.9),62)],hand=1.0,s=6)
 @shot(S8b,S8e)
 class Class:                                                                       # "My whole class was up there, waving."
     def act(s,f):
@@ -160,7 +162,7 @@ SUNB=lamp('SUN',(0,0,0),'#ffb46a',.0001,2,(.55,.62,-.24)); b=B(); b.blob((0,0,0)
 @shot(S10,S10e)
 class Sunrise:                                                                     # "It was never late."
     def act(s,f):
-        dusk(1.0); HZ['d']=420; SUNO.hide_render=False; SUNB.data.energy=5; [setattr(o,'hide_render',True) for o in PEBO]; y=BY2(f); BU.kn=None; BU.ku=.8; q=(f-S10)/30; pz=17+.5*math.sin(q*6.2); M=bus(f,W2,(0,y,pz),.0,.03+.015*math.sin(q*6.2+1),.03*math.sin(q*3.1),(0,y-90,0)); G['both']=1; inside(7000); children(M,f); G['both']=0; lamps(.6,.15,.1); KEY_.hide_render=True; keylight((60,-20,40),(0,y,18),60000,'#b8c4ea',30,LF_); LR_.data.energy=1; K.solve(rest(),(0,60,0),0); K.show(False); return dict(vols=[fog(f,-13,7,.10,(1.25,.80,.50),(.50,.36,.42))],focus=60)
+        [setattr(o,'hide_render',False) for o in VALY]; dusk(1.0); HZ['d']=420; SUNO.hide_render=False; SUNB.data.energy=5; [setattr(o,'hide_render',True) for o in PEBO]; y=BY2(f); BU.kn=None; BU.ku=.8; q=(f-S10)/30; pz=17+.5*math.sin(q*6.2); M=bus(f,W2,(0,y,pz),.0,.03+.015*math.sin(q*6.2+1),.03*math.sin(q*3.1),(0,y-90,0)); G['both']=1; inside(7000); children(M,f); G['both']=0; lamps(.6,.15,.1); KEY_.hide_render=True; keylight((60,-20,40),(0,y,18),60000,'#b8c4ea',30,LF_); LR_.data.energy=1; K.solve(rest(),(0,60,0),0); K.show(False); return dict(vols=[fog(f,-13,7,.10,(1.25,.80,.50),(.50,.36,.42))],focus=60)
     def cam(s,f): return ck(f,[(S10,(49,-10,20),(-3,-60,13),58),(S10e,(45,-17,17.5),(-4,-73,14),57)],hand=1.0,s=8)
 PEBO=[o for o,*_ in PEB]
 EYEA.node_tree.nodes['Principled BSDF']; INLIT.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=2.6

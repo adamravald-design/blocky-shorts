@@ -88,6 +88,7 @@ class Impacts:
         V_=[]
         for f0,x,y,g,_,_ in s.L[::-1]:
             n=46
+            if far and math.hypot(x-far[0],y-far[1])>far[2]: continue
             if f0<=f<f0+n and len(V_)<cnt: u=(f-f0+.5)/n; e=1-(1-u)**2.4; R_=1.6+5.2*e; V_.append(dict(kind='puff',c=(x,y,g+.2+1.0*e),r=(R_*1.2,R_*1.2,R_*.52),lo=(x-R_*1.3,y-R_*1.3,g-.3),hi=(x+R_*1.3,y+R_*1.3,g+1.2+R_*.8),t=f/30,move=(0,0,-.35),scale=3.4,amount=(1-u)**1.4,soft=1.5,rag=3.0,k=.42,steps=26,lit=(.62,.60,.55),shade=(.26,.29,.31)))
         return V_
     def shiver(s,f):
@@ -121,6 +122,8 @@ def check(a,b):
             L=A([Mi@V(p) for p in sh]); m=(np.abs(L[:,0])<5.2)&(L[:,1]>-18.8)&(L[:,1]<14.3)&(L[:,2]>-1.6)&(L[:,2]<10.5); m.any() and note('shin %d in the bus'%i,f,m.sum())
             L=A([Mi@V(p) for p in th[8:]]); m=(np.abs(L[:,0])<4.6)&(L[:,1]>-18.8)&(L[:,1]<14.3)&(L[:,2]>-.9)&(L[:,2]<10.3); m.any() and note('thigh %d in the bus'%i,f,m.sum())
             d=segd(k,q,(kl[0],kl[1],kl[2]-2),(kl[0],kl[1],kl[2]+3.2)); d<3.0 and note('leg %d near Klerk'%i,f,d)
+            for sd in 'LR':
+                hd=K.hand(sd); d=segd(k,q,hd,hd); d<1.6 and note('leg %d near hand %s'%(i,sd),f,d); d=float(np.linalg.norm(q+A([0,0,-.4])-hd)); d<3.0 and note('claw %d near hand %s'%(i,sd),f,d)
             for n_,lo,hi in(('shelter',(11.2,-2.6,0),(20.2,8.6,9.6)),('sign',(13.3,10.3,0),(13.9,13.7,11.2))):
                 m=((sh>A(lo)-.7)&(sh<A(hi)+.7)).all(1); m.any() and note('leg %d in the %s'%(i,n_),f,m.sum())
             for x,y,r_,hh in TREES:

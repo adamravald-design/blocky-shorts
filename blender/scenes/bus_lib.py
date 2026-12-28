@@ -1,7 +1,7 @@
 # Shared by all shots of "The School Bus Had Legs": acting tools (from the winter film), the road with the bus stop, Klerk with his bag, the walking bus, what a heavy foot does to the ground.
 A=np.array; FAST=G.get('fast',0); LIB=open(HERE+'/scenes/winter_lib.py',encoding='utf-8').read(); INTRO=open(HERE+'/scenes/winter_intro.py',encoding='utf-8').read(); part=lambda a,b:INTRO[INTRO.index(a):INTRO.index(b)]; lib=lambda a,b:LIB[LIB.index(a):LIB.index(b)]
 WORDS[:]=json.load(open(HERE+'/../projects/bus/words.json'))['words']; A3=lambda *v:np.array(v,float); GD=dict(mouth=0.,soft=0.,gaze=(0,0),roll=0.,wind=.35); MISS=[]
-exec(compile(lib('def lerp','NAMES=['),'lib1','exec')); exec(compile(lib('def cam_','SHOTS=[]'),'lib2','exec')); exec(compile(lib('def mk(','REDY,'),'lib3','exec')); exec(compile(lib('KEY_=lamp','# ---- snow in'),'lib4','exec'))
+exec(compile(lib('def lerp','NAMES=['),'lib1','exec')); exec(compile(lib('def cam_','SHOTS=[]'),'lib2','exec')); exec(compile(lib('def sit(','_b=FLAKE'),'lib5','exec')); exec(compile(lib('def mk(','REDY,'),'lib3','exec')); exec(compile(lib('KEY_=lamp','# ---- snow in'),'lib4','exec'))
 SHOTS=[]
 def shot(a,b):
     def w(c): o=c(); o.a,o.b=a,b; SHOTS.append(o); SHOTS.sort(key=lambda q:q.a); return c
@@ -60,21 +60,25 @@ class Walker:
     def side(s,f): return sum((-1 if i%2==0 else 1)*math.sin(math.pi*clamp((f-q[0])/(q[1]-q[0]))) for i,L in enumerate(s.S) for q in L[1:])   # leans away from the leg in the air
     def shake(s,eye,f,a=.010): return sum(a*math.exp(-(f-q[0])/5.0)*clamp(26/max(8,math.hypot(q[2]-eye[0],q[3]-eye[1])))  for q in s.lands if 0<=f-q[0]<40)
 BU=Bus(); EYEB=EYE.node_tree.nodes; EYEP=[n for n in EYEB if n.bl_idname in('ShaderNodeEmission','ShaderNodeBsdfPrincipled')][0]; EY=EYEP.inputs['Strength'] if 'Strength' in EYEP.inputs else EYEP.inputs['Emission Strength']; EY0=EY.default_value; BEAM=bpy.data.materials['beam'].node_tree.nodes['power'].inputs[1]; BEAM0=BEAM.default_value; LAMP0=G.get('beam',90000)
-def lamps(k,beam=1.0): EY.default_value=EY0*(.03+.97*k); BEAM.default_value=BEAM0*k*beam; [setattr(o.data,'energy',LAMP0*k+1) for o,_ in BU.lamps]
+def plan(lands,air,by,off,x=0.0,ahead=9):                                         # footholds from the way of the body: every foot lands a little ahead of its hip
+    S_=[]
+    for i,T in enumerate(lands): ox,oy=off[i]; q=[(None,0,x+ox,by((T[0][0] if hasattr(T[0],'__len__') else T[0])-air-14)+oy)]; S_.append(q+[(t[0]-(t[3] if len(t)>3 else air),t[0],t[1],t[2]) if hasattr(t,'__len__') else (t-air,t,x+ox+.9*math.sin(i*2.1+t),by(t+ahead)+oy) for t in T])
+    return S_
+def lamps(k,beam=1.0,spot=1.0): EY.default_value=EY0*(.03+.97*k); BEAM.default_value=BEAM0*k*beam; [setattr(o.data,'energy',LAMP0*k*spot+1) for o,_ in BU.lamps]
 def bus(f,W_,pos,yaw,pitch,roll,aim,spin=None):
     b_=W_.bump(f); M=mu.Matrix.Translation((pos[0]+.15*noise1(f/30*.8,3),pos[1],pos[2]-.55*b_+.12*noise1(f/30*1.1,1)))@mu.Matrix.Rotation(yaw+.012*noise1(f/30*.7,5),4,'Z')@mu.Matrix.Rotation(pitch+.012*b_,4,'X')@mu.Matrix.Rotation(roll+.022*W_.side(f)+.008*noise1(f/30*.9,8),4,'Y'); BU.pose(M,W_.feet(f),aim,f*.09 if spin is None else spin); LEGLOG.append((f,[tuple(map(tuple,q)) for q in BU.seg],[list(r) for r in M])); return M
-LEGLOG=[]
+LEGLOG=[]; SOLIDS=[('shelter',(11.2,-2.6,0),(20.2,8.6,9.6)),('sign',(13.3,10.3,0),(13.9,13.7,11.2))]
 # ==== what a heavy foot does: slabs break up, stones fly and stay, dust rolls out, trees and ferns shiver
 R.seed(21); GRV=[ASPH,ROCK,MOSS]; CH=[]
 for m_ in(ASPH,MOSS):
     for k in range(4): b=B(); b.box((0,0,0),(1,R.uniform(.6,1),R.uniform(.35,.6)),m_,(R.uniform(-.3,.3),R.uniform(-.3,.3),0),.12); CH.append(b.obj('chip'))
 class Impacts:
-    def __init__(s,W_,who=None):                                                  # who(f): where Klerk is; no stone flies towards him
+    def __init__(s,W_,who=None,path=()):                                                  # who(f): where Klerk is; no stone flies towards him
         s.L=[]; rg=random.Random(5)
         for f0,i,x,y in W_.lands:
             rd=onroad(x,y); g=fl(x,y); ms=CH[:4] if rd else CH[4:]; sl=[]; st=[]
             for k in range(9): a=k*.698+rg.uniform(-.2,.2); r=rg.uniform(1.5,2.5); s_=rg.uniform(.5,.95); sl.append((put(rg.choice(ms),(0,0,0))[0],x+math.cos(a)*r,y+math.sin(a)*r,g+rg.uniform(-.02,.08),(rg.uniform(.15,.4),0,a-math.pi/2),s_))
-            for k in range(13): a=rg.uniform(0,6.28); a=s.miss(a,x,y,f0,who); v=rg.uniform(3,9); vz=rg.uniform(7,16); s_=rg.uniform(.10,.30); st.append((put(rg.choice(ms),(0,0,0))[0],a,v,vz,s_,rg.uniform(4,11),rg.uniform(0,6.28)))
+            for k in range(13): a=rg.uniform(0,6.28); a=s.miss(a,x,y,f0,who); v=rg.uniform(3,9); vz=rg.uniform(7,16); T_=2*vz/39; d_=1.7+v*T_*1.128; a+=next((q for q in(0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3) if all(math.hypot(x+math.cos(a+q)*d_-c[0],y+math.sin(a+q)*d_-c[1])>2.3 for c in path)),0); s_=rg.uniform(.10,.30); st.append((put(rg.choice(ms),(0,0,0))[0],a,v,vz,s_,rg.uniform(4,11),rg.uniform(0,6.28)))
             s.L.append((f0,x,y,g,sl,st))
     def miss(s,a,x,y,f0,who):
         if who is None: return a
@@ -107,6 +111,7 @@ class Impacts:
 # ==== light
 WD=bpy.data.worlds.new('w'); sc.world=WD; WD.use_nodes=True; nt=WD.node_tree; bg=nt.nodes['Background']; tc=node(nt,'ShaderNodeTexCoord'); gm=node(nt,'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'],gm.inputs[0]); rp=node(nt,'ShaderNodeValToRGB'); e=rp.color_ramp.elements; e[0].color=(.42,.50,.54,1); e[1].position=.8; e[1].color=(.10,.17,.26,1); nt.links.new(gm.outputs[2],rp.inputs[0]); nt.links.new(rp.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.9
 lamp('SUN',(0,0,0),'#a9c6dc',.5,40,(.35,-.25,-1)); LF_=lamp('AREA',(0,0,0),'#dfe9f2',1,26); LR_=lamp('AREA',(0,0,0),'#ffe0b8',1,20)
+for o_ in(LF_,LR_,KEY_,KEY2): o_.visible_camera=False
 def buslight(p,front=52000,rim=45000): keylight((p[0]+4,p[1]-62,20),(p[0],p[1]-12,p[2]+4),front,'#dfe9f2',26,LF_); keylight((p[0]-46,p[1]+6,p[2]+26),(p[0],p[1],p[2]+4),rim,'#ffe0b8',20,LR_)
 HZ=dict(c=(.34,.42,.47),d=120,h=70,skyk=1.0)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); col.objects.link(co); cam.sensor_fit='VERTICAL'; cam.clip_end=6000; cam.clip_start=.2; sc.camera=co
@@ -117,10 +122,16 @@ def camera(f): return frame.cur.cam(f)
 def segd(a,b,c,d,n=24):
     u=np.linspace(0,1,n); P=lerp(a,b,u[:,None]); c,d=np.asarray(c,float),np.asarray(d,float); e=d-c; t=np.clip(((P-c)@e)/max(1e-9,e@e),0,1); return float(np.linalg.norm(P-c-t[:,None]*e,axis=1).min())
 def check(a,b):
+    W=G.get('walker',globals()['W'])
     LEGLOG.clear(); bad={}; note=lambda k,f,v:bad.setdefault(k,[]).append((round(v,2),f)); last=None; rng={}; kp=None
     for f in range(a,b):
-        frame(f); _,S_,M=LEGLOG[-1]; Mi=mu.Matrix(M).inverted(); kl=K.J['torso'][:3,3]; hx=[(np.abs(A(o.dimensions)/2)) for o in []]
+        if not any(q.a<=f<q.b for q in SHOTS): last=None; continue
+        n0=len(LEGLOG); frame(f)
+        if len(LEGLOG)==n0: last=None; continue
+        _,S_,M=LEGLOG[-1]; Mi=mu.Matrix(M).inverted(); kl=K.J['torso'][:3,3]; hx=[(np.abs(A(o.dimensions)/2)) for o in []]
+        ce=A(camera(f)[0]); cl=Mi@V(ce); (abs(cl.x)<(4.9 if cl.y<-11.5 else 6) and -20<cl.y<15.5 and -3<cl.z<11.2) and note('camera in the bus',f,cl.x); ce[2]<fl(ce[0],ce[1])+.5 and note('camera in the ground',f,ce[2])
         for i,(h,k,q) in enumerate(S_):
+            d=min(segd(h,k,ce,ce),segd(k,q,ce,ce)); d<2.0 and note('camera at leg %d'%i,f,d)
             h,k,q=map(A3,*[[x] for x in ()]) if False else (A(h),A(k),A(q)); r=np.linalg.norm(h-q); rng[i]=(min(rng.get(i,(99,0))[0],r),max(rng.get(i,(99,0))[1],r)); u=np.linspace(0,1,30)[:,None]; sh=lerp(k,q,u); th=lerp(h,k,u)
             if r>LT+LS-.6: note('leg %d stretched'%i,f,r)
             for j in range(i): 
@@ -134,10 +145,11 @@ def check(a,b):
                 for L_ in IM.L:
                     for o in [q_[0] for q_ in L_[5]]:
                         if not o.hide_render and math.hypot(o.location[0]-kl[0],o.location[1]-kl[1])<1.5 and o.location[2]<5.5: note('stone in Klerk',f,o.location[2])
-            for n_,lo,hi in(('shelter',(11.2,-2.6,0),(20.2,8.6,9.6)),('sign',(13.3,10.3,0),(13.9,13.7,11.2))):
+            for n_,lo,hi in SOLIDS:
                 m=((sh>A(lo)-.7)&(sh<A(hi)+.7)).all(1); m.any() and note('leg %d in the %s'%(i,n_),f,m.sum())
-            for x,y,r_,hh in TREES:
-                for P in(sh,th): d=np.hypot(P[:,0]-x,P[:,1]-y)-r_*np.clip(1-P[:,2]/hh,0,1)-.8; m=(d<0)&(P[:,2]<hh); m.any() and note('leg %d in a tree at %d,%d'%(i,x,y),f,d.min())
+            if len(TREES):
+                TA=A(TREES)
+                for P in(sh,th): d=np.hypot(P[:,0,None]-TA[None,:,0],P[:,1,None]-TA[None,:,1])-TA[None,:,2]*np.clip(1-P[:,2,None]/TA[None,:,3],0,1)-.8; m=(d<0)&(P[:,2,None]<TA[None,:,3]); [note('leg %d in a tree at %d,%d'%(i,TA[j_,0],TA[j_,1]),f,d[:,j_].min()) for j_ in np.nonzero(m.any(0))[0]]
         if last is not None:
             for i in range(6):
                 d=float(np.linalg.norm(A(S_[i][2])-A(last[i][2]))); air=any(q[0] is not None and q[0]<f<=q[1] for q in W.S[i][1:]) or (i in W.own and f<=W.own[i][0]); (not air and d>1e-4) and note('foot %d slides'%i,f,d); d>3.2 and note('foot %d too fast'%i,f,d)

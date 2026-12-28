@@ -18,6 +18,8 @@ def dens(v,P,cheap=False):
         return np.clip(D*v.get('soft',1.6)+(n-.5)*v.get('rag',2.4),0,1)*v['amount']
     if v['kind']=='wall':                                                       # the storm rolling down the valley (towards -y): front at v['y']
         f=v['y']+22*(look(N1,np.stack([P[...,0]/170+.2,np.zeros_like(P[...,0])+.3,P[...,2]/200+v['t']*.02],-1))-.5)*2; b=(P[...,1]-f); h=v['h']*np.clip(b/14,0,1)**.5*np.clip(1.15-np.clip(b,0,None)/v['len'],0,1); e=np.clip((h-P[...,2]+v['z0'])/(v['h']*.45),-1,1); return np.where(b>0,np.clip(e*1.25+(n-.5)*2.6,0,1),0)*v['amount']*np.clip(b/3,0,1)
+    if v['kind']=='sea':                                                        # fog that fills a valley up to v['z']
+        b=look(N1,np.stack([P[...,0]/v.get('wave',70)+v['t']*.012,P[...,1]/v.get('wave',70),0*P[...,0]+.3+v['t']*.01],-1)); return np.clip((v['z']+(b-.5)*v['amp']*2+(n-.5)*v.get('rag',7)-P[...,2])/v.get('soft',5),0,1)*v['amount']
     if v['kind']=='column':                                                     # steam and smoke that rises and drifts
         z=(P[...,2]-v['c'][2])/v['H']; u=np.clip(z,0,1); cx=v['c'][0]+v.get('wind',(0,0))[0]*u**1.4; cy=v['c'][1]+v.get('wind',(0,0))[1]*u**1.4; r=v['r']*(.35+1.3*u); d=np.sqrt((P[...,0]-cx)**2+(P[...,1]-cy)**2)/r; return np.where((z>0)&(z<1),np.clip((1-d)*1.2+(n-.55)*3.2,0,1)*np.clip(z*8,0,1)*(1-u)**1.2,0)*v['amount']
 def box(v): return np.array(v['lo'],float),np.array(v['hi'],float)

@@ -24,13 +24,15 @@ def text(s_,size,m,depth=.04):
 def bus_body(lit=True):
     """one mesh for everything that is stiff: shell with real window holes, hood, grille, lamps, seats, wheels' axles"""
     R.seed(5); b=B(); W,L0,L1=8.8,-11.0,14.0; mid=(L0+L1)/2; ln=L1-L0; wz0,wz1=5.0,7.9
-    b.box((0,mid,2.5),(W,ln,5.0),PAINT); b.box((0,mid,8.75),(W,ln,1.9),PAINT); b.box((0,mid,9.75),(W-1.5,ln-.9,.9),PAINT); b.box((0,mid,.15),(W-.6,ln-.4,.9),BLACK)
+    dy=-7.72; b.box((0,(dy+L1)/2,2.5),(W,L1-dy,5.0),PAINT); b.box((-1.6,(L0+dy)/2,2.5),(5.6,dy-L0+.4,5.0),PAINT); b.box((W/2-1.5,L0+.33,2.5),(3.0,.66,5.0),PAINT); b.box((W/2-1.5,(L0+dy)/2,.35),(3.0,dy-L0,.9),BLACK); b.box((2.05,(L0+dy)/2,1.6),(1.7,dy-L0-.7,1.7),STEEL); b.box((1.35,(L0+dy)/2,3.2),(.5,dy-L0-.7,1.6),STEEL); b.box((0,mid,8.75),(W,ln,1.9),PAINT); b.box((0,mid,9.75),(W-1.5,ln-.9,.9),PAINT); b.box((0,mid,.15),(W-.6,ln-.4,.9),BLACK)
     for sd in(-1,1):                                                                 # window posts and frames
         n=8
         for i in range(n+1): y=L0+.35+i*(ln-.7)/n; b.box((sd*(W/2-.22),y,6.45),(.5,.62,3.2),PAINT)
-        for i in range(n): y=L0+.35+(i+.5)*(ln-.7)/n; w_=(ln-.7)/n-.55; b.box((sd*(W/2-.2),y,6.45),(.10,w_,2.9),PANE); b.box((sd*(W/2-.12),y,6.62),(.22,w_,.16),BLACK); [b.box((sd*(W/2-.1),y,z),(.26,w_+.1,.16),BLACK) for z in(wz0+.06,wz1-.06)]; [b.box((sd*(W/2-.1),y+s*w_/2,6.45),(.26,.16,2.9),BLACK) for s in(-1,1)]
-        for z in(1.2,2.9,4.5): b.box((sd*(W/2+.05),mid,z),(.26,ln-.5,.34),BLACK)
-        for y in range(int(L0)+1,int(L1)): b.box((sd*(W/2+.03),y,3.7),(.10,.10,1.1),PAINT)                                                                  # rivet lines
+        for i in range(n if sd<0 else n):
+            if sd>0 and i==0: continue                                                # the door is here
+            y=L0+.35+(i+.5)*(ln-.7)/n; w_=(ln-.7)/n-.55; b.box((sd*(W/2-.2),y,6.45),(.10,w_,2.9),PANE); b.box((sd*(W/2-.12),y,5.35 if G.get('winopen') else 6.62),(.22,w_,.16),BLACK); [b.box((sd*(W/2-.1),y,z),(.26,w_+.1,.16),BLACK) for z in(wz0+.06,wz1-.06)]; [b.box((sd*(W/2-.1),y+s*w_/2,6.45),(.26,.16,2.9),BLACK) for s in(-1,1)]
+        for z in(1.2,2.9,4.5): b.box((sd*(W/2+.05),mid if sd<0 else (dy+L1)/2,z),(.26,ln-.5 if sd<0 else L1-dy-.3,.34),BLACK)
+        for y in range(int(L0)+1 if sd<0 else int(dy)+1,int(L1)): b.box((sd*(W/2+.03),y,3.7),(.10,.10,1.1),PAINT)                                                                  # rivet lines
     b.box((0,L1-.2,6.45),(W-1,.4,3.2),PAINT); b.box((0,mid,8.05),(W-.5,ln-.5,.12),SEAT)
     b.box((0,mid,7.86),(1.1,ln-2.5,.10),INLIT) if lit else None
     for i in range(7):
@@ -53,7 +55,7 @@ def bus_body(lit=True):
     return b.obj('busbody')
 def bus_wheel():
     b=B(); Y_=mu.Matrix.Rotation(math.pi/2,4,'Y'); b.cone((-.55,0,0),1.75,1.1,RUBBER,28,ax=Y_); [b.box((0,1.74*math.cos(a),1.74*math.sin(a)),(1.05,.30,.22),RUBBER,(a-math.pi/2,0,0)) for a in np.arange(26)*2*math.pi/26]; b.cone((-.62,0,0),1.0,1.24,CHROME,20,ax=Y_); b.cone((-.68,0,0),.42,1.36,BLACK,12,ax=Y_); [b.cone((-.70,.70*math.cos(a),.70*math.sin(a)),.10,1.40,BLACK,6,ax=Y_) for a in np.arange(8)*math.pi/4]; return b.obj('buswheel')
-def door_side(x=4.42): b=B(); y=-9.0; b.box((x,y,4.1),(.16,2.5,6.9),BLACK); [b.box((x+.08,y+s*.62,4.3),(.1,1.0,5.7),PANE) for s in(-1,1)]; b.box((x+.1,y,4.1),(.14,.14,6.7),BLACK); return b.obj('busdoor')
+def door_leaf(): b=B(); b.box((.0,.72,4.1),(.16,1.42,6.9),BLACK); b.box((.06,.72,4.6),(.12,1.02,4.9),PANE); b.box((.0,.72,1.2),(.24,1.1,.5),PAINT); b.box((.1,.72,4.1),(.10,.08,6.5),BLACK); return b.obj('busdoor')     # hinge at 0, reaches 1.44 along +Y
 # ---- one leg: hip ball, thigh with a piston, knee, shin that gets thinner, ankle, three claws. Lengths are fixed: the leg is bent, never stretched
 LT,LS=13.5,29.0
 def bone(b,Ln,r0,r1,rings,m=STEEL):                                                  # a beam along -Z from 0 to -Ln
@@ -71,26 +73,28 @@ def knee(h,f,out):                                                              
 class Bus:
     HIPS=[(sd*3.9,y,-.3) for y in(-13.2,-1.6,10.6) for sd in(-1,1)]
     def __init__(s):
-        W_=bus_wheel(); s.body=put(bus_body(),(0,0,0))[0]; s.door=put(door_side(),(0,0,0))[0]; s.wh=[(put(W_,(0,0,0))[0],mu.Matrix.Translation((sd*4.4,y,-1.1))) for y in(-14.7,8.2) for sd in(-1,1)]; T=leg_parts(); s.legs=[[put(m,(0,0,0))[0] for m in T] for _ in s.HIPS]; s.stiff=[]
+        W_=bus_wheel(); s.body=put(bus_body(),(0,0,0))[0]; s.open=0.0; s.ku=1.0; s.kn=None; DL=door_leaf(); s.doors=[(put(DL,(0,0,0))[0],y_,sg) for y_,sg in((-10.55,1),(-7.67,-1))]; s.inl=lamp('POINT',(0,0,0),'#ffb66a',1,.5); s.wh=[(put(W_,(0,0,0))[0],mu.Matrix.Translation((sd*4.4,y,-1.1))) for y in(-14.7,8.2) for sd in(-1,1)]; T=leg_parts(); s.legs=[[put(m,(0,0,0))[0] for m in T] for _ in s.HIPS]; s.stiff=[]
         for t_,z,yy,sz in(('SCHOOL BUS',8.85,-11.50,.92),):
             o=put(text(t_,sz,EYEA if False else mat('sign','#fff3d0',.4,)[0]),(0,0,0))[0]; s.stiff.append((o,mu.Matrix.Translation((0,yy,z))@mu.Matrix.Rotation(math.pi/2,4,'X')))
         for sd in(-1,1): o=put(text('SCHOOL BUS',1.25,BLACK),(0,0,0))[0]; s.stiff.append((o,mu.Matrix.Translation((sd*4.46,3,3.72))@mu.Matrix.Rotation(sd*math.pi/2,4,'Z')@mu.Matrix.Rotation(math.pi/2,4,'X')))
         s.lamps=[]
         for sd in(-1,1):
             L=bpy.data.lights.new('head','SPOT'); L.color=srgb('#ffcf8f')[:3]; L.energy=G.get('beam',90000); L.spot_size=math.radians(44); L.spot_blend=.6; L.shadow_soft_size=.5; o=bpy.data.objects.new('head',L); col.objects.link(o); s.lamps.append((o,V((sd*3.5,-18.7,2.9)))); c=put(beam_mesh(),(0,0,0))[0]; s.stiff.append((c,None,V((sd*3.5,-18.25,2.9))))
-        for z_ in(-6,3,10): L=lamp('POINT',(0,0,0),'#ffb060',G.get('inside',2600),.8); s.stiff.append((L,mu.Matrix.Translation((0,z_,7.2))))
+        for z_ in(-6,3,10): L=lamp('POINT',(0,0,0),'#ffb060',G.get('inside',2600),.8); L.visible_camera=not G.get('winopen'); s.stiff.append((L,mu.Matrix.Translation((0,z_,7.2))))
     def pose(s,M,feet,aim,spin=0.0):
         """M: the bus's place (matrix); feet: six places on the ground (x,y,z) with the way each claw looks; aim: where the lamps look"""
-        s.body.matrix_world=M; s.door.matrix_world=M
+        s.body.matrix_world=M; s.M=M.copy()
+        for o,y_,sg in s.doors: o.matrix_world=M@mu.Matrix.Translation((4.42,y_,0))@mu.Matrix.Rotation(-sg*1.75*s.open,4,'Z')@mu.Matrix.Scale(sg,4,(0,1,0))
+        s.inl.location=M@V((2.9,-9.1,6.6)); s.inl.data.energy=1+9000*s.open
         for o,m in s.wh: o.matrix_world=M@m@mu.Matrix.Rotation(spin,4,'X')
         for q in s.stiff:
             if q[1] is not None: q[0].matrix_world=M@q[1]
             else: p=M@q[2]; q[0].matrix_world=zto(p,V(aim))
         for o,p in s.lamps: p=M@p; o.matrix_world=mu.Matrix.Translation(p)@(V(aim)-p).to_track_quat('-Z','Y').to_matrix().to_4x4()
         s.seg=[]
-        for (t,sh,c),h,q_ in zip(s.legs,s.HIPS,feet):
+        for i_,((t,sh,c),h,q_) in enumerate(zip(s.legs,s.HIPS,feet)):
             f,yw=q_[:2]; pt=q_[2] if len(q_)>2 else 0.0
-            H=M@V(h); f=V(f)+V((0,0,.95)); out=M.to_3x3()@V((math.copysign(G.get('kneeout',1.25),h[0]),0,.95)); K_=knee(H,f,out); t.matrix_world=zto(H,K_,out); sh.matrix_world=zto(K_,f,out); c.matrix_world=mu.Matrix.Translation(f)@mu.Matrix.Rotation(yw,4,'Z')@mu.Matrix.Rotation(pt,4,'X'); s.seg.append((H.copy(),K_.copy(),f.copy()))
+            H=M@V(h); f=V(f)+V((0,0,.95)); ko,ku,kf=s.kn[i_//2] if s.kn else(G.get('kneeout',1.25),s.ku,0.0); out=M.to_3x3()@V((math.copysign(ko,h[0]),kf,.95*ku)); K_=knee(H,f,out); t.matrix_world=zto(H,K_,out); sh.matrix_world=zto(K_,f,out); c.matrix_world=mu.Matrix.Translation(f)@mu.Matrix.Rotation(yw,4,'Z')@mu.Matrix.Rotation(pt,4,'X'); s.seg.append((H.copy(),K_.copy(),f.copy()))
 def beam_mesh(Ln=95,r=20):                                                           # light that shows in the fog: a soft cone, seen from its side, weaker further out
     if 'beam' in bpy.data.meshes: return bpy.data.meshes['beam']
     m=bpy.data.materials.new('beam'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links; o=node(nt,'ShaderNodeOutputMaterial'); tr=node(nt,'ShaderNodeBsdfTransparent'); em=node(nt,'ShaderNodeEmission'); em.inputs[0].default_value=srgb('#ffc98a'); ad=node(nt,'ShaderNodeAddShader'); tc=node(nt,'ShaderNodeTexCoord'); sp=node(nt,'ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sp.inputs[0])

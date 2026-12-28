@@ -12,7 +12,7 @@ for k in range(90 if FAST else 150):
     put(R.choice(FR),(x,y,land_z(x,y)-.5),(R.uniform(-.04,.04),R.uniform(-.04,.04),R.uniform(0,6)),R.uniform(.55,1.0))
 for k in range(420 if FAST else 1500):
     x,y=R.gauss(0,9),R.uniform(.6,42)
-    if abs(x)<1.9 or y<edge(np.array([x]))[0]+1.5: continue
+    if abs(x)<1.9 or y<edge(np.array([x]))[0]+7.5: continue
     o=put(R.choice(GRASSM),(x,y,land_z(x,y)-.06),(0,0,R.uniform(0,6.3)),R.uniform(2.2,4.6))[0]; SWAY.append((o,R.uniform(0,6.3)))
 BO=[model(a) for a in('boulder_01','namaqualand_boulder_05')]
 for k in range(26):
@@ -51,13 +51,13 @@ def jumper(f):
 @shot(-1,C1)
 class Leap:                                                                        # "I jumped off this cliff"
     def act(s,f):
-        sets('above'); day(); waves(f); h=jumper(f); K.setface('bigHappy__' if f<TO-3 else 'laugh__' if f<TO+3 else 'scream__'); e=s.cam(f)[0]; keylight(e+A([2.5,-1,4]),h+A([0,0,1.5]),900,'#fff2e0',4); return dict(focus=8)
+        sets('above'); day(1.25,6.0); waves(f); h=jumper(f); K.setface('bigHappy__' if f<TO-3 else 'laugh__' if f<TO+3 else 'scream__'); e=s.cam(f)[0]; keylight(e+A([2.5,-1,4]),h+A([0,0,1.5]),900,'#fff2e0',4); return dict(focus=8)
     def cam(s,f):
         y=keyf(f,[(-2,[5.4]),(TO,[-9.0])],'l')[0]-(0 if f<TO else (f-TO)*.555); z=lerp([CT+2.8],[CT+2.9],ramp(f,0,TO))[0]+2.6*ramp(f,TO-4,C1+4); h=fall(f) if f>TO else A([0,-.6+VX*(TO-f)/30,CT+2]); e=A([1.5-.5*ramp(f,0,30),y,z]); t=A([.1,h[1],lerp([CT+3.3],[h[2]+1.0],ramp(f,TO-4,TO+9))[0]]); return e,rot_(e,t,.03*math.sin(f*.2)),math.radians(57)
 @shot(C1,C2)
 class Over:                                                                        # "to see how deep"
-    def act(s,f): sets('above'); day(); waves(f); jumper(f); K.setface('scream__'); return dict(focus=14)
-    def cam(s,f): h=fall(f); e,R_,a=ck(f,[(C1,(3.2,3.6,74.5),(.0,-16.5,60),66),(48,(2.4,-5.5,74.0),(-.4,-25,46),64),(C2,(1.2,-16.5,67.5),(-1.0,-37,24),62)],hand=1.2); return e,R_,a
+    def act(s,f): sets('above'); day(); waves(f); jumper(f); K.setface('scream__'); h=fall(f); e=s.cam(f)[0]; keylight(e+A([-3,1,5]),h,2600,'#fff0dc',5); return dict(focus=14)
+    def cam(s,f): h=fall(f); e,R_,a=ck(f,[(C1,(3.2,3.6,74.5),(.0,-16.5,60),66),(48,(2.4,-5.5,74.0),(-.4,-25,46),64),(C2,(1.2,-16.5,67.5),(-1.0,-37,24),62)],hand=1.2); c_=-R_[:,2]; d=nrm(h+A([0,0,1.0])-e); g=.62*ramp(f,C1,58); t=nrm(c_*(1-g)+d*g); return e,rot_(e,e+t*20,.03*math.sin(f*.13)),a
 HB=lambda f: A([-10+.12*(f-C2),6,78-11.5*(f-C2)]) if f<IN else A([-10+.12*(f-C2)+5*(1-math.exp(-(f-IN)/16)),6,Z_IN-46*(1-math.exp(-(f-IN)*11.5/46/1.05))-.42*(f-IN)])
 IN=69; Z_IN=78-11.5*(IN-C2)
 @shot(C2,C3)

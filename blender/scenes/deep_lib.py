@@ -76,7 +76,7 @@ class School:
             if push is not None: d=p-A(push); r=np.linalg.norm(d); p=p+d/max(r,.1)*max(0,4.5-r)
             o.location=tuple(p); o.rotation_euler=(.12*math.sin(t*2+ph),0,yaw+.16*math.sin(t*16*k+ph)); o.scale=(k,)*3
 # ==== places
-CT=62.0; HC=A([-2.0,-52.0]); HR=30.0
+CT=62.0; HC=A([-1.0,-45.0]); HR=30.0
 def firs_(): _s=open(HERE+'/world_bus.py',encoding='utf-8').read(); i=_s.index('def firs('); j=_s.index('\ndef ',i+5) if '\ndef ' in _s[i+5:] else len(_s); return _s[i:j]
 def shaft():
     s=2 if FAST else 1; th=np.linspace(0,2*np.pi,420//s); z=np.linspace(-1,-330,520//s); T,Z=np.meshgrid(th,z,indexing='ij'); X0,Y0=np.cos(T),np.sin(T); r=HR+7+9*np.exp(Z/9.)+(fbm(X0*2.2+3,Z*.030+Y0*2.2,6,5)-.5)*20+(fbm(X0*1.2+Y0,Z*.30,4,9)-.5)*5; r=np.maximum(r,HR-2.5); return grid('shaft',HC[0]+X0*r,HC[1]+Y0*r,Z,ownrock)

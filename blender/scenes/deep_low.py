@@ -111,7 +111,7 @@ class Everest_:
         WH.node_tree.nodes['Emission'].inputs[1].default_value=1.8*on
         return dict(focus=100,haze=dict(AIRH,d=9000,sea=sea_((.03,.50,.80),(.002,.024,.070),330,1500,0,y=-26.,rw=70,rz=420,rays=1.0,k=(.0014,.0004,.0001),far=5000,dim=.22)))
     def cam(s,f):
-        g=ease(clamp((f-(L2+8))/56)); h=wayV(min(f,L2+30)); dd=math.exp(lerp(math.log(105),math.log(610),g))-.10*(f-L2); t=lerp(A([-56,40,-214]),A([2,40,-236]),g); yw=lerp(-.22,.0,ramp(f,L2,930)); e=A([t[0],0,t[2]])+dd*A([-math.sin(yw),-math.cos(yw),.03*(1-g)]); return camto(e,t,62,f,13,.2)
+        g=ease(clamp((f-(L2+8))/56)); h=wayV(min(f,L2+30)); dd=math.exp(lerp(math.log(105),math.log(610),g))-.10*(f-L2); t=lerp(A([-56,40,-214]),A([2,40,-236]),g); q=ramp(f,924,988); dd=lerp(dd,430,q); t=lerp(t,A([6,40,-470]),q); yw=lerp(-.22,.0,ramp(f,L2,930)); e=A([t[0],0,t[2]])+dd*A([-math.sin(yw),-math.cos(yw),.03*(1-g)]); return camto(e,t,62,f,13,.2)
 # ==== "Almost eleven thousand meters. The bottom of the world." He sinks feet first out of the dark and lands
 TL=1044; HX,HY=0.0,0.0; G0=gz(0,0)
 def wayL(f):
@@ -133,7 +133,7 @@ class Land:
         sets('bottom'); deep(.015); h=wayL(f); r=ramp(f,TL-2,TL+3)-ramp(f,TL+5,TL+18); p=mix(sinkpose(f),STAND,ramp(f,TL+6,TL+24)); p=lean(p,14*r); la=ramp(f,TL+12,TL+22); p=head(p,-26*la*math.sin((f-TL-10)*.10),6*(1-la)+8*r-4*la); 
         if f<TL: whole(K,p,h,rz(.12)@rx(.05*math.sin(f*.12)))
         else: p=dict(p); act(K,(HX,HY,G0-.05-.42*r),.12,p) if False else whole(K,squat(p,r),h-A([0,0,.40*r]),rz(.12))
-        torchlight(1.0,e=6000,L=17); K.setface('nervous__d' if f<TL-3 else 'shock__' if f<TL+14 else 'neutralTalk__' if blink(f/30,2)==0 else 'neutralTalk__b'); e=s.cam(f)[0]; kl=ramp(f,1010,TL); keylight(lerp(e+A([-1.5,1,.6]),h+A([-3.5,-9,7]),kl),h+A([0,0,2]),2300-700*kl,'#ffe9c4',4); keylight(A([14,24,16]),A([0,4,1]),5200,'#5fb0ff',10,KEY2); specks(h+A([0,2,3]))
+        torchlight(1.0,e=6000,L=17); K.setface('nervous__d' if f<TL-3 else 'shock__' if f<TL+14 else 'neutralTalk__' if blink(f/30,2)==0 else 'neutralTalk__b'); e=s.cam(f)[0]; kl=ramp(f,1010,TL); keylight(lerp(h+A([-4.5,-9,2.0]),h+A([-3.5,-9,7]),kl),h+A([0,0,2]),2600-1000*kl,'#ffe9c4',4); keylight(A([14,24,16]),A([0,4,1]),5200,'#5fb0ff',10,KEY2); specks(h+A([0,2,3]))
         BK.pose(f,lambda f0:wayL(f0)+A([0,-.8,3.0]),lambda f0:(f0%46)<12)
         return dict(focus=12,vols=silt(f,TL,HX,HY,G0),haze=bothaze())
     def cam(s,f): g=ramp(f,L3,TL-6); q=ramp(f,TL-4,L4+10); h=wayL(f); e=lerp(lerp((-4.2,-12.0,G0+1.0),(-1.6,-11.8,G0+1.6),g),(1.4,-9.8,G0+3.0),q); t=lerp(lerp((-.4,0,h[2]*.72+1.0),(0,0,h[2]*.75+1.2),g),(0,0,G0+3.6),q); e,R_,a=camto(e,t,62,f,14); q_=hit(f,TL,.010,5); return e,R_@rx(q_*math.sin(f*2.1)),a
@@ -146,7 +146,7 @@ PROUD=arm(arm(lean(rest(),-5),'R',(.50,-.70,-.90)),'L',(.95,-.10,-.35))
 @shot(L4,L5)
 class Proud:
     def act(s,f):
-        sets('bottom'); deep(.015); p=mix(STAND,PROUD,ramp(f,L4,L4+14)); br=.8*math.sin(f*.16); p=lean(p,br*.8); p=arm(p,'R',(.50+.25*math.sin(f*.06),-.70,-.90)); p=head(p,20*math.sin((f-L4)*.095),-6); standing(f,p); torchlight(1.0,e=5200,L=17); K.setface('smug__b' if blink(f/30,3) else 'smug__'); h=hipof(K); keylight(h+A([-3.5,-9,6]),h+A([0,0,2]),1500,'#ffe9c4',4); bw=bagway(f); keylight(bw+A([5,9,7]),bw,1900,'#7fc4ff',4,KEY2); BAG.pose(f,bw,rz(.5+f*.012)@rx(.18),.92); specks(h+A([0,2,3])); BK.pose(f,lambda f0:A([0,-1.7,G0+5.0]),lambda f0:(f0%46)<12)
+        sets('bottom'); deep(.015); p=mix(STAND,PROUD,ramp(f,L4,L4+14)); br=.8*math.sin(f*.16); p=lean(p,br*.8); p=arm(p,'R',(.50+.25*math.sin(f*.06),-.70,-.90)); p=head(p,20*math.sin((f-L4)*.095),-6); standing(f,p); torchlight(1.0,e=5200,L=17); K.setface('smug__b' if blink(f/30,3) else 'smug__'); h=hipof(K); keylight(h+A([-3.5,-9,6]),h+A([0,0,2]),1500,'#ffe9c4',4); bw=bagway(f); BAG.dim(.14); keylight(bw+A([5,9,7]),bw,1900,'#7fc4ff',4,KEY2); BAG.pose(f,bw,rz(.5+f*.012)@rx(.18),.92); specks(h+A([0,2,3])); BK.pose(f,lambda f0:A([0,-1.7,G0+5.0]),lambda f0:(f0%46)<12)
         return dict(focus=10,vols=silt(f,TL,HX,HY,G0),haze=bothaze(46))
     def cam(s,f): g=ramp(f,L4,L5+20); return camto(lerp((-1.6,-10.4,G0+4.0),(-1.0,-8.6,G0+4.4),g),lerp((.5,0,G0+3.7),(.7,0,G0+4.0),g),60,f,15)
 # ==== "Then something touched my hand."  The hand hangs out to the side; the pale thing lays itself on it
@@ -159,11 +159,11 @@ def jp(f): u=(f-1163)/30; return max(0,9.0*u-13*u*u) if f>1163 else 0.0
 class Touch:
     def act(s,f):
         sets('bottom'); deep(.015); a=ramp(f,L5-8,L5+6); fr=ramp(f,TT,TT+2); sc_=ramp(f,1160,1169); p=mix(PROUD,OUT,a); p=lean(p,.7*math.sin(f*.16)*(1-fr)); p=head(p,(10-14*fr)*(1-sc_),(-6+8*fr)*(1-sc_)-8*sc_); p=mix(p,JUMPB,sc_); shk=sc_*math.sin(f*2.2)*.02; back=.9*ramp(f,1163,1174); whole(K,p,A([HX-back+shk,HY-.2*back,G0+HIPZ-.05+jp(f)]),rz(.12+.10*sc_)); torchlight(1.0,e=5200,L=17); K.setface('smug__' if f<TT-1 else 'mouthSmall__' if f<TT+5 else ('nervous__l' if f<1161 else 'scream__')); h=A([HX,HY,G0+HIPZ]); keylight(h+A([-3.5,-9,6]),h+A([0,0,2]),1500,'#ffe9c4',4)
-        bw=bagway(f)+A([1.1,.5,-.3])*ramp(f,1163,L6); keylight(bw+A([5,8,7]),bw,2100,'#7fc4ff',4,KEY2); BAG.pose(f,bw,rz(.5+f*.012)@rx(.18)@ry(.22*ramp(f,TT-4,TT+6)),.92); specks(h+A([0,2,3])); BK.pose(f,lambda f0:A([0,-1.7,G0+5.0]),lambda f0:1163<f0<1176)
+        bw=bagway(f)+A([1.1,.5,-.3])*ramp(f,1163,L6); BAG.dim(.14); keylight(bw+A([5,8,7]),bw,2100,'#7fc4ff',4,KEY2); BAG.pose(f,bw,rz(.5+f*.012)@rx(.18)@ry(.22*ramp(f,TT-4,TT+6)),.92); specks(h+A([0,2,3])); BK.pose(f,lambda f0:A([0,-1.7,G0+5.0]),lambda f0:1163<f0<1176)
         return dict(focus=10,vols=silt(f,1163,HX-.2,HY,G0,.7),haze=bothaze(46))
     def cam(s,f): g=ramp(f,L5,TT); q=ramp(f,1160,1168); e=lerp(lerp((1.2,-9.0,G0+4.6),(1.5,-8.0,G0+4.7),g),(1.2,-9.6,G0+4.2),q); t=lerp(lerp((1.0,0,G0+3.9),(1.35,0,G0+3.3),g),(.5,0,G0+4.3),q); e,R_,a_=camto(e,t,60,f,16); q_=hit(f,1163,.012,6); return e,R_@rz(q_*math.sin(f*2.6)),a_
 # ==== "A plastic bag. And that part is real."  He holds it up in the light of his lamp and looks at us
-def heldbag(f,sq=.75,sway_=.0): h=handpt(K,'L',-2.05); BAG.pose(f,h+A([0,0,.10]),rz(.35+.12*math.sin(f*.05))@rx(.10*math.sin(f*.08))@ry(.10*math.sin(f*.065)+sway_),1.12,full=.75,sq=sq); return h
+def heldbag(f,sq=.75,sway_=.0): BAG.dim(1.0); h=handpt(K,'L',-2.05); BAG.pose(f,h+A([0,0,.10]),rz(.35+.12*math.sin(f*.05))@rx(.10*math.sin(f*.08))@ry(.10*math.sin(f*.065)+sway_),1.12,full=.75,sq=sq); return h
 SHOW=arm(arm(lean(rest(),1),'L',(.62,-.75,.62)),'R',(.55,-.85,-.05)); SHOW['lL']=_limb(.0,.07); SHOW['lR']=_limb(.0,-.07)
 @shot(L6,L7)
 class ABag:

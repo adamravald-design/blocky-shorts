@@ -48,12 +48,12 @@
 {
 "t": 2.4,
 "type": "dx_splash",
-"gain": 9
+"gain": 6
 },
 {
 "t": 2.4,
 "type": "boom",
-"gain": 4
+"gain": 1
 },
 {
 "t": 2.433,

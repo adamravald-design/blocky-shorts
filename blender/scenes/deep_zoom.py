@@ -45,7 +45,7 @@ def sets_marks_off(): [setattr(o,'hide_render',True) for o in SETS['marks']]; ca
 # ---- the cliff he jumped from gets smaller too: it hangs on an empty at the left side of the picture
 CUTS=[o for o in SETS['cut'] if o is not UC and o.name.split('.')[0]!='lip']; LIPO=[o for o in SETS['cut'] if o.name.split('.')[0]=='lip'][0]; EDGE=float(pos(0,0,C3)[0]); CL=bpy.data.objects.new('cliffg',None); col.objects.link(CL); CL.location=(EDGE,Y0,0); bpy.context.view_layer.update()
 for o in CUTS: o.parent=CL; o.matrix_parent_inverse=mu.Matrix.Translation((-EDGE,-Y0,0))
-def front(u): UC.location[1]=8.5*u; LIPO.location[1]=8.5*u                        # the glass wall of the sea moves up to him
+def front(u,f=None): UC.location[1]=8.5*u; LIPO.location=(0 if f is None else -.9*max(0,f-C3)/30,8.5*u,-G.get('lipz',.12)*u)                        # the glass wall of the sea moves up to him
 # ---- light: the sky stays a day, but where he is it gets dark. Every kind of thing has a sun of its own
 _lp=node(_nt,'ShaderNodeLightPath'); _st=node(_nt,'ShaderNodeMix'); _nt.links.new(_lp.outputs['Is Camera Ray'],_st.inputs[0]); _fc=node(_nt,'ShaderNodeMath',operation='SUBTRACT'); _fc.inputs[0].default_value=1; _nt.links.new(_lp.outputs['Is Camera Ray'],_fc.inputs[1])
 def camsky(amb,gain=1.35):
@@ -171,7 +171,7 @@ class Under:                                                                    
 @shot(C3,Z1)
 class Zoom:
     def act(s,f):
-        sc.cycles.transparent_max_bounces=64; sets('cut','marks'); day(1.35,5.2,(.35,-.75,.62)); waves(f,lg(depth(f),[(14,330),(332,260),(1000,170),(4000,112),(10935,94)]),min(7.,(M0/mu_(f))**.5)); front(1.0); D=depth(f); l=wetlight(f); camsky(max(.012,.62*l),2.3); hang(f); h=hipz(f); K.k=1.0; k=kk_(f); p=posez(f)
+        sc.cycles.transparent_max_bounces=64; sets('cut','marks'); day(1.35,5.2,(.35,-.75,.62)); waves(f,lg(depth(f),[(14,330),(332,260),(1000,170),(4000,112),(10935,94)]),min(7.,(M0/mu_(f))**.5)); front(1.0,f); D=depth(f); l=wetlight(f); camsky(max(.012,.62*l),2.3); hang(f); h=hipz(f); K.k=1.0; k=kk_(f); p=posez(f)
         whole(K,p,h,turnz(f),k); L_=lit(f)
         if f>=475: torchlight(L_ if f>=484 else 0,e=5200*16,L=15*4); K.tor[2].data.shadow_soft_size=1.2; [b_.update(e=b_['e']/4,r=1.2) for b_ in BEAM]
         else: torchlight(-1)
@@ -194,7 +194,7 @@ def hipu(f): return pos(.50,keyf(f,[(Z2,[.603]),(Z2+12,[.575]),(Z3,[.50])])[0],f
 @shot(Z2,Z3)
 class Rise:
     def act(s,f):
-        sc.cycles.transparent_max_bounces=64; sets('cut','marks'); day(1.35,5.2,(.35,-.75,.62)); waves(f,lg(depth(f),[(14,330),(332,260),(1000,170),(4000,112),(10935,94)]),min(7.,(M0/mu_(f))**.5)); front(1.0); l=wetlight(f); camsky(max(.05,.62*l),2.3); hang(f); h=hipu(f); k_=.40*math.sin(f*.80); p=dict(UPP); p['lL']=_limb(k_,.05); p['lR']=_limb(-k_,-.05); p=head(p,-10,-20); whole(K,p,h,rz(.30)@rx(.08*math.sin(f*.3))@ry(.06*math.sin(f*.5)),SS); torchlight(-1); K.setface('bigHappy__b' if blink(f/30,2) else 'bigHappy__'); BAG.dim(1.0); hb=(K.J['armL']@A([.5,0,-2.05,1]))[:3]; BAG.pose(f*2,hb,rz(.4)@rx(.12*math.sin(f*.5)),4.4,full=.45,sq=.85); whale(f,h)
+        sc.cycles.transparent_max_bounces=64; sets('cut','marks'); day(1.35,5.2,(.35,-.75,.62)); waves(f,lg(depth(f),[(14,330),(332,260),(1000,170),(4000,112),(10935,94)]),min(7.,(M0/mu_(f))**.5)); front(1.0,f); l=wetlight(f); camsky(max(.05,.62*l),2.3); hang(f); h=hipu(f); k_=.40*math.sin(f*.80); p=dict(UPP); p['lL']=_limb(k_,.05); p['lR']=_limb(-k_,-.05); p=head(p,-10,-20); whole(K,p,h,rz(.30)@rx(.08*math.sin(f*.3))@ry(.06*math.sin(f*.5)),SS); torchlight(-1); K.setface('bigHappy__b' if blink(f/30,2) else 'bigHappy__'); BAG.dim(1.0); hb=(K.J['armL']@A([.5,0,-2.05,1]))[:3]; BAG.pose(f*2,hb,rz(.4)@rx(.12*math.sin(f*.5)),4.4,full=.45,sq=.85); whale(f,h)
         suns(klerk=4.2*l,land=5.2,marks=4.6,whale=2.6,ever=9.0,ship=3.8,floor=2.2); keylight(h+A([14,-60,28]),h,90000*max(l,.7),'#f2fdff',26); keylight(h+A([26,30,16]),h,7000*(1-l),'#59b8ff',16,KEY2); dust(f,h+A([0,8,4]),up=-FLOW(Z1)*0-5.0*(f-Z2)); BZ.pose(f,lambda f0:hipu(f0)+A([0,.8,-6]),lambda f0:f0>=Z2-8); [setattr(o,'hide_render',True) for o in BZ.o if o.location[2]>-1.5]
         return dict(focus=93,haze=dict(AIRH,d=4000,sea=seaz(f)))
     def cam(s,f): return CAMF(f)

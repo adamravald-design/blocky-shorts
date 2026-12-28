@@ -11,6 +11,7 @@ exec(compile(src,SCENE,'exec'))
 if 'cycles' not in bpy.context.preferences.addons: bpy.ops.preferences.addon_enable(module='cycles')
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=G.get('noise',.04); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=4; cy.diffuse_bounces=2; cy.glossy_bounces=2; cy.transparent_max_bounces=8; cy.transmission_bounces=3; cy.volume_bounces=0; cy.sample_clamp_indirect=6; cy.caustics_refractive=False; cy.caustics_reflective=False
 vl=sc.view_layers[0]; vl.use_pass_z=True; r=sc.render; r.use_persistent_data=True; r.resolution_x,r.resolution_y=PW,PH_; r.image_settings.media_type='MULTI_LAYER_IMAGE'; r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='16'; r.motion_blur_shutter=.5; r.motion_blur_position='CENTER'
+if G.get('band'): r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x=0,1; r.border_min_y,r.border_max_y=1-G['band'][1],1-G['band'][0]      # only a strip of the picture, to mend something in a finished film (fractions from the top)
 def rd(f): pt={p.name().split('.')[-1]:np.asarray(list(p.channels.values())[0].pixels) for p in OpenEXR.File(f).parts}; z=pt['Depth'].astype(np.float64); return pt['Combined'][...,:3],z[...,0] if z.ndim==3 else z
 tell('built in %.0f s, %d things'%(time.time()-T0,len(bpy.data.objects)))
 L=[f for q in FRM.strip(',').split(',') for f in (lambda a,st:range(int(a[0]),int(a[-1])+1,st))(q.split(':')[0].split('-'),int(q.split(':')[1]) if ':' in q else 1)]   # first-last[:step], any number of them with commas between
@@ -38,6 +39,6 @@ for f in L:
             for kp in fc.keyframe_points: kp.interpolation='LINEAR'
         sc.frame_set(1)
     else: aim(co,c)
-    bpy.ops.render.render(write_still=True); [o_.animation_data_clear() for o_,_ in MV]; t1=time.time(); im,Z=rd(raw); GG=dict(G,**info.get('grade',{})); GG['haze']=info['haze']; Image.fromarray(air.finish(im,Z,dict(loc=c[0],rot=c[1],fov=c[2]),GG,info.get('vols',()),f/30,f)).save(out+'.part.png'); os.replace(out+'.part.png',out); tell('picture %d: drawn %.1f s, air %.1f s%s'%(f,t1-t,time.time()-t1,', blur' if r.use_motion_blur else ''))
+    bpy.ops.render.render(write_still=True); [o_.animation_data_clear() for o_,_ in MV]; t1=time.time(); im,Z=rd(raw); Z=np.where(Z<=0,1e9,Z) if G.get('band') else Z; GG=dict(G,**info.get('grade',{})); GG['haze']=info['haze']; Image.fromarray(air.finish(im,Z,dict(loc=c[0],rot=c[1],fov=c[2]),GG,info.get('vols',()),f/30,f)).save(out+'.part.png'); os.replace(out+'.part.png',out); tell('picture %d: drawn %.1f s, air %.1f s%s'%(f,t1-t,time.time()-t1,', blur' if r.use_motion_blur else ''))
 if os.path.exists(raw): os.remove(raw)
 sys.stdout.flush(); os._exit(0)

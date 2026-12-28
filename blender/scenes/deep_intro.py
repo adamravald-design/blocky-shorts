@@ -34,7 +34,10 @@ def half():
     grid('halfhole',HX+X0*r,1.4+Y0*r,Z,CUTM); u=np.linspace(0,1,160//k)**1.6; T,U=np.meshgrid(th,u,indexing='ij'); R_=r0[:,None]+U*420; X=HX+np.cos(T)*R_; Y=1.4+np.sin(T)*R_; grid('shelf',X,Y,-9+(fbm(X*.07,Y*.07,5,4)-.5)*3.2*np.clip(U*30,0,1)-1.2*np.clip(1-U*60,0,1),SANDM)
     q=np.linspace(0,1,90//k)**1.4
     for sg,r_ in((1,r[0]),(-1,r[-1])): Q,Z=np.meshgrid(q,z,indexing='ij'); X=HX+sg*(r_[None,:]+Q*70); grid('cutface%d'%sg,X if sg>0 else X[::-1],X*0+1.3,Z,CUTM)
-half(); UNDER=undermat(); UC=sea(UNDER,900,2,3000,0,.5); UC.visible_shadow=False; LIPM=mat('lip','#dff8ff',.15)[0]; b=B(); [b.cone((p,1.5,.35*math.sin(p*.35)+.2*math.sin(p*.9)),.30,.42,LIPM,8,ax=mu.Matrix.Rotation(math.pi/2,4,'Y')) for p in np.arange(-32,75,.25)]; mk1(b,'lip')
+half(); UNDER=undermat(); UC=sea(UNDER,900,2,3000,0,.5); UC.visible_shadow=False; LIPM,_ln,_lb=mat('lip','#e6f8fb',.35); _lb.inputs['Emission Color'].default_value=(.80,.95,1,1); _lb.inputs['Emission Strength'].default_value=.30
+def lipline():                                                                    # the edge of the water: one smooth soft line, a little thicker on the tops (it was built of small pieces before, and looked like a rope up close)
+    x=np.linspace(-70,150,900); a=np.linspace(0,2*np.pi,17); h=.13*np.sin(x*.35)+.06*np.sin(x*.9)+.03*np.sin(x*1.9+1); r=.26+.05*np.sin(x*.35)+.035*np.sin(x*.77+2)+.02*np.sin(x*2.3); X,T=np.meshgrid(x,a,indexing='ij'); return grid('lip',X,1.5+.30*np.cos(T),h[:,None]+r[:,None]*np.sin(T),LIPM)
+lipline()
 for k in range(26 if FAST else 44): x,y=R.uniform(-180,-52),R.uniform(34,125); put(R.choice(FR),(x,y,CZ-1),(0,0,R.uniform(0,6)),R.uniform(1.0,1.9))
 for k in range(90 if FAST else 260): x,y=R.uniform(-150,-44),R.uniform(3,70); abs(y-14)>7 and put(R.choice(GRASSM),(x,y,CZ-.4),(0,0,R.uniform(0,6.3)),R.uniform(9,17))
 for k in range(16): x,y=R.uniform(-28,-14),R.uniform(28,150); s_=R.uniform(3,8); put(R.choice(BO),(x-3+.02*y,y,-1.0),(R.uniform(-.5,.5),R.uniform(-.5,.5),R.uniform(0,6.3)),s_)

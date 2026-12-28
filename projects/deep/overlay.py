@@ -31,11 +31,11 @@ def ruler(im,n,a):
     for s,x,y,z,v in T: put(im,s,x,y,round(z),a*v,anchor='lm')
 def draw(im,n):
     W,H=im.size; k=W/1080
-    if 92<=n<1322 and not 1243<=n<1288: ruler(im,n,min(1,(n-91)/10,(1322-n)/5))
+    if 92<=n<1072 or 1288<=n<1316: ruler(im,n,min(1,(n-91)/10))      # not in the close-ups on the bottom, where it would stand over his face
     if KEYS[0][0]<=n<1324:
         g=max([max(0,1-(n-s)/8) if n>=s else 0 for s in STOPS]); a=min(1,(n-KEYS[0][0]+1)/4,(1324-n)/4); put(im,f'{round(depth(n)):,} m',W/2,H*.115,round((112+26*g)*k),a,(255,255-int(40*g),255-int(150*g)))
     if 927<=n<992:                                                                  # what is left under the top of Everest
-        a=min(1,(n-926)/7,(992-n)/8); x=.775*W; ya,yb=ypos(8849,n)*H+16*k,ypos(10935,n)*H; e=min(1,(n-926)/9); yb2=ya+(yb-ya)*e; lines(im,[(x,ya,x,yb2,7*k,1),(x-22*k,ya,x+22*k,ya,7*k,1),(x-22*k,yb2,x+22*k,yb2,7*k,1)],a); put(im,'2 km',x+34*k,(ya+yb)/2,round(58*k),a,anchor='lm')
+        a=min(1,(n-926)/7,(992-n)/8); x=.805*W; ya,yb=ypos(8849,n)*H+16*k,ypos(10935,n)*H; e=min(1,(n-926)/9); yb2=ya+(yb-ya)*e; lines(im,[(x,ya,x,yb2,7*k,1),(x-22*k,ya,x+22*k,ya,7*k,1),(x-22*k,yb2,x+22*k,yb2,7*k,1)],a); put(im,'2 km',x+34*k,(ya+yb)/2,round(50*k),a,anchor='lm')
     if 1243<=n<1288:                                                             # seen through the camera at the bottom
         d=ImageDraw.Draw(im); m=round(.055*W); l=round(.10*W); t=max(2,round(7*k)); T_,B_=round(H*.20),round(H*.90)
         for x,sx in((m,1),(W-m,-1)):

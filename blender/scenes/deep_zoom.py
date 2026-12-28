@@ -73,7 +73,7 @@ def hang(f):                                                                    
     if on: P,k=mark(40,.20,f,9.5); w=diver(min(f,186)); q=np.eye(4); q[:3,:3]*=k*SS*.86; q[:3,3]=P-w*k*SS*.86+A([0,0,(.45*max(0,f-164)**2/(max(0,f-164)+26)*.3 if f<400 else 0)*k*0]); DV.J={n:q@j for n,j in DV.J.items()}; DV.M=q@DV.M; DV.apply(); hose(DV); DV.hose.o.hide_render=False; DV.hose.c.bevel_depth=.055*k*SS*.86; DV.setface('worried__')
     else: DV.show(False); DV.hose.o.hide_render=True
     # the sign at 332 m and its rope
-    P,k=mark(332,.845,f,5); P=P+A([7.0*max(0,k-1.1),0,0]); [setattr(o,'hide_render',k<.03 or k>9) for o in SIGN]; SGG.matrix_world=m4x(fr_(rz(.06*math.sin(t*1.7))@ry(.05*math.sin(t*2.1))*1.92*k,P)); LN.o.hide_render=k<.03 or k>9; LN.set([tuple(P+A([0,.2,3.2*k])),(P[0],P[1],-.1)]); LN.c.bevel_depth=.22*min(k,1.5)
+    P,k=mark(332,.862,f,5); P=P+A([7.0*max(0,k-1.1),0,0]); [setattr(o,'hide_render',k<.03 or k>9) for o in SIGN]; SGG.matrix_world=m4x(fr_(rz(.06*math.sin(t*1.7))@ry(.05*math.sin(t*2.1))*1.74*k,P)); LN.o.hide_render=k<.03 or k>9; LN.set([tuple(P+A([0,.2,3.2*k])),(P[0],P[1],-.1)]); LN.c.bevel_depth=.22*min(k,1.5)
     # the tower at 828 m
     T=tipB(f); P,k=mark(828,.80,f,8); u=mu_(f)*big(8); TW.hide_render=T<=1 or u>1.6; TW.scale=(u,)*3; TW.rotation_euler=(math.pi,0,.35); TW.location=(P[0],P[1],(828-T)*u+pos(0,surf(f),f,8)[2])
     # the mountain at 8,849 m
@@ -95,20 +95,20 @@ def zoo(f):
     for n,m,f0,k,y,h,X in ZOO:
         if not X[0][0]<=f<X[-1][0]: continue
         s=scale_(f)/scale_(f0); x=float(_PI([a for a,_ in X],[b_ for _,b_ in X])(f)); p=pos(XM+(x-XM)*min(1.,s),sy_(m,f)+.004*math.sin(f*.07+m),f,y); BEASTS[n].pose(f,p,h,k*s*big(y))
-def bowtip(f): q=SHIPG.scale[0]; c,s_=math.cos(-1.12),math.sin(-1.12); l=A([0,9.0,NS['deckz'](A([12.]))[0]+.4]); return A(SHIPG.location)+q*A([BOW+c*l[0]-s_*l[1],-14+s_*l[0]+c*l[1],LEDZ-2+l[2]])
+def bowtip(f): q=SHIPG.scale[0]; c,s_=math.cos(-1.12),math.sin(-1.12); l=A([0,G.get('bow',18.),NS['deckz'](A([G.get('bow',18.)+3]))[0]+.4]); return A(SHIPG.location)+q*A([BOW+c*l[0]-s_*l[1],-14+s_*l[0]+c*l[1],LEDZ-2+l[2]])
 # ---- the whale: it comes up beside him as big as it really is beside him, then swims away to its own place at 2,992 m and stays there
 WK=4.0
 def whale(f,h):
     if not(528<=f<3000) : return
     a=ramp(f,604,640); g=ease(clamp((f-664)/74)); r1=DD*lerp(-24,6.2,ramp(f,530,596)*.35+.65*ease(clamp((f-530)/70)))+A([0,6.6-1.1*ramp(f,560,600),0])+WU*(2.5+.2*math.sin(f*.05)); r2=D3*(6.4+.4*math.sin(f*.03))+A([0,7.2,0])+W3*(3.3+.3*math.sin(f*.05)); near=h+(r1*(1-a)+r2*a)*K.k
     P,k=mark(2992,.80,f,12); k9=.62*k; P=P+A([.6*math.sin(f*.03),0,.4*math.sin(f*.05)])*k; p=near*(1-g)+P*g; kk=math.exp(math.log(WK)*(1-g)+math.log(k9)*g); d=nrm(DD*(1-a)+D3*a); d=nrm(d*(1-g)+nrm(A([.95,-.25,-.10]))*g); wk=ramp(f,640,645)-ramp(f,652,657); lid=1-ramp(f,594,602) if f<604 else max(wk,ramp(f,690,693)-ramp(f,695,699))
-    if kk<.03 or (f>1200 and k>1.7): return
+    if kk<.03 or f>=1297: return
     WL.pose(f,p,d,lid=lid,smile=ramp(f,626,644),beat=1.1,k=kk)
 DD=nrm(A([.96,-.22,-.13])); DB=nrm(A([.97,-.18,.02])); WU=nrm(np.cross(np.cross(DD,[0,0,1.]),DD)); D3=nrm(A([.92,-.20,-.30])); W3=nrm(np.cross(np.cross(D3,[0,0,1.]),D3))
 # ==== Klerk: always there, always as big; how he is turned, what he does
 KING=arm(arm(lean(rest(),-4),'L',(1,-.12,.18)),'R',(1,-.12,.18)); KING['lL']=_limb(-.05,.05); KING['lR']=_limb(.10,-.05)
 def path(f):                                                                      # where his hips are in the picture
-    x=keyf(f,[(99,[.52]),(180,[.52]),(220,[.365]),(296,[.365]),(332,[.42]),(424,[.45]),(470,[.52]),(527,[.50]),(560,[.40]),(690,[.40]),(735,[.44]),(758,[.40]),(790,[.40]),(842,[.40]),(890,[.355]),(1000,[.42]),(1044,[.45]),(1072,[.45])])[0]; k=kk_(f); st=.5*VH**-1*0
+    x=keyf(f,[(99,[.52]),(180,[.52]),(220,[.365]),(296,[.365]),(332,[.42]),(424,[.45]),(470,[.52]),(527,[.50]),(560,[.40]),(690,[.40]),(735,[.44]),(758,[.40]),(790,[.40]),(842,[.40]),(864,[.435]),(892,[.375]),(1000,[.42]),(1044,[.45]),(1072,[.45])])[0]; k=kk_(f); st=.5*VH**-1*0
     y=keyf(f,[(99,[.565]),(424,[.565]),(470,[.60]),(527,[.60]),(560,[.585]),(735,[.585]),(757,[.50]),(842,[.50]),(885,[.565]),(945,[.565]),(975,[.50]),(1010,[.50])])[0]; p=pos(x,y,f); stand=lambda sy: pos(x,sy,f)[2]+HIPZ*k-.05*k
     a=ramp(f,758,774)-ramp(f,842,862); a=a if 758<f<862 else 0; bt=bowtip(f) if a else p; p=p*(1-a)+a*A([bt[0],bt[1],bt[2]+HIPZ*k-.05*k]); j_=clamp((f-842)/26); p=p+A([-.8*math.sin(math.pi*j_),-13*math.sin(math.pi*clamp((f-842)/44)),4.5*math.sin(math.pi*clamp((f-842)/20))]); b_=ramp(f,985,1030) ; zb=stand(sy_(10935,f))+(TLZ(f)); p[2]=p[2]*(1-b_)+b_*zb if f<1044 else stand(sy_(10935,f)); fl=(1-a)*(1-ramp(f,1000,1040)); return p+A([.35*math.sin(f*.045),0,.45*math.sin(f*.083)+1.1*math.sin(2*math.pi*(f/SW+.30-.18))*.45])*fl
 def TLZ(f): u=max(0,1044-f)/30; return 9.0*u*u+3.0*u
@@ -180,7 +180,7 @@ class Zoom:
         keylight(h+A([14,-60,28]),h,90000*l+62000*bnc+500,'#f2fdff' if l>.12 else '#ffe9c4',26); keylight(h+A([26,30,16]),h,7000*(1-l)+(26000 if 545<f<750 else 0)*rv,'#59b8ff',16,KEY2)
         dust(f,h+A([0,8,4]),up=FLOW(f)); gl=ramp(f,490,515)
         if 0<gl and f<1008: PLK.pose(f,h+A([0,14,0]),lambda g_:ramp(f,490+g_*5,502+g_*5)*.7*(1-ramp(f,980,1010)),push=lambda q_:q_ if q_[2]<-17 else A([0,0,-9999.]),flow=(0,0,9))
-        BZ.pose(f,lambda f0:hipz(f0)+turnz(f0)@A([0,-.7,2.4])*4,lambda f0:f0>C3-6 and (f0%46)<15 and not 790<f0<842); [setattr(o,'hide_render',True) for o in BZ.o if o.location[2]>-1.5]
+        BZ.pose(f,lambda f0:hipz(f0)+turnz(f0)@A([0,-.7,2.4])*4+A([4.6,3.0,1.0]),lambda f0:f0>C3-6 and (f0%46)<15 and not 790<f0<842); [setattr(o,'hide_render',True) for o in BZ.o if o.location[2]>-1.5]
         school(f); zoo(f)
         return dict(focus=93,vols=siltz(f,1044,h),haze=dict(AIRH,d=4000,sea=seaz(f),beams=list(BEAM)))
     def cam(s,f): return CAMF(f)

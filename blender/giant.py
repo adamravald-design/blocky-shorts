@@ -95,11 +95,12 @@ class Giant:
         hard=clamp(1-soft*2); kind=clamp(soft*2-1); sc_=lambda q:fr(I3*q,(0,0,0))                                   # what belongs to one face sinks into the head and the other comes out of it
         for n,o in s.o.items():
             if n.startswith('hard'): M=MH@sc_(.78+.22*hard); vis=hard>0
-            elif n.startswith('soft'): M=MH@sc_(.86+.14*kind); vis=soft>.5
+            elif n.startswith('soft'): M=MH@sc_(.86+.14*kind); vis=soft>.36; op=clamp((soft-.36)/.30); op=op*op*(3-2*op)       # the kind eyes light up small in the dark and open, they never just switch on
             elif n.startswith('threads'): M=MH@sc_(1); vis=hard>0 and mouth>.55
             elif n.startswith('horns'): M=MH@fr(I3,(0,0,-.14*soft)); vis=True
             else: continue
             if 'm' in o: q=np.array(list(o['m'])).reshape(4,4); M=(MH@fr(I3,q[:3,3])@fr(rz(gaze[0])@rx(-gaze[1])*.30*(.6+.4*kind),(0,0,0))) if n.startswith('soft') else M@q
+            if n.startswith('soft') and op<1: M=M@fr(I3*max(op,.04),(0,0,0)) if 'm' in o else M@fr(I3,(0,.42*(1-op),0))      # brows and the shine in the eyes come out from inside the head
             if s.sad and 'brow' in n: M=M@fr(ry((1 if q[0,3]>0 else -1)*.32*s.sad),(0,0,.03*s.sad)) if 'm' in o else M
             o.hide_render=not(vis and s.vis); o.matrix_world=m4(M)
         nk=(shoulder+headp)/2+np.array([0,0,.2]); [setattr(o,'matrix_world',m4(fr(s.bone(shoulder,headp)*np.array([k,k,k*max(.8,np.linalg.norm(headp-shoulder)/3)]),nk))) for n,o in s.o.items() if n.startswith('neck')]

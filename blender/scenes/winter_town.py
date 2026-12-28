@@ -108,12 +108,12 @@ TB=Copy(CP['tobias'],(-.05,-196.3,0),0,1.0,77); CROWD.append(TB)
 @shot(372,403)
 class S4:
     def act(s,f):
-        r=light('grey'); caps(); q=TB; L1=(-.05,-196.3,gh(-.05,-196.3)); sh=ramp(f,374,379)*(1-ramp(f,390,393)); p=breath(f,3); p=arm(arm(lean(p,-7*sh),'L',(.45,-.35,-.75),sh),'R',(.45,-.35,-.75),sh); p=lookat(p,L1,.62,(9,-212,k0+13) if f<390 else (2.6,-198,k0+1.5),1); CP['tobias'].setface('shock__' if f>=390 else 'angryTalk_bigD_' if f>=376 else 'angryTalk_o_'); q.pose(p,(0,0,0),.62)
+        r=light('grey'); caps(); q=TB; L1=(-.05,-196.3,gh(-.05,-196.3)); sh=ramp(f,374,379)*(1-ramp(f,390,393)); p=breath(f,3); p=arm(arm(lean(p,-7*sh),'L',(.45,-.35,-.75),sh),'R',(.45,-.35,-.75),sh); p=lookat(lookat(p,L1,.62,(9,-212,k0+13),1),L1,.62,(2.6,-198,k0+1.5),ramp(f,386,395)); CP['tobias'].setface('shock__' if f>=390 else 'angryTalk_bigD_' if f>=376 else 'angryTalk_o_'); q.pose(p,(0,0,0),.62)
         c0=A([L1[0]+.75,L1[1]-.8,L1[2]+4.7]); g=ramp(f,376,384); c=A([L1[0]+2.15,L1[1]-1.2,L1[2]+5.9]); u=(f-383)/30; z=c[2]-26*u*u if u>0 else c[2]; land=z<=L1[2]+.75; place4(BUB,fr_(rz(.25)@ry(.10*math.sin(f*.8)*(u>0)),lerp(c0,A([c[0],c[1],max(z,L1[2]+.7)]),g if u<0 else 1))@np.diag([max(.05,g)]*3+[1.]),not land and g>.03)
         tl=383+30*math.sqrt((c[2]-L1[2]-.75)/26); v=(f-tl)/30
         for o,a,sp,vz,s_ in SHR:
             place4(o,fr_(axang(nrm(A([math.cos(a),math.sin(a),.4])),v*9),(c[0]+math.cos(a)*sp*v,c[1]+math.sin(a)*sp*v,max(L1[2]+.15,L1[2]+.6+vz*v-14*v*v)))@np.diag([s_]*3+[1.]),v>0)
-        L_=(-2.35,-196.0,gh(-2.35,-196.0)); w=ramp(f,379,384); p=lean(breath(f),4*w-6*ramp(f,int(tl),int(tl)+4),0); p=lookat(p,L_,.4,(c[0],c[1],max(z,L1[2])) if f<396 else (.6,-206,k0+5),1); act(K,L_,.4-.3*ramp(f,392,400),p,'worried__l' if f<389 else 'shock__d' if f<395 else 'deadpan__',.12*punch(f,int(tl),6)); people(f,-188,-120,'worry',(L1[0],L1[1],8)); faces({'*':'worried__' if f<390 else 'shock__','tobias':CP['tobias'].facekey}); flk(f,(0,-196,8),(0,-205,k0+5)); r['vols']=puff(f,int(tl),16,(c[0],c[1],L1[2]+.2),1.6); s.tl=tl; return r
+        L_=(-2.35,-196.0,gh(-2.35,-196.0)); w=ramp(f,379,384); p=lean(breath(f),4*w-6*ramp(f,int(tl),int(tl)+4),0); p=lookat(lookat(p,L_,.4,(c[0],c[1],max(z,L1[2])),1),L_,.4,(.6,-206,k0+5),ramp(f,392,401)); act(K,L_,.4-.3*ramp(f,392,400),p,'worried__l' if f<389 else 'shock__d' if f<395 else 'deadpan__',.12*punch(f,int(tl),6)); people(f,-188,-120,'worry',(L1[0],L1[1],8)); faces({'*':'worried__' if f<390 else 'shock__','tobias':CP['tobias'].facekey}); flk(f,(0,-196,8),(0,-205,k0+5)); r['vols']=puff(f,int(tl),16,(c[0],c[1],L1[2]+.2),1.6); s.tl=tl; return r
     def cam(s,f): return ck(f,[(372,(-.2,-209.8,k0+4.2),(.3,-196,k0+5.0),50),(388,(.3,-209.4,k0+4.3),(.45,-196,k0+4.9),50),(403,(.4,-208.6,k0+3.9),(.3,-196,k0+4.1),50)],shake=hit(f,getattr(s,'tl',395),.009,4))
 # ================================================================ and never let your lantern go out
 @shot(403,454)
@@ -185,7 +185,7 @@ def grandscene(f,face,look=None,p=None): z=gh(*GX); L_=(GX[0],GX[1],z); place4(S
 @shot(557,606)
 class S8:
     def act(s,f):
-        r=light('past'); bare(); z=grandscene(f,'happyArcs__' if f<585 else 'neutralTalk__u',None if f<580 else lerp((GX[0],-118,z_(GX)+3),(GX[0],-114.2,z_(GX)+9),ramp(f,580,589))); tipz=keyf(f,[(557,16),(583,6.6),(586,6.35),(606,6.5)]); fingerdown(f,(GX[0]+.05,GX[1]-.1,z+float(tipz)),(12,-62,g_(12,-62)),0,(GX[0],GX[1]-3,z+4),sh=(1.0,-6.0,9.4),hd=(-1.6,-8.6,8.6)); L_=(-3.1,-112.6,gh(-3.1,-112.6)); st=ramp(f,583,590); p=lean(breath(f),-8*st); p=arm(p,'L',(.2,-.75,.1),st); p=lookat(p,L_,.35,(GX[0],GX[1],z+8 if f>570 else z+3)); act(K,(L_[0]-.5*st,L_[1],L_[2]),.35,p,'worried__u' if f<583 else 'shock__l',.2*punch(f,584,7)); people(f,-190,-85,'lean',(0,-100,20),skip=lambda x,y:abs(x)<11.5 and -121<y<-101); faces('hollowShock__'); cryers(f,(0,-100,20),(0,2,4,5)); flk(f,(0,-112,8),(0,-122,5)); return r
+        r=light('past'); bare(); z=grandscene(f,'happyArcs__' if f<585 else 'neutralTalk__u',None if f<580 else lerp((GX[0],-118,z_(GX)+3),(GX[0],-114.2,z_(GX)+9),ramp(f,580,589))); tipz=keyf(f,[(557,16),(583,6.6),(586,6.35),(606,6.5)]); fingerdown(f,(GX[0]+.05,GX[1]-.1,z+float(tipz)),(12,-62,g_(12,-62)),0,(GX[0],GX[1]-3,z+4),sh=(1.0,-6.0,9.4),hd=(-1.6,-8.6,8.6)); L_=(-3.1,-112.6,gh(-3.1,-112.6)); st=ramp(f,583,590); p=lean(breath(f),-8*st); p=arm(p,'L',(.2,-.75,.1),st); p=lookat(lookat(p,L_,.35,(GX[0],GX[1],z+3)),L_,.35,(GX[0],GX[1],z+8),ramp(f,566,575)); act(K,(L_[0]-.5*st,L_[1],L_[2]),.35,p,'worried__u' if f<583 else 'shock__l',.2*punch(f,584,7)); people(f,-190,-85,'lean',(0,-100,20),skip=lambda x,y:abs(x)<11.5 and -121<y<-101); faces('hollowShock__'); cryers(f,(0,-100,20),(0,2,4,5)); flk(f,(0,-112,8),(0,-122,5)); return r
     def cam(s,f): z=z_(GX); return ck(f,[(557,(-.5,-124.5,z+3.0),(-.6,-111,z+5.2),54),(606,(.1,-122.6,z+2.6),(-.5,-111,z+5.6),56)],shake=hit(f,584,.006,5))
 z_=lambda p:gh(*p)
 @shot(606,674)
@@ -311,19 +311,20 @@ class E4:
 @shot(2968,3017)
 class E5:
     def act(s,f):
-        r=light('gold'); caps(); ps,lc=facepose((2.0,-96,z_(GX)+17.5),0,back=7.0,up=1.2,k=3.0); gr=ramp(f,2972,2992); sm=ramp(f,2990,2998); q=WI.pose(f,ps,lc,0,(0,-126,z_(GX)+7),3.0,soft=1.0,roll=.10*math.sin(f*.12)*sm,gaze=(0,-.15)); SCF.set(f,q,3.0,0,float(gr),.7); z=z_(GX)
-        for P,x,y,fc,yw in((GP_,-3.4,-111.5,say(f,'happyArcs',talk=False),2.6),(K,-.6,-112.2,'smug__' if f<2995 else 'happyArcs__',2.9)): l=(x,y,gh(x,y)); w=ramp(f,2994,3009); y_=lerp(yw,yw-2.7+.1,w); p=lookat(breath(f,x),l,float(y_),lerp((2,-98,z+17),(0,-126,z+5),w)); p=arm(p,'L' if P is GP_ else 'R',(.25,-.35,.9),ramp(f,2972,2980)*(1-w)); act(P,l,float(y_),p,fc)
+        r=light('gold'); caps(); ps,lc=facepose((2.0,-96,z_(GX)+17.5),0,back=7.0,up=1.2,k=3.0); gr=ramp(f,2972,2992); sm=ramp(f,2990,2998); q=WI.pose(f,ps,lc,0,(0,-126,z_(GX)+7),3.0,soft=1.0,roll=.10*math.sin(f*.12)*sm,gaze=(0,-.15)); z=z_(GX)
+        for P,x,y,fc,yw in((GP_,-3.4,-111.5,say(f,'happyArcs',talk=False),2.6),(K,-.6,-112.2,'smug__' if f<2995 else 'happyArcs__',2.9)): l=(x,y,gh(x,y)); w=ramp(f,2994,3009); y_=lerp(yw,yw-2.7+.1,w); p=lookat(breath(f,x),l,float(y_),lerp((2,-98,z+17),(0,-126,z+5),w)); sd='L' if P is GP_ else 'R'; up=ramp(f,2973,2981); p=arm(p,sd,lerp((.22,-.90,.10),(.25,-.35,.9),up),1-w); act(P,l,float(y_),p,fc,.30*punch(f,2978,9))
+        SCF.set(f,q,3.0,0,1.0,.7,held=(GP_.hand('L'),K.hand('R')),t0=2979)
         people(f,-110,-80,'cheer',(0,-96,14),t0=2990,skip=lambda x,y:abs(x)<14); faces('happyArcs_bigD_'); flk(f,(0,-112,8),(0,-126,z+6),(.6,.2,-2.6),.6); return r
     def cam(s,f): z=z_(GX); return ck(f,[(2968,(.4,-130.5,z+5.0),(.2,-104,z+11.4),54),(3017,(-.4,-127.5,z+5.2),(-.2,-104,z+11.0),54)])
 @shot(3017,3083)
 class E6:
     def act(s,f):
         r=light('gold'); caps(True); t0=3052; z=k0; ps,lc=facepose((5.3,-169.2,z+16.4),.10,back=7.4,up=1.2,k=2.9); L_=(KP[0],KP[1],k0-.05); hitp=punch(f,t0,9); tip=keyf(f,[(3017,(4.6,-192.5,z+13)),(t0-8,(1.4,-195.8,z+8.4)),(t0,(.25,-196.9,z+6.05)),(t0+3,(.25,-196.9,z+5.9)),(t0+16,(4.6,-193.2,z+11.5)),(3083,(5.2,-193,z+12.5))]); m=A(tip); q=WI.pose(f,{**ps},lc,.10,(KP[0]+.4,KP[1]-6,k0+5),2.9,soft=1.0,tips=m,side='L',roll=-.10,worldhand=dict(L=dict(w=m+A([4.5,8,9]),z=nrm(A([-.40,-.42,-.82])),y=A([-.30,-.75,.55]),curl='point',el=m+A([14,26,10]),size=.72))); SCF.set(f,q,2.9,.10,1.0,.6)
-        sip=.5+.5*math.sin(f/30*4.2-1); w=ramp(f,3058,3066); p=lean(breath(f),1.5*sip+7*hitp); p=arm(p,'R',(.02,-.93,-.22+.05*sip)); p=head(p,0,4+3*sip*(1-w)+15*hitp-8*w); act(K,L_,.10,p,say(f,'deadpan',talk=False) if f<t0 else 'holdTight__' if f<t0+7 else 'happyArcs__',-.14*hitp); holdmug(f,True); CAPH.hide_render=bool(f>=t0); top=(K.J['head']@A([0,0,HEADTOP+.15,1]))[:3]
+        sip=.5+.5*math.sin(f/30*4.2-1); w=ramp(f,3058,3066); p=lean(breath(f),1.5*sip+7*hitp); p=arm(p,'R',(.02,-.93,-.22+.05*sip)); p=head(p,0,4+3*sip*(1-w)+15*hitp-8*w); act(K,L_,.10,p,say(f,'deadpan',talk=False) if f<t0 else 'holdTight__' if f<t0+7 else 'happyArcs__',-.14*hitp); holdmug(f,True); CAPH.hide_render=bool(f>=t0+2); r['vols']=puff(f,t0,11,tuple((K.J['head']@A([0,0,HEADTOP+.25,1]))[:3]),1.35); top=(K.J['head']@A([0,0,HEADTOP+.15,1]))[:3]
         for o,a_,v_,s_,up in CLUMP:
             u=(f-t0+.5)/30; o.hide_render=not(0<u<1.2)
             if not o.hide_render: zz=top[2]+up*u-14.7*u*u; o.location=(top[0]+math.cos(a_)*(.35+v_*2.6*u),top[1]+math.sin(a_)*(.35+v_*2.6*u),max(k0+.05,zz)); o.scale=(s_,)*3; o.rotation_euler=(u*5*v_,u*4,a_)
-        people(f,-188,-120,'cheer',(0,-190,6),t0=3000); faces('happyArcs__'); flk(f,(0,-196,8),(0,-205,k0+5),(.6,.2,-2.6),.6); r['vols']=[dict(kind='column',c=tuple(K.hand('R')+A([0,-.3,.35])),H=1.7,r=.34,wind=(.35,.1),lo=tuple(K.hand('R')+A([-.7,-1,.3])),hi=tuple(K.hand('R')+A([1.1,.6,2.1])),t=f/30,move=(0,0,-1.6),scale=.75,amount=.9,k=1.5,steps=16,lit=(1.1,1.02,.95),shade=(.7,.64,.58))]; return r
+        people(f,-188,-120,'cheer',(0,-190,6),t0=3000); faces('happyArcs__'); flk(f,(0,-196,8),(0,-205,k0+5),(.6,.2,-2.6),.6); r['vols']+=[dict(kind='column',c=tuple(K.hand('R')+A([0,-.3,.35])),H=1.7,r=.34,wind=(.35,.1),lo=tuple(K.hand('R')+A([-.7,-1,.3])),hi=tuple(K.hand('R')+A([1.1,.6,2.1])),t=f/30,move=(0,0,-1.6),scale=.75,amount=.9,k=1.5,steps=16,lit=(1.1,1.02,.95),shade=(.7,.64,.58))]; return r
     def cam(s,f): return ck(f,[(3017,(.5,-208.2,k0+4.0),(.10,-197,k0+6.1),54),(3083,(.1,-206.3,k0+4.2),(.05,-197,k0+5.9),54)],shake=hit(f,3052,.004,5))
 R.seed(52); ALL=[]
 for i in range(96): n=R.choice(NAMES); row=i//8; x=(i%8-3.5)*3.3+R.uniform(-.7,.7); ALL.append(Copy(CP[n],(x,-72-row*4.4+R.uniform(-.9,.9),0),math.pi,kid(n,R.uniform(.94,1.05)),1500+i))

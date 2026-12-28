@@ -31,7 +31,7 @@ on(1480,'whoosh_air',5); on(1488,'crackle',2); on(1496,'hiss',-3)
 bed(1500,1604,'hx_wind',-19); on(1508,'breath',0); on(1530,'teeth',2); on(1556,'breath_out',-3); on(1574,'rumble',5); on(1594,'rumble',6); bed(1604,1720,'rumble',-6); [on(q,'lx_tick',-5) for q in range(1580,1720,14)]
 on(1636,'riser',-5); on(1673,'boom',5); on(1674,'hx_sled',-3); bed(1720,1952,'hx_wind',-13); [on(q,'teeth',-1) for q in(1722,1746,1770)]; on(1732,'lx_hum2',-7); on(1780,'m_breath',-4); on(1786,'sniff',2); on(1797,'lx_tick',2); on(1822,'w_plip',2)
 [(on(q,'snap',6),on(q,'chop',2),on(q+12,'thud',-4)) for q in (1840,1846,1854)]; on(1884,'breath',-7); on(1912,'pillow',-9)
-bed(1952,2020,'hx_wind',-7); on(1955,'whoosh_short',-9); on(1966,'pillow',0); on(1970,'fire',-6); on(1984,'bell_pop',-7); on(2019,'whoosh_quick',0); on(2021,'lx_tick',-5); on(2034,'lx_hum',-11); on(2082,'lx_crack2',-6); on(2096,'bell_pop',-3); on(2124,'pop_soft',-9); on(2136,'lx_hum',-9)
+bed(1952,2020,'hx_wind',-7); on(1955,'whoosh_short',-9); on(1966,'pillow',0); on(1970,'fire',-6); on(1984,'bell_pop',-7); on(2019,'whoosh_quick',0); on(2021,'lx_tick',-5); on(2034,'lx_hum',-11); on(2082,'lx_crack2',-6); on(2088,'bell_pop',-3); on(2124,'pop_soft',-9); on(2136,'lx_hum',-9)
 # the house
 bed(2161,2274,'hx_wind',-20); steps(2161,2250,15,-9); on(2164,'whoosh_air',-7); [on(q,'pop_b',-4) for q in(2221,2227,2233,2239,2246)]; on(2250,'bell_pop',-4)
 on(2274,'whoosh_quick',-4); on(2276,'crowd_cheer',-9); bed(2274,2496,'fire',2); on(2300,'w_crowd',-7); [on(q,'click',3) for q in(2320,2323,2326)]; on(2324,'clang',-16); on(2333,'whoosh_short',-8); [on(q,'click',-3) for q in range(2340,2412,8)]; on(2388,'hx_purr',-18)
@@ -40,7 +40,7 @@ bed(2555,2650,'hx_wind',-3); on(2556,'lx_hum2',-4); [on(q,'splash',-8) for q in(
 # home
 bed(2718,2771,'hx_wind',-17); on(2718,'whoosh_air',0); on(2735,'lx_tick',-4); on(2748,'whoosh_air',-2); on(2771,'crowd_cheer',-7); steps(2771,2820,15,-8); on(2787,'crowd_cheer',-3); bed(2820,3190,'hx_wind',-21)
 on(2832,'lx_crack2',2); on(2836,'lx_shatter',4); on(2839,'sizzle',2); on(2848,'pop_b',-2); on(2852,'breath_out',-2); on(2876,'whoosh_short',-7); on(2885,'whoosh_quick',-6); on(2887,'pillow',-2)
-on(2912,'m_step',-3); on(2920,'lx_drag',-9); on(2930,'crowd_cheer',-6); on(2938,'lx_giggle',-3); on(2972,'whoosh_air',1); on(2982,'rope_creak',-6); on(2990,'pillow',2); on(2994,'w_meet',-9); on(3008,'lx_giggle',-9)
+on(2912,'m_step',-3); on(2920,'lx_drag',-9); on(2930,'crowd_cheer',-6); on(2938,'lx_giggle',-3); on(2973,'rope_creak',-6); on(2979,'whoosh_air',1); on(2990,'pillow',2); on(2994,'w_meet',-9); on(3008,'lx_giggle',-9)
 on(3030,'creak',-7); on(3051,'pop_soft',0); on(3052,'pillow',2); on(3056,'lx_giggle',-2); on(3064,'bell_pop',-7); steps(3083,3150,15,-9); on(3096,'crowd_cheer',-4); on(3110,'whoosh_air',-4); on(3130,'crowd_cheer',-9); on(3150,'lx_hum',-12)
 S.sort(key=lambda q:q['t']); print(len(S),'sounds')
 json.dump(S,open(os.path.dirname(os.path.abspath(__file__))+'/sounds.json','w'),indent=0)

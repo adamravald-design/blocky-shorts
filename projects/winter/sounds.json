@@ -1091,7 +1091,7 @@
 "gain": -6
 },
 {
-"t": 69.867,
+"t": 69.6,
 "type": "bell_pop",
 "gain": -3
 },
@@ -1549,14 +1549,14 @@
 "gain": -3
 },
 {
-"t": 99.067,
-"type": "whoosh_air",
-"gain": 1
-},
-{
-"t": 99.4,
+"t": 99.1,
 "type": "rope_creak",
 "gain": -6
+},
+{
+"t": 99.3,
+"type": "whoosh_air",
+"gain": 1
 },
 {
 "t": 99.667,

@@ -19,21 +19,22 @@ W=Walker([[(None,0,-14,20),(60,78,-15,11),(138,156,-14,1),(180,196,-13,-10)],
           [(None,0,-15,62),(70,90,-15,53),(158,176,-15,38),(197,213,-15,27)],
           [(None,0,13,59),(94,113,12,50),(172,190,10,37),(204,219,9.5,28)]])
 W.own={1:(27,[(-9,[7.5,15,6.7]),(0,[7.5,15,7.0]),(9,[6.4,13.4,8.3]),(19,[3.0,9.9,7.0])])}       # the first claw starts exactly as in the picture the owner chose, swings over and comes down
-IM=Impacts(W)
+def klerkpos(f):                                                                   # he only moves while he is in the air
+    P=[(-1,(9.0,0.0)),(28,(9.0,0.0)),(37,(9.15,-1.15)),(101,(9.15,-1.15)),(110,(9.5,-2.2)),(145,(9.5,-2.2)),(153,(10.3,-2.9)),(185,(10.3,-2.9)),(193,(11.0,-3.8)),(400,(11.0,-3.8))]
+    for (a,p),(b_,q) in zip(P,P[1:]):
+        if a<=f<=b_: return lerp(p,q,(f-a)/(b_-a))
+IM=Impacts(W,klerkpos)
 def body(f):                                                                       # where the bus is: place, yaw, pitch, roll
     y=keyf(f,[(-10,[42.6]),(40,[41]),(88,[37]),(129,[32.5])],'s')[0] if f<129 else 32.5-23.5*(lambda u:u*u*(3-2*u)*.55+u*.45 if False else (1-(1-u)**1.8)*.35+.65*u*u*(3-2*u))(clamp((f-126)/92)); y=y if f<129 else min(32.5,y)
     x=keyf(f,[(60,[-1]),(205,[-4])])[0]; z=keyf(f,[(20,[25]),(84,[21.5]),(130,[24]),(160,[25]),(200,[24.5]),(222,[23])])[0]; pt=keyf(f,[(24,[.26]),(80,[.36]),(130,[.24]),(196,[.14]),(214,[.05]),(228,[.10])])[0]
     return A([x,y,z]),keyf(f,[(0,[-.10]),(130,[-.02]),(215,[.03])])[0],pt,keyf(f,[(0,[.05]),(120,[0.0])])[0]
 def blinkl(f,f0,n=9): u=(f-f0)/n; return 1-math.sin(math.pi*u)**.7 if 0<u<1 else 1.0   # the lamps close and open like eyes
-def klerkpos(f):                                                                   # he only moves while he is in the air
-    P=[(-1,(9.0,0.0)),(28,(9.0,0.0)),(37,(9.15,-1.15)),(101,(9.15,-1.15)),(110,(9.5,-2.2)),(145,(9.5,-2.2)),(153,(10.3,-2.9)),(185,(10.3,-2.9)),(193,(11.0,-3.8)),(400,(11.0,-3.8))]
-    for (a,p),(b_,q) in zip(P,P[1:]):
-        if a<=f<=b_: return lerp(p,q,(f-a)/(b_-a))
 HOPS=((28,9,.75),(101,9,1.0),(145,8,.55),(185,8,.6))
 def klerk(f,face,tgt,yaw=math.pi+.25,lk=1.0):
     t=f/30; p=rest(); up=sum(hop(f,*h) for h in HOPS); land=sum(punch(f,h[0]+h[1],7) for h in HOPS); fear=max(ramp(f,28,33)-.55*ramp(f,46,64)-.40*ramp(f,72,86),ramp(f,101,105)-.45*ramp(f,120,150),.9*(ramp(f,145,149)-ramp(f,160,172)),.9*(ramp(f,185,189)-.7*ramp(f,200,214))); tr=.02*math.sin(f*2.3)*(1 if f>40 else 0)
     p=lean(p,-7-5*fear+9*land+1.0*math.sin(t*2.1),1.2*math.sin(t*1.1)); q=arm(p,'L',(.35,-.35,-.8)); q=arm(q,'R',(.3,-.3,-.8)); w=arm(arm(p,'L',(.95,-.22,.55+tr*3)),'R',(.95,-.22,.45-tr*3)); p=mix(q,w,clamp(fear))
-    if up>0: k_=clamp(up/.5); p['lL']=rx(.30*k_)@p['lL']; p['lR']=rx(-.22*k_)@p['lR']
+    if up>0: k_=max((math.sin(math.pi*u)**.8*(1-smooth(clamp((u-.55)/.38))) for u in((f-h[0])/h[1] for h in HOPS) if 0<u<1),default=0.0);   # the legs are straight again before he lands
+    if up>0: p['lL']=rx(.30*k_)@p['lL']; p['lR']=rx(-.22*k_)@p['lR']
     c=klerkpos(f); loc=A([c[0],c[1],fl(c[0],c[1])]); p=lookat(p,loc,yaw,tgt,lk); bag(.10*up-.10*land,.10*up); act(K,loc,yaw,p,face,up); return loc
 def look_at_lamps(M): return A(M@V((0,-18.4,3.0)))
 def common(f,aim,fear=1.0):

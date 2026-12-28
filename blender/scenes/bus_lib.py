@@ -69,13 +69,19 @@ R.seed(21); GRV=[ASPH,ROCK,MOSS]; CH=[]
 for m_ in(ASPH,MOSS):
     for k in range(4): b=B(); b.box((0,0,0),(1,R.uniform(.6,1),R.uniform(.35,.6)),m_,(R.uniform(-.3,.3),R.uniform(-.3,.3),0),.12); CH.append(b.obj('chip'))
 class Impacts:
-    def __init__(s,W_):
+    def __init__(s,W_,who=None):                                                  # who(f): where Klerk is; no stone flies towards him
         s.L=[]; rg=random.Random(5)
         for f0,i,x,y in W_.lands:
             rd=onroad(x,y); g=fl(x,y); ms=CH[:4] if rd else CH[4:]; sl=[]; st=[]
             for k in range(9): a=k*.698+rg.uniform(-.2,.2); r=rg.uniform(1.5,2.5); s_=rg.uniform(.5,.95); sl.append((put(rg.choice(ms),(0,0,0))[0],x+math.cos(a)*r,y+math.sin(a)*r,g+rg.uniform(-.02,.08),(rg.uniform(.15,.4),0,a-math.pi/2),s_))
-            for k in range(13): a=rg.uniform(0,6.28); v=rg.uniform(3,9); vz=rg.uniform(7,16); s_=rg.uniform(.10,.30); st.append((put(rg.choice(ms),(0,0,0))[0],a,v,vz,s_,rg.uniform(4,11),rg.uniform(0,6.28)))
+            for k in range(13): a=rg.uniform(0,6.28); a=s.miss(a,x,y,f0,who); v=rg.uniform(3,9); vz=rg.uniform(7,16); s_=rg.uniform(.10,.30); st.append((put(rg.choice(ms),(0,0,0))[0],a,v,vz,s_,rg.uniform(4,11),rg.uniform(0,6.28)))
             s.L.append((f0,x,y,g,sl,st))
+    def miss(s,a,x,y,f0,who):
+        if who is None: return a
+        for q in(who(f0),who(f0+12)):
+            d=math.hypot(q[0]-x,q[1]-y); w=(a-math.atan2(q[1]-y,q[0]-x)+math.pi)%(2*math.pi)-math.pi
+            if d<16 and abs(w)<.2+2.2/max(d,2): return a+math.pi
+        return a
     def pose(s,f):
         for f0,x,y,g,sl,st in s.L:
             on=f>=f0; e=ramp(f,f0-1,f0+2)
@@ -124,6 +130,10 @@ def check(a,b):
             d=segd(k,q,(kl[0],kl[1],kl[2]-2),(kl[0],kl[1],kl[2]+3.2)); d<3.0 and note('leg %d near Klerk'%i,f,d)
             for sd in 'LR':
                 hd=K.hand(sd); d=segd(k,q,hd,hd); d<1.6 and note('leg %d near hand %s'%(i,sd),f,d); d=float(np.linalg.norm(q+A([0,0,-.4])-hd)); d<3.0 and note('claw %d near hand %s'%(i,sd),f,d)
+            if i==0:
+                for L_ in IM.L:
+                    for o in [q_[0] for q_ in L_[5]]:
+                        if not o.hide_render and math.hypot(o.location[0]-kl[0],o.location[1]-kl[1])<1.5 and o.location[2]<5.5: note('stone in Klerk',f,o.location[2])
             for n_,lo,hi in(('shelter',(11.2,-2.6,0),(20.2,8.6,9.6)),('sign',(13.3,10.3,0),(13.9,13.7,11.2))):
                 m=((sh>A(lo)-.7)&(sh<A(hi)+.7)).all(1); m.any() and note('leg %d in the %s'%(i,n_),f,m.sum())
             for x,y,r_,hh in TREES:

@@ -18,10 +18,26 @@ BO=[model(a) for a in('boulder_01','namaqualand_boulder_05')]
 for k in range(26):
     x,y=R.choice((-1,1))*R.uniform(4.5,30),R.uniform(3,60); s_=R.uniform(.5,1.6); put(R.choice(BO),(x,y,land_z(x,y)-.35*s_),(R.uniform(-.3,.3),R.uniform(-.3,.3),R.uniform(0,6.3)),s_*1.6)
 SEAM=seamat(tuple(HC),HR); sea(SEAM); SETS['above']=[o for o in bpy.data.objects if o not in _o]; _o=set(bpy.data.objects)
-def section(o,y,m):                                                                # cut a hill straight off where the glass wall of the sea stands: the cut face shows its rock
-    import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world); bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,y,0),plane_no=(0,-1,0),clear_outer=True); L=sorted([tuple(v.co) for v in bm.verts if abs(v.co.y-y)<1e-3]); bm.transform(o.matrix_world.inverted()); bm.to_mesh(o.data); bm.free(); x=np.array([p[0] for p in L]); z=np.array([p[2] for p in L]); q=np.linspace(0,1,40); X,Q=np.meshgrid(x,q,indexing='ij'); return grid('section',X,X*0+y,z[:,None]+(-420-z[:,None])*Q,m)
-# the sea cut open, at true scale: the tower from the surface down, the mountain from the bottom up
-SK=6.8; PM=36/828; TOWER=burj(); put(TOWER,(12,20,0),(math.pi,0,.4),PM); MT=everest(PM,(8,58,-(10935-8849)*PM)); CUTM=ownmat('cutrock','rock_face_03',26,'#7d7a78',1.0,.5,.85,bump=1.6,dirt=.5); section(MT,1.2,CUTM); CW,CL=cliff(17,-230,-150,-33,60); CW.data.materials[0]=CUTM; CW.location.y=CL.location.y=-17; UNDER=undermat(); sea(UNDER,900,2,3000,0,.5); LIPM=mat('lip','#dff8ff',.15)[0]; b=B(); [b.cone((p,1.5,.35*math.sin(p*.35)+.2*math.sin(p*.9)),.30,.42,LIPM,8,ax=mu.Matrix.Rotation(math.pi/2,4,'Y')) for p in np.arange(-32,75,.25)]; mk1(b,'lip')
+# the sea cut open: the hole he jumped into, seen from the side. Nothing that comes later may be seen here (owner): only rock that goes down into the dark
+SK=5.6; CUTM=ownmat('cutrock','rock_face_03',26,'#7d7a78',1.0,.5,.85,bump=1.6,dirt=.5); SANDM=ownmat('cutsand','brown_mud_dry',18,'#d9d0b0',1.5,.35,.9,bump=.6,dirt=.1); HR2=36.0; HX=2.0
+CZ=104.0; XC=-33.0
+CLM=ownmat('cliffrock','rock_face_03',62,'#b7a68f',1.25,.7,.85,bump=2.2,dirt=.35)
+def tallcliff():                                                                   # a real cliff with a corner: one face to us, one to the sea; ledges, cracks, an overhanging lip, wider at the foot
+    k=2 if FAST else 1; rc=14.0; L1,L2,L3=150.0,rc*math.pi/2,170.0; s_=np.r_[np.linspace(0,L1,300//k,False),np.linspace(L1,L1+L2,60//k,False),np.linspace(L1+L2,L1+L2+L3,300//k)]; F0=-3.0; x0=XC-rc-L1
+    q=np.clip((s_-L1)/L2,0,1)*math.pi/2; nx,ny=np.sin(q),-np.cos(q); px=np.where(s_<L1,x0+s_,XC-rc+rc*np.sin(q)); py=np.where(s_<L1,F0,np.where(s_<L1+L2,F0+rc-rc*np.cos(q),F0+rc+(s_-L1-L2)))
+    z=CZ-(CZ+300)*np.linspace(0,1,520//k)**1.35; S_,Z=np.meshgrid(s_,z,indexing='ij'); dn=CZ-Z; big=(fbm(S_*.030,Z*.022,6,5)-.5)*26; ribs=(np.abs(fbm(S_*.075,Z*.012,5,11)-.5)*2)**.7*7-3.5; st=(fbm(S_*.012+4,Z*.17,4,8)-.5)*9; st=np.round(st/1.6)*1.6*.6+st*.4; d=(big*.55+ribs+st)*np.clip(dn/22,0,1)+2.5*np.exp(-(dn/5)**2)-4.5*np.clip(dn/16,0,1)*np.exp(-dn/60)+np.clip(dn,0,130)*.045
+    front=np.clip(-ny,0,1)[:,None]; d=d*(1-front)+(np.abs(d-2.0)*.75-1.0)*front; grid('cliff',px[:,None]+nx[:,None]*d,py[:,None]+ny[:,None]*d,Z,CLM)
+    u=np.linspace(0,1,200//k)**1.5; T=np.stack([px+nx*d[:,0],py+ny*d[:,0]],1); C_=A([-120.0,85.0]); X=T[:,0][:,None]*(1-u)+C_[0]*u; Y=T[:,1][:,None]*(1-u)+C_[1]*u; Zt=CZ+(fbm(X*.05,Y*.05,5,3)-.5)*1.4*np.clip(u*8,0,1)-.9*np.exp(-u*160); grid('clifftop',X,Y,Zt,GRASS)
+tallcliff()
+def half():
+    k=2 if FAST else 1; th=np.linspace(0,math.pi,300//k); z=-9-321*np.linspace(0,1,460//k)**1.25; T,Z=np.meshgrid(th,z,indexing='ij'); X0,Y0=np.cos(T),np.sin(T); r=HR2+(fbm(X0*2.4+3,Z*.030+Y0*2.4,6,5)-.5)*17+(fbm(X0*1.3+Y0,Z*.32,4,9)-.5)*4.5+3.5*np.exp((Z+9)/5.); r0=r[:,0]
+    grid('halfhole',HX+X0*r,1.4+Y0*r,Z,CUTM); u=np.linspace(0,1,160//k)**1.6; T,U=np.meshgrid(th,u,indexing='ij'); R_=r0[:,None]+U*420; X=HX+np.cos(T)*R_; Y=1.4+np.sin(T)*R_; grid('shelf',X,Y,-9+(fbm(X*.07,Y*.07,5,4)-.5)*3.2*np.clip(U*30,0,1)-1.2*np.clip(1-U*60,0,1),SANDM)
+    q=np.linspace(0,1,90//k)**1.4
+    for sg,r_ in((1,r[0]),(-1,r[-1])): Q,Z=np.meshgrid(q,z,indexing='ij'); X=HX+sg*(r_[None,:]+Q*70); grid('cutface%d'%sg,X if sg>0 else X[::-1],X*0+1.3,Z,CUTM)
+half(); UNDER=undermat(); UC=sea(UNDER,900,2,3000,0,.5); UC.visible_shadow=False; LIPM=mat('lip','#dff8ff',.15)[0]; b=B(); [b.cone((p,1.5,.35*math.sin(p*.35)+.2*math.sin(p*.9)),.30,.42,LIPM,8,ax=mu.Matrix.Rotation(math.pi/2,4,'Y')) for p in np.arange(-32,75,.25)]; mk1(b,'lip')
+for k in range(26 if FAST else 44): x,y=R.uniform(-180,-52),R.uniform(34,125); put(R.choice(FR),(x,y,CZ-1),(0,0,R.uniform(0,6)),R.uniform(1.0,1.9))
+for k in range(90 if FAST else 260): x,y=R.uniform(-150,-44),R.uniform(3,70); abs(y-14)>7 and put(R.choice(GRASSM),(x,y,CZ-.4),(0,0,R.uniform(0,6.3)),R.uniform(9,17))
+for k in range(16): x,y=R.uniform(-28,-14),R.uniform(28,150); s_=R.uniform(3,8); put(R.choice(BO),(x-3+.02*y,y,-1.0),(R.uniform(-.5,.5),R.uniform(-.5,.5),R.uniform(0,6.3)),s_)
 SETS['cut']=[o for o in bpy.data.objects if o not in _o]; _o=set(bpy.data.objects)
 shaft(); US=sea(UNDER,500,-600,500,0,.5); US.visible_shadow=False; SETS['shaft']=[o for o in bpy.data.objects if o not in _o]
 DV=scuba(Person('man1',1.0,'DIVER')); PEOPLE.append(DV); FISH=School(26 if FAST else 46); BK=Bubbles(60,1.6,3.2,1); BD=Bubbles(40,1.1,2.6,7,size=(.06,.24)); HIDE+=[lambda f:FISH.show(False),lambda f:[setattr(o,'hide_render',True) for B_ in(BK,BD) for o in B_.o],lambda f:setattr(DV.hose.o,'hide_render',True),lambda f:[setattr(q[0],'hide_render',True) for q in DROPS]]
@@ -75,6 +91,42 @@ class Cut:                                                                      
             W_+=[dict(kind='puff',c=(h[0]-3,5,h[2]*.5),r=(7+9*u,8,max(6,-h[2]*.62)),lo=(-40,2,-90),hi=(22,16,-.4),t=f/30,move=(0,0,-.9),scale=7,amount=.85*A_,soft=1.3,rag=3.6,k=.16,steps=34,lit=(.62,.95,1.0),shade=(.10,.42,.55))]
         return dict(focus=150,vols=W_,haze=dict(AIRH,d=5000,sea=dict(top=(.03,.42,.62),deep=(.001,.006,.020),dz=40,ds=130,rays=.9,rw=26,rz=70,y=0.,dim=.42,k=(.004,.001,.0005))))
     def cam(s,f): z=keyf(f,[(C2,[8]),(IN-1,[4]),(C3,[-66])])[0]; z-=.12*(f-C2); e=A([0,-150,z]); q=hit(f,IN,.012,5); return e,rot_(e,A([0,0,z]),q*math.sin(f*1.7))@rx(q*math.sin(f*2.3)),math.radians(62)
+# ==== the same start as one picture cut open from the side, like a game in 2D with depth: he runs along the cliff, leaps, falls, goes under, and we follow him in one take
+if G.get('side',1):
+    SHOTS[:]=[]; SS=4.0; Y0=14.0; XE=-37.0; TI=72; RUNS=Walk([(-1.0,(XE-10*SS*(TO/30+1),Y0,CZ)),(TO/30,(XE,Y0,CZ))],'jog',k=SS,soft=0.0)
+    def rs(f): p,l,y=RUNS.at(f/30); p=dict(p); p['T']=slerp(p['T'],I3,.35); p['H']=slerp(p['H'],I3,.45); p=head(p,-40,0,0,.8); p['aR']=slerp(p['aR'],limb((-.42,-.05,-1),-1),.62); return p,l,y
+    tell('side run: hurry %.2f'%RUNS.hurry); K.k=SS; _p,_l,_y=rs(TO); K.solve(_p,_l,_y); HS0=hipof(K).copy(); K.k=1.0; TA=(TI-TO)/30; VS=36.0; GS=2*(HS0[2]-4+VS*TA)/TA**2; XV=30.0
+    def hs(f):
+        if f<=TO: return None
+        t=(f-TO)/30
+        if f<=TI: return A([HS0[0]+XV*t,Y0,HS0[2]+VS*t-.5*GS*t*t])
+        a=hs(TI); vz=VS-GS*TA; u=(f-TI)/30; return a+A([XV*.16*(1-math.exp(-u/.16)),0,(vz+13)*.36*(1-math.exp(-u/.36))-13*u])
+    DP=rx(-.10)@ry(2.62)@rz(.35)
+    def turned(f): q=rz(math.pi/2-.45*ramp(f,TO,TO+14))@rx(2.75*ramp(f,TO+16,TI-1)); return slerp(q,DP@rx(.05*math.sin(f*.09)),ramp(f,TI-6,TI+22))
+    def spose(f):
+        p,_,_=rs(min(f,TO)); p=mix(p,LEAPS,ramp(f,TO-4,TO+8)); p=mix(p,FLY,ramp(f,TO+7,TO+18)); p=mix(p,DIVE,ramp(f,TI-15,TI+2)); return mix(p,stroke(f),ramp(f,TI+8,TI+20))
+    LEAPS=head(LEAP,-38,-4); FLY=arm(arm(lean(rest(),-8),'L',(.95,-.20,.45)),'R',(.92,-.15,.05)); FLY['lL']=_limb(-.30,.22); FLY['lR']=_limb(.25,-.22); FLY=head(FLY,-34,-14)
+    def at_(f): return hs(f) if f>TO else rs(f)[1]+A([0,0,HIPZ*SS])
+    @shot(-1,C3)
+    class Side:
+        def act(s,f):
+            sets('cut'); day(1.35,5.2,(.35,-.75,.62)); waves(f)
+            if f<=TO: p,l,y=rs(f); p=mix(p,LEAPS,ramp(f,TO-4,TO+8)); K.k=SS; act(K,l,y,p); h=hipof(K)
+            else: h=hs(f); whole(K,spose(f),h,turned(f),SS)
+            K.setface('bigHappy__' if f<TO-3 else 'laugh__' if f<TO+3 else 'scream__' if f<TI else 'nervous__'); e=s.cam(f)[0]; keylight(h+A([18,-60,26]),h,90000,'#fff0dc',26)
+            t=(f-(TI-2))/30; W_=[]; x0=hs(TI)[0]
+            for o,vx,vy,vz,r,d in DROPS:
+                tt=t-d/30; z=vz*.8*tt-110*tt*tt; on=tt>0 and z>-1; o.hide_render=not on
+                if on: o.location=(x0+vx*.7*tt,12+vy*.6*tt,z); o.scale=(r*.9*(1-.35*min(1,tt*1.4)),)*3
+            g=f-(TI-1)
+            if 0<=g<44:
+                u=g/44
+                if g<26: v=g/26; hh=4+24*math.sin(math.pi*min(1,v*.75+.12)); W_+=[dict(kind='puff',c=(x0,12,hh*.42),r=(8+11*v,8,hh*.62),lo=(x0-30,1,0),hi=(x0+30,23,40),t=f/30,move=(0,0,-1.4),scale=8,amount=(1-v)**.8,soft=1.5,rag=3.4,k=.30,steps=30,lit=(1.0,1.02,1.04),shade=(.60,.72,.80))]
+                W_+=[dict(kind='puff',c=(h[0]-3,13,h[2]*.5),r=(6+7*u,8,max(5,-h[2]*.62)),lo=(x0-30,5,-110),hi=(x0+34,24,-.4),t=f/30,move=(0,0,-.9),scale=6,amount=.85*(1-u),soft=1.3,rag=3.6,k=.16,steps=34,lit=(.62,.95,1.0),shade=(.10,.42,.55))]
+            return dict(focus=100,vols=W_,haze=dict(AIRH,d=4000,sea=dict(top=(.03,.60,.88),deep=(.0,.003,.012),dz=25,ds=66,rays=1.1,rw=26,rz=70,y=0.,dim=.5,k=(.010,.003,.001))))
+        def cam(s,f):
+            h=at_(f); yw=keyf(f,[(-2,[30]),(TO,[27]),(TI,[14]),(C3,[6])])[0]*D2; el=keyf(f,[(-2,[15]),(TO,[15]),(TO+22,[10]),(TI,[6]),(C3,[5])])[0]*D2; ds=keyf(f,[(-2,[88]),(TO-4,[96]),(TO+22,[232]),(TI+2,[150]),(C3,[118])])[0]; off=keyf(f,[(-2,[13,0,-4]),(TO-4,[11,0,-5]),(TO+22,[4,0,-46]),(TI,[3,0,-14]),(C3,[0,0,-9])])
+            sm=np.mean([at_(f+d) for d in range(-5,6)],0); t=lerp(h,sm,.8)+off; e=t+ds*A([math.sin(yw)*math.cos(el),-math.cos(yw)*math.cos(el),math.sin(el)]); q=hit(f,TI,.010,5); return e,rot_(e,t,q*math.sin(f*1.7)),math.radians(40)
 # ==== swimming down
 S0=C3-6
 def way(f): d=surge(f,.30)-surge(S0,.30); return A([HC[0]+1.6-1.0*ramp(f,S0,175),HC[1]+.4*math.sin(f*.03),-15-.335*d])       # his hips: always down, faster after every pull
@@ -95,7 +147,12 @@ class Down:                                                                     
         return dict(focus=12,haze=dict(AIRH,d=1e6,sea=dict(top=(.09,1.25,1.7),deep=(.0,.004,.014),dz=22,ds=120,rays=1.8,rw=22,rz=90,dim=.15,k=(.010,.0025,.001))))
     def cam(s,f):
         h=way(f); g=ramp(f,166,C4); o=lerp(lerp((1.2,-13.2,-2.6),(.4,-13.4,-1.4),ramp(f,C3,140)),(1.0,-8.6,-2.7),g); t=lerp(lerp((.3,0,-.6),(-.25,0,-.2),ramp(f,C3,130)),(.5,0,-1.7),g); b_=way(f-3)*.5+way(f+3)*.5; e=b_+o; e[2]+=lerp([5],[0],ramp(f,C3-8,C3+22))[0]*0; tt=b_+t; t_=f/30; e=e+A([noise1(t_,5),0,noise1(t_,8)])*.10; return e,rot_(e,tt,.02*noise1(t_,2)+.05*g),math.radians(62)
-LABELS[:]=[('Burj Khalifa',(12,20,-20),74,C3),('Mount Everest',(8,58,-91),74,C3)]
-if G.get('steps'): q_=[runpose(f/4)[0].get('air',0) for f in range(-8,TO*4+1)]; tell('feet land at '+','.join('%.1f'%((i-8)/4) for i in range(1,len(q_)) if q_[i]==0 and q_[i-1]>0))
+LABELS[:]=[]
+if G.get('wall'):                                                                   # how much air there is between him and the rock while he falls
+    from mathutils.bvhtree import BVHTree; T_=[BVHTree.FromPolygons([v.co[:] for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons]) for o in bpy.data.objects if o.name.split('.')[0] in('cliff','halfhole','cutface1','cutface-1','shelf')]; W_=[]
+    for f in range(TO+3,C3):
+        frame(f); X=np.concatenate([(K.J[j]@np.c_[np.array([v.co[:] for v in o.data.vertices])[::7],np.ones(len(o.data.vertices[:][::7]))].T).T[:,:3] for j,L in K.parts.items() for o in L]); X=X[::max(1,len(X)//300)]; W_.append((round(min(t.find_nearest(V(tuple(x)))[3] for t in T_ for x in X),1),f))
+    tell('closest to the rock: '+str(sorted(W_)[:6])+' at each tenth '+str(W_[::10]))
+if G.get('steps'): q_=[rs(f/4)[0].get('air',0) for f in range(-8,TO*4+1)]; tell('feet land at '+','.join('%.1f'%((i-8)/4) for i in range(1,len(q_)) if q_[i]==0 and q_[i-1]>0))
 if G.get('labels'): labels(0,C4,G['labels'])
 if G.get('check'): check(*G.get('range',(0,C4)))

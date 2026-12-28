@@ -2,67 +2,67 @@
 {
 "t": 0.0,
 "type": "hx_wind",
-"dur": 2.333,
+"dur": 2.4,
 "gain": -6
 },
 {
-"t": 0.0,
+"t": 0.033,
 "type": "hx_step",
 "gain": 2
 },
 {
-"t": 0.133,
+"t": 0.333,
 "type": "hx_step",
 "gain": 2
 },
 {
-"t": 0.4,
+"t": 0.633,
 "type": "hx_step",
 "gain": 2
 },
 {
-"t": 0.667,
-"type": "hx_step",
-"gain": 2
-},
-{
-"t": 0.767,
+"t": 0.8,
 "type": "whoosh_quick",
 "gain": 2
 },
 {
-"t": 0.833,
+"t": 0.867,
 "type": "w_yell",
 "gain": -7
 },
 {
-"t": 0.933,
+"t": 1.267,
 "type": "whoosh_air",
-"gain": 1
+"gain": 2
 },
 {
-"t": 2.067,
+"t": 1.733,
+"type": "whoosh_air",
+"gain": 4
+},
+{
+"t": 2.267,
 "type": "whoosh_short",
 "gain": -2
 },
 {
-"t": 2.3,
+"t": 2.4,
 "type": "dx_splash",
 "gain": 9
 },
 {
-"t": 2.3,
+"t": 2.4,
 "type": "boom",
 "gain": 4
 },
 {
-"t": 2.333,
+"t": 2.433,
 "type": "dx_under",
-"dur": 4.467,
+"dur": 4.367,
 "gain": 1
 },
 {
-"t": 2.4,
+"t": 2.533,
 "type": "bubbles",
 "gain": -2
 },

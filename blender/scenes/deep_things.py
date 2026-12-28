@@ -53,9 +53,9 @@ class Whale:
     def uv(s,o,U_,V_): me=o.data; l=me.uv_layers.new(name='UVMap'); vi=np.zeros(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',vi); q=np.stack([U_.ravel(),V_.ravel()],1)[vi]; l.data.foreach_set('uv',q.astype(np.float32).ravel())
     def show(s,v): [setattr(o,'hide_render',not v) for o in s.all]
     def side(s,u,sg,z): i=int(round(u*109)); r=s.B[:,i]; k=np.argmin(np.abs(r[:,2]-z)+100*(r[:,1]*sg<0)); return r[k]
-    def pose(s,f,p,h,up=(0,0,1),beat=1.0,lid=0.0,smile=0.0,ph=0.0,yawb=0.0):
+    def pose(s,f,p,h,up=(0,0,1),beat=1.0,lid=0.0,smile=0.0,ph=0.0,yawb=0.0,k=1.0):
         """p: the middle of its head, h: where it swims. lid 0 open .. 1 closed"""
-        s.show(True); t=f/30; w=2*math.pi*t*.42*beat+ph; hx=-nrm(A(h,float)); z=nrm(A(up,float)-hx*(A(up,float)@hx)); y=np.cross(z,hx); M=fr_(np.stack([hx,y,z],1),A(p,float)); L=s.L
+        s.show(True); t=f/30; w=2*math.pi*t*.42*beat+ph; hx=-nrm(A(h,float)); z=nrm(A(up,float)-hx*(A(up,float)@hx)); y=np.cross(z,hx); M=fr_(np.stack([hx,y,z],1)*k,A(p,float)); L=s.L; s.mouth.c.bevel_depth=.055*k
         def bend(X): u=X[...,0]/L; a=.10+1.75*np.clip(u-.18,0,1)**1.7*1.9; ang=w-u*3.4; dz=a*np.sin(ang)-.10*math.sin(w); sl=np.clip(a*np.cos(ang)*-3.4/L*1.0,-.6,.6); o=X.copy(); o[...,2]+=dz+0; o[...,1]+=yawb*np.clip(u-.15,0,1)**2*L; k=np.clip((u-.95)/.05,0,1); o[...,2]+=k*(X[...,0]-L*.97)*(-sl)*1.2; return o
         def put_(o,X): V_=bend(X).reshape(-1,3); o.data.vertices.foreach_set('co',V_.astype(np.float32).ravel()); o.data.update(); o.matrix_world=m4x(M)
         put_(s.body,s.B); [put_(o,X) for o,X in s.parts]

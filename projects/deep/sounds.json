@@ -72,7 +72,7 @@
 "gain": -4
 },
 {
-"t": 3.533,
+"t": 3.867,
 "type": "bell_pop",
 "gain": -9
 },
@@ -159,19 +159,24 @@
 "gain": -5
 },
 {
+"t": 10.2,
+"type": "whoosh_air",
+"gain": 2
+},
+{
 "t": 10.6,
 "type": "bell_pop",
 "gain": -9
 },
 {
-"t": 11.267,
-"type": "whoosh_air",
-"gain": 4
-},
-{
 "t": 11.533,
 "type": "riser",
 "gain": -12
+},
+{
+"t": 12.667,
+"type": "whoosh_air",
+"gain": -10
 },
 {
 "t": 13.133,
@@ -193,6 +198,12 @@
 "t": 15.033,
 "type": "dx_dark",
 "gain": 1
+},
+{
+"t": 15.4,
+"type": "lx_hum",
+"dur": 2.6,
+"gain": -14
 },
 {
 "t": 16.133,
@@ -282,7 +293,7 @@
 "gain": -8
 },
 {
-"t": 25.667,
+"t": 25.733,
 "type": "bell_pop",
 "gain": -9
 },
@@ -313,9 +324,9 @@
 "gain": 2
 },
 {
-"t": 28.333,
-"type": "whoosh_air",
-"gain": 2
+"t": 28.4,
+"type": "rumble",
+"gain": -8
 },
 {
 "t": 29.0,
@@ -344,7 +355,7 @@
 "gain": -9
 },
 {
-"t": 34.667,
+"t": 34.8,
 "type": "bell_pop",
 "gain": -9
 },

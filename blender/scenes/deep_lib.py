@@ -143,7 +143,7 @@ def check(a,b):
             for q,M in cur.items():
                 if q=='cam': ang=math.degrees(math.acos(clamp((np.trace(M[1]@last[q][1].T)-1)/2,-1,1))); ang>4.5 and note('camera turns fast',f,ang); continue
                 if q not in last: continue
-                R_=M[:3,:3]@np.linalg.inv(last[q][:3,:3]); ang=math.degrees(math.acos(clamp((np.trace(R_)-1)/2,-1,1))); lim=26 if q[1][:3]=='arm' else 20 if q[1][:3]=='leg' else 9; ang>lim and note('%s %s turns fast'%q,f,ang)
+                R_=M[:3,:3]@np.linalg.inv(last[q][:3,:3]); R_=R_/np.cbrt(np.linalg.det(R_)); ang=math.degrees(math.acos(clamp((np.trace(R_)-1)/2,-1,1))); lim=26 if q[1][:3]=='arm' else 20 if q[1][:3]=='leg' else 9; ang>lim and note('%s %s turns fast'%q,f,ang)
                 if q[1]=='torso':
                     v=M[:3,3]-last[q][:3,3]
                     if q in vel: dv=np.linalg.norm(v-vel[q]); dv>.16*P.k*(6.8 if P.k>3 else 1) and note('%s jerks'%q[0],f,dv)

@@ -43,7 +43,8 @@ def march(vols,loc,D,dist,steps=36,seed=0):
 def finish(im,Z,cam,G,vols=(),t=0.0,seed=0):
     """im: linear picture, Z: depth, cam: dict(loc,rot,fov)"""
     H,W=Z.shape; R=np.array(cam['rot']); loc=np.array(cam['loc'],float); th=math.tan(cam['fov']/2); yy,xx=np.mgrid[0:H,0:W]; d=np.stack([(2*(xx+.5)/W-1)*th*W/H,(1-2*(yy+.5)/H)*th,-np.ones((H,W))],-1)@R.T; ln=np.linalg.norm(d,axis=-1); sky=Z>5e4; dist=np.minimum(Z,1e5)*ln; Pz=loc[2]+d[...,2]*np.minimum(Z,1e5); im=im.astype(np.float32)
-    Hz=G['haze']; hh=Hz['h']; z0,z1=loc[2],np.clip(Pz,-20,4000); dz=z1-z0; f0=np.abs(dz)<1; m=np.where(f0,math.exp(-z0/hh),(math.exp(-z0/hh)-np.exp(-z1/hh))/np.where(f0,1,dz)*hh); a=1-np.exp(-np.minimum(dist,6000)/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); a=ndi.uniform_filter(ndi.median_filter(a,3),3); im=im*(1-a[...,None])+np.array(Hz['c'],np.float32)*a[...,None]
+    if G['haze'].get('sea'): im,wet=water(im,loc,d/ln[...,None],dist,G['haze']['sea'],t,seed=seed)
+    Hz=G['haze']; hh=Hz['h']; z0,z1=loc[2],np.clip(Pz,-20,4000); dz=z1-z0; f0=np.abs(dz)<1; m=np.where(f0,math.exp(-z0/hh),(math.exp(-z0/hh)-np.exp(-z1/hh))/np.where(f0,1,dz)*hh); a=1-np.exp(-np.minimum(dist,6000)/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); a=np.where(wet,0,a) if Hz.get('sea') else a; a=ndi.uniform_filter(ndi.median_filter(a,3),3); im=im*(1-a[...,None])+np.array(Hz['c'],np.float32)*a[...,None]
     if vols:
         s=2 if H>700 else 1; h,w=H//s,W//s; D=(d/ln[...,None])[s//2::s,s//2::s][:h,:w]; far=dist[:h*s,:w*s].reshape(h,s,w,s); near=far.min((1,3)); L,T=march(vols,loc,D,near,seed=seed)
         if s==1: L,T=ndi.gaussian_filter(L,(.6,.6,0)),ndi.gaussian_filter(T,.6)
@@ -54,3 +55,15 @@ def finish(im,Z,cam,G,vols=(),t=0.0,seed=0):
         q=G['lens']; r=np.sqrt(((xx/W-.5)*1.5)**2+((yy/H-.5)*1.25)**2); n=look(N2,np.stack([xx/W*2.1,yy/H*3.7,0*xx+.4],-1))*.6+look(N1,np.stack([xx/W*1.1,yy/H*2,0*xx+.1],-1))*.4; fz=np.clip((r+(n-.5)*.9-(.95-q*1.1))*4,0,1)[...,None]*min(1,q*1.5); im=im*(1-fz)+fz*np.array([.95,1.05,1.2])*(.55+.7*n[...,None])
     im=im*2**G.get('exp',0); A=np.array([[.59719,.35458,.04823],[.07600,.90834,.01566],[.02840,.13383,.83777]]); B=np.array([[1.60475,-.53108,-.07367],[-.10208,1.10813,-.00605],[-.00327,-.07276,1.07602]]); v=np.maximum(im,0)@A.T; v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081); v=np.clip(v@B.T,0,1); Lm=v@np.array([.2126,.7152,.0722]); v=Lm[...,None]+(v-Lm[...,None])*G.get('sat',.92); v=np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-9)**(1/2.4)-.055)
     q=np.clip(Lm,0,1)[...,None]**.5; v=v+(1-q)*np.array((.012,.008,.0))+q*np.array((.012,.004,-.012)); r2=((xx/W-.5)**2*.8+(yy/H-.5)**2); v=np.clip(v*(1-G.get('vig',.28)*r2)[...,None],0,1)*255; v=v+(v-ndi.gaussian_filter(v,(1.1*max(k,.5),1.1*max(k,.5),0)))*G.get('sharp',.3); v+=np.random.default_rng(seed+1).normal(0,G.get('grain',1.0),(H,W,1)); return np.uint8(np.clip(v,0,255))
+def water(im,loc,D,dist,W,t=0.0,n=26,seed=0):
+    """The colour of the sea on a linear picture. D: unit directions, dist: how far each ray runs. W: top/deep colours, dz: how deep the light goes, ds: how far one sees, k: how fast red, green, blue die, rays: shafts of sun, y: the sea begins at this y (a cut through it), z: level"""
+    loc=np.asarray(loc,float); lv=W.get('z',0.0); dz=np.where(np.abs(D[...,2])<1e-6,1e-6,D[...,2]); dist=np.minimum(dist,W.get('far',4000)); zc=(lv-loc[2])/dz; below=loc[2]<lv
+    s0=np.zeros_like(dist) if below else np.where(D[...,2]<0,zc,1e9); s1=np.where((D[...,2]>0)&below,np.minimum(dist,zc),dist)
+    if 'y' in W: dy=np.where(np.abs(D[...,1])<1e-6,1e-6,D[...,1]); c=(W['y']-loc[1])/dy; s0=np.maximum(s0,np.where(loc[1]<W['y'],np.where(c>0,c,1e9),0))
+    ln=np.clip(s1-s0,0,None); L=np.zeros(im.shape,np.float32); ds=W.get('ds',120.); far=np.minimum(ln,ds*5); j=np.random.default_rng(seed).uniform(0,1,ln.shape); top,deep=np.array(W['top'],np.float32),np.array(W['deep'],np.float32); sd=W.get('sun',(.25,.15)); e0=0
+    for i in range(n):                                                        # equal shares of what is seen, near parts finer
+        u0,u1=(i/n)**1.6,((i+1)/n)**1.6; s=far*(u0+(u1-u0)*j); P=loc+D*(s0+s)[...,None]; dep=np.clip(lv-P[...,2],0,None); a=np.exp(-dep/W['dz']); w=np.exp(-far*u0/ds)-np.exp(-far*u1/ds)
+        if W.get('rays'): q=look(N1,np.stack([(P[...,0]+dep*sd[0])/W.get('rw',38)+t*.02,(P[...,1]+dep*sd[1])/W.get('rw',38),0*a+t*.03],-1)); a=a*(1+W['rays']*(np.clip((q-.52)*5,0,2.5)-.35)*np.exp(-dep/W.get('rz',120)))
+        L+=(deep+top*np.clip(a,0,None)[...,None])*w[...,None]
+    zP=lv-(loc[2]+D[...,2]*(s0+ln)); dim=np.exp(-np.clip(zP,0,None)/W['dz']*W.get('dim',.5))[...,None]
+    T=np.exp(-ln/ds)[...,None]*np.exp(-ln[...,None]*np.array(W.get('k',(.012,.003,.001)))); return np.where((ln>0)[...,None],im*T*np.where(ln>0,1,0)[...,None]*dim+L,im).astype(np.float32),ln>0

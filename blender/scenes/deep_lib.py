@@ -92,7 +92,17 @@ SETS={}
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); col.objects.link(co); cam.sensor_fit='VERTICAL'; cam.clip_end=20000; cam.clip_start=.1; sc.camera=co
 for o_ in(KEY_,KEY2): o_.visible_camera=False
 PEOPLE=[K]; HIDE=[]
+def tracked():                                                                    # everything that lives and moves: it moves while the picture is taken too, so what the camera follows stays sharp
+    L=[o for P in PEOPLE for q in P.parts.values() for o in q]+[e[1] for P in PEOPLE for e in P.extra]
+    for n in('BAG','WL'):
+        if n in globals(): L+=[x for v in vars(globals()[n]).values() for x in (v if isinstance(v,(list,tuple)) else [v]) for x in (x if isinstance(x,tuple) else [x]) if isinstance(x,bpy.types.Object)]
+    return list(dict.fromkeys(o for o in L if o.type=='MESH' and not o.hide_render))
 def frame(f):
+    if G.get('check') or G.get('labels'): return frame_(f)
+    s=[q for q in SHOTS if q.a<=f<q.b][0]; frame.cur=s; NOW[0]=f; P_=[]
+    for g in(-.5,.5): [p.show(False) for p in PEOPLE]; [h(f) for h in HIDE]; s.act(f+g); P_.append({o:A(o.matrix_world.translation) for o in tracked()})
+    r=frame_(f); L=[(o,P_[1][o]-P_[0][o]) for o in tracked() if o in P_[0] and o in P_[1]]; r['moves']=[(o,v) for o,v in L if np.linalg.norm(v)>1e-4]; return r
+def frame_(f):
     s=[q for q in SHOTS if q.a<=f<q.b][0]; NOW[0]=f; frame.cur=s; [p.show(False) for p in PEOPLE]; [h(f) for h in HIDE]; KEY_.hide_render=KEY2.hide_render=True; r=s.act(f); r.setdefault('vols',[]); r.setdefault('focus',10); r.setdefault('haze',AIRH); return r
 def camera(f): return frame.cur.cam(f)
 # ==== what can go wrong, measured on every picture

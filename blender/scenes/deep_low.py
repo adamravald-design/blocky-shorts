@@ -106,12 +106,12 @@ def dirV(f): return orient(A([.25*math.cos(f*.07),-.05,-1.]),(.45,-.9,0))
 @shot(L2,L3)
 class Everest_:
     def act(s,f):
-        sets('trench'); day(1.5,3.6,(-.42,-.88,.12)); wv(f,900); h=wayV(f); p=stroke(f*1.3,.1); p=head(p,30,-10); p=roomy(p,'R',.8); p=roomy(p,'L',.8); whole(K,p,h,dirV(f),KE); torchlight(-1); K.setface('shock__'); g=ramp(f,L2+10,896); keylight(h+A([-30,-90,40]),h,260000,'#f2fdff',30); keylight(A([-190,-260,-420]),A([20,60,-250]),5600000,'#cfeeff',110,KEY2); on=ramp(f,912,926)
+        sets('trench'); day(1.5,3.6,(-.42,-.88,.12)); wv(f,900); h=wayV(f); p=stroke(f*1.3,.1); p=head(p,30,-10); p=roomy(p,'R',.8); p=roomy(p,'L',.8); whole(K,p,h,dirV(f),KE); torchlight(-1); K.setface('shock__'); g=ramp(f,L2+10,896); keylight(h+A([-30,-90,40]),h,260000,'#f2fdff',30); keylight(A([-190,-260,-420]),A([20,60,-250]),5600000,'#cfeeff',110,KEY2); on=ramp(f,925,935)
         for o in(RUL,RT): o.hide_render=on<=.01
         WH.node_tree.nodes['Emission'].inputs[1].default_value=1.8*on
         return dict(focus=100,haze=dict(AIRH,d=9000,sea=sea_((.03,.50,.80),(.002,.024,.070),330,1500,0,y=-26.,rw=70,rz=420,rays=1.0,k=(.0014,.0004,.0001),far=5000,dim=.22)))
     def cam(s,f):
-        g=ease(clamp((f-(L2+8))/56)); h=wayV(min(f,L2+30)); dd=math.exp(lerp(math.log(105),math.log(610),g))-.10*(f-L2); t=lerp(A([-56,40,-214]),A([2,40,-236]),g); q=ramp(f,924,988); dd=lerp(dd,430,q); t=lerp(t,A([6,40,-470]),q); yw=lerp(-.22,.0,ramp(f,L2,930)); e=A([t[0],0,t[2]])+dd*A([-math.sin(yw),-math.cos(yw),.03*(1-g)]); return camto(e,t,62,f,13,.2)
+        g=ease(clamp((f-(L2+8))/56)); h=wayV(min(f,L2+30)); dd=math.exp(lerp(math.log(105),math.log(610),g))-.10*(f-L2); t=lerp(A([-56,40,-214]),A([2,40,-236]),g); q=ramp(f,893,943); dd=lerp(dd,440-.6*(f-893),q); t=lerp(t,A([6,40,-470]),q); yw=lerp(-.22,.0,ramp(f,L2,930)); e=A([t[0],0,t[2]])+dd*A([-math.sin(yw),-math.cos(yw),.03*(1-g)]); return camto(e,t,62,f,13,.2)
 # ==== "Almost eleven thousand meters. The bottom of the world." He sinks feet first out of the dark and lands
 TL=1044; HX,HY=0.0,0.0; G0=gz(0,0)
 def wayL(f):

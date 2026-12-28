@@ -46,11 +46,11 @@ R.seed(9); _w=B(); _w.blob((0,0,0),(1,1,1),mat('drop','#e8fbff',.05,Transmission
 for k in range(330):
     a=R.uniform(0,6.283); v=R.uniform(14,62); vz=R.uniform(35,135)*(1-.35*v/62); DROPS.append((put(DROPM,(0,0,0))[0],math.cos(a)*v,math.sin(a)*v*.55,vz,R.uniform(.14,.62),R.uniform(0,2.6)))
 # time in the materials: waves and the net of light move
-def waves(f,fade=1e6):
+def waves(f,fade=1e6,big=1.0):
     t=f/30
     for n in SEAM.node_tree.nodes:
         if n.bl_idname=='ShaderNodeTexNoise' and abs(n.inputs['Scale'].default_value-.35)<.01: n.noise_dimensions='4D'; n.inputs['W'].default_value=t*.55
-    UNDER.node_tree.nodes['time'].outputs[0].default_value=t*4.5; UNDER.node_tree.nodes['fade'].outputs[0].default_value=fade
+    UNDER.node_tree.nodes['time'].outputs[0].default_value=t*4.5; UNDER.node_tree.nodes['fade'].outputs[0].default_value=fade; UNDER.node_tree.nodes['size'].inputs['Scale'].default_value=big
     for o,ph in SWAY: o.rotation_euler[0]=.05*math.sin(t*2.6+ph+o.location.x*.2)
 # ==== the run and the leap: one way for the hips, from the last step on the edge to the fall
 RUN=Walk([(-30/30,(0,-.6+VX*(TO+30)/30,CT)),(TO/30,(0,-.6,CT))],'run',soft=0.0,phase=G.get('phase',.0))
@@ -93,6 +93,10 @@ class Cut:                                                                      
     def cam(s,f): z=keyf(f,[(C2,[8]),(IN-1,[4]),(C3,[-66])])[0]; z-=.12*(f-C2); e=A([0,-150,z]); q=hit(f,IN,.012,5); return e,rot_(e,A([0,0,z]),q*math.sin(f*1.7))@rx(q*math.sin(f*2.3)),math.radians(62)
 # ==== the same start as one picture cut open from the side, like a game in 2D with depth: he runs along the cliff, leaps, falls, goes under, and we follow him in one take
 if G.get('side',1):
+    # one and the same open sea from the splash to the sign at 332 m (owner: it must not change place): no rock around him, the same colours; this shot is 4 times bigger than the next one, so its light and its shafts are too
+    SEAS=dict(top=(.09,1.25,1.7),deep=(.0,.004,.014),dz=112,ds=300,rays=1.8,rw=88,rz=360,y=0.,dim=.42,k=(.0025,.0007,.0003)); ROCKS=[o for o in SETS['cut']+SETS['shaft'] if o.name.split('.')[0] in('halfhole','shelf','cutface1','cutface-1','shaft')]; tell('hidden rock: %s'%[o.name for o in ROCKS])
+    SETS['cut']=[o for o in SETS['cut'] if o not in ROCKS]; SETS['shaft']=[o for o in SETS['shaft'] if o not in ROCKS]; [setattr(o,'hide_render',True) for o in ROCKS]
+    _c=[o for o in SETS['cut'] if o.name.split('.')[0]=='cliff'][0]; CLIFF2=bpy.data.objects.new('cliffsmall',_c.data); col.objects.link(CLIFF2); SETS['shaft'].append(CLIFF2); tell('cliff copy of %s'%_c.name)
     SHOTS[:]=[]; SS=4.0; Y0=14.0; XE=-37.0; TI=72; RUNS=Walk([(-1.0,(XE-10*SS*(TO/30+1),Y0,CZ)),(TO/30,(XE,Y0,CZ))],'jog',k=SS,soft=0.0)
     def rs(f): p,l,y=RUNS.at(f/30); p=dict(p); p['T']=slerp(p['T'],I3,.35); p['H']=slerp(p['H'],I3,.45); p=head(p,-40,0,0,.8); p['aR']=slerp(p['aR'],limb((-.42,-.05,-1),-1),.62); return p,l,y
     tell('side run: hurry %.2f'%RUNS.hurry); K.k=SS; _p,_l,_y=rs(TO); K.solve(_p,_l,_y); HS0=hipof(K).copy(); K.k=1.0; TA=(TI-TO)/30; VS=36.0; GS=2*(HS0[2]-4+VS*TA)/TA**2; XV=30.0
@@ -102,15 +106,19 @@ if G.get('side',1):
         if f<=TI: return A([HS0[0]+XV*t,Y0,HS0[2]+VS*t-.5*GS*t*t])
         a=hs(TI); vz=VS-GS*TA; u=(f-TI)/30; return a+A([XV*.16*(1-math.exp(-u/.16)),0,(vz+13)*.36*(1-math.exp(-u/.36))-13*u])
     DP=rx(-.10)@ry(2.62)@rz(.35)
-    def turned(f): q=rz(math.pi/2-.45*ramp(f,TO,TO+14))@rx(2.75*ramp(f,TO+16,TI-1)); return slerp(q,DP@rx(.05*math.sin(f*.09)),ramp(f,TI-6,TI+22))
+    def turned(f): q=rz(math.pi/2-.45*ramp(f,TO,TO+14))@rx(2.75*ramp(f,TO+16,TI-1)); return slerp(q,face_dir(f),ramp(f,TI-6,TI+22))
     def spose(f):
-        p,_,_=rs(min(f,TO)); p=mix(p,LEAPS,ramp(f,TO-4,TO+8)); p=mix(p,FLY,ramp(f,TO+7,TO+18)); p=mix(p,DIVE,ramp(f,TI-15,TI+2)); return mix(p,stroke(f),ramp(f,TI+8,TI+20))
+        p,_,_=rs(min(f,TO)); p=mix(p,LEAPS,ramp(f,TO-4,TO+8)); p=mix(p,FLY,ramp(f,TO+7,TO+18)); p=mix(p,DIVE,ramp(f,TI-15,TI+2)); q=stroke(f,.30); q=head(q,(-10+8*math.sin(f*.05))*ramp(f,TI+19,C3-1),-20); return mix(p,q,ramp(f,TI+7,TI+17))
     LEAPS=head(LEAP,-38,-4); FLY=arm(arm(lean(rest(),-8),'L',(.95,-.20,.45)),'R',(.92,-.15,.05)); FLY['lL']=_limb(-.30,.22); FLY['lR']=_limb(.25,-.22); FLY=head(FLY,-34,-14)
     def at_(f): return hs(f) if f>TO else rs(f)[1]+A([0,0,HIPZ*SS])
+    def dusk(u):                                                                   # from the light of day to the light under water, a little at a time
+        g=lambda:(_mx.inputs[0].default_value,WB.inputs[1].default_value,SUNO.data.energy,tuple(SUNO.data.color),SUNO.data.angle,SUNO.rotation_euler.to_quaternion())
+        if u<=0: return
+        a=g(); deep(1.0); b=g(); L=lambda i:a[i]*(1-u)+b[i]*u; _mx.inputs[0].default_value=L(0); WB.inputs[1].default_value=L(1); SUNO.data.energy=L(2); SUNO.data.color=[x*(1-u)+y*u for x,y in zip(a[3],b[3])]; SUNO.data.angle=L(4); SUNO.rotation_euler=a[5].slerp(b[5],u).to_euler()
     @shot(-1,C3)
     class Side:
         def act(s,f):
-            sets('cut'); day(1.35,5.2,(.35,-.75,.62)); waves(f)
+            sets('cut'); day(1.35,5.2,(.35,-.75,.62)); waves(f); under=ramp(f,TI+7,C3-1); dusk(under); waves(f,330/math.sqrt(max(under,1e-9)))
             if f<=TO: p,l,y=rs(f); p=mix(p,LEAPS,ramp(f,TO-4,TO+8)); K.k=SS; act(K,l,y,p); h=hipof(K)
             else: h=hs(f); whole(K,spose(f),h,turned(f),SS)
             K.setface('bigHappy__' if f<TO-3 else 'laugh__' if f<TO+3 else 'scream__' if f<TI else 'nervous__'); e=s.cam(f)[0]; keylight(h+A([18,-60,26]),h,90000,'#fff0dc',26)
@@ -122,10 +130,10 @@ if G.get('side',1):
             if 0<=g<44:
                 u=g/44
                 if g<26: v=g/26; hh=4+24*math.sin(math.pi*min(1,v*.75+.12)); W_+=[dict(kind='puff',c=(x0,12,hh*.42),r=(8+11*v,8,hh*.62),lo=(x0-30,1,0),hi=(x0+30,23,40),t=f/30,move=(0,0,-1.4),scale=8,amount=(1-v)**.8,soft=1.5,rag=3.4,k=.30,steps=30,lit=(1.0,1.02,1.04),shade=(.60,.72,.80))]
-                W_+=[dict(kind='puff',c=(h[0]-3,13,h[2]*.5),r=(6+7*u,8,max(5,-h[2]*.62)),lo=(x0-30,5,-110),hi=(x0+34,24,-.4),t=f/30,move=(0,0,-.9),scale=6,amount=.85*(1-u),soft=1.3,rag=3.6,k=.16,steps=34,lit=(.62,.95,1.0),shade=(.10,.42,.55))]
-            return dict(focus=100,vols=W_,haze=dict(AIRH,d=4000,sea=dict(top=(.03,.60,.88),deep=(.0,.003,.012),dz=25,ds=66,rays=1.1,rw=26,rz=70,y=0.,dim=.5,k=(.010,.003,.001))))
+                W_+=[dict(kind='puff',c=(h[0]-3,13,h[2]*.5),r=(6+7*u,8,max(5,-h[2]*.62)),lo=(x0-30,5,-110),hi=(x0+34,24,-.4),t=f/30,move=(0,0,-.9),scale=6,amount=.85*(1-u)*(1-ramp(f,TI+10,C3)),soft=1.3,rag=3.6,k=.16,steps=34,lit=(.62,.95,1.0),shade=(.10,.42,.55))]
+            return dict(focus=100,vols=W_,haze=dict(AIRH,d=4000,sea=dict(SEAS,y=-38.*under)))
         def cam(s,f):
-            h=at_(f); yw=keyf(f,[(-2,[30]),(TO,[27]),(TI,[14]),(C3,[6])])[0]*D2; el=keyf(f,[(-2,[15]),(TO,[15]),(TO+22,[10]),(TI,[6]),(C3,[5])])[0]*D2; ds=keyf(f,[(-2,[88]),(TO-4,[96]),(TO+22,[232]),(TI+2,[150]),(C3,[118])])[0]; off=keyf(f,[(-2,[13,0,-4]),(TO-4,[11,0,-5]),(TO+22,[4,0,-46]),(TI,[3,0,-14]),(C3,[0,0,-9])])
+            h=at_(f); yw=keyf(f,[(-2,[30]),(TO,[27]),(TI,[14]),(C3,[6])])[0]*D2; el=keyf(f,[(-2,[15]),(TO,[15]),(TO+22,[10]),(TI,[6]),(C3,[5])])[0]*D2; ds=keyf(f,[(-2,[88]),(TO-4,[96]),(TO+22,[232]),(TI+2,[150]),(C3,[93])])[0]; off=keyf(f,[(-2,[13,0,-4]),(TO-4,[11,0,-5]),(TO+22,[4,0,-46]),(TI,[3,0,-14]),(C3,[.6,0,-5.5])])
             sm=np.mean([at_(f+d) for d in range(-5,6)],0); t=lerp(h,sm,.8)+off; e=t+ds*A([math.sin(yw)*math.cos(el),-math.cos(yw)*math.cos(el),math.sin(el)]); q=hit(f,TI,.010,5); return e,rot_(e,t,q*math.sin(f*1.7)),math.radians(40)
     # ---- the end that is the start again: out of the sea with the bag, over the edge, into the bin with it, and he runs
     exec(compile(open(HERE+'/scenes/deep_things.py',encoding='utf-8').read(),'deep_things','exec')); K.extra[:]=[e_ for e_ in K.extra if e_[1] not in K.tor[:2]]; [setattr(o,'hide_render',True) for o in K.tor[:3]]; HIDE.append(lambda f:[setattr(q[0],'hide_render',True) for q in SNOW]); BAG=Bag(); HIDE.append(lambda f:BAG.show(False))
@@ -142,7 +150,7 @@ if G.get('side',1):
         g=f-f0
         if not 0<=g<30: return []
         v=g/30; hh=4+30*math.sin(math.pi*min(1,v*.75+.12)); return [dict(kind='puff',c=(x0,12,hh*.42),r=(7+10*v,8,hh*.62),lo=(x0-30,1,0),hi=(x0+30,23,44),t=f/30,move=(0,0,-1.4),scale=8,amount=(1-v)**.8,soft=1.5,rag=3.4,k=.30,steps=30,lit=(1.0,1.02,1.04),shade=(.60,.72,.80))]
-    SEAH=lambda:dict(AIRH,d=4000,sea=dict(top=(.03,.60,.88),deep=(.0,.003,.012),dz=25,ds=66,rays=1.1,rw=26,rz=70,y=0.,dim=.5,k=(.010,.003,.001)))
+    SEAH=lambda:dict(AIRH,d=4000,sea=SEAS)
     @shot(E1,E2)
     class Out:
         def act(s,f):
@@ -173,14 +181,17 @@ def diver(f):
     t=f/30; u=ramp(f,104,138); up=ramp(f,166,176); z=lerp([-6.5],[0],u)[0]+.35*math.sin(t*2.2)+ .5*max(0,f-164)**2/(max(0,f-164)+26)*.62; k=.30*math.sin(f*.42)*(1-.45*ramp(f,130,142)+.45*up)
     p=lean(rest(),6); p=arm(arm(p,'L',(.55,-.75,-.25+.10*math.sin(t*3))),'R',(.55,-.75,-.30+.10*math.sin(t*3+1))); q=arm(p,'R',(.32,-.30,1.0+.0*t)); q=lean(q,-3); p=mix(p,q,ramp(f,140,150)-.35*(ramp(f,176,190))); w=DVP+A([-1.2*up*0,0,z]); p['lL']=_limb(k+.12,.05); p['lR']=_limb(-k+.12,-.05); yw=.75-.45*ramp(f,118,132); h=way(f); p=lookat(p,w-A([0,0,HIPZ]),yw,h+A([0,0,-1.5]),.9*ramp(f,112,124)*(1-ramp(f,160,170))); s_=12*math.sin((f-146)*.50)*(ramp(f,144,149)-ramp(f,162,167)); p=head(p,0,0) if False else p; p=dict(p); p['H']=p['H']@rz(s_*D2)
     whole(DV,p,w,rz(yw)@rx(.14*math.sin(t*1.3)-.10*up)); DV.setface('worried__'); hose(DV); return w
+def seaD(f):                                                                       # starts as the sea he fell into, ends as the sea at the sign (deep_mid, class Sign)
+    u=ramp(f,C3+4,C4); d0,d1=-way(C3)[2],-way(C4)[2]; a0=math.log(1.25)-0; dz=lerp([28.],[34.],u)[0]; T0=A([.09,1.25,1.7]); T1=A([.05,.70,1.12])*math.exp((d1-SIGND)/34.); return dict(top=tuple(np.exp(np.log(T0)*(1-u)+np.log(T1)*u)),deep=tuple(lerp((.0,.004,.014),(.0,.003,.012),u)),dz=dz,ds=120-25*u,rays=1.8-.2*u,rw=22,rz=90,dim=.15,k=(.010,.0025,.001))
+SIGND=G.get('signd',30.0)
 @shot(C3,C4)
 class Down:                                                                        # "At 40 meters, normal divers turn around. I kept swimming."
     def act(s,f):
-        sets('shaft'); deep(1-.25*ramp(f,C3,C4)); waves(f,46.); h=way(f); p=stroke(f,.30); p=head(p,-10+8*math.sin(f*.05)-20*(ramp(f,122,136)-ramp(f,150,164)),-20); whole(K,p,h,face_dir(f)); K.setface('nervous__b' if blink(f/30,3) else 'nervous__'+('r' if 124<f<156 else 'd' if f>172 else ''))
+        sets('shaft'); deep(1-.25*ramp(f,C3,C4)); waves(f,46.,SS); h=way(f); CLIFF2.scale=(1/SS,)*3; CLIFF2.location=tuple(way(C3)-hs(C3)/SS-A([.012*(f-C3)**2+.03*(f-C3),0,0])); CLIFF2.hide_render=f>C3+34; p=stroke(f,.30); p=head(p,-10+8*math.sin(f*.05)-20*(ramp(f,122,136)-ramp(f,150,164)),-20); whole(K,p,h,face_dir(f)); K.setface('nervous__b' if blink(f/30,3) else 'nervous__'+('r' if 124<f<156 else 'd' if f>172 else ''))
         w=diver(f); e=s.cam(f)[0]; keylight(e+A([-4,1.5,4]),h+A([0,0,-1.5]),2600*(1-.15*ramp(f,C3,C4)),'#f2fdff',4); keylight(w+A([-4,-9,5]),w,5200,'#d9f6ff',4,KEY2)
         BK.pose(f,lambda f0:way(f0)+face_dir(f0)@A([0,-.7,2.4]),lambda f0:f0>S0 and (f0%46)<15); BD.pose(f,lambda f0:DVP+A([.2,-.9,2.6+(0 if f0<164 else .5*(f0-164)**2/(f0-138)*.62)]),lambda f0:(f0%40)<13)
         FISH.pose(f,HC.tolist()+[-33] if False else (HC[0]+15-.16*(f-C3),HC[1]+15,-31+.02*(f-C3)),-math.pi/2+.1)
-        return dict(focus=12,haze=dict(AIRH,d=1e6,sea=dict(top=(.09,1.25,1.7),deep=(.0,.004,.014),dz=22,ds=120,rays=1.8,rw=22,rz=90,dim=.15,k=(.010,.0025,.001))))
+        return dict(focus=12,haze=dict(AIRH,d=1e6,sea=seaD(f)))
     def cam(s,f):
         h=way(f); g=ramp(f,166,C4); o=lerp(lerp((1.2,-13.2,-2.6),(.4,-13.4,-1.4),ramp(f,C3,140)),(1.0,-8.6,-2.7),g); t=lerp(lerp((.3,0,-.6),(-.25,0,-.2),ramp(f,C3,130)),(.5,0,-1.7),g); b_=way(f-3)*.5+way(f+3)*.5; e=b_+o; e[2]+=lerp([5],[0],ramp(f,C3-8,C3+22))[0]*0; tt=b_+t; t_=f/30; e=e+A([noise1(t_,5),0,noise1(t_,8)])*.10; return e,rot_(e,tt,.02*noise1(t_,2)+.05*g),math.radians(62)
 LABELS[:]=[]

@@ -16,6 +16,7 @@ _Last update: 2026-12-27_
 `hiding` (59 s, "When The Mountain Holds Its Breath") was rejected as boring: never post it.
 
 ## Next step
+0. **QUALITY BAR (owner 2026-12-28 on the finished winter film: "Best video material ever made with claude so far", the quality stays like this for now):** every next film is made the way `winter` was: `winter_lib.py`, real scans, 720x1280 at 24 samples, words at 1080, `scripts/find_jumps.py` before sending.
 0. **DONE, sent to the owner 2026-12-28 (he posts by hand; ask for the Studio numbers at 24 and 48 h): the whole film "Somebody Has To Walk Winter Home" (`winter`), about 106 s, 3 191 pictures.** Owner 2026-12-27 on the moving opening: "Yes make full video its perfect". That covers the script and the whole film; script in `projects/winter/script.txt`. Drawn by Blender from code, in the cloud, never on his PC.
    **Scenes** (30 pictures a second, everything worked out from the picture number): `winter_intro.py` 0-239 (sharp pictures drawn in run 52174361923), then `winter_film.txt` = `winter_town.py`, `winter_road.py`, `winter_house.py`. Shared toolbox `winter_lib.py` (acting, crowd, rope, cloth, snow, footprints, Winter), `winter_cast.py` (Grandpa, coats, boards, scarf). Winter can look sad: `WI.GI.sad=1`.
    **Voice** `projects/winter/voices.py`, **sounds** `sounds.py`, then `TAIL=2.6 DUCK=8 bash scripts/mix.sh winter`.

@@ -1,0 +1,344 @@
+[
+{
+"t": 0.0,
+"type": "hx_wind",
+"dur": 8.0,
+"gain": -9
+},
+{
+"t": 0.0,
+"type": "rumble",
+"dur": 8.0,
+"gain": -14
+},
+{
+"t": 0.1,
+"type": "rope_creak",
+"gain": -4
+},
+{
+"t": 0.4,
+"type": "whoosh_short",
+"gain": -4
+},
+{
+"t": 0.6,
+"type": "creak",
+"gain": -7
+},
+{
+"t": 0.9,
+"type": "lx_step",
+"gain": 9
+},
+{
+"t": 0.9,
+"type": "thud",
+"gain": 6
+},
+{
+"t": 0.9,
+"type": "boom",
+"gain": 5
+},
+{
+"t": 0.933,
+"type": "lx_shatter",
+"gain": -7
+},
+{
+"t": 0.967,
+"type": "breath",
+"gain": -2
+},
+{
+"t": 1.367,
+"type": "creak",
+"gain": -19
+},
+{
+"t": 1.667,
+"type": "lx_step",
+"gain": -3
+},
+{
+"t": 1.667,
+"type": "thud",
+"gain": -6
+},
+{
+"t": 1.8,
+"type": "creak",
+"gain": -17
+},
+{
+"t": 2.1,
+"type": "lx_step",
+"gain": -1
+},
+{
+"t": 2.1,
+"type": "thud",
+"gain": -4
+},
+{
+"t": 1.733,
+"type": "lx_tick",
+"gain": -2
+},
+{
+"t": 2.0,
+"type": "lx_tick",
+"gain": -4
+},
+{
+"t": 2.2,
+"type": "m_neck",
+"gain": -3
+},
+{
+"t": 2.3,
+"type": "creak",
+"gain": -16
+},
+{
+"t": 2.6,
+"type": "lx_step",
+"gain": 0
+},
+{
+"t": 2.6,
+"type": "thud",
+"gain": -3
+},
+{
+"t": 3.033,
+"type": "whoosh_quick",
+"gain": 2
+},
+{
+"t": 3.033,
+"type": "creak",
+"gain": -5
+},
+{
+"t": 3.333,
+"type": "lx_step",
+"gain": 11
+},
+{
+"t": 3.333,
+"type": "thud",
+"gain": 8
+},
+{
+"t": 3.333,
+"type": "boom",
+"gain": 7
+},
+{
+"t": 3.367,
+"type": "lx_shatter",
+"gain": -4
+},
+{
+"t": 3.433,
+"type": "breath",
+"gain": 3
+},
+{
+"t": 3.667,
+"type": "pillow",
+"gain": -2
+},
+{
+"t": 3.467,
+"type": "creak",
+"gain": -19
+},
+{
+"t": 3.767,
+"type": "lx_step",
+"gain": -3
+},
+{
+"t": 3.767,
+"type": "thud",
+"gain": -6
+},
+{
+"t": 4.5,
+"type": "creak",
+"gain": -16
+},
+{
+"t": 4.8,
+"type": "lx_step",
+"gain": 0
+},
+{
+"t": 4.8,
+"type": "thud",
+"gain": -3
+},
+{
+"t": 4.9,
+"type": "creak",
+"gain": -10
+},
+{
+"t": 5.2,
+"type": "lx_step",
+"gain": 6
+},
+{
+"t": 5.2,
+"type": "thud",
+"gain": 3
+},
+{
+"t": 5.3,
+"type": "creak",
+"gain": -12
+},
+{
+"t": 5.6,
+"type": "lx_step",
+"gain": 4
+},
+{
+"t": 5.6,
+"type": "thud",
+"gain": 1
+},
+{
+"t": 5.567,
+"type": "creak",
+"gain": -13
+},
+{
+"t": 5.867,
+"type": "lx_step",
+"gain": 3
+},
+{
+"t": 5.867,
+"type": "thud",
+"gain": 0
+},
+{
+"t": 5.833,
+"type": "creak",
+"gain": -10
+},
+{
+"t": 6.133,
+"type": "lx_step",
+"gain": 6
+},
+{
+"t": 6.133,
+"type": "thud",
+"gain": 3
+},
+{
+"t": 6.033,
+"type": "creak",
+"gain": -16
+},
+{
+"t": 6.333,
+"type": "lx_step",
+"gain": 0
+},
+{
+"t": 6.333,
+"type": "thud",
+"gain": -3
+},
+{
+"t": 6.233,
+"type": "creak",
+"gain": -9
+},
+{
+"t": 6.533,
+"type": "lx_step",
+"gain": 7
+},
+{
+"t": 6.533,
+"type": "thud",
+"gain": 4
+},
+{
+"t": 6.433,
+"type": "creak",
+"gain": -15
+},
+{
+"t": 6.733,
+"type": "lx_step",
+"gain": 1
+},
+{
+"t": 6.733,
+"type": "thud",
+"gain": -2
+},
+{
+"t": 6.567,
+"type": "creak",
+"gain": -14
+},
+{
+"t": 6.867,
+"type": "lx_step",
+"gain": 2
+},
+{
+"t": 6.867,
+"type": "thud",
+"gain": -1
+},
+{
+"t": 6.8,
+"type": "creak",
+"gain": -17
+},
+{
+"t": 7.1,
+"type": "lx_step",
+"gain": -1
+},
+{
+"t": 7.1,
+"type": "thud",
+"gain": -4
+},
+{
+"t": 7.0,
+"type": "creak",
+"gain": -17
+},
+{
+"t": 7.3,
+"type": "lx_step",
+"gain": -1
+},
+{
+"t": 7.3,
+"type": "thud",
+"gain": -4
+},
+{
+"t": 7.133,
+"type": "hiss",
+"gain": 0
+},
+{
+"t": 7.267,
+"type": "lx_drag",
+"gain": -8
+}
+]

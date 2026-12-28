@@ -6,7 +6,7 @@ import OpenEXR, numpy as np, air
 from PIL import Image
 bpy.ops.wm.read_factory_settings(use_empty=True); G.setdefault('scans',os.environ.get('SCANS','')); G.setdefault('dir',os.environ.get('KIT','')); src=open(SCENE,encoding='utf-8').read()
 exec(src[:src.index('# ==== world')])                                                   # the scene's own settings come before the kits
-for part in ('kit.py','realkit.py','rig.py','world_winter.py'): exec(compile(open(HERE+'/'+part,encoding='utf-8').read(),part,'exec'))
+for part in ('kit.py','realkit.py','rig.py',G.get('world','world_winter.py')): exec(compile(open(HERE+'/'+part,encoding='utf-8').read(),part,'exec'))
 exec(compile(src,SCENE,'exec'))
 if 'cycles' not in bpy.context.preferences.addons: bpy.ops.preferences.addon_enable(module='cycles')
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=G.get('noise',.04); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=4; cy.diffuse_bounces=2; cy.glossy_bounces=2; cy.transparent_max_bounces=8; cy.transmission_bounces=3; cy.volume_bounces=0; cy.sample_clamp_indirect=6; cy.caustics_refractive=False; cy.caustics_reflective=False

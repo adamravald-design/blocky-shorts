@@ -53,7 +53,7 @@ def bus_body(lit=True):
     return b.obj('busbody')
 def bus_wheel():
     b=B(); Y_=mu.Matrix.Rotation(math.pi/2,4,'Y'); b.cone((-.55,0,0),1.75,1.1,RUBBER,28,ax=Y_); [b.box((0,1.74*math.cos(a),1.74*math.sin(a)),(1.05,.30,.22),RUBBER,(a-math.pi/2,0,0)) for a in np.arange(26)*2*math.pi/26]; b.cone((-.62,0,0),1.0,1.24,CHROME,20,ax=Y_); b.cone((-.68,0,0),.42,1.36,BLACK,12,ax=Y_); [b.cone((-.70,.70*math.cos(a),.70*math.sin(a)),.10,1.40,BLACK,6,ax=Y_) for a in np.arange(8)*math.pi/4]; return b.obj('buswheel')
-def door_side(x=-4.42): b=B(); y=-9.0; b.box((x,y,4.1),(.16,2.5,6.9),BLACK); [b.box((x-.08,y+s*.62,4.3),(.1,1.0,5.7),PANE) for s in(-1,1)]; b.box((x-.1,y,4.1),(.14,.14,6.7),BLACK); return b.obj('busdoor')
+def door_side(x=4.42): b=B(); y=-9.0; b.box((x,y,4.1),(.16,2.5,6.9),BLACK); [b.box((x+.08,y+s*.62,4.3),(.1,1.0,5.7),PANE) for s in(-1,1)]; b.box((x+.1,y,4.1),(.14,.14,6.7),BLACK); return b.obj('busdoor')
 # ---- one leg: hip ball, thigh with a piston, knee, shin that gets thinner, ankle, three claws. Lengths are fixed: the leg is bent, never stretched
 LT,LS=13.5,29.0
 def bone(b,Ln,r0,r1,rings,m=STEEL):                                                  # a beam along -Z from 0 to -Ln
@@ -87,13 +87,15 @@ class Bus:
             if q[1] is not None: q[0].matrix_world=M@q[1]
             else: p=M@q[2]; q[0].matrix_world=zto(p,V(aim))
         for o,p in s.lamps: p=M@p; o.matrix_world=mu.Matrix.Translation(p)@(V(aim)-p).to_track_quat('-Z','Y').to_matrix().to_4x4()
-        for (t,sh,c),h,(f,yw) in zip(s.legs,s.HIPS,feet):
-            H=M@V(h); f=V(f)+V((0,0,.95)); out=M.to_3x3()@V((math.copysign(1,h[0]),0,.95)); K_=knee(H,f,out); t.matrix_world=zto(H,K_,out); sh.matrix_world=zto(K_,f,out); c.matrix_world=mu.Matrix.Translation(f)@mu.Matrix.Rotation(yw,4,'Z')
+        s.seg=[]
+        for (t,sh,c),h,q_ in zip(s.legs,s.HIPS,feet):
+            f,yw=q_[:2]; pt=q_[2] if len(q_)>2 else 0.0
+            H=M@V(h); f=V(f)+V((0,0,.95)); out=M.to_3x3()@V((math.copysign(G.get('kneeout',1.25),h[0]),0,.95)); K_=knee(H,f,out); t.matrix_world=zto(H,K_,out); sh.matrix_world=zto(K_,f,out); c.matrix_world=mu.Matrix.Translation(f)@mu.Matrix.Rotation(yw,4,'Z')@mu.Matrix.Rotation(pt,4,'X'); s.seg.append((H.copy(),K_.copy(),f.copy()))
 def beam_mesh(Ln=95,r=20):                                                           # light that shows in the fog: a soft cone, seen from its side, weaker further out
     if 'beam' in bpy.data.meshes: return bpy.data.meshes['beam']
     m=bpy.data.materials.new('beam'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links; o=node(nt,'ShaderNodeOutputMaterial'); tr=node(nt,'ShaderNodeBsdfTransparent'); em=node(nt,'ShaderNodeEmission'); em.inputs[0].default_value=srgb('#ffc98a'); ad=node(nt,'ShaderNodeAddShader'); tc=node(nt,'ShaderNodeTexCoord'); sp=node(nt,'ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sp.inputs[0])
     u=M2(nt,'DIVIDE',sp.outputs[2],-Ln); fall=M2(nt,'POWER',M2(nt,'MAXIMUM',M2(nt,'SUBTRACT',1.0,u),0.0),2.2); lw=node(nt,'ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; soft=M2(nt,'POWER',M2(nt,'SUBTRACT',1.0,lw.outputs['Facing']),2.4); nz=node(nt,'ShaderNodeTexNoise',i_Scale=.09,i_Detail=5); L.new(node(nt,'ShaderNodeNewGeometry').outputs['Position'],nz.inputs['Vector'])
-    k=M2(nt,'MULTIPLY',M2(nt,'MULTIPLY',fall,soft),M2(nt,'MULTIPLY_ADD',nz.outputs[0],1.3,.1)); lp=node(nt,'ShaderNodeLightPath'); k=M2(nt,'MULTIPLY',k,lp.outputs['Is Camera Ray']); L.new(M2(nt,'MULTIPLY',k,G.get('beamk',.42)),em.inputs[1]); L.new(tr.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],o.inputs[0])
+    k=M2(nt,'MULTIPLY',M2(nt,'MULTIPLY',fall,soft),M2(nt,'MULTIPLY_ADD',nz.outputs[0],1.3,.1)); lp=node(nt,'ShaderNodeLightPath'); k=M2(nt,'MULTIPLY',k,lp.outputs['Is Camera Ray']); kn=M2(nt,'MULTIPLY',k,G.get('beamk',.42)); kn.node.name='power'; L.new(kn,em.inputs[1]); L.new(tr.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],o.inputs[0])
     b=B(); b.cone((0,0,0),.8,Ln,m,48,ax=mu.Matrix.Rotation(math.pi,4,'X'),r2=r); b.f=b.f[:-2]; b.m=b.m[:-2]; b.r=b.r[:-2]; return b.obj('beam')
 # ---- the road
 ASPH=scan('asph','road_damaged',22,'#b9bcc4',1.0,.35,.35,snow=0,dirt=0,k2=('worn_asphalt',31),rv=None,rough=.7)

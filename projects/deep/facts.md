@@ -1,7 +1,7 @@
 # Facts in "How Deep Can You Go?" (checked 2026-12-28)
 | Said | Number | Source |
 |---|---|---|
-| Normal divers turn around | 40 m, the usual recreational limit | general diving rule (PADI); no page opened, check once more before the voice is recorded |
+| Normal divers turn around | 40 m, the usual recreational limit | padi.com/blog/how-deep-can-open-water-vs-advanced-divers-go (search summary: 40 m / 130 ft is the recreational limit) |
 | Deepest scuba dive | 332.35 m, Ahmed Gabr, 2014 | guinnessworldrecords.com/world-records/deepest-scuba-dive-male (still named there) |
 | Burj Khalifa | 828 m | common knowledge |
 | No sunlight below | 1,000 m | oceanservice.noaa.gov/facts/light_travel.html |

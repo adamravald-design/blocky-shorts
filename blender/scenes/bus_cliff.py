@@ -154,13 +154,13 @@ class Class:                                                                    
     def cam(s,f):
         M=BU.M; q=keyf(f,[(S8b,[-16.4,3.6,5.6]),(S8e,[-13.6,5.4,6.5])],'l'); t_=keyf(f,[(S8b,[-3,4.2,6.7]),(S8e,[-3,4.9,6.5])],'l'); w=noise1(f/30,5)*.05; return cam_(A(M@V((q[0],q[1]+w,q[2]+w))),A(M@V(tuple(t_))),56)
 # ==== it walks over the valley in the first sun; its feet are down in the fog
-_fl=fl; fl=lambda x,y:-27.0 if NOW[0]>=S10 else _fl(x,y)
+_fl=fl; fl=lambda x,y:-20.5 if NOW[0]>=S10 else _fl(x,y)
 BY2=lambda f:-52-.50*(f-S10); OF2=[(-9,-17),(9,-17),(-14,-1),(14,-1),(-13,16),(13,16)]; NOW[0]=S10; W2=Walker(plan([[782,810],[768,796,824],[766,794,822],[780,808],[785,813],[771,799,827]],15,BY2,OF2,0,7)); NOW[0]=0
 SUNB=lamp('SUN',(0,0,0),'#ffb46a',.0001,2,(.55,.62,-.24)); b=B(); b.blob((0,0,0),(30,30,30),glow('sunball','#ffd08a',26),4,0); SUNO=put(b.obj('sunball'),(-360,-400,92))[0]; SUNO.hide_render=True
 @shot(S10,S10e)
 class Sunrise:                                                                     # "It was never late."
     def act(s,f):
-        dusk(1.0); HZ['d']=420; SUNO.hide_render=False; SUNB.data.energy=5; [setattr(o,'hide_render',True) for o in PEBO]; y=BY2(f); BU.kn=None; BU.ku=.8; q=(f-S10)/30; pz=19+.5*math.sin(q*6.2); M=bus(f,W2,(0,y,pz),.0,.03+.015*math.sin(q*6.2+1),.03*math.sin(q*3.1),(0,y-90,0)); G['both']=1; inside(7000); children(M,f); G['both']=0; lamps(.6,.15,.1); KEY_.hide_render=True; keylight((60,-20,40),(0,y,18),60000,'#b8c4ea',30,LF_); LR_.data.energy=1; K.solve(rest(),(0,60,0),0); K.show(False); return dict(vols=[fog(f,-13,7,.10,(1.25,.80,.50),(.50,.36,.42))],focus=60)
+        dusk(1.0); HZ['d']=420; SUNO.hide_render=False; SUNB.data.energy=5; [setattr(o,'hide_render',True) for o in PEBO]; y=BY2(f); BU.kn=None; BU.ku=.8; q=(f-S10)/30; pz=17+.5*math.sin(q*6.2); M=bus(f,W2,(0,y,pz),.0,.03+.015*math.sin(q*6.2+1),.03*math.sin(q*3.1),(0,y-90,0)); G['both']=1; inside(7000); children(M,f); G['both']=0; lamps(.6,.15,.1); KEY_.hide_render=True; keylight((60,-20,40),(0,y,18),60000,'#b8c4ea',30,LF_); LR_.data.energy=1; K.solve(rest(),(0,60,0),0); K.show(False); return dict(vols=[fog(f,-13,7,.10,(1.25,.80,.50),(.50,.36,.42))],focus=60)
     def cam(s,f): return ck(f,[(S10,(49,-10,20),(-3,-60,13),58),(S10e,(45,-17,17.5),(-4,-73,14),57)],hand=1.0,s=8)
 PEBO=[o for o,*_ in PEB]
 EYEA.node_tree.nodes['Principled BSDF']; INLIT.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=2.6

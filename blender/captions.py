@@ -3,7 +3,7 @@ import sys, json, re, os
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920; K = W / 720; SIZE = 36 / .548 * K; BASE = (160 + 682) * K; OUT = 4 * K; SH = 2 * K
 def text(w, names):
-    b = re.sub(r"[^\w'’:-]|:(?!\d)", "", w).replace("’", "'"); n = next((x for x in names if x.lower() == b.lower()), None)
+    b = re.sub(r"[^\w'’:,-]|[:,](?!\d)", "", w).replace("’", "'"); n = next((x for x in names if x.lower() == b.lower()), None)
     return n or b.lower()
 def main(words, font, out, names="I,Lumi,Tobias,Dad,Mom,Thursday"):
     names = names.split(","); names += [n + s for n in names for s in ("'s", "'m", "'d", "'ll", "'ve")]; os.makedirs(out, exist_ok=True); F = ImageFont.truetype(font, round(SIZE)); seen = {}; idx = []

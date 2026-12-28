@@ -96,5 +96,6 @@ class Down:                                                                     
     def cam(s,f):
         h=way(f); g=ramp(f,166,C4); o=lerp(lerp((1.2,-13.2,-2.6),(.4,-13.4,-1.4),ramp(f,C3,140)),(1.0,-8.6,-2.7),g); t=lerp(lerp((.3,0,-.6),(-.25,0,-.2),ramp(f,C3,130)),(.5,0,-1.7),g); b_=way(f-3)*.5+way(f+3)*.5; e=b_+o; e[2]+=lerp([5],[0],ramp(f,C3-8,C3+22))[0]*0; tt=b_+t; t_=f/30; e=e+A([noise1(t_,5),0,noise1(t_,8)])*.10; return e,rot_(e,tt,.02*noise1(t_,2)+.05*g),math.radians(62)
 LABELS[:]=[('Burj Khalifa',(12,20,-20),74,C3),('Mount Everest',(8,58,-91),74,C3)]
+if G.get('steps'): q_=[runpose(f/4)[0].get('air',0) for f in range(-8,TO*4+1)]; tell('feet land at '+','.join('%.1f'%((i-8)/4) for i in range(1,len(q_)) if q_[i]==0 and q_[i-1]>0))
 if G.get('labels'): labels(0,C4,G['labels'])
 if G.get('check'): check(*G.get('range',(0,C4)))

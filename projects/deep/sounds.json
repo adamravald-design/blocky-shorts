@@ -11,12 +11,17 @@
 "gain": 2
 },
 {
-"t": 0.267,
+"t": 0.133,
 "type": "hx_step",
 "gain": 2
 },
 {
-"t": 0.533,
+"t": 0.4,
+"type": "hx_step",
+"gain": 2
+},
+{
+"t": 0.667,
 "type": "hx_step",
 "gain": 2
 },
@@ -26,17 +31,12 @@
 "gain": 2
 },
 {
-"t": 0.8,
-"type": "hx_step",
-"gain": 2
-},
-{
 "t": 0.833,
 "type": "w_yell",
 "gain": -7
 },
 {
-"t": 1.133,
+"t": 0.933,
 "type": "whoosh_air",
 "gain": 1
 },

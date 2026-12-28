@@ -34,7 +34,7 @@ jobs:
       - run: pip install -q bpy==5.3.1 OpenEXR pillow scipy numpy && sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libegl1
       - uses: actions/cache@v4
         with: { path: scans, key: "scans-${{ hashFiles('blender/get_scans.py', 'blender/dem.py') }}" }
-      - run: mkdir -p scans/_dem && { [ -f scans/_dem/teton.npz ] || { python blender/get_scans.py scans/ && python blender/dem.py scans/ teton 43.741 -110.802 13 2; }; }
+      - run: mkdir -p scans/_dem && { [ -f scans/_dem/teton.npz ] || { python blender/get_scans.py scans/ && python blender/dem.py scans/ teton 43.741 -110.802 13 2; }; } && { [ -f scans/_dem/everest.npz ] || python blender/dem.py scans/ everest 27.988 86.925 12 2; }
       - env: { K: "${{ matrix.part }}", N: "${{ inputs.machines }}", F: "${{ inputs.frames }}", ST: "${{ inputs.settings }}", SCANS: "scans/", KIT: "blender/kits/${{ inputs.kit }}", SZ: "${{ inputs.size }}", SP: "${{ inputs.samples }}", SCN: "${{ inputs.scene }}" }
         run: |
           set -o pipefail; python blender/share.py "$SCN" "$F" "$K" "$N" > share.txt; cut -c1-150 share.txt

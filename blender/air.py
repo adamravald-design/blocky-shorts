@@ -66,4 +66,16 @@ def water(im,loc,D,dist,W,t=0.0,n=26,seed=0):
         if W.get('rays'): q=look(N1,np.stack([(P[...,0]+dep*sd[0])/W.get('rw',38)+t*.02,(P[...,1]+dep*sd[1])/W.get('rw',38),0*a+t*.03],-1)); a=a*(1+W['rays']*(np.clip((q-.52)*5,0,2.5)-.35)*np.exp(-dep/W.get('rz',120)))
         L+=(deep+top*np.clip(a,0,None)[...,None])*w[...,None]
     zP=lv-(loc[2]+D[...,2]*(s0+ln)); dim=np.exp(-np.clip(zP,0,None)/W['dz']*W.get('dim',.5))[...,None]
-    T=np.exp(-ln/ds)[...,None]*np.exp(-ln[...,None]*np.array(W.get('k',(.012,.003,.001)))); return np.where((ln>0)[...,None],im*T*np.where(ln>0,1,0)[...,None]*dim+L,im).astype(np.float32),ln>0
+    if ln.ndim==2: L=calm(L,ln)
+    T=np.exp(-ln/ds)[...,None]*np.exp(-ln[...,None]*np.array(W.get('k',(.012,.003,.001)))); o=np.where((ln>0)[...,None],im*T*np.where(ln>0,1,0)[...,None]*dim+L,im).astype(np.float32)
+    return (smoothedge(o,ln) if ln.ndim==2 else o),ln>0
+def _sh(a,y,x): return np.roll(np.roll(a,y,0),x,1)
+def calm(L,ln):                                                               # takes the grain out of the water, never across the edge of a thing
+    s=np.zeros_like(L); w=np.zeros(ln.shape,np.float32); tol=.06*ln+.8
+    for y in(-2,-1,0,1,2):
+        for x in(-2,-1,0,1,2): k=np.exp(-((_sh(ln,y,x)-ln)/tol)**2).astype(np.float32)*math.exp(-(x*x+y*y)/5); s+=_sh(L,y,x)*k[...,None]; w+=k
+    return s/w[...,None]
+def smoothedge(o,ln):                                                         # where near meets far the depth is ragged: mix the pixels right there
+    hi=lo=ln
+    for y,x in((0,1),(0,-1),(1,0),(-1,0)): q=_sh(ln,y,x); hi=np.maximum(hi,q); lo=np.minimum(lo,q)
+    e=((hi-lo)>.15*lo+1.0).astype(np.float32); e=np.maximum(e,.5*np.maximum(np.maximum(_sh(e,0,1),_sh(e,0,-1)),np.maximum(_sh(e,1,0),_sh(e,-1,0)))); K_=((.25,.5,.25)); g=sum(_sh(o,y,0)*k for y,k in zip((-1,0,1),K_)); g=sum(_sh(g,0,x)*k for x,k in zip((-1,0,1),K_)); return (o*(1-e[...,None])+g*e[...,None]).astype(np.float32)

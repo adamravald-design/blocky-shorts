@@ -649,37 +649,37 @@
 {
 "t": 14.233,
 "type": "creak",
-"gain": -15
+"gain": -20
 },
 {
 "t": 14.467,
 "type": "creak",
-"gain": -15
+"gain": -20
 },
 {
 "t": 14.533,
 "type": "lx_step",
-"gain": 1
+"gain": -4
 },
 {
 "t": 14.533,
 "type": "thud",
-"gain": -2
+"gain": -7
 },
 {
 "t": 14.667,
 "type": "creak",
-"gain": -15
+"gain": -20
 },
 {
 "t": 14.767,
 "type": "lx_step",
-"gain": 1
+"gain": -4
 },
 {
 "t": 14.767,
 "type": "thud",
-"gain": -2
+"gain": -7
 },
 {
 "t": 14.867,
@@ -689,17 +689,17 @@
 {
 "t": 14.967,
 "type": "lx_step",
-"gain": 1
+"gain": -4
 },
 {
 "t": 14.967,
 "type": "thud",
-"gain": -2
+"gain": -7
 },
 {
 "t": 15.067,
 "type": "creak",
-"gain": -13
+"gain": -18
 },
 {
 "t": 15.167,
@@ -714,47 +714,47 @@
 {
 "t": 15.267,
 "type": "creak",
-"gain": -11
+"gain": -22
 },
 {
 "t": 15.367,
 "type": "lx_step",
-"gain": 3
+"gain": -2
 },
 {
 "t": 15.367,
 "type": "thud",
-"gain": 0
+"gain": -5
 },
 {
 "t": 15.433,
 "type": "creak",
-"gain": -9
+"gain": -13
 },
 {
 "t": 15.567,
 "type": "lx_step",
-"gain": 5
+"gain": -6
 },
 {
 "t": 15.567,
 "type": "thud",
-"gain": 2
+"gain": -9
 },
 {
 "t": 15.667,
 "type": "creak",
-"gain": -9
+"gain": -14
 },
 {
 "t": 15.733,
 "type": "lx_step",
-"gain": 7
+"gain": 3
 },
 {
 "t": 15.733,
 "type": "thud",
-"gain": 4
+"gain": 0
 },
 {
 "t": 15.733,
@@ -764,17 +764,17 @@
 {
 "t": 15.867,
 "type": "creak",
-"gain": -8
+"gain": -19
 },
 {
 "t": 15.967,
 "type": "lx_step",
-"gain": 7
+"gain": 2
 },
 {
 "t": 15.967,
 "type": "thud",
-"gain": 4
+"gain": -1
 },
 {
 "t": 16.033,
@@ -784,17 +784,17 @@
 {
 "t": 16.167,
 "type": "lx_step",
-"gain": 8
+"gain": -3
 },
 {
 "t": 16.167,
 "type": "thud",
-"gain": 5
+"gain": -6
 },
 {
-"t": 16.167,
+"t": 16.233,
 "type": "boom",
-"gain": 3
+"gain": -1
 },
 {
 "t": 16.267,
@@ -860,7 +860,7 @@
 {
 "t": 16.967,
 "type": "creak",
-"gain": -14
+"gain": -24
 },
 {
 "t": 17.0,
@@ -880,72 +880,72 @@
 {
 "t": 17.167,
 "type": "creak",
-"gain": -14
+"gain": -24
 },
 {
 "t": 17.233,
 "type": "creak",
-"gain": -14
+"gain": -24
 },
 {
 "t": 17.267,
 "type": "lx_step",
-"gain": 2
+"gain": -8
 },
 {
 "t": 17.267,
 "type": "thud",
-"gain": -1
+"gain": -11
 },
 {
 "t": 17.333,
 "type": "lx_drag",
-"gain": -3
+"gain": -9
 },
 {
 "t": 17.367,
 "type": "creak",
-"gain": -14
+"gain": -24
 },
 {
 "t": 17.467,
 "type": "lx_step",
-"gain": 2
+"gain": -8
 },
 {
 "t": 17.467,
 "type": "thud",
-"gain": -1
+"gain": -11
 },
 {
 "t": 17.533,
 "type": "lx_step",
-"gain": 2
+"gain": -8
 },
 {
 "t": 17.533,
 "type": "thud",
-"gain": -1
+"gain": -11
 },
 {
 "t": 17.667,
 "type": "lx_step",
-"gain": 2
+"gain": -8
 },
 {
 "t": 17.667,
 "type": "thud",
-"gain": -1
+"gain": -11
 },
 {
 "t": 17.7,
 "type": "hiss",
-"gain": 2
+"gain": -6
 },
 {
-"t": 18.1,
+"t": 18.133,
 "type": "bus_toot",
-"gain": 3
+"gain": -10
 },
 {
 "t": 18.3,
@@ -954,9 +954,9 @@
 "gain": -13
 },
 {
-"t": 18.533,
+"t": 18.6,
 "type": "breath_out",
-"gain": 2
+"gain": -5
 },
 {
 "t": 19.133,
@@ -964,9 +964,9 @@
 "gain": -8
 },
 {
-"t": 19.467,
+"t": 19.767,
 "type": "bus_toot",
-"gain": -7
+"gain": -9
 },
 {
 "t": 20.233,

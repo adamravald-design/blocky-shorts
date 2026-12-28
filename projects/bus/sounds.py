@@ -18,10 +18,10 @@ step(308,0); step(313,1); step(316,-3); step(321,1); step(325,0); step(329,-2); 
 # ---- the road just ended, the valley
 bed(330,503,'hx_wind',-5); on(332,'whoosh_short',-3); on(345,'lx_drag',2); on(348,'pillow',-2); on(354,'breath',4); on(358,'lx_crack2',-4); on(371,'whoosh_air',4); [on(q,'lx_tick',-3) for q in(362,369,377,388)]; on(392,'rumble',-4); on(404,'lx_shatter',-11); on(418,'gull',-16)
 # ---- the legs came closer
-[step(q,-5) for q in(436,443,449)]; [step(q,g) for q,g in((455,-3),(461,-3),(467,-1),(472,1),(479,1),(485,2),(490,0),(497,2),(503,1),(510,-1))]; on(472,'boom',1); on(485,'boom',3); on(490,'whoosh_quick',0); on(495,'breath',4)
+[step(q,-10) for q in(436,443,449)]; [step(q,g) for q,g in((455,-3),(461,-8),(467,-12),(472,-3),(479,-4),(485,-9),(490,0),(497,2),(503,1),(510,-1))]; on(472,'boom',1); on(487,'boom',-1); on(490,'whoosh_quick',0); on(495,'breath',4)
 # ---- it bent down, and it honked, really softly
-bed(503,549,'hx_wind',-9); [step(q,-4) for q in(518,524,526,530)]; on(512,'creak',2); on(520,'lx_drag',-3); on(531,'hiss',2); on(543,'bus_toot',3)
-bed(549,610,'hx_wind',-13); on(556,'breath_out',2); on(574,'lx_tap',-8); on(584,'bus_toot',-7)
+bed(503,549,'hx_wind',-9); [step(q,-14) for q in(518,524,526,530)]; on(512,'creak',2); on(520,'lx_drag',-9); on(531,'hiss',-6); on(544,'bus_toot',-10)
+bed(549,610,'hx_wind',-13); on(558,'breath_out',-5); on(574,'lx_tap',-8); on(593,'bus_toot',-9)
 # ---- the windows, his class
 bed(607,646,'hx_wind',-12); on(609,'creak',-6); on(612,'whoosh_air',-2); on(626,'pop_soft',-2); on(630,'pop_soft',-3); on(634,'pop_soft',-3)
 on(647,'crowd_cheer',-7); bed(646,703,'hx_wind',-16); [on(q,'pop_b',-8) for q in(652,659,667)]; on(676,'w_meet',-9); on(686,'lx_giggle',-4)

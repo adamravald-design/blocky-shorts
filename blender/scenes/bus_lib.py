@@ -153,6 +153,10 @@ def check(a,b):
         if last is not None:
             for i in range(6):
                 d=float(np.linalg.norm(A(S_[i][2])-A(last[i][2]))); air=any(q[0] is not None and q[0]<f<=q[1] for q in W.S[i][1:]) or (i in W.own and f<=W.own[i][0]); (not air and d>1e-4) and note('foot %d slides'%i,f,d); d>3.2 and note('foot %d too fast'%i,f,d)
-        last=S_
+            Mi0=mu.Matrix(lastM).inverted()
+            for i in range(6): d=(Mi@V(S_[i][1])-Mi0@V(last[i][1])).length; d>3.0 and note('knee %d jumps, too fast'%i,f,d)
+            for sd in 'LR':
+                h_=A(K.hand(sd))-A(K.J['torso'][:3,3]); d=float(np.linalg.norm(h_-hand0[sd])); d>1.25 and note('hand %s too fast'%sd,f,d)
+        last=S_; lastM=M; hand0={sd:A(K.hand(sd))-A(K.J['torso'][:3,3]) for sd in 'LR'}
     for k,v in bad.items(): tell('BAD %s: %d pictures, worst %s, %s..%s'%(k,len(v),min(v) if 'fast' not in k and 'stretch' not in k else max(v),v[0][1],v[-1][1]))
     tell('leg lengths used (most %.1f): '%(LT+LS)+', '.join('%d: %.1f-%.1f'%(i,*r) for i,r in sorted(rng.items()))); tell('check done, %d kinds of faults'%len(bad)); sys.stdout.flush(); os._exit(0)

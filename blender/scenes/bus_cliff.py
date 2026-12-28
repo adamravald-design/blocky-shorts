@@ -93,8 +93,8 @@ def klerk(f,face,tgt,lk=1.0):
     if up>0: k_=max((math.sin(math.pi*u)**.8*(1-smooth(clamp((u-.55)/.38))) for u in((f-h[0])/h[1] for h in HOPS) if 0<u<1),default=0.0); p['lL']=rx(.25*k_)@p['lL']; p['lR']=rx(-.18*k_)@p['lR']
     p=lookat(p,loc,yaw,tgt,lk); bag(.08*up-.10*land,.08*up); act(K,loc,yaw,p,face,up); return loc
 def teeter(f):                                                                     # arms swing like wheels, he tips over the edge and gets back
-    u=(f-350)/30; k=math.exp(-max(0,u)*1.5)*ramp(f,346,352); a=u*2*math.pi*2.1; p=lean(rest(),(11*math.exp(-((f-355)/4.5)**2)-9*math.exp(-((f-366)/6)**2))*1.0,3*k*math.sin(a*.5)); c,s_=math.cos(a),math.sin(a)
-    return mix(p,arm(arm(p,'L',(.75,-c,s_*.95+.1)),'R',(.75,c,-s_*.95+.1)),clamp(k*1.25))
+    u=(f-350)/30; k=math.exp(-max(0,u)*1.5)*ramp(f,346,352); a=u*2*math.pi*1.7; p=lean(rest(),(11*math.exp(-((f-355)/4.5)**2)-9*math.exp(-((f-366)/6)**2))*1.0,3*k*math.sin(a*.5)); c,s_=math.cos(a),math.sin(a); w=clamp(k*1.25)
+    return arm(arm(p,'L',lerp((.28,-.18,-.9),(.75,-c,s_*.95+.1),w)),'R',lerp((.24,-.2,-.9),(.75,c,-s_*.95+.1),w))    # the way of the arm is blended, not its turn: it can never flip over
 def look_at_lamps(M): return A(M@V((0,-18.4,3.0)))
 VALY=[o for o in bpy.data.objects if o.name.split('.')[0] in('valley','farside')]
 def common(f,aim,front=1.0,rim=1.0):

@@ -127,6 +127,42 @@ if G.get('side',1):
         def cam(s,f):
             h=at_(f); yw=keyf(f,[(-2,[30]),(TO,[27]),(TI,[14]),(C3,[6])])[0]*D2; el=keyf(f,[(-2,[15]),(TO,[15]),(TO+22,[10]),(TI,[6]),(C3,[5])])[0]*D2; ds=keyf(f,[(-2,[88]),(TO-4,[96]),(TO+22,[232]),(TI+2,[150]),(C3,[118])])[0]; off=keyf(f,[(-2,[13,0,-4]),(TO-4,[11,0,-5]),(TO+22,[4,0,-46]),(TI,[3,0,-14]),(C3,[0,0,-9])])
             sm=np.mean([at_(f+d) for d in range(-5,6)],0); t=lerp(h,sm,.8)+off; e=t+ds*A([math.sin(yw)*math.cos(el),-math.cos(yw)*math.cos(el),math.sin(el)]); q=hit(f,TI,.010,5); return e,rot_(e,t,q*math.sin(f*1.7)),math.radians(40)
+    # ---- the end that is the start again: out of the sea with the bag, over the edge, into the bin with it, and he runs
+    exec(compile(open(HERE+'/scenes/deep_things.py',encoding='utf-8').read(),'deep_things','exec')); K.extra[:]=[e_ for e_ in K.extra if e_[1] not in K.tor[:2]]; [setattr(o,'hide_render',True) for o in K.tor[:3]]; HIDE.append(lambda f:[setattr(q[0],'hide_render',True) for q in SNOW]); BAG=Bag(); HIDE.append(lambda f:BAG.show(False))
+    E1,E2,E3=1316,1337,1359; BIN=A([-57.0,29.0,CZ-.4]); b=B(); BM_=mat('bin','#2f6b4a',.42,Metallic=.2,Coat_Weight=.4)[0]; BD_=mat('bin2','#1d2422',.5)[0]; b.cone(tuple(BIN),4.6,13,BM_,28,r2=5.6); b.cone(tuple(BIN+A([0,0,12.4])),6.1,1.5,BM_,28,r2=6.1); b.cone(tuple(BIN+A([0,0,13.5])),5.2,.5,BD_,28,r2=5.2); [b.cone(tuple(BIN+A([0,0,z])),r_,.8,BM_,28,r2=r_) for z,r_ in((4,5.15),(8.6,5.5))]; b.cone(tuple(BIN+A([0,0,-1.2])),5.0,1.8,BD_,28,r2=5.0); SETS['cut'].append(mk(b,'bin'))
+    from scipy.interpolate import PchipInterpolator as PI
+    _hx=PI([1312,1317,1322,1326,1330,1334,1339],[-3,-3,-6,-19,-42,-58,-66]); _hz=PI([1308,1316,1319,1325,1329,1334,1339],[-96,-30,8,118,142,CZ+HIPZ*SS,CZ+HIPZ*SS]); hu=lambda f:np.mean([A([float(_hx(f+d)),Y0,float(_hz(f+d))]) for d in(-2,-1,0,1,2)],0)
+    UPB=arm(arm(lean(rest(),-4),'L',(.40,-.10,1)),'R',(.75,-.15,-1)); UPB['lL']=_limb(.05,.06); UPB['lR']=_limb(-.12,-.06); OVER=arm(arm(lean(rest(),4),'L',(.75,-.30,.85)),'R',(1,-.2,.25)); OVER['lL']=_limb(.55,.12); OVER['lR']=_limb(-.25,-.12)
+    movers=lambda:[o for L in K.parts.values() for o in L]+[BAG.o]+[q[0] for q in BAG.h]
+    def splash(f,f0,x0,k=1.0):
+        t=(f-f0)/30
+        for o,vx,vy,vz,r,d in DROPS:
+            tt=t-d/30*.4; z=vz*k*tt-110*tt*tt; on=tt>0 and z>-1; o.hide_render=not on
+            if on: o.location=(x0+vx*.7*tt,12+vy*.6*tt,z); o.scale=(r*.9*(1-.35*min(1,tt*1.4)),)*3
+        g=f-f0
+        if not 0<=g<30: return []
+        v=g/30; hh=4+30*math.sin(math.pi*min(1,v*.75+.12)); return [dict(kind='puff',c=(x0,12,hh*.42),r=(7+10*v,8,hh*.62),lo=(x0-30,1,0),hi=(x0+30,23,44),t=f/30,move=(0,0,-1.4),scale=8,amount=(1-v)**.8,soft=1.5,rag=3.4,k=.30,steps=30,lit=(1.0,1.02,1.04),shade=(.60,.72,.80))]
+    SEAH=lambda:dict(AIRH,d=4000,sea=dict(top=(.03,.60,.88),deep=(.0,.003,.012),dz=25,ds=66,rays=1.1,rw=26,rz=70,y=0.,dim=.5,k=(.010,.003,.001)))
+    @shot(E1,E2)
+    class Out:
+        def act(s,f):
+            sets('cut'); day(1.35,5.2,(.35,-.75,.62)); waves(f); h=hu(f); g=ramp(f,1323,1331); r=ramp(f,1327,1337); k_=.30*math.sin(f*.8)*(1-g); p=mix(UPB,OVER,g); p['lL']=p['lL']@_limb(k_,0); p['lR']=p['lR']@_limb(-k_,0); p=mix(p,lean(arm(arm(rest(),'L',(.8,-.3,.3)),'R',(.9,-.2,-.3)),16),r); p['lL']=p['lL']@_limb(.25*r,.06*r); p['lR']=p['lR']@_limb(-.15*r,-.06*r); p=head(p,14*g,-14*(1-g)); whole(K,p,h-A([0,0,.35*SS*r]),rz(.18-.75*g)@rx(-.10*(1-g)+.10*g),SS); K.setface('bigHappy__'); keylight(h+A([18,-60,26]),h,90000,'#fff0dc',26); hb=(K.J['armL']@A([.5,0,-2.05,1]))[:3]; v=hu(f+.5)-hu(f-.5); BAG.pose(f*2,hb,slerp(rz(.4),rz(.4)@ry(-.7),g*(1-r)),4.4,full=.5,sq=.85)
+            return dict(focus=100,vols=splash(f,1318,-4),haze=SEAH(),move=(movers(),v))
+        def cam(s,f): h=hu(f); sm=np.mean([hu(f+d) for d in range(-4,5)],0); g=ramp(f,E1,E2); yw=lerp(.12,.40,g); el=lerp(.02,.22,g); t=lerp(h,sm,.7)+lerp((3,0,10),(6,0,-6),g); ds=lerp(150,140,g); e=t+ds*A([math.sin(yw)*math.cos(el),-math.cos(yw)*math.cos(el),math.sin(el)]); return e,rot_(e,t),math.radians(40)
+    TOSS=1346
+    @shot(E2,E3)
+    class Again:                                                                   # the very same run and the very same camera as the first picture
+        def act(s,f):
+            q=f-E3; sets('cut'); day(1.35,5.2,(.35,-.75,.62)); waves(q); p,l,y=rs(q); hold=1-ramp(f,TOSS-1,TOSS+9); th=ramp(f,TOSS-7,TOSS-2)-ramp(f,TOSS-1,TOSS+3); p=arm(p,'L',(.85,-.25+.5*th,-.35),hold*.85); p=arm(p,'L',(.75,-.95,.30),.9*(ramp(f,TOSS-5,TOSS+3)-ramp(f,TOSS+3,TOSS+13))); K.k=SS; act(K,l,y,p); K.setface('bigHappy__'); h=hipof(K); keylight(h+A([18,-60,26]),h,90000,'#fff0dc',26); hb=(K.J['armL']@A([.5,0,-2.05,1]))[:3]
+            if f<TOSS: BAG.pose(f*2,hb,rz(y)@rx(-.45),4.4,full=.45,sq=.85); s.last=(f,hb)
+            else:
+                pp,ll,yy=rs(TOSS-E3); a=s.tossfrom(); t_=f-TOSS; z0=a[2]-BIN[2]; g9=((30-z0)/7-(10.5-z0)/12)/5; v9=(30-z0)/7+7*g9; u=float(PI([0,4,8,10],[0,.56,.98,1])(min(t_,10))); P=lerp(a,BIN,u); P[2]=a[2]+v9*t_-g9*t_*t_; g_=ease(clamp(t_/7))   # a lob: high over the rim, then straight down into the bin
+                BAG.pose(TOSS*2,P,slerp(rz(yy)@rx(-.45),rz(.5),g_),4.4,full=.45,sq=.85)
+            return dict(focus=100,vols=[],haze=SEAH())
+        def tossfrom(s):
+            if not hasattr(s,'ta'): J_,M_=K.J,K.M; f=TOSS; p,l,y=rs(f-E3); p=arm(p,'L',(.85,-.25,-.35),.85); p=arm(p,'L',(.75,-.95,.30),.9*ramp(f,TOSS-5,TOSS+3)); K.k=SS; K.solve(p,l,y); s.ta=(K.J['armL']@A([.5,0,-2.05,1]))[:3]; K.J,K.M=J_,M_
+            return s.ta
+        def cam(s,f): return [q for q in SHOTS if q.a==-1][0].cam(f-E3)
 # ==== swimming down
 S0=C3-6
 def way(f): d=surge(f,.30)-surge(S0,.30); return A([HC[0]+1.6-1.0*ramp(f,S0,175),HC[1]+.4*math.sin(f*.03),-15-.335*d])       # his hips: always down, faster after every pull

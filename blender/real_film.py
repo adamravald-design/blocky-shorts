@@ -24,13 +24,20 @@ if G.get('dry'):                                                                
 for f in L:
     out=OUTD+'/%05d.png'%f
     if os.path.exists(out): continue
-    t=time.time(); info=frame(f); c0,c,c1=camera(f-.5),camera(f),camera(f+.5); fast_=np.linalg.norm(c1[0]-c0[0])/max(1.0,info.get('focus',10))+np.linalg.norm(c1[1]-c0[1]); co.animation_data_clear(); r.use_motion_blur=bool(fast_>.012)
+    t=time.time(); info=frame(f); c0,c,c1=camera(f-.5),camera(f),camera(f+.5); fast_=np.linalg.norm(c1[0]-c0[0])/max(1.0,info.get('focus',10))+np.linalg.norm(c1[1]-c0[1]); co.animation_data_clear(); MV=info.get('move'); r.use_motion_blur=bool(fast_>.012 or MV)
+    if MV:                                                                       # things that fly along with the camera: they move too while the picture is taken, so they stay sharp
+        for o_ in MV[0]:
+            l_=o_.location.copy()
+            for k,g_ in((0,-.5),(2,.5)): o_.location=l_+V([float(x)*g_ for x in MV[1]]); o_.keyframe_insert('location',frame=k)
+            for fc in (o_.animation_data.action.fcurves if hasattr(o_.animation_data.action,'fcurves') else [x for l in o_.animation_data.action.layers for s_ in l.strips for b_ in s_.channelbags for x in b_.fcurves]):
+                for kp in fc.keyframe_points: kp.interpolation='LINEAR'
+            o_.location=l_
     if r.use_motion_blur:
         for k,q in((0,c0),(2,c1)): aim(co,q); co.keyframe_insert('location',frame=k); co.keyframe_insert('rotation_quaternion',frame=k)
         for fc in (co.animation_data.action.fcurves if hasattr(co.animation_data.action,'fcurves') else [x for l in co.animation_data.action.layers for s_ in l.strips for b_ in s_.channelbags for x in b_.fcurves]):
             for kp in fc.keyframe_points: kp.interpolation='LINEAR'
         sc.frame_set(1)
     else: aim(co,c)
-    bpy.ops.render.render(write_still=True); t1=time.time(); im,Z=rd(raw); GG=dict(G,**info.get('grade',{})); GG['haze']=info['haze']; Image.fromarray(air.finish(im,Z,dict(loc=c[0],rot=c[1],fov=c[2]),GG,info.get('vols',()),f/30,f)).save(out+'.part.png'); os.replace(out+'.part.png',out); tell('picture %d: drawn %.1f s, air %.1f s%s'%(f,t1-t,time.time()-t1,', blur' if r.use_motion_blur else ''))
+    bpy.ops.render.render(write_still=True); [o_.animation_data_clear() for o_ in (MV[0] if MV else ())]; t1=time.time(); im,Z=rd(raw); GG=dict(G,**info.get('grade',{})); GG['haze']=info['haze']; Image.fromarray(air.finish(im,Z,dict(loc=c[0],rot=c[1],fov=c[2]),GG,info.get('vols',()),f/30,f)).save(out+'.part.png'); os.replace(out+'.part.png',out); tell('picture %d: drawn %.1f s, air %.1f s%s'%(f,t1-t,time.time()-t1,', blur' if r.use_motion_blur else ''))
 if os.path.exists(raw): os.remove(raw)
 sys.stdout.flush(); os._exit(0)

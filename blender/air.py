@@ -40,10 +40,18 @@ def march(vols,loc,D,dist,steps=36,seed=0):
             if not len(go): break
         T[ys,xs]=Tl; L[ys,xs]=Lt
     return L,T
+def beams(im,loc,D,dist,B,seed=0,n=40):
+    """Lamps that shine through dark water. p: the lamp, d: where it points, a: half the angle, L: how far the light carries, e: strength, c: colour"""
+    for b in B:
+        p,d=np.asarray(b['p'],float),np.asarray(b['d'],float); d=d/np.linalg.norm(d); L=b.get('L',14.); ta=math.tan(b.get('a',.22)); s0=float(np.linalg.norm(p-loc)); lo=max(0,s0-L*2.2); hi=np.minimum(dist,s0+L*2.2); st=np.clip(hi-lo,0,None)/n; j=np.random.default_rng(seed+5).uniform(0,1,dist.shape); a=np.zeros(dist.shape,np.float32)
+        for i in range(n): P=loc+D*(lo+st*(i+j))[...,None]-p; z=P@d; r2=np.maximum((P*P).sum(-1)-z*z,0); w=b.get('r',.3)+np.clip(z,0,None)*ta; a+=(np.exp(-r2/(w*w*.55))*np.exp(-np.clip(z,0,None)/L)*np.clip(z*2.5,0,1)/(1+w*w*.35)*st).astype(np.float32)
+        im=im+ndi.gaussian_filter(a,max(.8,dist.shape[0]/900))[...,None]*b.get('e',.2)*np.array(b.get('c',(1.,.90,.66)),np.float32)
+    return im
 def finish(im,Z,cam,G,vols=(),t=0.0,seed=0):
     """im: linear picture, Z: depth, cam: dict(loc,rot,fov)"""
     H,W=Z.shape; R=np.array(cam['rot']); loc=np.array(cam['loc'],float); th=math.tan(cam['fov']/2); yy,xx=np.mgrid[0:H,0:W]; d=np.stack([(2*(xx+.5)/W-1)*th*W/H,(1-2*(yy+.5)/H)*th,-np.ones((H,W))],-1)@R.T; ln=np.linalg.norm(d,axis=-1); sky=Z>5e4; dist=np.minimum(Z,1e5)*ln; Pz=loc[2]+d[...,2]*np.minimum(Z,1e5); im=im.astype(np.float32)
     if G['haze'].get('sea'): im,wet=water(im,loc,d/ln[...,None],dist,G['haze']['sea'],t,seed=seed)
+    if G['haze'].get('beams'): im=beams(im,loc,d/ln[...,None],dist,G['haze']['beams'],seed)
     Hz=G['haze']; hh=Hz['h']; z0,z1=loc[2],np.clip(Pz,-20,4000); dz=z1-z0; f0=np.abs(dz)<1; m=np.where(f0,math.exp(-z0/hh),(math.exp(-z0/hh)-np.exp(-z1/hh))/np.where(f0,1,dz)*hh); a=1-np.exp(-np.minimum(dist,6000)/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); a=np.where(wet,0,a) if Hz.get('sea') else a; a=ndi.uniform_filter(ndi.median_filter(a,3),3); im=im*(1-a[...,None])+np.array(Hz['c'],np.float32)*a[...,None]
     if vols:
         s=2 if H>700 else 1; h,w=H//s,W//s; D=(d/ln[...,None])[s//2::s,s//2::s][:h,:w]; far=dist[:h*s,:w*s].reshape(h,s,w,s); near=far.min((1,3)); L,T=march(vols,loc,D,near,seed=seed)

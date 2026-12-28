@@ -7,6 +7,6 @@
 | No sunlight below | 1,000 m | oceanservice.noaa.gov/facts/light_travel.html |
 | Deepest whale dive | 2,992 m, Cuvier's beaked whale, 2013 | guinnessworldrecords.com/world-records/70515-deepest-dive-by-a-mammal |
 | Titanic | about 3,800 m | NOAA |
-| Everest | 8,849 m; top would be about 2,086 m under water | 10,935 - 8,849 |
+| Everest | 8,849 m; hung upside down from the surface its top would be about 2,086 m above the bottom | 10,935 - 8,849 |
 | The bottom | 10,935 m, Challenger Deep (estimates run to 10,994) | NOAA |
 | Plastic bag | 10,898 m, filmed in 1998, JAMSTEC | guinnessworldrecords.com/world-records/562338-deepest-plastic-debris-found-in-the-sea |

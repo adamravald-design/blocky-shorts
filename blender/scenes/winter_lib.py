@@ -81,6 +81,8 @@ def lantern_mesh(m,name,s=1.0):                                                 
 LAN=put(lantern_mesh(LANT,'lantern',.86),(0,0,0))[0]; LANL=lamp('POINT',(0,0,0),'#ffa548',1500,.3); LANM2=lantern_mesh(LANT2,'lantern2',.80); LAN.hide_render=LANL.hide_render=True
 def lantern(pos,yaw=0.0,swing=(0,0),lit=1.0,e=1500,side=(0,0,0)):                 # the only lantern that throws light
     M=fr_(rz(yaw)@rx(swing[0])@ry(swing[1]),pos); place4(LAN,M); c=(M@A([0,0,-1.5,1]))[:3]; LANL.hide_render=bool(lit<.01); LANL.location=tuple(c+A(side)); LANL.data.energy=e*lit; LANB.inputs['Emission Strength'].default_value=9*lit+.02; return c
+def grip(who,sd):                                                                 # where a lantern hangs: inside the fist, just above its underside, so that the handle never comes out through the hand
+    J=who.J['arm'+sd]; k=np.linalg.norm(J[:3,0]); C=(J@A([.5 if sd=='L' else -.5,0,-1.5,1]))[:3]; return C-A([0,0,max(0,.5*k/max(abs(J[2,i])/np.linalg.norm(J[:3,i]) for i in range(3))-.2*k)])
 KEY_=lamp('AREA',(0,0,0),'#ffffff',1,8); KEY_.hide_render=True; KEY2=lamp('AREA',(0,0,0),'#ffffff',1,8); KEY2.hide_render=True
 def keylight(pos,tgt,e,c='#ffffff',size=8,o=None): o=o or KEY_; o.hide_render=False; o.location=tuple(pos); o.data.energy=e; o.data.size=size; o.data.color=srgb(c)[:3]; o.rotation_euler=(V(tuple(tgt))-V(tuple(pos))).to_track_quat('-Z','Y').to_euler()
 def flick(f): t=f/30; return 1+.10*math.sin(t*13)+.07*math.sin(t*23+1)+.04*math.sin(t*41+2)

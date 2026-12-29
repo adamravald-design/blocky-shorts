@@ -1,0 +1,4 @@
+sky_intro 0-268,1404-1435
+sky_high 269-533
+sky_space 534-1063
+sky_moon 1064-1403

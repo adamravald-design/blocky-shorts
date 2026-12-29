@@ -105,7 +105,7 @@ class Prints:                                                                   
     def set(s,f): s.M.sort(key=lambda q:q[0]); s.P.set(f,s.M)
 def printsof(P,W_,f0,f1): return [(f,x,y,yw) for f,x,y,_,_,_,yw in steps_of(P,W_,f0,f1,k=P.k)]
 def tag():                                                                         # his collar with the plate that says who he is
-    b=B(); RD=mat('collar','#c0221c',.5)[0]; GO=mat('gold','#f0c050',.22,Metallic=1.0)[0]; b.cone((0,0,-.07),.36,.05,GO,24,ax=mu.Matrix.Rotation(math.pi/2,4,'X')) if 0 else None; X=[]; n=28; b.box((0,0,0),(1.30,.10,.52),GO); o=mk(b,'tag'); t=put(text('BUFORD',.27,mat('tagt','#3a2208',.5)[0],.02),(0,0,0))[0]; c=B(); [c.box((.0,0,0),(.001,.001,.001),RD)]; r=Rope(40,.085,RD,'collar'); return o,t,r
+    b=B(); RD=mat('collar','#c0221c',.5)[0]; GO=mat('gold','#f2c65c',.36,Metallic=1.0)[0]; b.cone((0,0,-.07),.36,.05,GO,24,ax=mu.Matrix.Rotation(math.pi/2,4,'X')) if 0 else None; X=[]; n=28; tx,tf,_=softbox((1.34,.11,.56),9,5); b.add(tx.tolist(),tf.tolist(),GO); o=mk(b,'tag'); t=put(text('BUFORD',.27,mat('tagt','#3a2208',.5)[0],.02),(0,0,0))[0]; c=B(); [c.box((.0,0,0),(.001,.001,.001),RD)]; r=Rope(40,.085,RD,'collar'); return o,t,r
 def sit(p,a=1.36): p=dict(p); p['lL']=_limb(a,.05); p['lR']=_limb(a-.06,-.05); return p
 def sayk(f,ex,look='',seed=0,talk=True):                                           # a face that really exists
     k=facekey(ex,f/30,talk,look,seed)
@@ -127,8 +127,8 @@ def shadowonly(q): [setattr(o,'visible_camera',False) for _,o in q.o]; [(setattr
 def sway(f,s=0,a=1.0): return (3*math.sin(f/30*1.9+s)*a,4*math.sin(f/30*1.1+s*2)*a)
 def mkcollar(Q):                                                                   # Buford's collar: lies in the fur of his neck; the plate hangs in front and swings a little
     TG_,TT_,CO_=tag(); XT.extend([TG_,TT_]); HIDE.append(lambda f:[setattr(o,'hide_render',True) for o in(TG_,TT_,CO_.o)])
-    def collar(f=0,front=None):                                                        # lies in the fur of his neck; the plate hangs in front and swings a little
-        N=Q.J['neck']; k=Q.k; a=np.linspace(0,2*math.pi,40); C=[(N@A([.92*math.cos(q),.92*math.sin(q)*1.02-.05,.30-.22*math.sin(q)*-1*0-.16*(1-math.sin(q))*.5,1]))[:3] for q in a]; CO_.set(C); R_=Q.J['chest'][:3,:3]/k; c=(Q.J['chest']@A([0,-1.42,.52,1]))[:3]; C=[p_*(1-w_)+c*w_ for p_,w_ in zip(C,[max(0,-math.sin(q))**3 for q in a])]; CO_.set(C); Rt=rz(math.atan2((R_@A([0,-1.,0]))[0],-(R_@A([0,-1.,0]))[1]))@rx(-.10+.10*math.sin(f*.22))@ry(.07*math.sin(f*.31)); p=c+R_@A([0,-.26,-.62])*k; [setattr(o,'hide_render',False) for o in(TG_,TT_)]; TG_.matrix_world=m4x(fr_(Rt*k*.60,p)); TT_.matrix_world=m4x(fr_(Rt@rx(math.pi/2)*k*.60,p+Rt@A([0,-.041,-.0])*k)); return p
+    def collar(f=0,flip=0.):                                                        # lies in the fur of his neck; the plate hangs in front and swings a little
+        N=Q.J['neck']; k=Q.k; a=np.linspace(0,2*math.pi,40); C=[(N@A([.92*math.cos(q),.92*math.sin(q)*1.02-.05,.30-.22*math.sin(q)*-1*0-.16*(1-math.sin(q))*.5,1]))[:3] for q in a]; CO_.set(C); R_=Q.J['chest'][:3,:3]/k; c=(Q.J['chest']@A([0,-1.42,.52,1]))[:3]; C=[p_*(1-w_)+c*w_ for p_,w_ in zip(C,[max(0,-math.sin(q))**3 for q in a])]; CO_.set(C); Rt=rz(math.atan2((R_@A([0,-1.,0]))[0],-(R_@A([0,-1.,0]))[1]))@rx(-.10+.10*math.sin(f*.22))@ry(.07*math.sin(f*.31))@rx(flip); p=c+R_@A([0,-.26,-.62])*k; [setattr(o,'hide_render',False) for o in(TG_,TT_)]; TG_.matrix_world=m4x(fr_(Rt*k*.60,p)); TT_.matrix_world=m4x(fr_(Rt@rx(math.pi/2)*k*.60,p+Rt@A([0,-.041,-.0])*k)); return p
     return collar
 # ---- the checker also looks at the animals: stretched legs, paws that slide, heads that turn too fast, people inside fur, bodies under the ground
 if G.get('check'):

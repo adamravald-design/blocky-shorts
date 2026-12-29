@@ -18,7 +18,7 @@ class Watch:                                                                    
     def cam(s,f): z=G0(CX+.6,CY+29); return ck(f,[(525,(CX+3.4,CY-9,z-1.8),(CX+2.2,CY+29,z+5.0),36),(552,(CX+1.5,CY-6.5,z-1.8),(CX+.4,CY+29,z+4.9),34),(571,(CX+1.0,CY+3.0,z-1.2),(CX+.0,CY+29,z+4.9),34)],.7,s=9)
 
 # ---- now we know him: the same hill, a clear night, and he trots his round
-B2=newq('dog','BUF',1.12); collar=mkcollar(B2); COY=[newq('coyote','C%d'%i,1.0,seed=5+i) for i in range(3)]
+B2=newq('dog','BUF',1.12,fine=2.5); collar=mkcollar(B2); COY=[newq('coyote','C%d'%i,1.0,seed=5+i,fine=2.) for i in range(3)]
 TR=QWalk(B2,[(1085,(CX+18,CY+26)),(1146,(CX-1.0,CY+22.5)),(1158,(CX-3.2,CY+21.0))],'trot',ground=G0,soft=.30)
 CP_=[((CX-10.5,CY+5.0),(CX-22,CY-14),1174),((CX-7.2,CY+2.0),(CX-13,CY-22),1171),((CX-12.8,CY+9.0),(CX-32,CY-4),1177)]; CR=[QWalk(COY[i],[(f0,a),(f0+11,tuple(A(a)+(A(b)-a)*.10)),(f0+53,b)],'gallop',ground=G0,soft=.0) for i,(a,b,f0) in enumerate(CP_)]
 CSN=[QWalk(COY[i],[(1108,tuple(A(a)+A([-3.3,-.5+i*.5]))),(1152,a)],'walk',ground=G0,soft=.3) for i,(a,b,f0) in enumerate(CP_)]

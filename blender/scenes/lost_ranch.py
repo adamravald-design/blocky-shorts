@@ -2,7 +2,7 @@
 G['world']='world_lost.py'; G.setdefault('exp',.25); G.setdefault('sites',['ranch'])
 # ==== world
 exec(compile(open(HERE+'/scenes/lost_lib.py',encoding='utf-8').read(),'lost_lib','exec'))
-BOY=theboy(); RA=therancher(); PEOPLE+=[BOY,RA]; BUF=newq('dog','BUF',1.12); SUND=nrm((.42,.86,.17)); MORN=lambda f,u=.84:dawn(u,SUND); HIDE.append(lambda f:(lit_windows(0),setattr(MILL,'rotation_euler',(0,f*.09,0))))
+BOY=theboy(); RA=therancher(); PEOPLE+=[BOY,RA]; BUF=newq('dog','BUF',1.12,fine=4.); SUND=nrm((.42,.86,.17)); MORN=lambda f,u=.84:dawn(u,SUND); HIDE.append(lambda f:(lit_windows(0),setattr(MILL,'rotation_euler',(0,f*.09,0))))
 collar=mkcollar(BUF)
 dogp=lambda f,jaw=10,t=.75:dict(jaw=jaw+5*math.sin(f*.75),tongue=t,tail=(46,0,14),wag=1.0,f=f)
 # ---- he looks up from his coffee
@@ -41,7 +41,7 @@ def pair(f,bp=None,bf='worried__',by=0.,dog=None,look=None,lw=0.,hug=0.,neck=(0,
 @shot(874,936)
 class Dog:
     def act(s,f):
-        hz=MORN(f); u=ramp(f,913,921); pair(f,bf='worried__' if f<925 else 'happyArcs_smileU_',dog=dict(jaw=4+18*u+4*math.sin(f*.75)*u,tongue=.85*u,tail=(46,0,14),wag=.4+.6*u,f=f),hd=(0,0,10*math.sin(math.pi*clamp((f-922)/16.))),ears=.35*ramp(f,914,919)); collar(f); z=G0(NX,NY); keylight((NX-3,NY-9,z+6),(NX+.3,NY,z+2.6),420,'#ffe0b4',6); return dict(focus=8,haze=hz)
+        hz=MORN(f); u=ramp(f,913,921); pair(f,bf='worried__' if f<925 else 'happyArcs_smileU_',dog=dict(jaw=4+18*u+4*math.sin(f*.75)*u,tongue=.85*u,tail=(46,0,14),wag=.4+.6*u,f=f),hd=(0,0,10*math.sin(math.pi*clamp((f-922)/16.))),ears=.35*ramp(f,914,919)); collar(f,math.pi); z=G0(NX,NY); keylight((NX-3,NY-9,z+6),(NX+.3,NY,z+2.6),420,'#ffe0b4',6); return dict(focus=8,haze=hz)
     def cam(s,f): z=G0(NX,NY); return ck(f,[(874,(NX-.9,NY-7.2,z+.9),(NX+.1,NY,z+.65),30),(894,(NX-.6,NY-7.0,z+1.0),(NX+.3,NY,z+.75),30),(908,(NX-.2,NY-7.4,z+1.9),(NX+.5,NY,z+2.0),36),(921,(NX+.1,NY-8.2,z+3.3),(NX+.55,NY,z+3.5),41),(937,(NX+.1,NY-8.4,z+3.4),(NX+.45,NY,z+3.3),43)],.6,s=24)
 # ---- question and answer
 RQ=(NX-.55,NY-5.6)
@@ -53,7 +53,7 @@ class Q1:
 @shot(978,1030)
 class A1:
     def act(s,f):
-        hz=MORN(f); sh=19*math.sin((f-980)*.62)*ramp(f,979,982)*(1-ramp(f,992,998)); p=head(alive(rest(),f,1,.6),sh,-12+3*math.sin(f*.3)); tr=ramp(f,1007,1016)*(1-ramp(f,1023,1034)); p=arm(p,'R',(.35,-.55,.75),tr); pair(f,bp=p,bf=sayk(f,'happyArcs' if f>996 else 'neutralTalk',talk=True),look=None if f<1000 else BOY.J['head'][:3,3]+A([0,0,.4]),lw=ramp(f,1000,1010)*.8); collar(f); z=G0(NX,NY); keylight((NX-3,NY-8,z+5),(BXY[0],BXY[1],z+2),320,'#ffe0b4',5); return dict(focus=4.5,haze=hz)
+        hz=MORN(f); sh=19*math.sin((f-980)*.62)*ramp(f,979,982)*(1-ramp(f,992,998)); p=head(alive(rest(),f,1,.6),sh,-12+3*math.sin(f*.3)); tr=ramp(f,1007,1016)*(1-ramp(f,1023,1034)); p=arm(p,'R',(.35,-.55,.75),tr); pair(f,bp=p,bf=sayk(f,'happyArcs' if f>996 else 'neutralTalk',talk=True),look=None if f<1000 else BOY.J['head'][:3,3]+A([0,0,.4]),lw=ramp(f,1000,1010)*.8); collar(f,math.pi); z=G0(NX,NY); keylight((NX-3,NY-8,z+5),(BXY[0],BXY[1],z+2),320,'#ffe0b4',5); return dict(focus=4.5,haze=hz)
     def cam(s,f): z=G0(NX,NY); return ck(f,[(978,(BXY[0]-.2,NY-4.9,z+2.35),(BXY[0]+.45,NY,z+2.25),40),(1031,(BXY[0]+.0,NY-4.4,z+2.3),(BXY[0]+.40,NY,z+2.25),39)],.7,s=26)
 @shot(1030,1064)
 class Q2:
@@ -61,12 +61,12 @@ class Q2:
     def cam(s,f): z=G0(NX,NY); return ck(f,[(1030,(NX-2.9,NY+1.5,z+3.0),(RQ[0]+.35,RQ[1],z+4.25),47),(1065,(NX-2.7,NY+1.0,z+3.1),(RQ[0]+.3,RQ[1],z+4.3),45)],.7,s=27)
 @shot(1064,1086)
 class Yep:
-    def act(s,f): hz=MORN(f); nod=20*math.sin(math.pi*clamp((f-1067)/8.)); hd=BOY.J['head'][:3,3]; lk=ramp(f,1069,1079); pair(f,bp=head(alive(rest(),f,1,.6),8*lk,-10+nod,6*lk),bf=sayk(f,'happyArcs',talk=True) if f<1078 else 'happyArcs_smileU_',look=A([BXY[0]+.2,BXY[1]-.6,G0(*BXY)+2.2]),lw=lk,neck=(14*lk,0)); collar(f); z=G0(NX,NY); keylight((NX-3,NY-8,z+5),(BXY[0],BXY[1],z+2.6),340,'#ffe0b4',5); return dict(focus=5,haze=hz)
+    def act(s,f): hz=MORN(f); nod=20*math.sin(math.pi*clamp((f-1067)/8.)); hd=BOY.J['head'][:3,3]; lk=ramp(f,1069,1079); pair(f,bp=head(alive(rest(),f,1,.6),8*lk,-10+nod,6*lk),bf=sayk(f,'happyArcs',talk=True) if f<1078 else 'happyArcs_smileU_',look=A([BXY[0]+.2,BXY[1]-.6,G0(*BXY)+2.2]),lw=lk,neck=(14*lk,0)); collar(f,math.pi); z=G0(NX,NY); keylight((NX-3,NY-8,z+5),(BXY[0],BXY[1],z+2.6),340,'#ffe0b4',5); return dict(focus=5,haze=hz)
     def cam(s,f): z=G0(NX,NY); return ck(f,[(1064,(NX-1.1,NY-6.4,z+2.7),(NX-.30,NY,z+2.75),44),(1087,(NX-1.0,NY-5.8,z+2.7),(NX-.25,NY,z+2.75),43)],.7,s=28)
 @shot(1086,1116)
 class Name:                                                                        # his name is Buford
-    def act(s,f): hz=MORN(f); w=ramp(f,1098,1104); pair(f,bf='happyArcs_smileU_',look=A([NX-.1,NY-9,G0(NX,NY)+3.6]),lw=1.,hd=(0,0,-9+18*ramp(f,1096,1105))); collar(f); z=G0(NX,NY); keylight((NX-3,NY-8,z+6),(DXY[0],DXY[1]-2,z+3),420,'#ffe0b4',5); return dict(focus=5,haze=hz)
-    def cam(s,f): z=G0(NX,NY); return ck(f,[(1086,(NX+.3,NY-8.0,z+2.7),(DXY[0]-.02,NY-1,z+3.0),38),(1117,(NX+.7,NY-7.2,z+2.8),(DXY[0]+.0,NY-1,z+2.95),37)],.7,s=29)
+    def act(s,f): hz=MORN(f); w=ramp(f,1098,1104); pair(f,bf='happyArcs_smileU_',look=A([NX-.1,NY-9,G0(NX,NY)+3.6]),lw=1.,hd=(0,0,-9+18*ramp(f,1096,1105))); collar(f,math.pi*(1-ramp(f,1095,1104))); z=G0(NX,NY); keylight((NX-3,NY-8,z+6),(DXY[0],DXY[1]-2,z+3),420,'#ffe0b4',5); return dict(focus=5,haze=hz)
+    def cam(s,f): z=G0(NX,NY); return ck(f,[(1086,(NX+.3,NY-8.6,z+2.9),(DXY[0]-.02,NY-1,z+3.62),40),(1117,(NX+.7,NY-7.8,z+3.0),(DXY[0]+.0,NY-1,z+3.50),39)],.7,s=29)
 # ---- string cheese on the steps
 HYY=HOUSE[1]; PYY=HYY-6+11.0; HZ_=G0(HOUSE[0],HOUSE[1]-8); STEP=HZ_+DECK-.65; CH_=mat('cheese','#fff2cc',.45,Coat_Weight=.2)[0]
 b=B(); b.cone((0,0,-.05),.11,1.0,CH_,14,r2=.11); CHE=mk(b,'cheese'); PLB=Rope(16,.035,CH_,'cstr'); XT.append(CHE); HIDE.append(lambda f:(setattr(CHE,'hide_render',True),setattr(PLB.o,'hide_render',True)))
@@ -88,7 +88,7 @@ class Steak:
         p=lean(alive(rest(),f,1,.6),10*u*(1-tk)); p=arm(p,'R',(-.05,-.95,-.20*u-.05),1.); p=arm(p,'L',(.12,-.10,-1),1.); wv=ramp(f,1337,1343); p=arm(p,'R',(.45,-.35,-.9),ramp(f,1332,1340)); stand(K,f,*KS,yk,head(p,16,2),'happyArcs__' if f<1326 else 'happyArcs_o_' if f<1334 else 'happyArcs_smileU_'); h=K.hand('R'); hold=h+rz(yk)@A([0,-1.30,.0]); tgt=hold+A([.35,0,.1])
         BUF.pose(b,neck=(8*u*(1-tk),0),head=(-8*tk,hy,0),look=hold if tk<1 else None,lw=u*(1-tk),jaw=jw,tail=(46,0,14),wag=1.0,f=f); M1=fr_(rz(math.pi/2-.05)@rz(math.pi/2)@ry(.0),hold); JW=BUF.J['head']@fr_(rz(0)@I3,(0,-1.76,-.46)); 
         STK.hide_render=False; R1=rz(yk-math.pi/2); R2=(BUF.J['head'][:3,:3]/np.linalg.norm(BUF.J['head'][:3,0])); w=ramp(f,1329,1332); STK.matrix_world=m4x(fr_(slerp(R1@rz(0),R2@rz(math.pi/2),w)*.72,hold*(1-w)+JW[:3,3]*w)); collar(f); keylight((-4,PYY+18,z+7),(0,PYY+9,z+3.4),420,'#fff0d8',6); return dict(focus=10,haze=hz)
-    def cam(s,f): z=G0(*KS); return ck(f,[(1318,(-6.6,PYY+24.0,z+4.0),(.2,PYY+9.3,z+3.1),48),(1334,(-5.8,PYY+22.4,z+3.7),(.4,PYY+9.3,z+3.1),46),(1355,(-4.2,PYY+20.6,z+3.5),(1.0,PYY+9.3,z+3.2),45)],.7,s=33)
+    def cam(s,f): z=G0(*KS); return ck(f,[(1318,(-6.6,PYY+24.0,z+4.0),(.2,PYY+9.3,z+3.1),48),(1334,(-5.8,PYY+22.6,z+3.7),(.30,PYY+9.3,z+3.1),51),(1355,(-4.6,PYY+22.0,z+3.5),(.40,PYY+9.3,z+3.1),52)],.7,s=33)
 # ---- dark again, and back to work
 OUTQ=QWalk(BUF,[(1382,(-1.2,-985.5)),(1418,(1.0,-977.2))],'trot',ground=G0,soft=.25)
 @shot(1354,1412)

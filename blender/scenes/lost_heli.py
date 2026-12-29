@@ -2,7 +2,7 @@
 G['world']='world_lost.py'; G.setdefault('exp',.35); G.setdefault('sites',['pile'])
 # ==== world
 exec(compile(open(HERE+'/scenes/lost_lib.py',encoding='utf-8').read(),'lost_lib','exec'))
-H_=heli(); L1=newq('lion','L1',1.0); L2=newq('lion','L2',1.0,seed=8); PX,PY=420.,40.; g=lambda x,y:G0(x,y)
+H_=heli(); L1=newq('lion','L1',1.0,fine=2.5); L2=newq('lion','L2',1.0,seed=8,fine=2.5); PX,PY=420.,40.; g=lambda x,y:G0(x,y)
 for o in bpy.data.objects: o.hide_viewport=False
 [q.show(False) for q in QUADS]; bpy.context.view_layer.update(); _dg=bpy.context.evaluated_depsgraph_get(); _qo={o.name for q in QUADS for _,o in q.o}; _tx,_ty=np.arange(PX-14,PX+14,.35),np.arange(PY+2,PY+32,.35)
 def _ray(x,y):                                                                     # the highest stone there, measured once, before anybody stands on it
@@ -38,7 +38,7 @@ class Lions:
     def cam(s,f): return ck(f,[(286,(PX-.4,PY+4.0,5.4),(PX-2.9,PY+16,7.0),47),(304,(PX-.9,PY+5.2,5.3),(PX-3.1,PY+16,7.1),44),(327,(PX-1.6,PY+6.8,5.6),(PX-3.3,PY+16,7.3),42)],.8,s=4)
 BPR=Prints(PX-24,PX+2,PY-34,PY+6,.05); _pw=[(PX-4.5,PY+2.),(PX-8,PY-6),(PX-10.6,PY-15),(PX-15,PY-25),(PX-19,PY-33)]; _d=np.r_[0,np.cumsum([math.dist(a,b) for a,b in zip(_pw,_pw[1:])])]
 for i in range(60):
-    s_=.4+i*.78
+    s_=.4+i*1.12
     if s_>_d[-1]-.5: break
     x,y=[np.interp(s_,_d,[p[j] for p in _pw]) for j in(0,1)]; x2,y2=[np.interp(s_+.4,_d,[p[j] for p in _pw]) for j in(0,1)]; a=math.atan2(x2-x,-(y2-y)); sd=.27*(1 if i%2 else -1); BPR.foot(-99,x+math.cos(a)*sd,y+math.sin(a)*sd,a,.66,.19)
 @shot(326,360)

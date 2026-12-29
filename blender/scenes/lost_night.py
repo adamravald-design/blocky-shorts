@@ -2,7 +2,7 @@
 G['world']='world_lost.py'; G.setdefault('exp',.35); G.setdefault('sites',['night','wall','ridge'])
 # ==== world
 exec(compile(open(HERE+'/scenes/lost_lib.py',encoding='utf-8').read(),'lost_lib','exec'))
-BOY=theboy(); PEOPLE+=[BOY]; WILD=shadowonly(newq('dog','WILD',3.5,wild=1.,seed=4,shag=.34)); BUF=newq('dog','BUF',1.12); collar=mkcollar(BUF); KT=Torch(0)
+BOY=theboy(); PEOPLE+=[BOY]; WILD=shadowonly(newq('dog','WILD',3.5,wild=1.,seed=4,shag=.34)); BUF=newq('dog','BUF',1.12,fine=2.5); collar=mkcollar(BUF); KT=Torch(0)
 # ---- the boy walks along the wall; what walks behind us throws its shadow over him
 BW=Walk([(-1.2,(-3.0,7.8,0)),(3.95,(1.0,1.4,0))],'stroll',.52,soft=.05); BPR=Prints(-7,5,-2,12,.05); [BPR.foot(*q) for q in printsof(BOY,BW,-34,117)]
 WX=lambda f:keyf(f,[(0,[-19.]),(24,[-15.]),(70,[-4.5]),(96,[-1.0]),(125,[.6])])[0]

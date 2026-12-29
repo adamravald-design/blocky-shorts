@@ -2,7 +2,7 @@
 G['world']='world_lost.py'; G.setdefault('exp',.40); G.setdefault('sites',['tree'])
 # ==== world
 exec(compile(open(HERE+'/scenes/lost_lib.py',encoding='utf-8').read(),'lost_lib','exec'))
-BOY=theboy(); PEOPLE+=[BOY]; WILD=newq('dog','WILD',1.5,wild=1.,seed=4,shag=.62); BUF=newq('dog','BUF',1.12); collar=mkcollar(BUF); TX,TY=60.4,-63.6; g0=G0(TX,TY); BY=math.pi/2
+BOY=theboy(); PEOPLE+=[BOY]; WILD=newq('dog','WILD',1.5,wild=1.,seed=4,shag=.62); BUF=newq('dog','BUF',1.12,fine=2.5); collar=mkcollar(BUF); TX,TY=60.4,-63.6; g0=G0(TX,TY); BY=math.pi/2
 def lay(f,x,y,yaw,sit,lie,face,look=(0,0),brth=0.,k=.52):                           # sit: 0 stands - 1 sits; lie: 0 upright - 1 on his back, the head a little up
     s_,l=smooth(sit),smooth(lie); p=dict(rest()); a=(92*s_)*D2; p['lL']=_limb(a,.06); p['lR']=_limb(a-.05*s_,-.06); p=lean(p,-70*l+16*math.sin(math.pi*min(1,sit))*(1-l)+6*s_*(1-l)+brth); q=math.sin(math.pi*clamp(sit)); 
     p=arm(p,'L',(.20+.35*q,-.45*s_+.75*q*0,-.9),max(s_,.01)); p=arm(p,'R',(.20+.35*q,-.45*s_,-.9),max(s_,.01))

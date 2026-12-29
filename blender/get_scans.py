@@ -15,6 +15,6 @@ def one(q):
     for u,o in L:
         assert '..' not in o; cu(u,D+a+'/'+o)
     return a,sum(os.path.getsize(os.path.join(r,x)) for r,_,fs in os.walk(D+a) for x in fs)//1000
-LIST='''m:namaqualand_cliff_02:2k m:namaqualand_cliff_01:2k m:rock_face_01:2k m:boulder_01:1k m:namaqualand_boulder_05:1k t:brown_mud_dry:2k t:dirt:2k t:snow_02:2k t:clay_roof_tiles_02:1k t:plastered_wall_04:1k t:brown_planks_09:1k t:aerial_rocks_02:2k t:rock_face_03:2k t:large_sandstone_blocks_01:2k h:qwantani_puresky:2k t:road_damaged:2k t:worn_asphalt:2k t:rusty_metal_02:1k t:rusty_painted_metal:1k t:forest_floor:2k t:brown_mud_leaves_01:2k m:fern_02:1k m:grass_medium_01:1k'''.split()
+LIST='''m:namaqualand_cliff_02:2k m:namaqualand_cliff_01:2k m:rock_face_01:2k m:boulder_01:1k m:namaqualand_boulder_05:1k t:brown_mud_dry:2k t:dirt:2k t:snow_02:2k t:clay_roof_tiles_02:1k t:plastered_wall_04:1k t:brown_planks_09:1k t:aerial_rocks_02:2k t:rock_face_03:2k t:large_sandstone_blocks_01:2k h:qwantani_puresky:2k t:road_damaged:2k t:worn_asphalt:2k t:rusty_metal_02:1k t:rusty_painted_metal:1k t:forest_floor:2k t:brown_mud_leaves_01:2k m:fern_02:1k m:grass_medium_01:1k t:castle_brick_broken_06:1k t:grey_roof_tiles_02:1k'''.split()
 with cf.ThreadPoolExecutor(12) as ex:
     for r in ex.map(lambda q:(lambda:one(q))() ,LIST): print(*r)

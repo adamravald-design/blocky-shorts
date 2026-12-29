@@ -7,6 +7,7 @@ _Last update: 2026-12-28_
 
 | Video | Stayed to watch | Note |
 |---|---|---|
+| **How Deep Is The Ocean?** (`deep`, posted 2026-12-29) | **74.1 %** (1.2K at ~3.5 h) | best stayed % so far, first over the 70 % goal; +3 subs; avg 0:34 of 0:45; waiting for 24-48 h |
 | Never Wake The Mountain | 66.7 % (~16.9K views) | the winner so far: a giant and one rule |
 | Gravity Turns Off At Noon | 60.2 % (~3.1K) | second wave of views after ~10 h |
 | If Your Fridge Knocks At 3 AM | 60.1 % (~1K at ~11 h) | first scary one |

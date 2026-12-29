@@ -13,6 +13,7 @@ Tool: `scripts/story_strength.py <stories.json>` (free, public pages): the middl
 | church on wheels, Kiruna | 21 | 252 | 0 | 456K |
 | lighthouse girl / Kate Shelley / blizzard teacher / Togo | 9-24 | 101-1,200 | 0-1 | 20K-183K |
 
+- "Best ever seen" only means that the title has the words (dog, whale, bus, ship); it may be another story. Real clips of THIS dog: news clips 9K-411K a year ago; no blocky version found on 2026-12-29 in five searches.
 - The topic does not lift the middle: about 1,200 for everybody. It changes how often one breaks out. Old history almost never does; modern, one ordinary person, one small detail that saved somebody, does.
 - Blocky versions of the bus (175K, 29K, 26K) and the whale (66K) broke out within the last two weeks, so the look works, but those two are being copied fast.
 

@@ -1,4 +1,4 @@
-"""How high is the floor of a niche? Free public pages only. python3 scripts/niche_floor.py <outdir>
+"""How high is the floor of a niche? Free public pages only. python3 scripts/niche_floor.py <outdir> [niches.json]
 Many searches per niche, only Shorts 1-14 days old; then whole histories of a random pick of the channels behind them (hits AND misses), so one lucky channel does not decide."""
 import subprocess,re,json,sys,random,urllib.request,urllib.parse,statistics as st,os
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +8,7 @@ N={"blocky stories (now)":"in this world story shorts|in this town story shorts|
 "satisfying 3d, no words":"satisfying 3d loop|satisfying blender animation|oddly satisfying 3d simulation|infinite loop 3d animation|3d marble satisfying shorts|glass shatter 3d satisfying|last gap brick satisfying|blocks fit perfectly 3d satisfying|soft body satisfying 3d|satisfying tiles floor 3d loop",
 "which one wins test 3d":"which bridge can hold 3d|which wheel wins 3d simulation|can the ball pass 3d simulation|which car can climb 3d simulation|guess which one 3d simulation|will it fit 3d simulation|how many to stop hydraulic press 3d|domino chain reaction 3d|marble race 3d which wins|0% vs 100% simulation 3d",
 "how it is built 3d":"how it is built 3d animation shorts|how castles were built 3d|how do they build 3d animation|ancient engineering 3d animation|underground city 3d animation|how tunnels are built 3d|how it works 3d animation shorts|roman engineering 3d shorts|build a house in 3d shorts|bridge construction 3d animation"}
+if len(sys.argv)>2: N=json.load(open(sys.argv[2]))                                   # other niches: a JSON file {name: 'search|search|...'}
 def age(a):
     m=re.search(r'\b(\d+) ?(min|h|d|w|mo|y)\b.*ago',a)
     return None if not m else int(m[1])*dict(min=1/1440,h=1/24,d=1,w=7,mo=30,y=365)[m[2]]

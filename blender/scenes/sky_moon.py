@@ -22,7 +22,7 @@ def pack0(f): fire(f,0,0); [setattr(q[1],'hide_render',True) for q in _FI]
 @shot(1064,1084)
 class Big:
     def act(s,f):
-        SK(.05); u=(f-1064)/20.; r=20*math.exp(1.05*u**1.25); MB.pose((1.5*(1-u),64,-3-2.5*u+r*.92),r/20000.); ST.pose((0,-14,3)); p=alive(LOOSEB,f,1.0); p=head(p,0,-12); fly(f,p,A([0,.0,-2.4])+bob(f),rz(math.pi+.10*math.sin(f*.09))@rx(.10),'shock__',.95,1.0); keylight((-8,-9,7),(0,0,1),900,'#fff4e6',6); return dict(focus=17,haze=NOHAZE)
+        SK(.05); u=max(0,f-1064)/20.; r=20*math.exp(1.05*u**1.25); MB.pose((1.5*(1-u),64,-3-2.5*u+r*.92),r/20000.); ST.pose((0,-14,3)); p=alive(LOOSEB,f,1.0); p=head(p,0,-12); fly(f,p,A([0,.0,-2.4])+bob(f),rz(math.pi+.10*math.sin(f*.09))@rx(.10),'shock__',.95,1.0); keylight((-8,-9,7),(0,0,1),900,'#fff4e6',6); return dict(focus=17,haze=NOHAZE)
     def cam(s,f): return ck(f,[(1064,(.6,-15.6,2.6),(0,10,1.6),56),(1085,(-.4,-13.6,1.6),(0,10,1.8),58)],.5,s=21)
 LOOSEB=arm(arm(lean(rest(),-4),'L',(.75,-.40,-.10)),'R',(.75,-.40,-.10)); LOOSEB['lL']=_limb(.20,.10); LOOSEB['lR']=_limb(-.05,-.10)
 # ---- he lands; and sees that somebody has been here

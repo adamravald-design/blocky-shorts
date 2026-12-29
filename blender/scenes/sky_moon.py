@@ -35,7 +35,7 @@ class Land:
         SK(); MO.pose(f); ST.pose((0,-14,3)); t=f/30; h0=7.6; u=clamp((f-1081)/(LANDF-1081)); z=h0*(1-u)**2+.0; lit=1-ramp(f,LANDF-3,LANDF+3)
         if f<LANDF: p=mix(alive(LOOSEB,f,.8),CROUCH,ramp(f,LANDF-7,LANDF)*.6); g=feet(LX,LY); fly(f,p,g+A([0,0,HIPZ+z]),rz(-.55),'shock__d' if f<1094 else 'nervous__d',.8*lit+.02,1.0)
         else:
-            sq=math.exp(-(f-LANDF)/5.)*math.sin(min(math.pi,(f-LANDF)*.42+.25)); p=mix(CROUCH,rest(),ramp(f,LANDF,LANDF+10)); lk=ramp(f,1101,1117); p=lean(p,8+10*lk,0,0); p=head(p,(-42)*lk,(14)*lk+4,0); p=arm(p,'L',(.45,-.25,-1),.8); p=arm(p,'R',(.45,-.25,-1),.8); p=mix(mix(alive(LOOSEB,LANDF,.8),CROUCH,.6),p,ramp(f,LANDF-1,LANDF+11)); pack0(f); stand(K,f,LX,LY,-.55-.35*lk,p,'nervous__d' if f<1103 else 'nervous__' if f<1107 else 'shock__d' if f<1118 else 'hollowShock__d',-.45*max(0,sq)); 
+            sq=math.exp(-(f-LANDF)/5.)*math.sin(min(math.pi,(f-LANDF)*.42+.25)); p=mix(CROUCH,rest(),ramp(f,LANDF,LANDF+10)); lk=ramp(f,1101,1117); p=lean(p,8+10*lk,0,0); p=head(p,(-42)*lk,(14)*lk+4,0); p=arm(p,'L',(.45,-.25,-1),.8); p=arm(p,'R',(.45,-.25,-1),.8); p=mix(mix(alive(LOOSEB,LANDF,.8),CROUCH,.6),p,ramp(f,LANDF-1,LANDF+11)); pack0(f); stand(K,f,LX,LY,-.55-.35*lk,p,'nervous__d' if f<1103 else 'nervous__' if f<1107 else 'shock__d' if f<1118 else 'shock__d',-.45*max(0,sq)); 
         DU.pose(f,A([LX,LY,MZ(LX,LY)+.05]),1089,every=.02,v=7.5,up=2.4,gr=5.5,z0=MZ(LX,LY),size=.034); keylight((-7,-12,5),(0,-1,2),520,'#fff4e6',6); return dict(focus=11,haze=NOHAZE)
     def cam(s,f): return ck(f,[(1084,(-2.6,-13.0,2.2),(.75,-1.0,3.9),56),(1099,(-2.6,-12.2,3.0),(.65,-1.0,2.35),53),(1124,(-2.4,-10.8,3.6),(.45,-1.0,1.95),51)],.5,s=22)
 # ---- he follows them

@@ -50,7 +50,7 @@ UPW=arm(arm(lean(rest(),-8),'L',(.55,.12,-1)),'R',(.55,.12,-1))
 class Edge:                                                                        # he comes up through the thin blue line; then there is only black, and silence
     def act(s,f):
         u=ramp(f,734,768); SKY(.90+.10*ramp(f,738,756),5.8); km(58+42*u+.14*max(0,f-768)); ST.pose((0,-20,3),.35+.65*ramp(f,738,760)); t=f/30; p=mix(alive(UPW,f,.6),alive(LOOSE,f,.9),ramp(f,752,772)); p=head(p,34*math.sin((f-770)*.055)*ramp(f,768,780),-14*(1-ramp(f,752,766))-6)
-        fly(f,p,A([0,0,-3.2+3.4*ramp(f,734,764)])+bob(f,2,.8),rz(.25*ramp(f,760,796))@rx(-.10*(1-ramp(f,748,764))),'nervous__' if f<760 else 'shock__u' if f<784 else 'hollowShock__u',.95-.35*ramp(f,752,768),.8); keylight(A([-7,-12,7]),A([0,0,3]),1300,'#fff4e6',6); return dict(focus=16,haze=NOHAZE)
+        fly(f,p,A([0,0,-3.2+3.4*ramp(f,734,764)])+bob(f,2,.8),rz(.25*ramp(f,760,796))@rx(-.10*(1-ramp(f,748,764))),'nervous__' if f<760 else 'shock__u' if f<784 else 'shock__u',.95-.35*ramp(f,752,768),.8); keylight(A([-7,-12,7]),A([0,0,3]),1300,'#fff4e6',6); return dict(focus=16,haze=NOHAZE)
     def cam(s,f): return ck(f,[(738,(.8,-12.0,-.6),(0,0,3.6),58),(762,(.3,-14.5,2.6),(0,0,2.7),56),(799,(-1.2,-19.0,4.6),(0,0,2.0),56)],.35,s=12)
 @shot(798,837)
 class Mute:                                                                        # he shouts as loud as he can. Nothing.
@@ -62,7 +62,7 @@ class Mute:                                                                     
 class Stat:
     def act(s,f):
         SKY(1,6.0); km(400); ST.pose((0,-20,3)); t=f/30; u=(f-837)/71.; SS.hide_render=False; SS.location=(2.0,86-5*u,52-19*ramp(f,832,900)); SS.rotation_euler=(.42,.16+.03*u,-.42+.10*u)
-        p=mix(alive(LOOSE,f,.8),alive(arm(lean(rest(),-10),'L',(.70,-.70,.20)),f,.7),ramp(f,856,868)); p=head(p,0,-6-20*ramp(f,846,860)); fly(f,p,A([-.9,0,-2.2])+bob(f,3),rz(-.12+math.pi*0),'nervous__' if f<850 else 'shock__u' if f<878 else 'hollowShock__u',.62,.7); keylight(A([-7,-12,4]),A([0,0,1]),1300,'#fff4e6',6); return dict(focus=18,haze=NOHAZE)
+        p=mix(alive(LOOSE,f,.8),alive(arm(lean(rest(),-10),'L',(.70,-.70,.20)),f,.7),ramp(f,856,868)); p=head(p,0,-6-20*ramp(f,846,860)); fly(f,p,A([-.9,0,-2.2])+bob(f,3),rz(-.12+math.pi*0),'nervous__' if f<850 else 'shock__u' if f<878 else 'shock__u',.62,.7); keylight(A([-7,-12,4]),A([0,0,1]),1300,'#fff4e6',6); return dict(focus=18,haze=NOHAZE)
     def cam(s,f): return ck(f,[(837,(1.6,-15.5,-2.6),(.2,0,3.4),60),(870,(1.2,-15.8,-2.9),(.3,0,3.9),61),(909,(.6,-15.6,-2.9),(.4,0,3.9),60)],.5,s=14)
 @shot(908,959)
 class Window:                                                                      # people live in there; one of them waves

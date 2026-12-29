@@ -571,5 +571,61 @@
   "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
   "source": "elevenlabs",
   "kind": "oneshot"
+ },
+ "ds_night": {
+  "title": "desert night with crickets, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "bed"
+ },
+ "ds_morning": {
+  "title": "morning on a ranch, birds, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "bed"
+ },
+ "ds_heli": {
+  "title": "search helicopter, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "bed"
+ },
+ "ds_pant": {
+  "title": "big dog panting, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "bed"
+ },
+ "ds_bark": {
+  "title": "two deep barks of a big dog, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "ds_yip": {
+  "title": "startled coyote, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "ds_yip2": {
+  "title": "startled coyote, higher, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
+ },
+ "ds_yip3": {
+  "title": "startled coyote, lower, cut by scripts/sfx_lost.py",
+  "creator": "made for this studio",
+  "licence": "ElevenLabs Sound Effects v3, owner's Creator plan",
+  "source": "elevenlabs",
+  "kind": "oneshot"
  }
 }

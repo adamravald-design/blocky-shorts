@@ -1,3 +1,4 @@
+# (source pages opened 2026-12-29: vulture 11,300 m + landed safely (Guinness), Armstrong 19,202 m (Wikipedia), Eustace 41.42 km, hung under the balloon without a capsule (Wikipedia), Duke's plastic-wrapped photo + two sons (Wikipedia), Station crew of 7 aboard (NASA blog 27 Dec 2026). Duke's reason: he asked his kids "Would y'all like to go to the Moon with me?", the photo was his way to do it (slashgear.com/2147553, after Business Insider 2015))
 # Facts in "How High Is The Sky?" (`sky`, checked 2026-12-29 from search summaries; open the pages before the final film)
 | Said | Number | Source |
 |---|---|---|

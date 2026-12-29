@@ -3,3 +3,5 @@ moon.jpg   NASA Scientific Visualization Studio, CGI Moon Kit (LRO / LROC color 
 clouds.jpg Clouds lifted from one real day (22 September 2026): NASA GIBS / Worldview, VIIRS NOAA-20 Corrected Reflectance True Color. We acknowledge the use of imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). Public domain (NASA).
 lights.jpg City lights lifted from NASA Earth Observatory, "Night Lights 2012" (Suomi NPP VIIRS). Public domain (NASA).
 photo_family.jpg, photo_selfie.jpg  our own pictures, drawn with scenes/sky_photo.py.
+
+moon_height.png   NASA Scientific Visualization Studio, CGI Moon Kit (LRO / LOLA elevation), made smaller. Public domain (NASA).

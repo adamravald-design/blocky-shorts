@@ -2,9 +2,9 @@
 import os, runpy
 from PIL import ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'projects/sky'; O_=runpy.run_path(HERE+'/../deep/overlay.py',init_globals=dict(FONT=FONT)); put,lines=O_['put'],O_['lines']; W_=runpy.run_path(HERE+'/way.py'); height,hip,seen,U=[W_[k] for k in('height','hip','seen','U')]
-RX=.070; MARKS=[(828,'828 m')]; TIP=(23000.,15500.,8849*U)
-KM=1000.; _A=[(269,8560),(286,8700),(298,8849),(322,8990),(362,9600),(394,11000),(424,11300),(527,11300),(539,19000),(649,19000),(661,41000),(730,41000),(744,1e5),(829,1e5),(842,4e5),(958,4e5),(985,2.5e6),(1040,1.9e8),(1062,3.844e8),(1386,3.844e8),(1392,3.0e8),(1398,2.0e7),(1404,3000),(1410,300),(1414,20),(1415,1)]; _alt=W_['curve']([(a,b) for a,b in _A],True)
-STOPS=(112,298,424,539,661,744,842,1062)
+RX=.070; MARKS=[(828,'828 m')]; TIP=(22500.,13000.,8849*U)
+KM=1000.; _A=[(269,8560),(286,8700),(298,8849),(322,8990),(362,9600),(394,11000),(424,11300),(527,11300),(539,19000),(649,19000),(661,41000),(737,41000),(745,1e5),(829,1e5),(842,4e5),(958,4e5),(985,2.5e6),(1040,1.9e8),(1062,3.844e8),(1386,3.844e8),(1392,3.0e8),(1398,2.0e7),(1404,3000),(1410,300),(1414,20),(1415,1)]; _alt=W_['curve']([(a,b) for a,b in _A],True)
+STOPS=(112,298,424,539,661,745,842,1062)
 def alt(n): return height(n) if n<269 else _alt(n)
 def say(m):                                                                        # metres first, then kilometres
     if m<9999.5: return f'{round(m):,} m'

@@ -19,7 +19,7 @@ class Boil:                                                                     
         fc='nervous__' if f<556 else 'nervous__l' if f<566 else 'shock__d' if f<586 else 'shock__' if f<594 else 'howl__' if f<616 else 'shock__' if f<638 else 'nervous__r' if f<646 else 'nervous__l'
         h=bob(f,0,.8); fly(f,p,h,rz(.10*math.sin(t*1.3)),fc,.62,.6); M=EYEF().copy(); SP.pose(f,lambda q:M,566,617,596)
         keylight(A([-5,-10,6]),A([0,0,3.6]),780,'#fff2e2',5); return dict(focus=9,haze=dict(c=(.45,.62,.92),d=26000,h=2400,skyk=0,far=60000))
-    def cam(s,f): return ck(f,[(534,(1.6,-10.8,3.5),(.1,0,3.05),40),(566,(.9,-9.2,3.9),(.05,0,3.55),36),(596,(.3,-8.2,4.0),(0,0,3.80),35),(622,(-.4,-8.4,3.8),(0,0,3.65),36),(657,(-1.1,-9.0,3.6),(0,0,3.5),37)],.6,s=9)
+    def cam(s,f): return ck(f,[(534,(1.6,-10.8,3.5),(.1,0,2.75),40),(566,(.9,-9.2,3.5),(.05,0,2.80),37),(596,(.3,-8.2,3.5),(0,0,2.95),36),(622,(-.4,-8.4,3.4),(0,0,2.80),37),(657,(-1.1,-9.0,3.3),(0,0,2.75),38)],.6,s=9)
 # ==== forty-one kilometres: somebody hangs under a balloon, lets go and falls
 MP=A([4.2,7.0,4.6]); DROP=698.
 def fell(f): t=max(0,f-DROP)/30; return A([1.5*t,6.5*t,-24*t*t]) if t<.95 else A([1.5*t,6.5*t,-21.66-34*(t-.95)])
@@ -56,19 +56,19 @@ class Edge:                                                                     
 class Mute:                                                                        # he shouts as loud as he can. Nothing.
     def act(s,f):
         SKY(1,5.8); km(104); ST.pose((0,-9,3)); t=f/30; a=ramp(f,800,807)*(1-ramp(f,820,828)); b=ramp(f,820,829); shout=arm(arm(lean(rest(),-7),'L',(.62,-.95,.42)),'R',(.62,-.95,.42)); ear=arm(lean(rest(),3),'L',(.62,-.30,1.0)); p=mix(mix(alive(LOOSE,f,.8),alive(shout,f,1.2),a),alive(ear,f,.5),b); p=head(p,6*math.sin(t*22)*a-14*b,-12*a+4*b,-9*b); fly(f,p,bob(f,2,.7),rz(.05),'nervous__' if f<801 else 'howl__' if f<821 else 'deadpan__b' if f<824 else 'nervous__l',.6,.7); keylight(A([-5,-10,6]),A([0,0,3.4]),1300,'#fff4e6',5); return dict(focus=9.5,haze=NOHAZE)
-    def cam(s,f): return ck(f,[(798,(-.9,-10.6,3.7),(0,0,3.35),42),(838,(.5,-9.7,3.8),(0,0,3.45),40)],.6,s=13)
+    def cam(s,f): return ck(f,[(798,(-.9,-10.6,3.7),(0,0,2.95),42),(838,(.5,-9.7,3.8),(0,0,3.0),40)],.6,s=13)
 # ==== four hundred kilometres: the Space Station, and somebody in the window
 @shot(837,908)
 class Stat:
     def act(s,f):
         SKY(1,6.0); km(400); ST.pose((0,-20,3)); t=f/30; u=(f-837)/71.; SS.hide_render=False; SS.location=(2.0,86-5*u,52-19*ramp(f,832,900)); SS.rotation_euler=(.42,.16+.03*u,-.42+.10*u)
         p=mix(alive(LOOSE,f,.8),alive(arm(lean(rest(),-10),'L',(.70,-.70,.20)),f,.7),ramp(f,856,868)); p=head(p,0,-6-20*ramp(f,846,860)); fly(f,p,A([-.9,0,-2.2])+bob(f,3),rz(-.12+math.pi*0),'nervous__' if f<850 else 'shock__u' if f<878 else 'hollowShock__u',.62,.7); keylight(A([-7,-12,4]),A([0,0,1]),1300,'#fff4e6',6); return dict(focus=18,haze=NOHAZE)
-    def cam(s,f): return ck(f,[(837,(1.6,-15.5,-2.6),(.2,0,4.0),60),(870,(1.2,-15.8,-2.9),(.3,0,4.8),60),(909,(.6,-15.2,-2.9),(.4,0,4.9),57)],.5,s=14)
+    def cam(s,f): return ck(f,[(837,(1.6,-15.5,-2.6),(.2,0,3.4),60),(870,(1.2,-15.8,-2.9),(.3,0,3.9),61),(909,(.6,-15.6,-2.9),(.4,0,3.9),60)],.5,s=14)
 @shot(908,959)
 class Window:                                                                      # people live in there; one of them waves
     def act(s,f):
-        SKY(1,5.4); km(400); ST.pose((0,-20,3)); t=f/30; [setattr(o,'hide_render',False) for o in CB]; w=arm(rest(),'R',(.42,-.30,1.0)); w['aR']=ry(.30*math.sin(t*13))@w['aR']; q=alive(w,f,.6); q=head(q,-8,2,5*math.sin(t*6)); whole(AS,q,(.35,3.6,-3.0+.10*math.sin(t*2)),rz(-.14)@ry(.05*math.sin(t*1.7)),1.0); AS.setface('happyArcs__' if f<930 else 'happyArcs__b' if f<934 else 'happyArcs__')
-        g=ramp(f,922,932); v=arm(lean(rest(),2),'R',(.50,-.30,1.0)); v['aR']=ry(.30*math.sin(t*13)*ramp(f,928,934))@v['aR']; p=mix(alive(LOOSE,f,.7),alive(v,f,.4),g); p=head(p,34,2); fly(f,p,A([-3.3,-5.6,-3.4])+bob(f,4,.8),rz(1.95),'shock__' if f<924 else 'bigHappy__',.5,.5)
+        SKY(1,5.4); km(400); ST.pose((0,-20,3)); t=f/30; [setattr(o,'hide_render',False) for o in CB]; w=arm(rest(),'R',(.42,-.30,1.0)); w['aR']=ry(.30*math.sin(t*13))@w['aR']; q=alive(w,f,.6); q=head(q,-8,2,5*math.sin(t*6)); whole(AS,q,(.55,3.6,-2.75+.10*math.sin(t*2)),rz(-.14)@ry(.05*math.sin(t*1.7)),1.0); AS.setface('happyArcs__' if f<930 else 'happyArcs__b' if f<934 else 'happyArcs__')
+        g=ramp(f,922,932); v=arm(lean(rest(),2),'R',(.50,-.30,1.0)); v['aR']=ry(.30*math.sin(t*13)*ramp(f,928,934))@v['aR']; p=mix(alive(LOOSE,f,.7),alive(v,f,.4),g); p=head(p,34,2); fly(f,p,A([-3.9,-5.6,-4.3])+bob(f,4,.8),rz(1.95),'shock__' if f<924 else 'bigHappy__',.5,.5)
         keylight(A([-7,-14,5]),A([-2,-4,0]),1000,'#fff4e6',5); return dict(focus=14,haze=NOHAZE)
     def cam(s,f): return ck(f,[(908,(-4.6,-17.5,1.4),(-1.0,0,-.3),44),(934,(-3.6,-16.2,1.2),(-1.0,0,-.1),43),(960,(-2.8,-15.2,1.0),(-1.0,0,.0),42)],.5,s=15)
 IL=[]

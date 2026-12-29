@@ -2,7 +2,7 @@
 G['world']='world_sky.py'; G.setdefault('exp',.25); G.setdefault('sat',1.14)
 # ==== world
 for n_ in('sky_lib','sky_ground'): exec(compile(open(HERE+'/scenes/%s.py'%n_,encoding='utf-8').read(),n_,'exec'))
-cam.clip_end=4e5; EB=Earth(40000.,105.,20.,0.,real=True,val=1.7,sat=1.12); MB=Earth(20000.,4.,10.,.2,file='moon.jpg',cloud=0,val=.62,sat=.35,p=2.0); ST=Stars(); MO=Moon(0.,1.5,12.); AS=suit(Person('dad',1.0,'ASTRO')); PEOPLE.append(AS); DU=Puffs(1100); DU3=Puffs(200,'mdust3',seed=11)
+cam.clip_end=4e5; EB=Earth(40000.,105.,20.,0.,real=True,val=1.7,sat=1.12); MB=Earth(20000.,G.get('mla',96.),G.get('mlo',-8.),0.,file='moon.jpg',cloud=0,val=G.get('mv',2.1),sat=.55,p=1.0,relief='moon_height.png'); ST=Stars(); MO=Moon(0.,1.5,12.); AS=suit(Person('dad',1.0,'ASTRO')); PEOPLE.append(AS); DU=Puffs(1100); DU3=Puffs(200,'mdust3',seed=11)
 MOM=Person('c6',1.0,'MOM'); DAD=Person('tobias',1.04,'DAD'); B1=Person('c3',.72,'BOY1'); B2=Person('c1',.62,'BOY2'); FAM=[MOM,DAD,B1,B2]; PEOPLE+=FAM
 PF=flatpic('phf',SPACE+'photo_family.jpg',1.9,1.55); PS=flatpic('phs',SPACE+'photo_selfie.jpg',1.9,1.55); HIDE.append(lambda f:[setattr(o,'hide_render',True) for o in PF+PS])
 SUNM=(-.74,-.34,.40); SK=lambda fill=.07:black(1,6.4,SUNM,fill); MZ=MO.h; feet=lambda x,y:A([x,y,MZ(x,y)])
@@ -22,7 +22,7 @@ def pack0(f): fire(f,0,0); [setattr(q[1],'hide_render',True) for q in _FI]
 @shot(1064,1084)
 class Big:
     def act(s,f):
-        SK(.05); u=max(0,f-1064)/20.; r=20*math.exp(1.05*u**1.25); MB.pose((1.5*(1-u),64,-3-2.5*u+r*.92),r/20000.); ST.pose((0,-14,3)); p=alive(LOOSEB,f,1.0); p=head(p,0,-12); fly(f,p,A([0,.0,-2.4])+bob(f),rz(math.pi+.10*math.sin(f*.09))@rx(.10),'shock__',.95,1.0); keylight((-8,-9,7),(0,0,1),900,'#fff4e6',6); return dict(focus=17,haze=NOHAZE)
+        SK(.05); u=max(0,f-1064)/20.; r=20*math.exp(.80*u**1.25); MB.pose((1.5*(1-u),64,-3-2.5*u+r*.92),r/20000.); ST.pose((0,-14,3)); p=alive(LOOSEB,f,1.0); p=head(p,0,-12); fly(f,p,A([0,.0,-2.4])+bob(f),rz(math.pi+.10*math.sin(f*.09))@rx(.10),'shock__',.95,1.0); keylight((-8,-9,7),(0,0,1),900,'#fff4e6',6); return dict(focus=17,haze=NOHAZE)
     def cam(s,f): return ck(f,[(1064,(.6,-15.6,2.6),(0,10,1.6),56),(1085,(-.4,-13.6,1.6),(0,10,1.8),58)],.5,s=21)
 LOOSEB=arm(arm(lean(rest(),-4),'L',(.75,-.40,-.10)),'R',(.75,-.40,-.10)); LOOSEB['lL']=_limb(.20,.10); LOOSEB['lR']=_limb(-.05,-.10)
 # ---- he lands; and sees that somebody has been here
@@ -46,7 +46,7 @@ class Follow:                                                                   
     def act(s,f):
         SK(); photo(PF,PXY,PYAW); ST.pose((0,-14,3)); earth()
         x,y,yaw,p,z=stepper(f); lk=ramp(f,1140,1150); st=ramp(f,1163,1171); p=head(p,14*(1-lk)-10*st,16+10*st,0); p=lean(p,4+12*st); MO.pose(f); pack0(f); stand(K,f,x,y,yaw,p,'nervous__d' if f<1142 else 'nervous__' if f<1150 else 'shock__d' if f<1168 else 'mouthSmall__d',z); keylight((x+1.0,y+11,6),(x,y,2.4),1500,'#fff2e4',5); return dict(focus=10,haze=NOHAZE)
-    def cam(s,f): return ck(f,[(1123,(.6,2.6,2.5),(-4.6,-2.2,2.1),54),(1145,(3.3,6.6,3.3),(-1.0,-.3,2.0),54),(1162,(4.0,9.6,4.0),(1.3,1.9,1.75),52),(1176,(3.7,10.2,4.3),(1.45,2.4,1.75),50)],.8,s=23)
+    def cam(s,f): return ck(f,[(1123,(.6,2.6,2.5),(-4.6,-2.2,2.5),57),(1145,(3.3,6.6,3.3),(-1.0,-.3,2.35),56),(1162,(4.0,9.6,4.0),(1.3,1.9,2.05),54),(1176,(3.7,10.2,4.3),(1.45,2.4,1.95),52)],.8,s=23)
 # a light, slow Moon walk: every step is a small hop; the foot that stands stays where it is
 STEPS=[]; 
 def _mk():

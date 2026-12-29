@@ -1,0 +1,81 @@
+[
+{
+"t": 0.0,
+"type": "sk_ignite",
+"gain": -3
+},
+{
+"t": 0.0,
+"type": "sk_jet",
+"dur": 2.0,
+"gain": -3
+},
+{
+"t": 0.367,
+"type": "w_yell",
+"gain": -7
+},
+{
+"t": 0.467,
+"type": "hx_wind",
+"dur": 7.533,
+"gain": -8
+},
+{
+"t": 0.867,
+"type": "whoosh_air",
+"gain": 3
+},
+{
+"t": 1.467,
+"type": "whoosh_air",
+"gain": -4
+},
+{
+"t": 2.0,
+"type": "sk_jet",
+"dur": 1.467,
+"gain": -3
+},
+{
+"t": 2.467,
+"type": "riser",
+"gain": -12
+},
+{
+"t": 2.8,
+"type": "whoosh_air",
+"gain": 4
+},
+{
+"t": 3.367,
+"type": "whoosh_quick",
+"gain": 3
+},
+{
+"t": 3.467,
+"type": "sk_jet",
+"dur": 4.533,
+"gain": -5
+},
+{
+"t": 3.733,
+"type": "boom",
+"gain": -3
+},
+{
+"t": 3.733,
+"type": "bell_pop",
+"gain": -7
+},
+{
+"t": 5.333,
+"type": "whoosh_air",
+"gain": -12
+},
+{
+"t": 6.2,
+"type": "pop_soft",
+"gain": -8
+}
+]

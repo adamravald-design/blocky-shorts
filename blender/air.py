@@ -9,6 +9,9 @@ def look(N,P): return ndi.map_coordinates(N,[np.mod(P[...,i],1)*N.shape[0] for i
 SUN=np.array([-.50,-.62,.62]); SUN/=np.linalg.norm(SUN)
 def dens(v,P,cheap=False):
     """density at places P. v: dict(kind, c, r, age, amount, scale, ...)"""
+    if v['kind']=='trail':                                                      # the smoke he leaves behind: tables of the way (z, x, y), how thick (r) and how strong (a); the noise grows with the thickness
+        z=P[...,2]; r=np.interp(z,v['zs'],v['rs']); dx=P[...,0]-np.interp(z,v['zs'],v['xs']); dy=P[...,1]-np.interp(z,v['zs'],v['ys']); s=np.interp(z,v['zs'],v['ss']); q=np.stack([dx/r*.55,dy/r*.55,s*.55],-1); n=look(N1,q*.35); n=n if cheap else n*.70+look(N2,q*1.3+.37)*.30
+        return np.clip((1-np.sqrt(dx*dx+dy*dy)/r)*1.5+(n-.5)*3.0,0,1)*np.interp(z,v['zs'],v['as'])*((z>=v['z0'])&(z<v['z1']))
     q=P*(1/v['scale'])+np.array(v.get('move',(0,0,0)))*v['t']; n=look(N1,q*.35); n=n if cheap else n*.72+look(N2,q*1.3+.37)*.28
     if v['kind']=='puff':                                                       # a ball of cloud
         d=np.sqrt((((P-np.array(v['c']))/np.array(v['r']))**2).sum(-1)); return np.clip((1-d)*v.get('soft',1.0)+(n-.5)*v.get('rag',2.6),0,1)*v['amount']
@@ -52,7 +55,7 @@ def finish(im,Z,cam,G,vols=(),t=0.0,seed=0):
     H,W=Z.shape; R=np.array(cam['rot']); loc=np.array(cam['loc'],float); th=math.tan(cam['fov']/2); yy,xx=np.mgrid[0:H,0:W]; d=np.stack([(2*(xx+.5)/W-1)*th*W/H,(1-2*(yy+.5)/H)*th,-np.ones((H,W))],-1)@R.T; ln=np.linalg.norm(d,axis=-1); sky=Z>5e4; dist=np.minimum(Z,1e5)*ln; Pz=loc[2]+d[...,2]*np.minimum(Z,1e5); im=im.astype(np.float32)
     if G['haze'].get('sea'): im,wet=water(im,loc,d/ln[...,None],dist,G['haze']['sea'],t,seed=seed)
     if G['haze'].get('beams'): im=beams(im,loc,d/ln[...,None],dist,G['haze']['beams'],seed)
-    Hz=G['haze']; hh=Hz['h']; z0,z1=loc[2],np.clip(Pz,-20,4000); dz=z1-z0; f0=np.abs(dz)<1; m=np.where(f0,math.exp(-z0/hh),(math.exp(-z0/hh)-np.exp(-z1/hh))/np.where(f0,1,dz)*hh); a=1-np.exp(-np.minimum(dist,6000)/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); a=np.where(wet,0,a) if Hz.get('sea') else a; a=ndi.uniform_filter(ndi.median_filter(a,3),3); im=im*(1-a[...,None])+np.array(Hz['c'],np.float32)*a[...,None]
+    Hz=G['haze']; hh=Hz['h']; z0,z1=loc[2],np.clip(Pz,-20,4000); dz=z1-z0; f0=np.abs(dz)<1; m=np.where(f0,math.exp(-z0/hh),(math.exp(-z0/hh)-np.exp(-z1/hh))/np.where(f0,1,dz)*hh); a=1-np.exp(-np.minimum(dist,Hz.get('far',6000))/Hz['d']*np.clip(m,0,3)); a=np.where(sky,a*Hz.get('skyk',.55),a); a=np.where(wet,0,a) if Hz.get('sea') else a; a=ndi.uniform_filter(ndi.median_filter(a,3),3); im=im*(1-a[...,None])+np.array(Hz['c'],np.float32)*a[...,None]
     if vols:
         s=2 if H>700 else 1; h,w=H//s,W//s; D=(d/ln[...,None])[s//2::s,s//2::s][:h,:w]; far=dist[:h*s,:w*s].reshape(h,s,w,s); near=far.min((1,3)); L,T=march(vols,loc,D,near,seed=seed)
         if s==1: L,T=ndi.gaussian_filter(L,(.6,.6,0)),ndi.gaussian_filter(T,.6)

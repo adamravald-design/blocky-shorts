@@ -13,15 +13,15 @@ def flamemesh(n,m,w0=.55):
 FIREO=flamemesh('fireout',firemat('fireo','#ffd04a','#ff7a10','#d82a04',9,.85,1.0)); FIREI=flamemesh('firein',firemat('firei','#ffffff','#fff2b0','#ffa020',26,1.0,4.0),.7)
 # ==== the jetpack: two fat red tanks with white bands, steel nozzles, small wings, a belt in front
 JR=ownmat('jetred','plastered_wall_04',4,'#e0261c',1.9,.0,.24,bump=.015,wear=('rusty_metal_02',(.72,.82)),dirt=.35,coat=.9); JW=ownmat('jetwhite','plastered_wall_04',4,'#f4f1ea',1.7,.0,.30,bump=.015,dirt=.35,coat=.7); JS=ownmat('jetsteel','rusty_metal_02',4,'#a5abb3',1.1,.2,.28,metal=.9,bump=.03); JD=mat('jetdark','#17181c',.55)[0]; JY=glow('jety','#ffb52a',4)
-TX=.86; TY=1.02
+TX=.86; TY=1.26
 def jetpack(P,flame=(5.2,.62)):
     b=B()
     for s in(-1,1):
         x=s*TX; b.cone((x,TY,1.75),.56,2.35,JR,28,r2=.56); b.blob((x,TY,4.10),(.56,.56,.62),JR,3,0); [b.cone((x,TY,z),.585,.26,JW,28,r2=.585) for z in(2.15,3.55)]; b.cone((x,TY,4.60),.10,.26,JS,12,r2=.05)
         b.cone((x,TY,1.30),.30,.46,JD,20,r2=.44); b.cone((x,TY,.78),.60,.62,JS,28,r2=.32); b.cone((x,TY,.74),.62,.10,JD,28,r2=.62)
         w=[(x+s*.50,TY-.07,3.3),(x+s*.50,TY-.07,2.0),(x+s*1.45,TY-.07,1.45),(x+s*1.45,TY-.07,1.95)]; W2=[(p[0],p[1]+.16,p[2]) for p in w]; b.add(w+W2,[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],JW)
-    b.box((0,TY-.05,3.0),(1.0,.5,1.5),JD); b.box((0,TY+.24,3.05),(.62,.12,.62),JS); b.cone((0,TY+.28,3.05),.2,.1,JY,16,ax=mu.Matrix.Rotation(-math.pi/2,4,'X'))
-    for s in(-1,1): b.box((s*.66,-.50,3.05),(.24,.12,1.95),JD); b.box((s*.66,.24,4.00),(.24,1.6,.10),JD)
+    b.box((0,.86,3.0),(1.0,.95,1.5),JD); b.box((0,TY+.24,3.05),(.62,.12,.62),JS); b.cone((0,TY+.28,3.05),.2,.1,JY,16,ax=mu.Matrix.Rotation(-math.pi/2,4,'X'))
+    for s in(-1,1): b.box((s*.66,-.50,3.05),(.24,.12,1.95),JD); b.box((s*.66,.34,4.00),(.24,1.8,.10),JD)
     b.box((0,-.51,2.55),(2.04,.13,.26),JD); b.box((0,-.60,2.55),(.42,.10,.38),JY.copy() if 0 else JS); P.add('torso',b.obj('jetpack') and mk1(b,'jetpack')); P.fire=[]
     for s in(-1,1):
         for me,k in((FIREO,1.0),(FIREI,.52)): o=put(me,(0,0,0))[0]; o.visible_shadow=False; M=np.diag([flame[1]*(1 if k==1 else .62),flame[1]*(1 if k==1 else .62),flame[0]*k,1.]); M[:3,3]=(s*TX,TY,.74); P.add('torso',o,M); P.fire.append((o,s,k))
@@ -81,3 +81,23 @@ def tufts(n,w,y0,y1,keep=2.2,s=(2.0,4.0)):
         x,y=R.gauss(0,w),R.uniform(y0,y1)
         if math.hypot(x,y)<keep or abs(x-(10*math.sin(y*.012)+13))<6 and y>7: continue
         put(R.choice(GM),(x,y,float(gz(x,y))-.05),(0,0,R.uniform(0,6.3)),R.uniform(*s))
+# ==== the big land seen from high up: fields, woods, a river, more villages, the tallest tower
+def farland(R1=34000.):
+    s=2 if G.get('fast') else 1; m=groundmat(); nt=m.node_tree; L=nt.links; b=nt.nodes['Principled BSDF']; old=b.inputs['Base Color'].links[0].from_socket; P=node(nt,'ShaderNodeNewGeometry').outputs['Position']; sp=node(nt,'ShaderNodeSeparateXYZ'); L.new(P,sp.inputs[0]); X_,Y_=sp.outputs[0],sp.outputs[1]
+    ln=node(nt,'ShaderNodeVectorMath',operation='LENGTH'); L.new(P,ln.inputs[0]); d=ln.outputs['Value']; c=old
+    zm=node(nt,'ShaderNodeValue'); zm.name='zoom'; zm.outputs[0].default_value=0
+    for sc_,a,b_ in((520,900,2200),(2600,7000,16000)):
+        vo=node(nt,'ShaderNodeTexVoronoi',i_Scale=1/sc_,distance='CHEBYCHEV'); L.new(P,vo.inputs['Vector']); q=node(nt,'ShaderNodeSeparateColor'); L.new(vo.outputs['Color'],q.inputs[0]); r=q.outputs[1]; k=srgb('#6f9a34')
+        g=mixc(nt,ramp2(nt,r,.28,.30),srgb('#6b9434'),srgb('#9fb048')); g=mixc(nt,ramp2(nt,r,.52,.54),g,srgb('#d9bd58')); g=mixc(nt,ramp2(nt,r,.70,.72),g,srgb('#4c7f34')); g=mixc(nt,ramp2(nt,r,.88,.90),g,srgb('#b98f4a')); g=mixc(nt,.42,g,old); c=mixc(nt,M2(nt,'MAXIMUM',ramp2(nt,d,a,b_),zm.outputs[0]) if sc_<999 else ramp2(nt,d,a,b_),c,g)
+    n=node(nt,'ShaderNodeTexNoise',i_Scale=1/1500,i_Detail=6,i_Roughness=.6); L.new(P,n.inputs['Vector']); w=M2(nt,'MULTIPLY',ramp2(nt,n.outputs[0],.56,.60),ramp2(nt,d,700,1100)); c=mixc(nt,w,c,srgb('#1f4a26'))
+    yr=M2(nt,'ADD',M2(nt,'ADD',1500.,M2(nt,'MULTIPLY',M2(nt,'SINE',M2(nt,'MULTIPLY',X_,1/780.)),330.)),M2(nt,'MULTIPLY',M2(nt,'SINE',M2(nt,'MULTIPLY',X_,1/2900.)),900.)); rv=M2(nt,'SUBTRACT',1.0,ramp2(nt,M2(nt,'ABSOLUTE',M2(nt,'SUBTRACT',Y_,yr)),80,96)); bank=M2(nt,'SUBTRACT',1.0,ramp2(nt,M2(nt,'ABSOLUTE',M2(nt,'SUBTRACT',Y_,yr)),105,135)); c=mixc(nt,bank,c,srgb('#cdbf86')); c=mixc(nt,rv,c,srgb('#2f86a8'))
+    dt=node(nt,'ShaderNodeVectorMath',operation='DISTANCE'); L.new(P,dt.inputs[0]); dt.inputs[1].default_value=(1560,260,0); t=dt.outputs['Value']; c=mixc(nt,M2(nt,'SUBTRACT',1.0,ramp2(nt,t,560,580)),c,srgb('#cfc4a4')); L.new(c,b.inputs['Base Color']); ro=node(nt,'ShaderNodeMix'); L.new(rv,ro.inputs[0]); ro.inputs[2].default_value=.9; ro.inputs[3].default_value=.12; L.new(ro.outputs[0],b.inputs['Roughness'])
+    g=lambda n:np.sinh(np.linspace(-1,1,n)*6.0)/np.sinh(6.0)*R1; X,Y=np.meshgrid(g(1100//s),g(1100//s),indexing='ij'); return grid('farland',X,Y,fz(X,Y)+(fbm(X*.12,Y*.12,4,2)-.5)*.5*np.exp(-(X*X+Y*Y)/2e5),m)
+def fz(x,y):
+    x,y=np.asarray(x,float),np.asarray(y,float); d=np.sqrt(x*x+y*y); t=np.sqrt((x-1560)**2+(y-260)**2); yr=1500+330*np.sin(x/780)+900*np.sin(x/2900); z=gz(x,y)*np.clip((t-560)/500,0,1)+np.clip((d-2500)/6000,0,1)*1500*np.maximum(fbm(x/5200+3,y/5200,5,6)-.42,0); w=np.clip((np.abs(y-yr)-90)/220,0,1); return z*w-(1-w)*3
+def hamlets(H,FR):
+    R.seed(77)
+    for cx,cy,n in((-820,520,34),(620,900,30),(-260,1010,26),(-1500,1000,30),(2500,1150,34),(900,2300,30),(-900,2500,34)):
+        for k in range(n):
+            x,y=cx+R.gauss(0,95),cy+R.gauss(0,75); put(R.choice(H),(x,y,float(fz(x,y))-.4),(0,0,R.choice((0,1.57,3.14,4.71))+R.uniform(-.2,.2)),R.uniform(1.1,1.7))
+        for k in range(n): x,y=cx+R.gauss(0,190),cy+R.gauss(0,150); put(R.choice(FR),(x,y,float(fz(x,y))-1),(0,0,R.uniform(0,6)),R.uniform(1,2))

@@ -83,7 +83,7 @@ class Back:
         for e in _FI: N=e[2].copy(); N[2,2]*=max(.02,L_); N[0,0]*=clamp(L_*2,.02,1); N[1,1]*=clamp(L_*2,.02,1); e[2]=N
         whole(K,p,h,rz(sh+.10*fly_*math.sin(f*.3))@slerp(I3,turnb(-2.),q) if q>0 else rz(sh+.10*fly_*math.sin(f*.3)),1.0); K.setface('happyArcs__' if f<1422 else 'nervous__l' if f<1428 else 'shock__'); keylight(h+A([-4,-9,1.5]),h+A([0,0,2]),700,'#fff0dc',4); FLO.location=tuple(h+A([0,.6,-3.6])); FL_.energy=2600*L_; FL_.shadow_soft_size=1.2; FLO.hide_render=L_<.05; ZM.default_value=0; EV.hide_render=OUT_.hide_render=True
         g=1-math.exp(-max(0,f-TD+3)/9.); V_=[puff((( 2.0+6*g)*math.cos(a),1.0+(2.0+6*g)*math.sin(a),.35),(1.6+2*g,1.4+2*g,.7+.6*g),.75*(1-ramp(f,TD+3,TD+17)),t,scale=2.4,steps=16) for a in np.linspace(-.3,3.5,6)] if TD-2<f<TD+17 else []
-        if f>1430: V_+=[v for v in dust(f-1436.) if f-1436>-4.5]
+        if f>1430: V_+=[dict(v,amount=v['amount']*ramp(f,1430.6,1434.2)) for v in dust(f-1436.) if f-1436>-4.7]
         return dict(focus=9.7,vols=clouds(0)+V_,haze=dict(c=(.60,.76,.94),d=1500,h=160,skyk=.12,far=6000))
     def cam(s,f):
         if f>=1434: return wcam(f-1436)

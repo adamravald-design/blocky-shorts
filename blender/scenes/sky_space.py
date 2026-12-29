@@ -27,8 +27,8 @@ HANG=arm(arm(rest(),'L',(.42,-.10,1)),'R',(.42,-.10,1)); DIVE=arm(arm(lean(rest(
 GAWK=arm(arm(lean(rest(),16),'L',(.70,-.60,-.35)),'R',(.70,-.60,-.35)); GAWK['lL']=_limb(-.25,.10); GAWK['lR']=_limb(-.05,-.10)
 KJ=A([-3.0,.6,.2])
 def jumpset(f):
-    SKY(.86,5.8); km(41); t=f/30; up=max(0,f-DROP-1)*.10; sw=.05*math.sin(t*1.4)*(1-ramp(f,DROP-3,DROP)); p=mix(alive(HANG,f,.4),DIVE,ramp(f,DROP-2,DROP+12)); pr=ramp(f,DROP+2,DROP+26)*(1-ramp(f,721,732)); d=fell(f); pos=MP+d+A([math.sin(sw)*-4,0,0]); Rm=ry(sw)@rx(-1.45*pr)@ry(.35*math.sin((f-DROP)*.11)*pr)
-    if f>=722: p=mix(p,HANG,ramp(f,722,733))
+    SKY(.86,5.8); km(41); t=f/30; up=max(0,f-DROP-1)*.10; sw=.05*math.sin(t*1.4)*(1-ramp(f,DROP-3,DROP)); p=mix(alive(HANG,f,.4),DIVE,ramp(f,DROP-2,DROP+12)); pr=ramp(f,DROP+2,DROP+26)*(1-ramp(f,718,737)); d=fell(f); pos=MP+d+A([math.sin(sw)*-4,0,0]); Rm=ry(sw)@rx(-1.45*pr)@ry(.35*math.sin((f-DROP)*.11)*pr)
+    if f>=722: p=mix(p,HANG,ramp(f,722,735))
     p=head(p,(-26 if 0 else 18)*ramp(f,668,680)*(1-ramp(f,692,698)),8); whole(MAN,p,pos,Rm); top=MP+A([0,0,6.9+up*(1+up*.3)])
     for o in BL: o.location=tuple(top); o.hide_render=False; o.rotation_euler=(0,sw*.5,f*.002)
     for q,sg in zip(STR,(1,-1)):
@@ -82,7 +82,7 @@ def esize(f): return math.exp(float(keyf(f,[(955,(math.log(66),)),(985,(math.log
 @shot(959,1064)
 class Lone:
     def act(s,f):
-        SKY(1,5.8,.045); r=esize(f); k=r/RR; c=EARTHAT(f)+A([-3,0,-24])*ramp(-f,-1000,-955); EB.pose(c+A([0,0,r]),k); ST.pose((0,-14,3)); t=f/30; a=ramp(f,985,998); b=ramp(f,1016,1030); w=ramp(f,1048,1056)
+        SKY(1,5.8,.045); r=esize(f); k=r/RR; c=EARTHAT(f)+A([-3,0,-24])*ramp(-f,-1000,-955); EB.pose(c+A([0,0,r]),k); ST.pose((0,-14,3)); t=f/30; a=ramp(f,985,998); b=ramp(f,1016,1030); w=ramp(f,1045,1059)
         p=mix(mix(alive(LOOSE,f,.8),alive(BORED,f,.3),a),alive(BACK,f,.4),b); p=mix(p,alive(LOOSE,f,.9),w); p=head(p,30*ramp(f,964,974)*(1-ramp(f,984,994))+10*b*(1-w),8*a*(1-b)-8*b*(1-w)-6*w,-10*a*(1-b)); R_=rz(.50*ramp(f,961,973)*(1-ramp(f,984,996)))@rx(-.42*b*(1-w))@ry(.12*math.sin(t*.9)*b)
         fc='nervous__l' if f<986 else 'deadpan__' if f<1004 else 'deadpan__b' if f<1008 else 'nervous__l' if f<1020 else 'nervous__u' if f<1034 else 'deadpan__b' if f<1038 else 'deadpan__u' if f<1050 else 'shock__' if f<1064 else 'shock__'
         fly(f,p,A([-.6,0,-.6+.7*b*(1-w)])+bob(f,5,1.2),R_,fc,.55,.7); keylight(A([-6,-12,5]),A([0,0,2.6]),1150,'#fff4e6',6)

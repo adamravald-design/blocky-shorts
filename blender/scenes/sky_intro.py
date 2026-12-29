@@ -73,15 +73,15 @@ class Up:
 # ==== home again: down on the same grass, a smile, a cough from the pack ... and off we go
 _e0,_R0,_a0=wcam(-2.); _t0=_e0-_R0[:,2]*float(WY['dist'](-2.)); H0=hip(-2.); TD=1415.
 SM_=arm(arm(lean(rest(),0),'L',(.42,-.12,-1)),'R',(.42,-.12,-1)); FLR=arm(arm(lean(rest(),8),'L',(.95,-.35,-.25)),'R',(.95,-.35,-.25)); LOOKB=lean(rest(),2)
-def homez(f): u=clamp((TD-f)/(TD-1400.)); q=clamp((f-1428.5)/5.5); return HIPZ+46*u**2.2+(H0[2]-HIPZ)*q*q*(1.6-.6*q)
+def homez(f): u=clamp((TD-f)/(TD-1400.)); q=clamp((f-1428.5)/5.5); return HIPZ+32*u**2.2+(H0[2]-HIPZ)*q*q*(1.6-.6*q)
 @shot(1404,1436)
 class Back:
     def act(s,f):
         if f>=1434: return Up().act(f-1436)
-        gr=clamp((f-1429)/5.); h=A([H0[0]*gr+0*(1-gr),H0[1]*gr,homez(f)]); day(1.85,5.2,(-.50,-.62,.62)); fly_=1-ramp(f,TD-2,TD+5); p=mix(rest(),FLR,fly_); p=mix(p,lean(FLR,-4),math.sin(clamp((f-TD)/9.)*math.pi)*.45); c_=ramp(f,1421,1426); q=clamp((f-1430)/4.); sh=.05*math.sin(f*2.9)*ramp(f,1423,1425)*(1-q); p=head(p,22*c_*(1-q),4*(1-fly_)-6*fly_+8*c_*(1-q),0); p=mix(p,body(-2.),q*q*(3-2*q)); w=ramp(f,TD,TD+8)
+        gr=clamp((f-1429)/5.); h=A([H0[0]*gr+0*(1-gr),H0[1]*gr,homez(f)]); day(1.85,5.2,(-.50,-.62,.62)); fly_=1-ramp(f,TD-2,TD+5); p=mix(rest(),FLR,fly_); p=mix(p,lean(FLR,-4),math.sin(clamp((f-TD)/9.)*math.pi)*.45); c_=ramp(f,1421,1426); q=clamp((f-1426.5)/7.5); sh=.05*math.sin(f*2.9)*ramp(f,1423,1425)*(1-q); p=head(p,22*c_*(1-q),4*(1-fly_)-6*fly_+8*c_*(1-q),0); p=mix(p,body(-2.),q*q*(3-2*q)); w=ramp(f,TD,TD+8)
         t=f/30; sput=ramp(f,1422,1424)*(.35+.35*math.sin(f*2.4)*math.sin(f*1.3)); L_=max(.9*(1-ramp(f,TD-2,TD+4)),sput*(1-q),1.3*q); fire(f)
         for e in _FI: N=e[2].copy(); N[2,2]*=max(.02,L_); N[0,0]*=clamp(L_*2,.02,1); N[1,1]*=clamp(L_*2,.02,1); e[2]=N
-        whole(K,p,h,rz(sh+.10*fly_*math.sin(f*.3))@slerp(I3,turnb(-2.),q) if q>0 else rz(sh+.10*fly_*math.sin(f*.3)),1.0); K.setface('happyArcs__' if f<1422 else 'nervous__l' if f<1430 else 'shock__'); keylight(h+A([-4,-9,1.5]),h+A([0,0,2]),700,'#fff0dc',4); FLO.location=tuple(h+A([0,.6,-3.6])); FL_.energy=2600*L_; FL_.shadow_soft_size=1.2; FLO.hide_render=L_<.05; ZM.default_value=0; EV.hide_render=OUT_.hide_render=True
+        whole(K,p,h,rz(sh+.10*fly_*math.sin(f*.3))@slerp(I3,turnb(-2.),q) if q>0 else rz(sh+.10*fly_*math.sin(f*.3)),1.0); K.setface('happyArcs__' if f<1422 else 'nervous__l' if f<1428 else 'shock__'); keylight(h+A([-4,-9,1.5]),h+A([0,0,2]),700,'#fff0dc',4); FLO.location=tuple(h+A([0,.6,-3.6])); FL_.energy=2600*L_; FL_.shadow_soft_size=1.2; FLO.hide_render=L_<.05; ZM.default_value=0; EV.hide_render=OUT_.hide_render=True
         g=1-math.exp(-max(0,f-TD+3)/9.); V_=[puff((( 2.0+6*g)*math.cos(a),1.0+(2.0+6*g)*math.sin(a),.35),(1.6+2*g,1.4+2*g,.7+.6*g),.75*(1-ramp(f,TD+3,TD+17)),t,scale=2.4,steps=16) for a in np.linspace(-.3,3.5,6)] if TD-2<f<TD+17 else []
         if f>1430: V_+=[v for v in dust(f-1436.) if f-1436>-4.5]
         return dict(focus=9.7,vols=clouds(0)+V_,haze=dict(c=(.60,.76,.94),d=1500,h=160,skyk=.12,far=6000))

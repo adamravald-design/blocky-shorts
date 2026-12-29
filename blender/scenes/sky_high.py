@@ -50,7 +50,7 @@ class Plane:                                                                    
     def act(s,f):
         day(1.75,5.2,(-.50,-.62,.62)); below(f); t=f/30; fl,bn=flapof(f); duck=ramp(f,474,482)*(1-ramp(f,488,498)); aw=ramp(f,509,521)
         VU.pose(birdat(f)-A([0,0,.45])*duck,rz(-.30),1.12,fl-.2*duck,bn,look=(-.30*(1-aw)+.80*aw,.05+.30*duck-.34*aw),lid=.44-.30*ramp(f,474,479)*(1-ramp(f,490,497))+.10*aw,eye=(.30*aw,-.25*aw),neck=-.5*duck+.4*aw)
-        p=alive(STIFF,f,.8); p=lean(p,14*duck); lk=ramp(f,489,499)*(1-ramp(f,503,512)); p=head(p,(-24*lk+42*ramp(f,503,514)),(26*duck-30*lk),0); fc='shock__' if f<474 else 'holdTight__' if f<489 else 'shock__u' if f<503 else 'nervous__l' if f<514 else 'deadpan__' 
+        p=alive(STIFF,f,.8); p=lean(p,14*duck); lk=ramp(f,486,502)*(1-ramp(f,502,518)); p=head(p,(-20*lk+22*ramp(f,502,520)),(26*duck-28*lk),0); fc='shock__' if f<474 else 'holdTight__' if f<489 else 'shock__u' if f<503 else 'nervous__l' if f<514 else 'deadpan__' 
         fly(f,p,KB+bob(f)-A([0,0,.5])*duck,rz(.12+.26*ramp(f,503,516)),fc,.62,.7); keylight(KB+A([-6,-13,3]),KB+A([1,0,3]),1400,'#fff0dc',6)
         c=PLP(f); on=PLY(f)<760 and PLY(f)>-190; vols=[]
         for o in PL: o.hide_render=not on; o.location=tuple(c); o.rotation_euler=(.02,.03*math.sin(t*2),0)

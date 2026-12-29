@@ -35,7 +35,7 @@ class Land:
         SK(); MO.pose(f); ST.pose((0,-14,3)); t=f/30; h0=7.6; u=clamp((f-1081)/(LANDF-1081)); z=h0*(1-u)**2+.0; lit=1-ramp(f,LANDF-3,LANDF+3)
         if f<LANDF: p=mix(alive(LOOSEB,f,.8),CROUCH,ramp(f,LANDF-7,LANDF)*.6); g=feet(LX,LY); fly(f,p,g+A([0,0,HIPZ+z]),rz(-.55),'shock__d' if f<1094 else 'nervous__d',.8*lit+.02,1.0)
         else:
-            sq=math.exp(-(f-LANDF)/5.)*math.sin(min(math.pi,(f-LANDF)*.42+.25)); p=mix(CROUCH,rest(),ramp(f,LANDF,LANDF+10)); lk=ramp(f,1104,1114); p=lean(p,8+10*lk,0,0); p=head(p,(-42)*lk,(14)*lk+4,0); p=arm(p,'L',(.45,-.25,-1),.8); p=arm(p,'R',(.45,-.25,-1),.8); pack0(f); stand(K,f,LX,LY,-.55-.35*lk,p,'nervous__d' if f<1103 else 'nervous__' if f<1107 else 'shock__d' if f<1118 else 'hollowShock__d',-.45*max(0,sq)); 
+            sq=math.exp(-(f-LANDF)/5.)*math.sin(min(math.pi,(f-LANDF)*.42+.25)); p=mix(CROUCH,rest(),ramp(f,LANDF,LANDF+10)); lk=ramp(f,1101,1117); p=lean(p,8+10*lk,0,0); p=head(p,(-42)*lk,(14)*lk+4,0); p=arm(p,'L',(.45,-.25,-1),.8); p=arm(p,'R',(.45,-.25,-1),.8); p=mix(mix(alive(LOOSEB,LANDF,.8),CROUCH,.6),p,ramp(f,LANDF-1,LANDF+11)); pack0(f); stand(K,f,LX,LY,-.55-.35*lk,p,'nervous__d' if f<1103 else 'nervous__' if f<1107 else 'shock__d' if f<1118 else 'hollowShock__d',-.45*max(0,sq)); 
         DU.pose(f,A([LX,LY,MZ(LX,LY)+.05]),1089,every=.02,v=7.5,up=2.4,gr=5.5,z0=MZ(LX,LY),size=.034); keylight((-7,-12,5),(0,-1,2),520,'#fff4e6',6); return dict(focus=11,haze=NOHAZE)
     def cam(s,f): return ck(f,[(1084,(-2.6,-13.0,2.2),(.75,-1.0,3.9),56),(1099,(-2.6,-12.2,3.0),(.65,-1.0,2.35),53),(1124,(-2.4,-10.8,3.6),(.45,-1.0,1.95),51)],.5,s=22)
 # ---- he follows them
@@ -82,14 +82,14 @@ AX,AY=2.35,1.75
 class Lay:
     def act(s,f):
         SK(.09); MO.pose(1100); ST.pose((0,-14,3)); K.show(False); pack0(f); earth((-34,150,66)); dn=ramp(f,1262,1281); rel=ramp(f,1284,1295); b=dn-.55*rel; p=lean(rest(),12+26*b); p=arm(p,'R',(.12,-.80+.42*b,-.62-.30*b)); p=arm(p,'L',(.45,-.35,-.85)); p=head(p,-5,2+12*b*(1-.6*rel)); p['lL']=_limb(-1.30,.06); p['lR']=_limb(-1.30,-.06); whole(AS,p,feet(AX,AY)+A([0,0,.62]),rz(math.pi+.12)); g=PM()
-        H_=AS.J['armR'] if 0 else AS.J['armR']; hd=(H_@np.array([-.45,-.55,-1.95,1.]))[:3]; a=ramp(f,1271,1282); tilt=A(rz(PYAW))@rx(-.50*(1-a)); pos=(hd+A([-.05,.80,-.05]))*(1-a)+(g[:3,3]+A([0,0,.05]))*a; pos[2]=max(pos[2],MZ(*PXY)+.05); photo(PF,(pos[0],pos[1]),0,z=pos[2],Rm=tilt); DU3.pose(f,A([PXY[0],PXY[1],MZ(*PXY)+.02]),1281,v=2.4,up=.9,gr=2.2,z0=MZ(*PXY),size=.018); keylight((-4.5,8.6,4),(1.5,2.5,2),420,'#fff2e2',4); return dict(focus=8,haze=NOHAZE)
-    def cam(s,f): return ck(f,[(1268,(-2.6,11.0,2.8),(1.50,2.7,1.70),43),(1299,(-1.9,10.2,2.5),(1.62,2.9,1.50),42)],.5,s=26)
+        H_=AS.J['armR'] if 0 else AS.J['armR']; hd=(H_@np.array([-.45,-.55,-1.95,1.]))[:3]; a=ramp(f,1271,1282); tilt=A(rz(PYAW))@rx(.70*(1-a)); pos=(hd+A([-.05,.80,-.05]))*(1-a)+(g[:3,3]+A([0,0,.05]))*a; pos[2]=max(pos[2],MZ(*PXY)+.05); photo(PF,(pos[0],pos[1]),0,z=pos[2],Rm=tilt); DU3.pose(f,A([PXY[0],PXY[1],MZ(*PXY)+.02]),1281,v=2.4,up=.9,gr=2.2,z0=MZ(*PXY),size=.018,rim=1.03,yaw=PYAW); keylight((-4.5,8.6,4),(1.5,2.5,2),620,'#fff2e2',4); return dict(focus=8,haze=NOHAZE)
+    def cam(s,f): return ck(f,[(1268,(-2.6,11.0,2.8),(2.85,2.7,1.85),48),(1299,(-1.9,10.2,2.7),(2.40,2.9,1.65),45)],.5,s=26)
 # ---- his whole family on the Moon
 @shot(1298,1352)
 class Family:
     def act(s,f):
         SK(.10); MO.pose(1100); photo(PF,(PXY[0]-1.1,PXY[1]-6.3),.12); ST.pose((0,-14,3)); K.show(False); pack0(f); earth((3,150,52),20.); t=f/30; base=1.9
-        L=[(MOM,-2.12,2.4,1.0,0),(DAD,2.18,2.5,1.04,.6),(B1,-1.05,.1,.72,1.3),(B2,1.45,.0,.62,2.1)]
+        L=[(MOM,-2.12,2.4,1.0,0),(DAD,2.18,2.5,1.04,.6),(B1,-1.18,.1,.72,1.3),(B2,1.62,-.15,.62,2.1)]
         for P,x,y,k,ph in L:
             p=rest(); w=.05*math.sin(t*2.6+ph); hop=0.
             if P is MOM: p=head(p,-24*ramp(f,1322,1334)*(1-ramp(f,1342,1352)),-12)
@@ -104,11 +104,11 @@ P2=A([PXY[0]+2.12,PXY[1]-.12]); P2Y=math.pi-.13
 @shot(1352,1386)
 class Mine:
     def act(s,f):
-        SK(.10); MO.pose(f); photo(PF,PXY,PYAW); ST.pose((0,-14,3)); t0=1359.; T_=19.; x,y=2.75,1.35; rel=ramp(f,1356,1361); p=lean(rest(),10); p=arm(p,'L',(.10,-1.0,-.42)); p=arm(p,'R',(.45,-.25,-.95)); p=head(p,-4,20+6*ramp(f,1360,1376)); pack0(f); stand(K,f,x,y,math.pi-.10,p,'mouthSmall__d' if f<1366 else 'happyArcs__'); hd=(K.J['armL']@np.array([.05,-.45,-2.0,1.]))[:3]; g=feet(*P2)+A([0,0,.05]); st=hd+A([-.02,.72,.05]); u=clamp((f-t0)/T_); pos=st*(1-u)+g*u; pos[2]=st[2]+(g[2]-st[2])*u**1.7; sw=(1-u)*ramp(f,t0,t0+5); photo(PS,(pos[0]+.22*sw*math.sin(u*9),pos[1]),0,z=max(pos[2],g[2]),Rm=A(rz(P2Y))@rx(-.30*(1-ramp(f,t0,t0+5))+.16*sw*math.sin(u*8))@ry(.22*sw*math.sin(u*9+.6))); DU3.pose(f,g,t0+T_,v=2.6,up=1.0,gr=2.2,z0=g[2]-.05,size=.018); keylight((-3.5,9.4,4.5),(2.6,3.5,1),420,'#fff2e2',4); return dict(focus=6.5,haze=NOHAZE)
+        SK(.10); MO.pose(f); photo(PF,PXY,PYAW); ST.pose((0,-14,3)); t0=1359.; T_=19.; x,y=2.75,1.35; rel=ramp(f,1356,1361); p=lean(rest(),10); p=arm(p,'L',(.10,-1.0,-.42)); p=arm(p,'R',(.45,-.25,-.95)); p=head(p,-4,17-7*ramp(f,1366,1382)); pack0(f); stand(K,f,x,y,math.pi-.10,p,'mouthSmall__d' if f<1366 else 'happyArcs__'); hd=(K.J['armL']@np.array([.05,-.45,-2.0,1.]))[:3]; g=feet(*P2)+A([0,0,.05]); st=hd+A([-.02,.72,.05]); u=clamp((f-t0)/T_); pos=st*(1-u)+g*u; pos[2]=st[2]+(g[2]-st[2])*u**1.7; sw=(1-u)*ramp(f,t0,t0+5); photo(PS,(pos[0]+.22*sw*math.sin(u*9),pos[1]),0,z=max(pos[2],g[2]),Rm=A(rz(P2Y))@rx(.80*(1-ramp(f,t0+1,t0+13))+.12*sw*math.sin(u*8))@ry(.22*sw*math.sin(u*9+.6))); DU3.pose(f,g,t0+T_,v=2.6,up=1.0,gr=2.2,z0=g[2]-.05,size=.018,rim=1.03,yaw=P2Y); keylight((.2,9.6,3.2),(2.75,1.6,2.9),620,'#fff2e2',4); return dict(focus=6.5,haze=NOHAZE)
     def cam(s,f): return ck(f,[(1352,(1.7,12.0,4.6),(2.70,2.4,2.55),45),(1366,(2.1,12.0,5.0),(2.74,2.8,1.9),46),(1387,(2.5,12.0,5.6),(2.80,3.1,1.55),47)],.7,s=28)
 # ---- and flew home
 @shot(1386,1404)
 class Home:
     def act(s,f):
-        SK(.09); MO.pose(1380); photo(PF,PXY,PYAW); photo(PS,P2,P2Y); ST.pose((0,-14,3)); earth((4,150,78),15.); u=max(0,f-1388)/15.; z=15.5*u**2.0; x,y=2.6,.2; g=feet(x,y); p=mix(CROUCH,arm(arm(lean(rest(),-4),'L',(.30,.05,-1)),'R',(.42,-.10,1)),ramp(f,1386,1391)); p=head(p,0,-26); fly(f,p,g+A([0,1.2*u,HIPZ-.35*(1-ramp(f,1386,1390))+z]),rz(math.pi-.2),'bigHappy__',.35+.65*ramp(f,1384,1389),1.0); DU.pose(f,g+A([0,0,.05]),1386,every=.012,v=9.5,up=3.,gr=5.,z0=g[2],size=.036); keylight((-6,-8,6),(2,1,3),520,'#fff4e6',6); return dict(focus=9,haze=NOHAZE)
-    def cam(s,f): return ck(f,[(1386,(3.9,-11.0,2.6),(2.7,2.6,3.0),58),(1392,(3.8,-11.2,2.4),(2.7,2.6,3.9),60),(1405,(3.5,-11.6,1.9),(2.7,3.6,9.4),62)],.6,s=29)
+        SK(.09); MO.pose(1380); photo(PF,PXY,PYAW); photo(PS,P2,P2Y); ST.pose((0,-14,3)); earth((4,150,78),15.); u=max(0,f-1388)/15.; z=15.5*u**2.0; x,y=2.6,.2; g=feet(x,y); p=mix(CROUCH,arm(arm(lean(rest(),-4),'L',(.30,.05,-1)),'R',(.42,-.10,1)),ramp(f,1385,1398)); p=head(p,0,-26); fly(f,p,g+A([0,1.2*u,HIPZ-.35*(1-ramp(f,1386,1390))+z]),rz(math.pi-.2),'bigHappy__',.35+.65*ramp(f,1384,1389),1.0); DU.pose(f,g+A([0,0,.05]),1386,every=.012,v=9.5,up=3.,gr=5.,z0=g[2],size=.036); keylight((-6,-8,6),(2,1,3),520,'#fff4e6',6); return dict(focus=9,haze=NOHAZE)
+    def cam(s,f): return ck(f,[(1386,(3.9,-11.0,2.6),(2.7,2.6,3.0),58),(1392,(3.8,-11.2,2.4),(2.7,2.6,3.9),60),(1405,(3.5,-11.6,1.9),(2.7,3.6,11.2),64)],.6,s=29)

@@ -1,0 +1,8 @@
+lost_night 0-228,626-697,1412-1435
+lost_heli 229-359
+lost_eyes 360-413
+lost_porch 414-493
+lost_crest 494-569,1116-1209
+lost_tree 570-625,1210-1282
+lost_trail 698-773
+lost_ranch 774-1115,1283-1411

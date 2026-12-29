@@ -45,8 +45,12 @@ def march(vols,loc,D,dist,steps=36,seed=0):
     return L,T
 def beams(im,loc,D,dist,B,seed=0,n=40):
     """Lamps that shine through dark water. p: the lamp, d: where it points, a: half the angle, L: how far the light carries, e: strength, c: colour"""
+    if len(B)>8:                                                                 # a whole crowd with lamps: worked out on every second pixel, that is plenty for soft light
+        z=np.zeros((*dist[::2,::2].shape,3),np.float32); z=beams(z,loc,D[::2,::2],dist[::2,::2],B[:8],seed,14); 
+        for i in range(8,len(B),8): z=beams(z,loc,D[::2,::2],dist[::2,::2],B[i:i+8],seed+i,14)
+        return im+np.repeat(np.repeat(ndi.gaussian_filter(z,(.6,.6,0)),2,0),2,1)[:dist.shape[0],:dist.shape[1]]
     for b in B:
-        p,d=np.asarray(b['p'],float),np.asarray(b['d'],float); d=d/np.linalg.norm(d); L=b.get('L',14.); ta=math.tan(b.get('a',.22)); s0=float(np.linalg.norm(p-loc)); lo=max(0,s0-L*2.2); hi=np.minimum(dist,s0+L*2.2); st=np.clip(hi-lo,0,None)/n; j=np.random.default_rng(seed+5).uniform(0,1,dist.shape); a=np.zeros(dist.shape,np.float32)
+        p,d=np.asarray(b['p'],float),np.asarray(b['d'],float); n=max(n,b.get('n',n)); d=d/np.linalg.norm(d); L=b.get('L',14.); ta=math.tan(b.get('a',.22)); s0=float(np.linalg.norm(p-loc)); lo=max(0,s0-L*2.2); hi=np.minimum(dist,s0+L*2.2); st=np.clip(hi-lo,0,None)/n; j=np.random.default_rng(seed+5).uniform(0,1,dist.shape); a=np.zeros(dist.shape,np.float32)
         for i in range(n): P=loc+D*(lo+st*(i+j))[...,None]-p; z=P@d; r2=np.maximum((P*P).sum(-1)-z*z,0); w=b.get('r',.3)+np.clip(z,0,None)*ta; a+=(np.exp(-r2/(w*w*.55))*np.exp(-np.clip(z,0,None)/L)*np.clip(z*2.5,0,1)/(1+w*w*.35)*st).astype(np.float32)
         im=im+ndi.gaussian_filter(a,max(.8,dist.shape[0]/900))[...,None]*b.get('e',.2)*np.array(b.get('c',(1.,.90,.66)),np.float32)
     return im

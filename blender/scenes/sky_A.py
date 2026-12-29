@@ -3,7 +3,7 @@ G['world']='world_sky.py'; G.setdefault('exp',.25); G.setdefault('sat',1.14)
 # ==== world
 A=np.array; FAST=G.get('fast',0); V_=int(FRM.split(',')[0].split('-')[0]); K=Person('kit',1.0,'KLERK'); jetpack(K,(6.4,.66) if V_!=2 else (7.5,.70)); HZ=dict(c=(.62,.78,.95),d=1500,h=160,skyk=.12)
 sky(G.get('turn',40),G.get('sky',{1:1.9,2:1.3,3:1.5}[V_])); sun((-.50,-.62,.62),5.2); meadow(-3.0 if V_==3 else -900); town(-3.0 if V_==3 else -300.)
-if V_==3: cutface(); tufts(500 if FAST else 1300,16,-2.6,34)
+if V_==3: cutface(); tufts(500 if FAST else 1300,16,.8,34)
 elif V_==1: tufts(500 if FAST else 1500,9,-6,30)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); col.objects.link(co); cam.sensor_fit='VERTICAL'; cam.clip_end=20000; cam.clip_start=.1; sc.camera=co
 def hang(p,hip,Rm): K.solve(p,(0,0,0),0,feet=False); T0=np.eye(4); T0[2,3]=-HIPZ; T1=np.eye(4); T1[:3,:3]=Rm; T1[:3,3]=hip; M=T1@T0; K.J={n:M@j for n,j in K.J.items()}; K.apply()

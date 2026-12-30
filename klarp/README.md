@@ -35,3 +35,5 @@ What went wrong the first time, so check it:
 - Bubbles over faces, text over hands, titles running off the right edge.
 - Thin arrows from the font: draw them.
 Real cost: about 14,100 ElevenLabs credits for 36 drawings, voices and 18 sounds.
+
+**Thumbnails** (`crush/thumb/`): two people in contrast, large faces, two or three words, at most one red arrow; one new drawing each (380 credits), text in code (`mk.js` + `thumbs.js`, drawings as `d_a.png`, `d_b.png`). Always look at it 168 pixels wide before sending, and keep the bottom right corner free of text (YouTube puts the length there).

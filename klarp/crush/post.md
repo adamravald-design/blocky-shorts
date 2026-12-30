@@ -1,6 +1,7 @@
 # Posting: How to Talk to Your Crush Without Being Awkward (Klarp nr 1, 8:53)
 
-**Title:** How to Talk to Your Crush Without Being Awkward
+**Title:** Why You Get Weird Around Your Crush (And How to Stop)
+(The owner found "How to Talk to Your Crush Without Being Awkward" a bit lame, 2026-12-30. Others: "Your Brain Breaks Around Your Crush. Here's Why." / "Your Crush Says Hi. You Have 5 Seconds.")
 **Settings:** not made for kids; "altered content": No (drawn, nobody real); subtitles: upload `film/klarp_subtitles.srt` (automatic ones may hear "Clark").
 
 **Description**

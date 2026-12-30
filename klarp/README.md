@@ -36,4 +36,14 @@ What went wrong the first time, so check it:
 - Thin arrows from the font: draw them.
 Real cost: about 14,100 ElevenLabs credits for 36 drawings, voices and 18 sounds.
 
+## The second film (`speech`, 9:00, built 2026-12-30)
+Same way, everything in `speech/film/`. New: no separate opening; the shots are written in `shots.js` and `page.py` joins them with the helpers of film 1 into `page.js` (run it after every edit); `clean.py` paints out marks in the drawings. Real cost: about 16,800 credits (the price of a drawing had doubled).
+
+New faults found, so check them too:
+- **A first word cut off ("Thanks!", "I", "So...").** The word list can be up to half a second late after a stage direction in [brackets]. Compare every short character line with where the sound really starts.
+- Falling or moving things that cross a text.
+- A red line through a sentence that already says "don't": it turns into its opposite.
+- Cut drawings with a hard edge: fade the side that is cut.
+- One sound far louder than the rest (a crack in the campfire).
+
 **Thumbnails** (`crush/thumb/`): two people in contrast, large faces, two or three words, at most one red arrow; one new drawing each (380 credits), text in code (`mk.js` + `thumbs.js`, drawings as `d_a.png`, `d_b.png`). Always look at it 168 pixels wide before sending, and keep the bottom right corner free of text (YouTube puts the length there).

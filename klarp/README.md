@@ -19,3 +19,19 @@ Second channel, long videos only (8-12 minutes), helping tips for men. Not the 3
 - Real drawing cost at 2K: about 140 credits with no reference, 260 with one, 380 with two.
 - Never leave the screen black while the voice talks: check every picture for black before sending.
 - A brand-like mark on a shoe comes back often: look at the shoes up close and paint it out.
+
+## The full film (first one: `crush`, 8:53, built 2026-12-30)
+Everything is in `crush/film/`; run it from one folder that also has `f/Poppins-Bold.ttf`.
+1. Voices in long takes (`v/`), word times in `tr.json`. `flow.py` (uses `tl.py`) puts every line in order with short pauses and writes `time_full.json`.
+2. `page.js` = every shot after the opening. A shot starts at a word (`w('n1','spotlight',1)` = second time the word is said) so text lands on the word. `film3.js` draws it, `film2.js` draws the opening.
+3. `look.sh` = contact sheets of all shots; `strip.py out.png 195:199:.13` = a close look at a movement; `dark.py` = finds black moments; `redo.py 84 163` = draws only the shots at those seconds again.
+4. `events.js` finds the moment every text, bubble, bar and line arrives; `mix_full.py` gives each its sound; `master.sh` = -16 LUFS; `enc.sh` = the film. Listen check: faster-whisper against the script.
+5. `srt.py` = correct subtitles (automatic ones hear "Clark").
+
+What went wrong the first time, so check it:
+- Which time a word is said: five texts came too early because the word was counted wrong.
+- A shot that starts with an empty screen until the first word lands: put a heading there from the first picture.
+- A thrown ball must leave from the hand, never pass through text, and never hang in the air when it has arrived.
+- Bubbles over faces, text over hands, titles running off the right edge.
+- Thin arrows from the font: draw them.
+Real cost: about 14,100 ElevenLabs credits for 36 drawings, voices and 18 sounds.

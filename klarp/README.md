@@ -12,3 +12,10 @@ Second channel, long videos only (8-12 minutes), helping tips for men. Not the 3
 - Calm male voice, about 170 words a minute. No memes or GIFs.
 
 **Rules:** every fact checked at its source and listed in `facts.md`; no brand marks in drawings; kind to women, a no is a no; every video clearly different.
+
+## How a film is made (from the first 47 seconds)
+- **Klarp = B** (`look/klarp_B.png`). Narrator: Brian, calm and steady. Klarp's own lines: Brandon. The girl: Katie.
+- Drawings: one AI ink drawing per idea on pure black, always with Klarp B and the girl as reference pictures. Put several poses, faces or objects in one drawing and cut them out in code: cheaper, and the face stays the same.
+- Real drawing cost at 2K: about 140 credits with no reference, 260 with one, 380 with two.
+- Never leave the screen black while the voice talks: check every picture for black before sending.
+- A brand-like mark on a shoe comes back often: look at the shoes up close and paint it out.

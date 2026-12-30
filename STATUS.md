@@ -1,6 +1,6 @@
 # STATUS: where we are now (keep this short; update it at the end of every video)
 
-_Last update: 2026-12-29_
+_Last update: 2026-12-30_
 
 ## The channel
 @klerkxd on YouTube. Blocky 3D shorts with Klerk (hoodie with the KLERK logo), made in code. The owner posts by hand.
@@ -18,7 +18,7 @@ _Last update: 2026-12-29_
 
 ## Next step
 
-00000. **Klarp (second channel, long videos), 2026-12-30.** Look approved, see `klarp/README.md`. First script written: `klarp/crush/script.md`, facts in `klarp/crush/facts.md`. Waiting for: Klarp A or B (`klarp/look/`) and a yes to the script. Then voice, drawings, film.
+00000. **Klarp (second channel, long videos), 2026-12-30.** Look approved, see `klarp/README.md`. First script written: `klarp/crush/script.md`, facts in `klarp/crush/facts.md`. **Owner picked Klarp B** (dark skin, curly hair). **First 47.6 s built with voice, sounds and drawings and sent 2026-12-30; waiting for his OK before the rest.** Files in `klarp/crush/film/`: `mix.py` (voice timeline + sounds, writes `time.json` and `mix.wav`), `film2.js` (draws every picture: `node film2.js <part> <of> <dir>`, needs `f/Poppins-Bold.ttf` from `public/fonts`), then ffmpeg (+6.8 dB, limiter, about -16 LUFS). Whole film draws in half a minute per 47 s.
 0000. **2026-12-30: `deep` took off in a second wave (11.4K views at ~26 h, 4.9 times his usual by vidIQ; numbers in `videos.csv`). Only the Mountain (16.9K) has more. Advised the owner: next video = size and scale number three, waiting for his answer.** His channel is connected in vidIQ: `vidiq_channel_analytics` (5 credits) gives views, average watched and subs per video, a day or two late; "stayed to watch" still only from his screens.
 000. **NOW: `lost` ("40 People Couldn't Find Him", 47.9 s, the one true-story test) IS FINISHED in full quality (cloud run 52597720571, 720x1280, 24 samples) and handed to the owner 2026-12-29; he posts it by hand.** Script, facts, words, sounds in `projects/lost/`; scene list `blender/scenes/lost_film.txt`; animals `blender/quad.py`. Next: Studio screens at 24-48 h for `deep`, `sky` and `lost`. `lost` stayed >= 74 % = two more true stories; otherwise back to size and scale. Then ONE format for 8-10 videos (proposed to the owner 2026-12-29, not answered yet).
     - **Faster drawing (owner asked 2026-12-29, same look):** close-up of Buford at 720x1280 on the work machine: 24 samples about 70 s, 12 samples 45 s, 8 samples 30 s, with almost no visible difference in a still. NOT yet checked in motion (flicker): draw about 30 pictures in a row at 12 before using it for a film. Also: 40 machines at once needs GitHub Pro (free plan 20); start the cloud on finished shots while the rest is built; reuse worlds and animals.

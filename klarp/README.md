@@ -46,4 +46,14 @@ New faults found, so check them too:
 - Cut drawings with a hard edge: fade the side that is cut.
 - One sound far louder than the rest (a crack in the campfire).
 
+## The third film (`clothes`, 9:41, built 2026-12-31)
+Same way, everything in `clothes/film/`. New: the shots are written in `body.js`, cut drawings in `head.js`, the hanging price tags in `hud.js`; `build.sh` joins them, `chk.js` runs every shot without drawing (finds errors in seconds). `mix_full.py` = `seg(sound, from, to, when, level)` plays only a piece of a long sound. Cost: roughly 18,000-20,000 credits.
+
+New faults found, so check them too:
+- "NOT JANUARY" with a red line through it: the line takes the "not" away. Cross out only the wrong thing.
+- Labels lying on people, and a word like "SHORT" landing on somebody in a crowd: put such words big in the middle, alone.
+- A price tag that changes colour before it has turned: each side has its own colour.
+- Two seconds of black before a text that comes late in its shot: fill the time with a drawing (`dark.py` finds it).
+- A counter in the corner (the $40 tag) must never cover a face.
+
 **Thumbnails** (`crush/thumb/`): two people in contrast, large faces, two or three words, at most one red arrow; one new drawing each (380 credits), text in code (`mk.js` + `thumbs.js`, drawings as `d_a.png`, `d_b.png`). Always look at it 168 pixels wide before sending, and keep the bottom right corner free of text (YouTube puts the length there).

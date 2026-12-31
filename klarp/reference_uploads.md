@@ -17,6 +17,12 @@ Channel UCLHBb6YJWElf39xWmS77K0A, made 2026-09-29. After three months: 85,600 su
 
 For us: many tries matter more than one perfect film; judge a video after 3 days, not 12 hours; follow a hit with the same subject at once; stay above 8 minutes; before/after thumbnails.
 
+## When it took off (vidIQ, read 2026-12-31)
+- **Channel:** 9 subscribers on day 3 (Oct 1), 385 on Oct 6 with 12 videos up, 10,200 on Oct 17, 53,100 on Oct 31.
+- **First hit ("How Some Skinny Guys Are Stronger Than Big Guys", up Oct 1 13:37 UTC):** 3 views after 11 h, 144 after 35 h, 4,027 after 59 h, 9,212 after 3.5 days, 18,420 after 4.5, 80,817 after 5.5, 1M on Oct 23. The jump came on day 5-6, not day 1.
+- **Not public, no tool shows it:** his click rate, impressions, average time watched, retention. Public: views, likes, comments, title and thumbnail changes. YouTube says half of all channels and videos have a click rate of 2-10 %, wider for videos under a week old or under 100 views.
+- So judge a Klarp film after 3 days at the earliest, better 6.
+
 ## How he names his videos (all 32 titles, same reading)
 - **Every title is clear without seeing the film.** Plain words, the subject is always in it, never the hero, a story or a riddle. About 50 characters (26-71).
 - **The underdog wins:** "How Training Tendons Makes You Stronger Than Big Guys" 6.1M, "How Some Skinny Guys Are Stronger Than Big Guys" 1.1M. Not a guarantee: "How Calisthenics Makes You Stronger Than You Look" 47k, "How To Beat Bigger Guys at Arm Wrestling" 39k.

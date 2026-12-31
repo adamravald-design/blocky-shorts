@@ -1,7 +1,7 @@
 # Posting: Klarp nr 3, dressing well for almost nothing (9:41)
 
-**Title:** Same Guy. $400, $9 or $0?
-(Spares: "She Said: Wear Something That's Yours" / the plain search title "How to Dress Well With Almost No Money".)
+**Title:** How to Look Good When You're Broke
+(Spares: "Why a $9 Jacket Can Beat a $400 Suit" / "She Said Yes. Now What Do You Wear?". The owner did not understand the first title, "Same Guy. $400, $9 or $0?": a title must make sense to somebody who has not seen the film.)
 **Settings:** not made for kids; "altered content": No (drawn, nobody real); subtitles: upload `film/klarp_clothes_subtitles.srt` (automatic ones hear "Clark").
 
 **Description**

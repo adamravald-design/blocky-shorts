@@ -102,10 +102,10 @@ const TS=[N('n0',1,'a')-.05,N('n0',1,'b')-.05,N('n0',1,'c')-.05];
 const smallT=(t)=>[0,1,2].map(i=>ptag([560,1182,1788][i],330,.62,'?','?',0,sw(t,i))).join('');
 sh(a('n0',1)-.06,(u,t)=>three3(t,.90,1062)+smallT(t)+abcL(t,TS,90,170));
 sh(a('n0',2),(u,t)=>[0,1,2].map(i=>ptag([400,960,1520][i],270,1.7,'?','$$$',(t-N('n0',2,'turn')-i*.16)/.4,sw(t,i),G)).join('')+tx('AT THE END',960,900,90,t-N('n0',2,'end')+.05,'#fff','','c'));
-sh(a('n0',3),(u,t)=>{const m=t-N('n0',3,'better')+.05;return card(150,120,760,760,t-N('n0',3,'broke')+.15,m>0?G:'#77777f',ctr('f4',380,370,1.2))+card(1010,120,760,760,t-N('n0',3,'broke')+.15,'#77777f',ctr('f1',380,370,1.2),m>0?.5:1)+tx('BROKE',530,900,110,t-N('n0',3,'broke')+.05,m>0?G:'#fff','','c')+tx('RICH',1390,900,110,t-N('n0',3,'rich')+.05,'#fff','','c')+(m>0?tick(790,150,110,G,m):'')});
+sh(a('n0',3),(u,t)=>{const m=t-N('n0',3,'better')+.05;return card(150,120,760,760,u+.06,m>0?G:'#77777f',ctr('f4',380,370,1.2))+card(1010,120,760,760,u+.02,'#77777f',ctr('f1',380,370,1.2),m>0?.5:1)+tx('BROKE',530,900,110,t-N('n0',3,'broke')+.05,m>0?G:'#fff','','c')+tx('RICH',1390,900,110,t-N('n0',3,'rich')+.05,'#fff','','c')+(m>0?tick(790,150,110,G,m):'')});
 sh(a('n0',4),(u,t)=>cam('bed',1.7+.02*u,810,330,{dim:1.1})+tx('TODAY:',90,250,120,t-N('n0',4,'today')+.05,'#fff',SH)+tx('HOW THEY<br>DO IT',86,400,150,t-N('n0',4,'how')+.05,G,'line-height:1.08;'+SH));
 // ---------- 2 Klarp
-sh(a('n1',12),(u,t)=>fg('b0',1390,2250,2.0+.02*u)+tx('KLARP',150,390,270,t-N('n1',12,'klarp')+.05,G));
+sh(a('n1',12),(u,t)=>fg('b0',1390,2250,2.0+.02*u)+tx('KLARP',130,410,240,t-N('n1',12,'klarp')+.05,G));
 sh(a('n1',13),(u,t)=>{const p=io((t-N('n1',13,'girl')+.35)/.9);return cam('bar',1.50+.02*u,mx(560,1500,p),620)+tx('LAST NIGHT',1090,120,110,(t<N('n1',13,'girl')-.3)?t-N('n1',13,'last')+.05:-1,'#fff',SH)});
 sh(a('n1',14),(u,t)=>cam('bar',1.62+.015*u,620,560)+bub('Thanks!<br>'+hid('You smell...',t>kw('sm0',1)),1130,90,100,t-K.sm0[0]+.03,'L'));
 sh(K.smell[0]-.12,(u,t)=>cam('bar',1.75+.02*u,1420,540)+bub('I smell?',300,120,130,t-K.smell[0]+.03,'R'));
@@ -122,13 +122,13 @@ sh(a('n1',21),(u,t)=>{const m=N('n1',21,'more')-.05,r=N('n1',21,'clothes')-.1;re
 sh(a('n1',27),(u,t)=>ptag(1390,260,2.0,'?','?',0,sw(t,0,6))+tx('NOBODY SAW',110,330,130,t-N('n1',27,'nobody')+.05)+tx('A PRICE TAG',106,500,150,t-N('n1',27,'price')+.1,R)+crossm(1120,300,500,R,t-N('n1',27,'price')+.02));
 sh(a('n1',28),(u,t)=>fg('c0',1400,1070,.94+.006*u)+tx('HOW IT',110,320,150,t-N('n1',28,'how')+.05)+tx('LOOKED.',106,480,200,t-N('n1',28,'looked')+.08,G));
 sh(a('n1',29),(u,t)=>ptag(1390,260,2.0,'?','$0',(t-N('n1',29,'almost')+.1)/.3,sw(t,0,6),G)+tx('THAT PART',110,280,110,t-N('n1',29,'part')+.1)+tx('ALMOST<br>$0',106,420,200,t-N('n1',29,'almost')+.08,G,'line-height:1.05'));
-sh(a('n1',30),(u,t)=>{const b=N('n1',30,'four')-.1,f=N('n1',30,'first')-.05;return tx('4 MOVES',960,70,120,t-b,'#fff','','c')+four(t,[0,1,2,3].map(i=>b+i*.14),i=>i==0&&t>f)+tx('FREE',288,880,90,t-N('n1',30,'free')+.08,G,'','c')});
+sh(a('n1',30),(u,t)=>{const b=a('n1',30)-.06,f=N('n1',30,'first')-.05;return tx('4 MOVES',960,70,120,t-b,'#fff','','c')+four(t,[0,1,2,3].map(i=>b+i*.14),i=>i==0&&t>f)+tx('FREE',288,880,90,t-N('n1',30,'free')+.08,G,'','c')});
 // ---------- 3 shop at home
 sh(a('n2',0),(u,t)=>fg('clo0',1430,1090,.92+.006*u)+title(1,'SHOP','AT HOME',u,a('n2',1)-a('n2',0)+.02));
 sh(K.closet[0]+.25,(u,t)=>{const o=u>.95;if(!o){const p=u/.95,j=jit(t,2+6*p);return fg('clo0',960+j[0],1090+j[1],.95+.10*p*p)}const v=u-.95,j=v<.6?jit(t,11*(1-v/.6)):[0,0];return fg('clo1',960+j[0],1096+j[1]+60*(1-es(v/.18)),mx(1.05,.95,es(v/.3)))});
 sh(a('n2',2),(u,t)=>fg('clo0',1430,1090,.93+.012*u)+tx('BEFORE YOU BUY',110,290,80,t-N('n2',2,'before')+.05,'#fff',SH)+tx('YOUR OWN<br>ROOM',106,420,146,t-N('n2',2,'own')+.08,G,'line-height:1.08;'+SH));
 const hang=(t,t0,g)=>{let h='';for(let i=0;i<118;i++){const r=Math.floor(i/20),c=i%20,v=t-t0-i*.011;if(v<=0)continue;const z=(i*43)%118<30&&t>g+((i*43)%118)*.018;h+=hanger(330+c*63+(r==5?63:0),(330+r*92)-10*(1-cl(v/.1)),.95,z?'#4a4a52':'#fff')}return h};
-sh(a('n2',3),(u,t)=>['tee','jeans','jack','wt'].map((n,i)=>ctr(n,[300,740,1200,1640][i],620,.98,{op:cl((u-.1-i*.12)/.12)})).join('')+tag('A SURVEY IN BRITAIN',9)+tx('WHAT DO WE OWN?',960,160,100,t-N('n2',3,'counted')+.05,'#fff','','c'));
+sh(a('n2',3),(u,t)=>['tee','jeans','jack','wt'].map((n,i)=>ctr(n,[300,740,1200,1640][i],620,.98,{op:cl((u+.08-i*.12)/.12)})).join('')+tag('A SURVEY IN BRITAIN',9)+tx('WHAT DO WE OWN?',960,160,100,t-N('n2',3,'counted')+.05,'#fff','','c'));
 sh(a('n2',4),(u,t)=>tx('118 PIECES EACH',890,130,120,t-N('n2',4,'hundred')+.05,'#fff','','c')+hang(t,a('n2',4)+.05,1e9)+(t<a('n2',5)?'':''));
 sh(a('n2',5),(u,t)=>tx('A QUARTER: NOT WORN',890,60,88,t-N('n2',5,'quarter')+.05,O,'','c')+tx('for at least a year',890,190,60,t-N('n2',5,'least')+.1,'#fff','','c')+hang(t,0,N('n2',5,'quarter')-.05)+tx('WRAP, 2022',60,1018,26,9,'#77777f'));
 sh(a('n2',6),(u,t)=>['tee','jeans','jack'].map((n,i)=>ctr(n,[400,960,1520][i],690,1.18,{op:cl((u+.03-i*.1)/.12)})+ptag([560,1120,1680][i],560,.62,'?','$0',(t-N('n2',6,'paid')+.1-i*.12)/.3,sw(t,i),G)).join('')+tx('A SMALL STORE',960,90,150,t-N('n2',6,'small')+.05,G,'','c')+tx('all of it already paid',960,270,64,t-N('n2',6,'paid')+.15,'#fff','','c'));

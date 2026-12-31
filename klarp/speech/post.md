@@ -1,7 +1,7 @@
 # Posting: Klarp nr 2, speaking in front of people (9:00)
 
-**Title:** You Forgot Your Speech. 200 People Are Staring.
-(Spares: "They Can't See You Shaking" / "You Have 10 Minutes to Stop Being Scared of Speaking" / the plain search title "How to Speak in Front of People Without Shaking".)
+**Title (suggested 2026-12-31, he picks):** How to Give a Speech When You're Terrified
+(Spares: "You Forgot Your Speech. 200 People Are Staring." / "They Can't See You Shaking" / "You Have 10 Minutes to Stop Being Scared of Speaking" / the plain search title "How to Speak in Front of People Without Shaking".)
 **Settings:** not made for kids; "altered content": No (drawn, nobody real); subtitles: upload `film/klarp_speech_subtitles.srt` (automatic ones hear "Clark").
 
 **Description**

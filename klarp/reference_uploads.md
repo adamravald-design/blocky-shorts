@@ -16,3 +16,14 @@ Channel UCLHBb6YJWElf39xWmS77K0A, made 2026-09-29. After three months: 85,600 su
 - **He is slowing down:** November's middle video 164,000 views, December's 13,000 so far.
 
 For us: many tries matter more than one perfect film; judge a video after 3 days, not 12 hours; follow a hit with the same subject at once; stay above 8 minutes; before/after thumbnails.
+
+## How he names his videos (all 32 titles, same reading)
+- **Every title is clear without seeing the film.** Plain words, the subject is always in it, never the hero, a story or a riddle. About 50 characters (26-71).
+- **The underdog wins:** "How Training Tendons Makes You Stronger Than Big Guys" 6.1M, "How Some Skinny Guys Are Stronger Than Big Guys" 1.1M. Not a guarantee: "How Calisthenics Makes You Stronger Than You Look" 47k, "How To Beat Bigger Guys at Arm Wrestling" 39k.
+- **Says who it is for:** "(especially if you're skinny)" 2.2M, "(Even as a Beginner)" 820k.
+- **Small effort, or a date:** "With This 3 Minute Habit" 861k, "by CHRISTMAS" 645k and 476k, "The Laziest Way" 404k.
+- **Brackets in 16 of 32, but they do nothing alone:** middle 40k views with, 79k without.
+- **Weak:** plans and lists: "The 5-Step Plan" 12k, "Tier List" 33k, "Wrong Your Whole Life" 12k. December's titles are younger and had less time.
+- Views also come from subject, picture and age, so this is a pattern, not proof.
+
+For Klarp: the viewer's problem + the result, in words a stranger understands; the story stays inside the film; the picture makes the riddle.

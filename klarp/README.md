@@ -65,4 +65,10 @@ Film 1 kept only 22 % (1:56 of 8:53, 16 h, 61 views). Our first tip came at 1:16
 | Skinny guys, 1.1M | 0:00 | 0:25 | 0:35 |
 So: 1) the curious thing in the first five seconds, 2) say what they will learn, 3) one proof with a number, 4) first tip at about 0:35-0:40, 5) never a silent countdown, 6) the story about Klarp comes after the first tip, not before. Film 3 was rebuilt this way before posting (first tip 1:35 -> 0:41, 9:41 -> 9:16; 83 credits). `flow.py` holds the order of every sentence, so an opening can be moved in minutes.
 
+**Film 1's retention graph (2026-12-31 23:19, 27 h, average 2:11 = 24.7 %).** The curve moves in steps of 1/14, so it seems to rest on only about 14 viewings; times are read off the picture, +-5 s.
+- 0:06-0:17: 93 %, flat. **The silent countdown lost nobody; the quiz held.** The guess above that the countdown was the fault was wrong.
+- 0:17-0:33: 93 -> 57 %, the big drop: "falls into one of three groups ... At the end, I'll tell you which one you picked. This is Klarp."
+- 0:43 50 %, 1:21 36 % (just as move one starts), 2:47 22 % (long explanation of "I am excited"), then almost flat: 3 stay from 2:47 to 5:20, 1 almost to the end.
+- Lesson so far: after the hook, go straight to the help. No talk about how the answers are sorted, no "at the end I'll tell you" without giving something first. Check against films 2 and 3 before making it a rule.
+
 **Thumbnails** (`crush/thumb/`): two people in contrast, large faces, two or three words, at most one red arrow; one new drawing each (380 credits), text in code (`mk.js` + `thumbs.js`, drawings as `d_a.png`, `d_b.png`). Always look at it 168 pixels wide before sending, and keep the bottom right corner free of text (YouTube puts the length there).

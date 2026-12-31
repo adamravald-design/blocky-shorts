@@ -71,4 +71,6 @@ So: 1) the curious thing in the first five seconds, 2) say what they will learn,
 - 0:43 50 %, 1:21 36 % (just as move one starts), 2:47 22 % (long explanation of "I am excited"), then almost flat: 3 stay from 2:47 to 5:20, 1 almost to the end.
 - Lesson so far: after the hook, go straight to the help. No talk about how the answers are sorted, no "at the end I'll tell you" without giving something first. Check against films 2 and 3 before making it a rule.
 
+**Views are not clicks (since 2026-08-24):** YouTube counts a view from the first frame, also when a film starts by itself on the home page (https://blog.youtube/inside-youtube/engaged-views-youtube-explained/). Click rate, average time and retention still rest on "engaged views". Film 1 at 27 h: 108 views, 1,164 impressions, 1.7 % clicks (about 20 clicks; the newest ~560 impressions about 1.2 %), 0.9 watch hours, average 2:11, so about 25 real viewings. Judge by engaged views, clicks and time, not by the big number.
+
 **Thumbnails** (`crush/thumb/`): two people in contrast, large faces, two or three words, at most one red arrow; one new drawing each (380 credits), text in code (`mk.js` + `thumbs.js`, drawings as `d_a.png`, `d_b.png`). Always look at it 168 pixels wide before sending, and keep the bottom right corner free of text (YouTube puts the length there).

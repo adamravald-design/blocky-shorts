@@ -4,7 +4,7 @@ from multiprocessing import Pool
 def m(f):
     p=Image.open(f); p.draft('L',(240,135)); a=np.asarray(p.convert('L').resize((240,135))); return float((a>60).mean())
 if __name__=='__main__':
-    F=['full/%05d.jpg'%f for f in range(0,17455)]
+    F=['full/%05d.jpg'%f for f in range(0,16706)]
     with Pool(3) as P: v=P.map(m,F,64)
     s=None
     for i,x in enumerate(v+[1]):

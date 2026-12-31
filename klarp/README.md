@@ -46,7 +46,7 @@ New faults found, so check them too:
 - Cut drawings with a hard edge: fade the side that is cut.
 - One sound far louder than the rest (a crack in the campfire).
 
-## The third film (`clothes`, 9:41, built 2026-12-31)
+## The third film (`clothes`, 9:16, built 2026-12-31, opening rebuilt the same day)
 Same way, everything in `clothes/film/`. New: the shots are written in `body.js`, cut drawings in `head.js`, the hanging price tags in `hud.js`; `build.sh` joins them, `chk.js` runs every shot without drawing (finds errors in seconds). `mix_full.py` = `seg(sound, from, to, when, level)` plays only a piece of a long sound. Cost: roughly 18,000-20,000 credits.
 
 New faults found, so check them too:
@@ -55,5 +55,14 @@ New faults found, so check them too:
 - A price tag that changes colour before it has turned: each side has its own colour.
 - Two seconds of black before a text that comes late in its shot: fill the time with a drawing (`dark.py` finds it).
 - A counter in the corner (the $40 tag) must never cover a face.
+
+## The opening: help first (new rule, 2026-12-31)
+Film 1 kept only 22 % (1:56 of 8:53, 16 h, 61 views). Our first tip came at 1:16, 1:11 and 1:35. The Rep Theory's three million-view films:
+| Film | Proof with a number | What you will get, said by | First part starts |
+|---|---|---|---|
+| Tendons, 6.1M | 0:17 | 0:05 | 0:35, a hold you do right now |
+| Quit the Gym, 2.2M | 0:12 | 0:35 | 0:00 a push-up test, 1:21 reason five |
+| Skinny guys, 1.1M | 0:00 | 0:25 | 0:35 |
+So: 1) the curious thing in the first five seconds, 2) say what they will learn, 3) one proof with a number, 4) first tip at about 0:35-0:40, 5) never a silent countdown, 6) the story about Klarp comes after the first tip, not before. Film 3 was rebuilt this way before posting (first tip 1:35 -> 0:41, 9:41 -> 9:16; 83 credits). `flow.py` holds the order of every sentence, so an opening can be moved in minutes.
 
 **Thumbnails** (`crush/thumb/`): two people in contrast, large faces, two or three words, at most one red arrow; one new drawing each (380 credits), text in code (`mk.js` + `thumbs.js`, drawings as `d_a.png`, `d_b.png`). Always look at it 168 pixels wide before sending, and keep the bottom right corner free of text (YouTube puts the length there).

@@ -1,19 +1,19 @@
 # the order of every line in film 3 -> time_full.json
 from tl import *
 import tl
-NN=('n1','n2','n3','n4','n5','n6','n7','n8')
+NN=('n0','n1','n2','n3','n4','n5','n6','n7','n8')
 ST=dict(sm0=('k2',23.27,24.94),smell=('g',.14,1.02),free=('k',.10,1.62),laugh=('g',2.36,2.96),seven=('g',3.28,4.16),wear=('g',4.76,6.52),
  again=('o',.22,.82),still=('o',1.48,2.32),ankles=('k',5.68,6.58),good=('g',7.64,8.40),like=('g',8.78,9.72),thanks=('k',7.54,9.16),really=('k',10.22,11.0),
  thank=('g',10.58,11.14),soup=('g',11.52,12.12),kid=('g',12.92,14.80),cook=('g',15.70,18.24),every=('k',11.82,12.38))
 def sy(k,gap): say(k,*ST[k],gap)
-# 1 test, 2 Klarp
-nar('n1',0,8,0,{1:.28,2:.45,3:.35,4:.35,5:.45,6:.4,7:.35,8:.4}); rest('count',5.5)
-nar('n1',9,11,0,{10:.45,11:.4}); nar('n1',12,14,.6,{13:.35,14:.35}); sy('sm0',.35); sy('smell',.45); sy('free',.5); rest('none',1.05); sy('laugh',0); sy('seven',.4); sy('wear',.4)
-rest('slide',1.2); nar('n1',15,18,0,{16:.3,17:.35,18:.35}); rest('flash',1.3)
-nar('n1',19,24,0,{20:.4,21:.4,22:.35,23:.35,24:.35}); nar('n1',25,30,.5,{26:.35,27:.4,28:.35,29:.35,30:.45})
-# 3 shop at home
-nar('n2',0,1,.55,{1:.35}); rest('closet',2.7)
-nar('n2',2,6,0,{3:.4,4:.35,5:.35,6:.5}); nar('n2',7,16,.5,{8:.35,9:.45,10:.3,11:.35,12:.3,13:.4,14:.3,15:.4,16:.35}); rest('wolf',2.5)
+# 1 the prices, the promise, the proof (first tip as early as the reference channel)
+nar('n1',0,4,0,{1:.28,2:.45,3:.35,4:.35}); nar('n0',0,4,.4,{1:.35,2:.45,3:.45,4:.35})
+nar('n1',20,21,.45,{21:.35}); nar('n1',27,30,.4,{28:.35,29:.35,30:.4})
+# 2 shop at home
+nar('n2',0,1,.5,{1:.3}); nar('n2',2,6,.35,{3:.4,4:.35,5:.35,6:.45}); nar('n2',7,16,.45,{8:.35,9:.45,10:.3,11:.35,12:.3,13:.4,14:.3,15:.4,16:.35})
+# 3 Klarp: who bought this?
+nar('n1',12,14,.6,{13:.35,14:.35}); sy('sm0',.35); sy('smell',.45); sy('free',.5); rest('none',1.05); sy('laugh',0); sy('seven',.4); sy('wear',.4)
+rest('slide',1.2); nar('n1',15,18,0,{16:.3,17:.35,18:.35}); rest('closet',2.7); rest('wolf',2.5)
 nar('n2',17,20,0,{18:.35,19:.35,20:.4}); nar('n2',21,23,.5,{22:.35,23:.4})
 # 4 fit first
 nar('n3',0,1,.55,{1:.35}); nar('n3',2,11,.5,{3:.35,4:.3,5:.35,6:.45,7:.3,8:.45,9:.4,10:.35,11:.35})
@@ -41,7 +41,7 @@ rest('outside',2.8); sy('good',0); sy('like',.35); rest('hush',2.1); sy('thanks'
 nar('n8',19,20,.6,{20:.4}); sy('thank',.9); sy('soup',.4); sy('kid',.45); rest('look',3.0)
 nar('n8',21,22,0,{22:.3}); sy('cook',1.0); sy('every',.22); rest('sigh',1.6); nar('n8',23,26,0,{24:.4,25:.45,26:.35}); rest('tail',1.8)
 T=dict(open=0,total=round(tl.t,2),k=KT)
-for n in NN: T[n]=dict(w=[WT[n].get(i,['',0,0]) for i in range(len(WD[n]))],s=[[WT[n][a][1],WT[n][b][2]] for a,b in SE[n]])
+for n in NN: T[n]=dict(w=[WT[n].get(i,['',0,0]) for i in range(len(WD[n]))],s=[[WT[n].get(a,['',0,0])[1],WT[n].get(b,['',0,0])[2]] for a,b in SE[n]])
 KW=dict(sm0=[['Thanks!',23.30],['You',24.06],['smell...',24.28]],thanks=[['Thanks!',7.56],['You',8.44],['smell...',8.62]],good=[['You',7.64]],like=[['You',8.78]],thank=[['Thank',10.58]],soup=[["It's",11.52]],
  kid=[['There',12.92],['scooter',14.26]],cook=[['So,',15.7],["what's",16.44],['cook?',17.88]])
 T['kw']={c:[[w,round(KT[c][0]+x-ST[c][1],3)] for w,x in l] for c,l in KW.items()}

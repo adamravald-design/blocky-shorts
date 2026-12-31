@@ -4,6 +4,8 @@ Narrator, calm and warm, about 170 words a minute. *Italics = what we see. Every
 A green price tag hangs in the corner and counts Klarp's money the whole film. It starts at $40.
 Running jokes: the little boy with the soup, the old lady with the plant, "You smell...".
 
+**Order since the evening of 2026-12-31 (film as posted):** prices -> "Pick one, right now. A, B or C? At the end, we turn the price tags around. Because some broke guys look better than rich guys. And today, you'll learn how they do it." -> nine studies -> four moves -> move one up to "who bought this?" -> This is Klarp, the date, the closet -> his pile three -> the rest as below. Cut: the countdown, "hold on to your letter", "ignore the clothes", "that isn't fair".
+
 ## 1. The test
 *Three Klarps side by side, same face, same pose. A: grey T-shirt, dark jeans, clean white sneakers. B: a big grey suit. C: like A, but with a dark jacket. Three empty price tags swing.*
 

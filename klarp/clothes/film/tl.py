@@ -7,7 +7,7 @@ def rms(x):
 def cut(x,a,b,f=.012):
     y=x[max(0,int(a*SR)):int(b*SR)].copy(); n=int(f*SR); y[:n]*=np.linspace(0,1,n); y[-n:]*=np.linspace(1,0,n); return y
 O={'total':0}; TR=json.load(open('tr.json'))
-F={n:'v/%s.mp3'%n for n in('n1','n2','n3','n4','n5','n6','n7','n8','k','g','o','k2')}
+F={n:'v/%s.mp3'%n for n in('n0','n1','n2','n3','n4','n5','n6','n7','n8','k','g','o','k2')}
 V={n:loadf(p) for n,p in F.items()}
 for n in V: V[n]*=.125/rms(V[n])
 WD={}

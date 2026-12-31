@@ -1,7 +1,7 @@
 # correct subtitles for the film: python3 srt.py -> klarp_clothes_subtitles.srt
 import json
 T=json.load(open('time_full.json'));K=T['k'];C=[]
-for n in('n1','n2','n3','n4','n5','n6','n7','n8'):
+for n in('n0','n1','n2','n3','n4','n5','n6','n7','n8'):
     cur=[]
     W=[w for w in T[n]['w'] if w[0]]
     for i,w in enumerate(W):

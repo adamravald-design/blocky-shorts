@@ -27,3 +27,8 @@ For us: many tries matter more than one perfect film; judge a video after 3 days
 - Views also come from subject, picture and age, so this is a pattern, not proof.
 
 For Klarp: the viewer's problem + the result, in words a stranger understands; the story stays inside the film; the picture makes the riddle.
+
+## Money (looked up 2026-12-31)
+- No official RPM per niche exists; published tables are guesses, self-reports or models. vidIQ's model for long videos in the US: about $3.50 per 1,000 views ($2.10-5.60). Tables for self-improvement/personal development say $5-14. Plan with $3-6 until Studio shows our own number.
+- Ads need 1,000 subscribers + 4,000 watch hours in 12 months. **From 2027-02-01 new channels need 8,000 hours** (or 20M Shorts views in 90 days instead of 10M): support.google.com/youtube/answer/12843009. Not stated there what happens to somebody who applies before that day. The 500 subscribers + 3,000 hours step (fan funding, shopping, no ads) stays.
+- Views needed for 8,000 hours: about 218,000 at 2:12 average watched, about 120,000 at 4:00.

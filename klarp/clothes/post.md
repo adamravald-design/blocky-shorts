@@ -2,6 +2,7 @@
 
 **Title (suggested, he picks):** How Some Broke Guys Dress Better Than Rich Guys
 (Spares: "How to Look Good When You're Broke" / "Why a $9 Jacket Can Beat a $400 Suit" / "She Said Yes. Now What Do You Wear?". The owner did not understand the first title, "Same Guy. $400, $9 or $0?": a title must make sense to somebody who has not seen the film.)
+**Thumbnail:** `thumb/Klarp3_thumbnail_E.jpg` ("WHICH IS $9?"), made 2027-01-01. In A you could not tell which price belonged to which outfit.
 **Settings:** not made for kids; "altered content": No (drawn, nobody real); subtitles: upload `film/klarp_clothes_subtitles.srt` (automatic ones hear "Clark").
 
 **Description**

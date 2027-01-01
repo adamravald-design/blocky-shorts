@@ -33,3 +33,5 @@ Studies in this video
 What a hem or a second-hand jacket costs is different from place to place. The three piles, the three places in the mirror, "two quiet colours and one thing that's you" and the cleaning tips are our own advice. Drawings and voices are made with AI tools; script, facts and edit by us.
 
 **Pinned comment:** A, B or C? What did you pick BEFORE you saw the price tags? Be honest 👇
+
+**Thumbnail, 2027-01-01:** E ("WHICH IS $9?", live at first) got 337 impressions and 0.3 % clicks in about 10 hours. F ("You look rich." with the $9 tag, `thumb/mk2.js`) made to replace it: big faces and a small story, like film 1 (about 2 %), no quiz.

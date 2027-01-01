@@ -106,6 +106,10 @@ That's a closed door. Now add one more.
 
 Try not to ask about that.
 
+Same with "Where are you from?" You can say the name of your town, and that's the end of it. Or you can say: "A place so small that the traffic light has a name." Now they have something to hold on to. And you've still only said two sentences.
+
+So look at your own two most boring answers, your job and your town, and put one real detail behind each. You can use those for the rest of your life.
+
 So when her friend Maya says:
 
 **Maya:** "How did you two meet?"
@@ -141,13 +145,17 @@ Now look around the table. Rick didn't see it, because he was talking. The other
 
 That's what you can do that the loud guy can't. Move three. Hand the story back.
 
+You don't even have to interrupt. Just wait until he breathes. Everybody breathes. Even Rick.
+
 *Rick stops to breathe.*
 
 **Klarp:** "Wait. Maya. What did the dog do?"
 
 *The paper comes out of the pocket again. Maya's face lights up. A dog, a wedding cake, a guilty look.*
 
-Seven words. He wasn't funny, and he wasn't cool. So why does it hit so hard?
+**Maya:** "He ate my sister's wedding cake. The whole thing!"
+
+Klarp said seven words. He wasn't funny, and he wasn't cool. So why does it hit so hard?
 
 *Four heads around a speaker. All nod. Thought clouds: one is green, the others show a pizza, a phone, a sock.*
 

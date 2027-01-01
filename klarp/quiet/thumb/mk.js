@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const fs=require('fs');
+const G='#1fc46a',R='#ff3b3b';
+const fig=(n,cx,bot,h,o={})=>`<img src="../j/${n}.jpg" style="position:absolute;height:${h}px;left:${cx}px;top:${bot-h}px;transform:translateX(-50%) ${o.flip?'scaleX(-1)':''};mix-blend-mode:lighten;${n=='k1'?'-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);':''}filter:${o.f||'contrast(1.12) brightness(1.12)'}">`;
+const T=(s,x,y,z,c,o='')=>`<div style="position:absolute;left:${x}px;top:${y}px;font-size:${z}px;line-height:1;color:${c};white-space:nowrap;-webkit-text-stroke:0;text-shadow:0 0 18px #000,0 0 18px #000,0 6px 0 #000;${o}">${s}</div>`;
+const bub=(s,x,y,z,tail)=>`<div style="position:absolute;left:${x}px;top:${y}px;font-size:${z}px;line-height:1.02;color:#000;background:#fff;border-radius:34px;padding:22px 34px;white-space:nowrap">${s}<div style="position:absolute;${tail};border:26px solid transparent;border-top:44px solid #fff"></div></div>`;
+const heart=(x,y,s,r=0)=>`<svg style="position:absolute;left:${x}px;top:${y}px;transform:rotate(${r}deg)" width=${s} height=${s} viewBox="0 0 100 92"><path d="M50 90C-25 42 8-6 35 4c9 3 13 10 15 16C52 14 56 7 65 4c27-10 60 38-15 86z" fill="${R}"/></svg>`;
+const arrow=(d,hx,hy,a,c=R)=>`<svg style="position:absolute;left:0;top:0" width=1280 height=720><g stroke="#000" stroke-width=40 stroke-linecap=round fill=none><path d="${d}"/></g><path d="${d}" stroke="${c}" stroke-width=24 stroke-linecap=round fill=none /><path d="M-62 -46L10 0L-62 46z" transform="translate(${hx} ${hy}) rotate(${a})" fill="${c}" stroke="#000" stroke-width=8 paint-order=stroke /></svg>`;
+const V={
+A:fig('r0',225,745,600)+fig('m0',655,745,500)+fig('k1',1065,770,640)+T('LOUD',60,22,128,'#fff')+T('QUIET',800,22,128,G)+heart(770,172,100,-8)+heart(852,238,58,14)+heart(700,205,52,-18),
+B:fig('r1',215,740,530)+fig('m0',650,745,500)+fig('k1',1060,770,625)+bub('BLA BLA<br>BLA BLA!',40,24,74,'left:170px;bottom:-66px')+T('HIM?',500,38,170,G)+heart(800,212,84,8)};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});
+for(const k in V){const f=__dirname+'/t.html';fs.writeFileSync(f,`<meta charset=utf8><style>@font-face{font-family:P;src:url(../f/Poppins-Bold.ttf)}body{margin:0;background:#000;width:1280px;height:720px;overflow:hidden;font-family:P;position:relative}</style>${V[k]}`);
+await p.goto('file://'+f);await p.evaluate(()=>document.fonts.load('40px P'));await p.waitForTimeout(150);await p.screenshot({path:__dirname+'/'+k+'.jpg',type:'jpeg',quality:93})}await b.close()})();

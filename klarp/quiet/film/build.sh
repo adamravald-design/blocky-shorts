@@ -1,0 +1,1 @@
+{ grep -v '^//HELPERS' head.js; cat base.js help3.js hud.js body1.js body2.js body3.js; echo "S.sort((p,q)=>p[0]-q[0]);"; echo "function draw(f){const t=f/30+1e-4;let i=S.length-1;while(i>0&&S[i][0]>t)i--;document.getElementById('r').innerHTML=S[i][1](t-S[i][0],t)+hud(t)}"; } > shots.js && python3 page.py

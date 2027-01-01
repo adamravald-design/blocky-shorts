@@ -56,6 +56,15 @@ New faults found, so check them too:
 - Two seconds of black before a text that comes late in its shot: fill the time with a drawing (`dark.py` finds it).
 - A counter in the corner (the $40 tag) must never cover a face.
 
+## Film 4, quiet guys (`quiet/`, 2027-01-01, 10:06)
+Everything in `quiet/film/`: `base.js`, `head.js`, `help3.js` hold the tools, `hud.js` the NIGHT 1-8 sign, `body1-3.js` the 203 shots; `build.sh` joins them. New: one picture of the whole table that the camera moves across (`pull`, `cam`), so six people need few drawings. Cost about 18,300 credits.
+New faults found, so check them too:
+- **A drawing that is missing for one single frame**: the browser took the picture before the drawing was ready. `film3.js` now waits until every drawing is decoded and painted before it takes the picture, and `flick.py` finds every blink and every dark gap in the finished frames (about a minute). Bubbles that pop in and the turning sign show up there too: look at the three pictures before calling it a fault. Film 3 has one real one, a single frame at 5:00.
+- In a shot, `u` is time in the shot and `t` is time in the film. Mixing them shows the end of a movement from the start.
+- A search that never finds anything: when the picture promises something (a magnifier), show the find before the cut.
+- A cut-out in front of another drawing needs `ltn(...)`, or its black box covers what is behind it.
+- Speech bubbles off the right edge, and text on faces: look at every shot at least twice in its own time, not only in the middle.
+
 ## The opening: help first (new rule, 2026-12-31)
 Film 1 kept only 22 % (1:56 of 8:53, 16 h, 61 views). Our first tip came at 1:16, 1:11 and 1:35. The Rep Theory's three million-view films:
 | Film | Proof with a number | What you will get, said by | First part starts |

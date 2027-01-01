@@ -50,6 +50,12 @@ Or: "On my first day as the manager, I locked myself out. In the rain. My whole 
 
 They still find out that you're the manager. But now they like him too.
 
+Try it right now. Think of the thing you're most proud of. Now tell me about it, but you're not allowed to say how it ended.
+
+*A speech bubble. The last word is covered by a black bar that shakes.*
+
+Feels wrong, right? Almost like cheating yourself. That's how used we are to giving the score.
+
 So tell the story and skip the result. If there's a medal in there, let them find it.
 
 ## 3. Game night
@@ -141,7 +147,19 @@ That's what you can do that the loud guy can't. Move three. Hand the story back.
 
 *The paper comes out of the pocket again. Maya's face lights up. A dog, a wedding cake, a guilty look.*
 
-Seven words. He wasn't funny, and he wasn't cool. But at a table where everybody wants to be heard, he's the one who heard her.
+Seven words. He wasn't funny, and he wasn't cool. So why does it hit so hard?
+
+*Four heads around a speaker. All nod. Thought clouds: one is green, the others show a pizza, a phone, a sock.*
+
+Researchers tested how well we listen to each other, with more than twelve hundred people. Around a quarter of the time, people's minds were somewhere else. And the person talking? They often couldn't tell. They thought they were being heard when they weren't.
+
+Because we all know how to look like we're listening. We nod. We say "wow, really?" You can nod through a whole story about a dog, and be thinking about pizza.
+
+So a nod proves nothing. But "What did the dog do?" That's proof. You can only ask it if you were really there.
+
+*The green thought cloud: a dog.*
+
+At a table where everybody wants to be heard, he's the one who heard her.
 
 And if you're too shy to say it in front of everyone, wait. Do it two hours later, by the door, when people are putting on their shoes. "Hey, you never finished. What did the dog do?"
 
@@ -180,14 +198,30 @@ So make it a rule. Same people, same place, at least three times, before you dec
 
 *The same table, almost empty. Two people and Klarp. The clock says ten to seven.*
 
-And here's how to make it easier. Come ten minutes early. When there are twelve people at a table, you have to fight for a gap. When there are three, nobody has to be loud. By the time Rick walks in, you already know two people.
+*Rows of chairs. Lots with numbers. Two chairs next to each other light up.*
+
+And it matters more than you think where you sit. At a university in Germany, new students got random seats on their very first day. One year later, the ones who'd sat next to each other were closer friends. Nobody had picked anybody. They'd just been close by.
+
+So don't take the chair in the corner, next to your phone.
+
+And here's how to make all of it easier. Come ten minutes early. When there are twelve people at a table, you have to fight for a gap. When there are three, nobody has to be loud. By the time Rick walks in, you already know two people.
 
 Just remember: this is for people who are happy to have you there. If somebody has told you no, coming back isn't charming. Leave them alone.
 
-## 7. Night seven
-*The sign turns: NIGHT 2. NIGHT 3. NIGHT 5.*
+## 7. Night two to seven
+*The sign turns: NIGHT 2. Klarp in a far too big shirt, arms wide, like Rick.*
 
-So Klarp goes back. On night two, he asks about the dog. On night three, there's an empty chair, and it's his. On night five, Maya has a story, and she looks at Klarp first.
+So Klarp goes back. And on night two, he makes one more mistake. He tries to be Rick.
+
+**Klarp:** "So... I have a bicycle."
+
+*Nothing. Somebody coughs. A dice rolls off the table.*
+
+Don't do that. That table already has a Rick. What it doesn't have yet is you.
+
+*NIGHT 3.*
+
+On night three, he just asks about the dog. On night four, there's an empty chair, and it's his. On night five, Maya has a story, and she looks at Klarp first.
 
 *NIGHT 7. The sign stops.*
 
@@ -199,7 +233,7 @@ And on night seven, Rick sits down and says:
 
 He says it again, louder. It doesn't help.
 
-This could be the part where Klarp wins. But he knows that face. It's the one Maya had.
+This could be the part where Klarp wins. He could enjoy it. But he knows that face. It's the one Maya had.
 
 *Rick smiles a little and looks down. The same small piece of paper.*
 
@@ -211,16 +245,28 @@ This could be the part where Klarp wins. But he knows that face. It's the one Ma
 
 *A small old wooden boat. A boy and his father, seen from behind.*
 
-Seven weeks. They knew how long it was, how fast it was, and what it cost. Nobody knew that.
+**Rick:** "It doesn't even float."
 
-He'd been giving them the score the whole time, because nobody had asked for the story.
+Seven weeks. They knew how long it was. They knew how fast it was, and what it had cost. Nobody knew that.
+
+He'd been giving them the score every single night. And nobody had asked for the story.
+
+So he tells them. About a garage, and a summer, and a man who always said they'd finish it next year. For once, he isn't loud. And for once, everybody's listening.
+
+*The sign turns once more. NIGHT 8. An open garage, warm light. The whole gang around the old boat with brushes. Rick in the middle. Klarp has paint on his cap.*
+
+There's no score in this one. That's probably why they remember it.
 
 ## 8. What you take with you
 *Left: a spotlight on Rick. Right: Klarp, turned to Maya, and the light falls on her.*
 
-And that's how some quiet guys end up more attractive than loud guys. The loud guy gets seen. The quiet guy makes you feel seen.
+So that's how some quiet guys end up more attractive than loud guys. The loud guy gets seen. The quiet guy makes you feel seen.
 
-You can try it at the next table you sit at. Somebody is going to be interrupted. Watch for that little smile. Then hand them their story back.
+And you don't have to change who you are. Leave out the score. Give them two sentences. Hand the story back. And then, go back.
+
+*Four small pictures, one per line.*
+
+You can start at the next table you sit at. Somebody is going to be interrupted. Watch for that little smile. Then hand them their story back.
 
 ## 9. Friday
 *The street at night. The two of them walk home. The boy on the scooter rolls by in the background, without soup.*
@@ -237,7 +283,7 @@ You can try it at the next table you sit at. Somebody is going to be interrupted
 
 **Klarp:** "Friday!"
 
-**Girl:** "You said that seven weeks ago."
+**Girl:** "You said that eight weeks ago."
 
 *Klarp's kitchen. One pan. It's hanging a little crooked.*
 

@@ -1,0 +1,3 @@
+// the corner: two heart lines. only while we are at the dinner
+const HW=[[N('n1',2,'faint')-.25,a('n1',4)-.05,1],[a('n1',17),a('n2',2)-.06,3],[a('n3',2),K.self[0]-.2,3],[a('n3',4),a('n3',10)-.08,3],[a('n3',15),a('n4',0)-.08,3],[a('n4',21)-.04,a('n4',28)-.08,3],[a('n5',19),a('n5',21)-.05,3],[a('n7',0)-.9,a('n7',3)-.08,3],[K.land[0],a('n7',8)-.08,3],[K.thaw[0],K.hall[0]-.03,3],[a('n8',15),a('n8',17)-.05,3],[K.ok[0]-.05,K.mem[0]-.03,3],[K.joke[0]-.1,kw('forks',8)-.06,3],[K.figured[0]-.1,K.breath[0]-.03,3]];
+const hud=t=>{for(const[x,y,r]of HW)if(t>=x&&t<y)return vit(1540,30,1,r,t,t-x,t>K.flip[0]?1:0);return''};

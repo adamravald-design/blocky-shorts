@@ -1,0 +1,82 @@
+// ---------- 9 twelve steps
+sh(K.thaw[0]-.02,(u,t)=>pull('dcake',io(u/1.5),1.25,1.02,1024,560,1024,600)+gl(938,690,420,t,.22*cl(u/.5))+notes(t,t-.9,5,1300,1860,760,1,'#9a9aa2',K.thaw[0]+.7));
+sh(a('n8',0),(u,t)=>{const q=a('n8',1),w=a('n8',2);return t<q-.03?TD(1.9,1500,480,.42)+tx('THEY NOTICED',90,850,110,t-N('n8',0,'noticed')+.1,'#fff',SH):t<w-.03?cam('tray',1.0,1024,576,{dim:.0}).replace(/^.*$/,'')+cam('dcake',1.0,1024,576,{dim:.55})+gl(938,660,420,t,.2)+tx('SO QUIET',1260,500,110,t-q+.02,'#fff',SH):DC(1.3+.03*u,1060,470,t)+tx('60 PEOPLE.',1310,420,76,t-N('n8',2,'sixty')+.1,'#fff',SH)+tx('WRONG GUY.',1310,530,76,t-N('n8',2,'wrong')+.1,R,SH)});
+sh(a('n8',3),(u,t)=>{const b=a('n8',4),c=a('n8',5),n=Math.floor(cl((t-N('n8',4,'sorry')+.1)/1.0)*11);return t<c-.03?fg('k1',1310,1110,1.34)+tx('HIDE?',110,210,110,t-N('n8',3,'hide')+.1,t>b?D:'#fff')+(t>b-.03?tx('SORRY <span style="color:'+R+'">x'+n+'</span>?',110,420,150,t-b+.03,'#fff'):''):fg('k2',1290,1110,1.34)+bb1(520,420,2.1,t-N('n8',5,'once')+.25)+tx('HE SAYS IT',190,760,110,t-c+.03,G)});
+sh(K.not80[0]-.12,(u,t)=>DC(1.55,1033,400,t)+bub('I’m not<br>eighty.',1280,230,116,t-K.not80[0]+.05,'L'));
+// one laugh, then ten: the light goes from one to the next
+sh(K.laugh[0]-.02,(u,t)=>{const ord=[2,6,0,5,4,1,7,3],A=i=>K.laugh[0]+(i==0?.05:.75+i*.11),all=io((u-1.55)/.5);return TL(1.06,1024,560,{dim:.12})+ord.map((n,i)=>{const o=cl((t-A(i))/.1);if(o<=0)return'';const[x,y]=P2(1.06,1024,560,...seat[n]);return'<div class=a style="left:0;top:0;width:1920px;height:1080px;'+lit(x,y+50,(190)*o)+'">'+TL(1.06,1024,560,{dim:1.05})+'</div>'}).join('')+(all>0?'<div style="opacity:'+all+'" class=a>'+TL(1.06,1024,560,{dim:.9})+'</div>':'')});
+sh(a('n8',6),(u,t)=>camo(960,500,1.3,0,fl(t,N('n8',6,'turns')-.05))+tx('HE TURNS THE CAMERA',960,860,100,t-N('n8',6,'turns')+.1,G,'','c'));
+sh(a('n8',7),(u,t)=>{const w=N('n8',7,'white')-.1;return fg('w3',1360,1110,1.40+.01*u,{dim:mx(1,1.28,io((t-w)/.4))})+vf(960,175,800,760,9)+tx('WHITE AS<br>A PLATE',110,370,130,t-w,'#fff','line-height:1.1')});
+sh(a('n8',8),(u,t)=>{const p=io(u/2.6);return pull('tray',p,1.0,1.7,1024,576,1040,420)+gl(...P2(mx(1,1.7,p),mx(1024,1040,p),mx(576,420,p),1040,380),300,t,.2)});
+sh(K.carry[0]-.10,(u,t)=>{const L=t>kw('carry',5+1)-.02;return cam('tray',2.0,850,400)+gl(...P2(2.0,850,400,1040,380),420,t,.2)+bub(L?'There’s a lady who’s<br>waited eighty years<br>for this.':'Come on.<br>'+hid('Help me carry it.',t>kw('carry',2)),L?70:70,L?60:110,L?62:76,L?t-kw('carry',6)+.03:t-K.carry[0]+.05,'R')});
+// one careful step after the other
+const STP=(t,t0,z,x0,x1,y,o={})=>{const s=(t-t0)/.62,i=Math.floor(s),f=i+io((s-i)/.75);return cam('tray',z,x0+(x1-x0)*f/12,y,Object.assign({jy:-5*Math.abs(Math.sin(Math.PI*s))},o))};
+const dots=(t,n,hl)=>[...Array(12)].map((_,i)=>'<div class=a style="left:'+(330+i*108)+'px;top:960px;width:60px;height:36px;border-radius:50%;background:'+(i<n?(hl!=null&&i==hl?G:'#fff'):'#33333a')+'"></div>').join('');
+const ST0=K.steps[0];
+sh(ST0-.02,(u,t)=>STP(t,ST0,1.35,1150,900,500)+dots(t,1+Math.floor((t-ST0)/.62)));
+sh(a('n8',9),(u,t)=>{const n=Math.min(5,3+Math.floor((t-a('n8',9))/1.2)),b=a('n8',10),c=a('n8',11);return STP(t,ST0,1.35,1150,900,500)+dots(t,n)+(t<b-.03?tx('12 STEPS',90,120,130,t-N('n8',9,'twelve')+.1,'#fff',SH):t<c-.03?tx('VERY, VERY<br>AWKWARD',90,120,110,t-N('n8',10,'very')+.1,O,'line-height:1.1;'+SH):tx('LET IT BE',90,120,130,t-N('n8',11,'lets')+.1,G,SH))});
+sh(a('n8',12),(u,t)=>{const p=io(u/2.4);return cam('tray',mx(1.9,2.5,p),1010,mx(330,300,p))+gl(...P2(mx(1.9,2.5,p),1010,mx(330,300,p),1040,390),420,t,.2)+tx('HALFWAY',110,60,110,t-N('n8',12,'halfway')+.1,'#fff',SH)+tx('BY HIMSELF',700,60,110,t-N('n8',13,'himself')+.35,G,SH)});
+sh(K.sing[0]-.10,(u,t)=>{const w=i=>t>kw('sing',i);return'<div class=a style="left:0;top:'+(2.5*Math.sin(t*9)).toFixed(1)+'px">'+cam('sing',1.0,1024,576)+'</div>'+gl(1232,720,400,t,.22)+bub('Happy<br>'+hid('birthday<br>to ',w(1))+hid('you...',w(3)),80,210,96,t-K.sing[0]+.05,'R')+notes(t,K.sing[0]+.3,2.6,60,520,1000,1)});
+sh(a('n8',14),(u,t)=>cam('sing',1.5+.03*u,1097,330,{jy:3*Math.sin(t*9)})+tx('HE CAN’T<br>SING.',70,620,120,t-N('n8',14,'can\'t')+.1,R,'line-height:1.1;'+SH)+notes(t,K.sing[0]+.3,2.6,30,360,620,1));
+sh(K.join[0]-.02,(u,t)=>{const[x,y]=P2(1.9,921,470,921,430);return TL(1.9,921,470,{dim:.14})+'<div class=a style="left:0;top:0;width:1920px;height:1080px;'+lit(x,y+120,mx(60,460,es(u/.3)))+'">'+TL(1.9,921,470)+'</div>'+notes(t,K.join[0]+.05,4,500,1420,520,1)});
+sh(K.all[0]-.02,(u,t)=>{const v=u-1.55;return(v<0?TL(1.55+.02*u,640,500,{jy:3*Math.sin(t*6)}):cam('sing',1.0+.02*v,1024,576,{jy:3*Math.sin(t*6)})+gl(1232,720,440,t,.25))+notes(t,K.all[0]-.6,8,60,v<0?1860:700,v<0?520:1000,0)+(v<0?tx('ALL SIXTY',960,930,100,u-.35,'#fff',SH,'c'):'')});
+sh(K.lights[0]-.02,(u,t)=>{const p=io(u/2.2);return pull('gcake',p,2.5,2.1,1401,470,1401,500)+gl(960,900,520,t,.25)});
+sh(K.arm2[0]-.02,(u,t)=>{const p=io((u-.1)/1.3);return pull('gcake',p,2.1,1.0,1401,500,1024,576)+gl(mx(960,1367,p),mx(900,760,p),460,t,.22)});
+sh(K.hall[0]-.02,(u,t)=>cam('gcake',1.0,1024,576,{dim:mx(1,.0,io((u-.35)/.5))}));
+// ---------- 10 the cloakroom
+sh(a('n8',15),(u,t)=>{const A=a('n8',16);return t<A-.05?cam('coats1',2.5,430+110*io(u/2.4),430,{dim:1.1})+tx('LATER',90,430,150,u+.03,'#fff',SH):cam('coats1',2.0+.03*(t-A),985,838,{dim:1.05})});
+sh(N('n8',16,'floor')-.55,(u,t)=>cam('coats1',2.5,990,mx(900,830,io(u/1.2))));
+sh(a('n8',17),(u,t)=>pull('coats1',io(u/1.5),1.6,1.9,990,520,990,400));
+sh(a('n8',18),(u,t)=>cam('coats1',3.3,985,600,{jx:2.6*Math.sin(t*38),jy:1.6*Math.sin(t*47)}));
+sh(K.flip[0]-.02,(u,t)=>bigv(t,u,3,cl((u-.35)/.45),380)+tx(u>.6?'THEO: <span style="color:'+O+'">131</span>':'',960,180,150,u-.6,'#fff','','c'));
+sh(K.ok[0]-.10,(u,t)=>pull('coats1',io(u/1.2),1.25,1.3,990,560,990,540)+bub('Are you<br>okay?',1390,240,92,t-K.ok[0]+.05,'R').replace('',''));
+sh(K.speech[0]-.12,(u,t)=>t<kw('speech',7)-.05?cam('coats1',1.9,1150,390)+bub('I’ve got a speech<br>in five minutes.',1090,180,76,t-K.speech[0]+.05,'L'):cam('coats1',2.15,1130,390)+bub('I hate<br>speeches.',1150,220,104,t-kw('speech',7)+.05,'L'));
+sh(K.but[0]-.12,(u,t)=>fg('k2',1290,1110,1.34)+bub('But you always<br>look so<br>comfortable.',60,290,100,t-K.but[0]+.05,'R'));
+sh(K.told[0]-.12,(u,t)=>cam('coats1',2.1,1130,400)+bub('I told you.<br>'+hid('When I came in.',t>kw('told',3)),1090,230,84,t-K.told[0]+.05,'L'));
+sh(K.mem[0]-.02,(u,t)=>gray(cam('door',2.0+.03*u,1150,250))+bub('and I’m<br>terrified.',60,70,92,t-K.terr[0]+.05,'R'));
+sh(K.mem2[0]-.02,(u,t)=>gray(TL(1.05,1024,560)));
+sh(K.joke[0]-.10,(u,t)=>fg('k2',1290,1110,1.36)+bub('I thought that<br>was a joke.',60,350,104,t-K.joke[0]+.05,'R'));
+sh(K.every[0]-.12,(u,t)=>cam('coats1',2.3+.03*u,1100,370)+bub('Everybody<br>does.',1180,230,104,t-K.every[0]+.05,'L'));
+sh(K.foot[0]-.02,(u,t)=>{const p=io((u-.15)/.7);return pull('coats2',p,1.1,1.75,1100,560,1400,720)});
+const SU=(z,o)=>cam('coats2',z,1450,700,o);
+sh(K.case[0]-.10,(u,t)=>pull('coats2',io(u/.7),1.75,2.4,1400,720,1560,760)+bub('Is that your<br>suitcase?',60,50,96,t-K.case[0]+.05,'l'));
+const C2=(x,y,z=2.0)=>cam('coats2',z,x,y);
+sh(K.four[0]-.12,(u,t)=>C2(620,330)+bub('They found it<br>at four o’clock.',70,90,80,t-K.four[0]+.05,'R'));
+sh(K.suit[0]-.12,(u,t)=>C2(1400,350)+bub('So you’ve<br>got a suit.',1210,220,100,t-K.suit[0]+.05,'L'));
+sh(K.good[0]-.12,(u,t)=>C2(620,330,2.15)+bub('A very<br>good one.',90,120,110,t-K.good[0]+.05,'R'));
+sh(K.coats[0]-.02,(u,t)=>cam('coats2',1.0+.02*u,1024,576));
+sh(K.why[0]-.10,(u,t)=>C2(1400,350,2.1)+bub('Then why...',1190,220,100,t-K.why[0]+.05,'L'));
+// why he did it: the table before the bathrobe
+sh(K.forks[0]-.12,(u,t)=>{const A=kw('forks',8)-.05,B=kw('forks',16)-.05;return t<A?C2(620,330,2.0)+bub('Did you see them<br>when they came in?',60,90,76,t-K.forks[0]+.05,'R'):t<B?cam('table',3.05+.02*(t-A),345,490,{dim:.95})+lab('THEY WERE ALL SO SCARED OF THE FORKS',960,930,58,t-A,'#fff'):fg('g0',960,1180,1.62+.02*(t-B))+lab('MY MOTHER TURNS EIGHTY ONCE',960,930,58,t-B,'#fff')});
+sh(K.before[0]-.02,(u,t)=>u<.95?cam('table',3.3+.03*u,345,500,{dim:.8}):fg('g0',960,1180,1.72+.03*u,{dim:.9}));
+sh(K.after[0]-.02,(u,t)=>u<.85?(()=>{const w=mx(4,1060,es(u/.5));return cam("door",1.04,1040,520,{dim:.16})+"<div class=a style=\"left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 "+Math.max(0,925-w)+"px 0 "+Math.max(0,995-w)+"px)\">"+cam("door",1.04,1040,520)+"</div>"})():TL(mx(1.35,1.0,io((u-.85)/1.0)),1941,540));
+sh(K.figured[0]-.10,(u,t)=>{const A=kw('figured',7)-.05;return C2(620,330,2.0+.015*u)+(t<A?bub('I figured, if somebody’s<br>in a bathrobe,',50,90,66,t-K.figured[0]+.05,'R'):bub('nobody else<br>can do it wrong.',60,90,84,t-A,'R'))});
+sh(K.breath[0]-.02,(u,t)=>cam('coats2',1.35-.1*io(u/1.5),1000,470));
+sh(K.side[0]-.10,(u,t)=>C2(1400,350,2.0)+bub('Come on.<br>'+hid('I’ll carry<br>one side.',t>kw('side',2)),1230,220,92,t-K.side[0]+.05,'L'));
+sh(K.both[0]-.02,(u,t)=>bigv(t,u+.1,3,1,380));
+// ---------- 11 what you take with you
+sh(a('n9',0),(u,t)=>fg('t1',1370,1110,1.64+.012*u)+tx('NOT WHAT IT<br>LOOKED LIKE',110,370,120,t-N('n9',0,'wasn\'t')+.1,O,'line-height:1.1'));
+sh(a('n9',1),(u,t)=>{const b=a('n9',2);return t<b-.03?fg('t1',1370,1110,1.66)+tx('HE’S<br>COMFORTABLE',110,370,124,t-N('n9',1,'comfortable')+.3,'#fff','line-height:1.1')+strike(110,620,960,t-b+.35):TL(1.06,1024,560,{dim:.85})+seat.map(([X,Y],i)=>{if(i==3)return'';const[x,y]=P2(1.06,1024,560,X,Y);return ring2(x,y,98,t-N('n9',2,'everybody')-i*.09)}).join('')+tx('HE MAKES <span style="color:'+G+'">THEM</span> COMFORTABLE',960,910,84,t-N('n9',2,'making')+.1,'#fff',SH,'c')});
+sh(a('n9',3),(u,t)=>pull('table',io(u/3),1.7,1.0,921,470,1024,576)+tx('FROM HERE, IT LOOKS THE SAME',960,930,80,t-N('n9',3,'can\'t')+.1,'#fff',SH,'c'));
+sh(a('n9',4),(u,t)=>fg('t3',1380,1110,1.5+.008*u)+tx('THAT’S WHY',110,280,120,t-N('n9',4,'why')+.15)+tx('NO MATTER<br>THE SITUATION',110,480,100,t-N('n9',4,'matter')+.15,G,'line-height:1.15'));
+const FEAR=(x,y,k,t,c=O)=>ctr('suit',x,y,k)+'<div class=a style="left:'+(x-260)+'px;top:'+(y-60*k)+'px;width:520px;text-align:center;font-size:'+120*k+'px;line-height:1.1;color:'+c+';'+SH+'">FEAR</div>';
+sh(a('n9',5),(u,t)=>{const b=a('n9',6);return t<b-.03?FEAR(960,mx(560,520,es(u/.3)),1.5,t)+tx('LEFT AT HOME?',960,90,110,t-N('n9',5,'leave')+.1,'#fff','','c')+crossm(1420,90,130,R,t-N('n9',5,'home')+.05):card(150,210,760,620,t-b+.05,'#77777f',FEAR(380,310,1.15,t))+card(1010,210,760,620,t-N('n9',6,'gave')+.05,G,winI(760,620,'tray',2.2,1040,440))+tx('BROUGHT IT',530,860,80,t-N('n9',6,'brought')+.1,'#fff','','c')+tx('GAVE IT A JOB',1390,860,80,t-N('n9',6,'gave')+.1,G,'','c')});
+sh(a('n9',7),(u,t)=>{const s=[7,8,9,10].map(i=>a('n9',i)-.02);return tx('4 MOVES',960,70,110,u+.02,'#fff','','c')+four(t,s,i=>t>s[i]&&(i==3||t<s[i+1]))});
+sh(a('n9',11),(u,t)=>{const l=N('n9',11,'look')-.1;return t<l?KS(1400,t,1.34)+tx('AM I THE<br>ONLY ONE?',110,360,140,t-N('n9',11,'only')+.35,'#fff','line-height:1.1'):pull('table',io((t-l)/1.4),1.5,1.0,500,490,1024,576)+tx('LOOK AT THE OTHERS',960,920,100,t-l,G,SH,'c')});
+sh(a('n9',12),(u,t)=>{const s=a('n9',13);return fg('g2',1330,1110,1.26+.01*u)+(t<s-.03?tx('TINY<br>SQUARES',110,360,140,t-N('n9',12,'tiny')+.1,'#fff','line-height:1.1'):tx('SIT NEXT<br>TO THEM',110,360,140,t-s+.02,G,'line-height:1.1'))});
+// ---------- 12 friday
+const ST=(u,t,z,x,y)=>cam('street',z+.012*u,x,y,{jy:2.5*Math.sin(t*10.2)});
+sh(K.street[0]-.02,(u,t)=>{const p=io(u/1.9);return pull('street',p,1.5,1.0,420,430,1024,576)});
+sh(K.scared[0]-.12,(u,t)=>ST(u,t,1.55,1240,400)+bub('Were you<br>scared?',1330,80,92,t-K.scared[0]+.04,'L'));
+sh(K.whole[0]-.12,(u,t)=>ST(u,t,1.55,820,380)+bub('The whole<br>time.',80,80,100,t-K.whole[0]+.04,'R'));
+sh(K.look[0]-.12,(u,t)=>ST(u,t,1.55,1240,400)+bub('You didn’t<br>look it.',1330,80,88,t-K.look[0]+.04,'L'));
+sh(K.smile[0]-.02,(u,t)=>ST(u,t,1.15,1080,500));
+sh(K.what[0]-.12,(u,t)=>ST(u,t,1.55,1240,400)+bub('What did<br>Grandma<br>give you?',1340,70,80,t-K.what[0]+.04,'L'));
+sh(K.paper[0]-.02,(u,t)=>{const p=io((u-.35)/.8);return'<div class=a style="left:0;top:0;transform-origin:960px 560px;transform:rotate(-14deg) scale('+(1+.02*Math.sin(u*30)*(p>0&&p<1?1:0))+')">'+ctr('pan5',960,540,1.75)+(p<1?'<div class=a style="left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 0 0 '+(p*100*.72+14*(p>0?1:0)).toFixed(1)+'%)">'+blk(560,90,800,900,'#000')+ctr('parc',960,540,1.72)+'</div>':'')+'</div>'});
+sh(K.friday[0]-.10,(u,t)=>ST(u,t,1.7,800,330)+bub('She says<br>Friday.',70,90,108,t-K.friday[0]+.04,'R'));
+const WALL=(t,o=1)=>{const P=(x,r)=>'<div class=a style="left:'+x+'px;top:140px;width:0;height:0;transform-origin:0 0;mix-blend-mode:lighten;transform:rotate('+r.toFixed(2)+'deg)">'+ctr('pan5',0,290,1.3,{dim:o*1.15})+'</div>';return P(690,1.2*Math.sin(t*1.7))+P(1230,9+2.2*Math.sin(t*2.1))+line(260,140,1660,140,'#8a8a92',14)+[690,1230].map(x=>'<div class=a style="left:'+(x-11)+'px;top:128px;width:22px;height:34px;border-radius:11px;background:#e4e4de"></div>').join('')};
+sh(K.pan[0]-.02,(u,t)=>WALL(t)+(t>a('n9',14)?'':''));
+sh(a('n9',14),(u,t)=>WALL(t)+tx('2 PANS',960,820,130,t-N('n9',14,'two')+.1,'#fff','','c'));
+sh(a('n9',15),(u,t)=>{const[z]=[1.05];return cam('pan',1.05+.01*u,1040,560)+tx('0 EXCUSES',110,360,150,t-N('n9',15,'excuses')+.35,O,SH)});
+sh(a('n9',16),(u,t)=>{const s=a('n9',18);return tx('YOUR MOST AWKWARD MOMENT?',960,170,96,t-N('n9',17,'most')+.9,'#fff','','c')+comment(400,t,N('n9',17,'awkward'),a('n9',16)+.0,'I said “you too” to the waiter.')+tx('1 SENTENCE',960,800,130,t-N('n9',18,'one')+.1,G,'','c')});
+sh(a('n9',19),(u,t)=>{const c=u-.75,pr=c>0&&c<.16?.93:1,done=c>.08,f=a('n9',20);return WALL(t,t>f?1:.8)+'<div class=a style="left:0;width:1920px;top:800px;display:flex;justify-content:center"><div style="transform:scale('+bk((u+.03)/.25)*pr+');background:'+(done?'#33333a':G)+';color:'+(done?'#fff':'#000')+';border-radius:70px;padding:26px 70px;font-size:80px;line-height:1.1;white-space:nowrap">'+(done?'Subscribed':'Subscribe')+'</div></div>'+tx('FRIDAY’S COMING',960,970,64,t-N('n9',20,'friday\'s')+.1,'#fff','','c')});

@@ -65,6 +65,15 @@ New faults found, so check them too:
 - A cut-out in front of another drawing needs `ltn(...)`, or its black box covers what is behind it.
 - Speech bubbles off the right edge, and text on faces: look at every shot at least twice in its own time, not only in the middle.
 
+## Film 5, comfortable anywhere (`comfortable/`, 2027-01-02, 10:26)
+Everything in `comfortable/film/`, 193 shots, 22 drawings. New: `help5.js` (two heart lines in the corner, sweat, candle light, film-camera corners, note, water glass), two drawings of the same table (everybody tense, everybody laughing) that the camera moves across, `stp.sh` (strips of 8 pictures to check a movement). Cost 19,460 credits: voices 9,956, drawings 9,451, three sounds 53.
+New faults found, so check them too:
+- **Cut first sounds in nine lines** ("Start" became "art", "First day?" became "Or stay?"): the word list starts late. `ext.py` now walks back from every cut to the real silence, and forward at the end, and never takes sound that another piece uses. Run `hear4.py` on the finished sound and check every first word that comes back wrong.
+- A text that waits for its word while the screen is black (up to 1.3 s): `flick.py` lists the dark gaps; put the text or drawing on the first picture of the shot.
+- The heart box in the corner lay on caps and hair: move the person left when a box is in the corner.
+- The reveal came too early: the camera showed Theo's face before the voice said "It's Theo". Show slippers first.
+- A word that shrinks or grows needs its own space beside it ("MAKE ITSMALL").
+
 ## The opening: help first (new rule, 2026-12-31)
 Film 1 kept only 22 % (1:56 of 8:53, 16 h, 61 views). Our first tip came at 1:16, 1:11 and 1:35. The Rep Theory's three million-view films:
 | Film | Proof with a number | What you will get, said by | First part starts |

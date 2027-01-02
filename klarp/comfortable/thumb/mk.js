@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const fs=require('fs');const J=__dirname+'/../';
+const F=JSON.parse(fs.readFileSync(J+'fg.json'));
+const G='#1fc46a',R='#ff3b3b',O='#ff8a3c';
+const cam=(n,x,y,w,h,z,cx,cy,f='')=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;${f}"><img src="../j/${n}.jpg" style="position:absolute;width:${2048*z}px;left:${w/2-cx*z}px;top:${h/2-cy*z}px;filter:contrast(1.14) brightness(1.18)"></div>`;
+const T=(s,x,y,z,c,o='')=>`<div style="position:absolute;left:${x}px;top:${y}px;font-size:${z}px;line-height:1;color:${c};white-space:nowrap;text-shadow:0 0 22px #000,0 0 22px #000,0 0 12px #000,0 6px 0 #000;${o}">${s}</div>`;
+module.exports={cam,T,G,R,O,F};
+const V=require('./v.js');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});
+for(const k in V){const f=__dirname+'/t.html';fs.writeFileSync(f,`<meta charset=utf8><style>@font-face{font-family:P;src:url(../f/Poppins-Bold.ttf)}body{margin:0;background:#000;width:1280px;height:720px;overflow:hidden;font-family:P;position:relative}</style>${V[k]}`);
+await p.goto('file://'+f);await p.evaluate(()=>document.fonts.load('40px P'));await p.waitForTimeout(150);await p.screenshot({path:__dirname+'/'+k+'.jpg',type:'jpeg',quality:93})}await b.close()})();
